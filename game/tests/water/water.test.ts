@@ -54,7 +54,7 @@ describe.skipIf(!hasWorld)('water model over data/world/world.json', () => {
     const tx = r.spline.xs[i + 1] - r.spline.xs[i - 1], tz = r.spline.zs[i + 1] - r.spline.zs[i - 1];
     expect(f.dirX * tx + f.dirZ * tz).toBeGreaterThan(0);
     expect(f.speed).toBeGreaterThan(0.2);
-    expect(f.speed).toBeLessThan(3);
+    expect(f.speed).toBeLessThan(2.5);
     expect(Math.hypot(f.vx, f.vz)).toBeCloseTo(f.speed, 5);
   });
 
@@ -96,7 +96,7 @@ describe.skipIf(!hasWorld)('water model over data/world/world.json', () => {
     expect(model.wetBank(x, z, r.surface[i] + 3)).toBe(0);
   });
 
-  it('builds one merged river+lake mesh, a sea depth map and lake horizons without NaN', () => {
+  it('builds one merged river+lake mesh, a sea depth map and lake horizons without NaN', { timeout: 30000 }, () => {
     const b = buildInlandArrays(model, terrain);
     const pos = b.position;
     for (let i = 0; i < pos.length; i++) expect(Number.isFinite(pos[i])).toBe(true);

@@ -361,6 +361,10 @@ export interface TickInputs {
   blocksDestroyed: string[];
   deeds: DeedEvent[];
   signals: SignalEvent[];
+  /** Companion commands (k.4): follow, hold (point), cover (point), quiet, loud. */
+  companionCommands?: { npc: EntityId | null; cmd: 'follow' | 'hold' | 'cover' | 'quiet' | 'loud'; point?: Vec3 }[];
+  /** The duel signal fired this step (m). */
+  duelSignal?: boolean;
   /** Capture tools that landed or missed this step. */
   captureHits: CaptureHitEvent[];
   /** Dangers announced by other systems (dynamite landings, fire pools). */

@@ -19,6 +19,16 @@ export { WEAPONS, WEAPON_IDS, weaponProfile, shotRecipe, fireKind, shotInterval 
 export { weaponsByCategory } from './sounds/weaponLists';
 export { SCENES, cycleEventFor } from './scenes';
 export { renderJobs, runJob, runJobB64, type RenderJob } from './renderJobs';
+export { sceneChecks, detectOnsets, checkGait, checkTickGrid, STRIDE_CHECKS } from './checks';
+export * from './sounds/gait';
+export * from './sounds/tick';
+export { chuffRate, clatterPattern, WHISTLE_CODES } from './sounds/vehicles';
+export { ambiencePalette, REGION_IDS, TIMES, WEATHERS, SEASONS, NAMED_PALETTES } from './sounds/ambiencePalette';
+export { RECIPE_IDS } from './sounds/ambience';
+export { MusicPlayer, getPiece } from './music/player';
+export { PIECES, PIECE_IDS } from './music/pieces';
+export { parsePiece, parseSequence, noteToMidi, swingBeat, layerWeight, trackWeight, intensityValue, LAYERS } from './music/sequencer';
+export { INSTRUMENTS, DRUMS, playNote } from './music/instruments';
 
 import { AudioEngine, type EngineOptions } from './engine/mixer';
 import { EVENTS } from './events';

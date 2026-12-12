@@ -155,7 +155,7 @@ export function lawOnDeed(s: LawState, ctx: LawContext, deed: Deed, witnesses: W
   s.incidents.push(incident);
   emit(ctx, 'law.crime_witnessed', { incident_id: incident.id, crime: crime.id, region: rid, witnesses: incident.witnesses, identified });
 
-  // The first accidental hit on any NPC opens a 3 s "Sorry!" window.
+  // The first accidental hit on any NPC opens a 3 s "Sorry!" prompt (its window is 3 s)
   if (cls.accidental && deed.target && !s.sorry_used_on.includes(deed.target)) {
     incident.status = 'sorry_window';
     incident.sorry_until_real_s = nowReal + data.accidents.sorry_window_s;

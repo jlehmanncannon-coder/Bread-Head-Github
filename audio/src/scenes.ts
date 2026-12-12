@@ -2,6 +2,7 @@
 import type { AudioEngine } from './engine/mixer';
 import type { RenderOptions } from './engine/offline';
 import { WEAPONS, shotInterval, fireKind } from './sounds/weaponProfile';
+import { STRIDE_CHECKS } from './checks';
 
 export interface Scene {
   name: string;
@@ -99,3 +100,45 @@ export function cycleEventFor(action: string): string | null {
       return null;
   }
 }
+
+// ---------------------------------------------------------------- rhythm and timing checks
+
+for (const c of STRIDE_CHECKS) {
+  add({
+    name: `gait_rhythm__${c.gait}`,
+    family: 'horses_rhythm',
+    seconds: c.seconds,
+    opts: { environment: 'interior' },
+    setup: (e) => {
+      const v = e.play('horse_gait', { gait: c.gait, stride_hz: c.strideHz, surface: 'stone', breath: false, duration: c.seconds - 0.5 }, { seed: 5 });
+      v?.nodes.send?.gain.setValueAtTime(0, 0);
+    },
+  });
+}
+add({
+  name: 'tick_grid__chain0',
+  family: 'interface_timing',
+  seconds: 4.2,
+  setup: (e) => void e.play('gilded_tick_track', { chain: 0, duration: 4 }, { seed: 1 }),
+});
+add({
+  name: 'tick_grid__137bpm',
+  family: 'interface_timing',
+  seconds: 4.2,
+  setup: (e) => void e.play('gilded_tick_track', { interval_s: 60 / 137, duration: 4 }, { seed: 1 }),
+});
+add({
+  name: 'music_crossfade__prairie_explore_to_combat',
+  family: 'music_crossfade',
+  seconds: 22,
+  setup: (e) => {
+    const v = e.play('music', { piece: 'prairie_ride', intensity: 0, all_tracks: true, crossfade_s: 3, duration: 21 }, { seed: 1 });
+    const ctx = e.ctx as OfflineAudioContext;
+    if (v && typeof ctx.suspend === 'function') {
+      ctx.suspend(9.6).then(() => {
+        v.update({ intensity: 2 });
+        void ctx.resume();
+      });
+    }
+  },
+});

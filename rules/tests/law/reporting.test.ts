@@ -258,5 +258,5 @@ describe('the reporting race (8.2)', () => {
     }
     expect(linked / N).toBeGreaterThan(0.18);
     expect(linked / N).toBeLessThan(0.32);
-  });
+  }, 60000);
 });

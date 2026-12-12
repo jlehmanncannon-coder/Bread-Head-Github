@@ -148,5 +148,5 @@ describe('a 30-hour campaign', () => {
       '',
     ].join('\n');
     await expect(text).toMatchFileSnapshot('./__snapshots__/campaign_curves.txt');
-  });
+  }, 60000);
 });

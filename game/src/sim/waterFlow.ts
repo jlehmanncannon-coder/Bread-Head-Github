@@ -210,11 +210,13 @@ export class WaterModel {
       character[i] = ch;
       // Manning-style surface speed from the reach gradient: v = R^(2/3) sqrt(S) / n; sluggish channels have a
       // larger n. Local steps add a little (riffles run faster) but never more than double it.
-      const nMan = ch === 'bayou' ? 0.11 : ch === 'big_river' ? 0.075 : 0.05;
-      const g = Math.max(reachGrad[i], ch === 'bayou' ? 0.00005 : 0.0002);
-      const base = (Math.pow(Math.min(depth[i], 6), 2 / 3) * Math.sqrt(g)) / nMan;
-      const local = (Math.pow(Math.min(depth[i], 6), 2 / 3) * Math.sqrt(Math.max(g, gradient[i]))) / nMan;
-      speed[i] = Math.min(7.5, Math.max(ch === 'bayou' ? 0.05 : 0.2, Math.min(local, base * 2)));
+      // Stylised surface speed (the world's river profiles are steep, so a physical formula would make every river
+      // a torrent): grows with the square root of the reach gradient, capped per character; local steps (riffles)
+      // add up to 50%. Falls are set separately.
+      const [v0, k, cap] = ch === 'bayou' ? [0.06, 2.5, 0.35] : ch === 'big_river' ? [0.55, 6, 1.6] : ch === 'mountain' ? [1.0, 12, 5] : ch === 'alkali' ? [0.3, 5, 1.2] : [0.7, 9, 3];
+      const base = Math.min(cap, v0 + k * Math.sqrt(reachGrad[i]));
+      const local = Math.min(cap * 1.5, v0 + k * Math.sqrt(Math.max(reachGrad[i], gradient[i])));
+      speed[i] = Math.min(7.5, Math.max(base, Math.min(local, base * 1.5)));
       const calm = ch === 'big_river' || ch === 'bayou' ? 0.45 : 1;
       rapids[i] = smooth(0.03, 0.14, gradient[i]) * calm;
       falls[i] = smooth(0.4, 0.75, gradient[i]);
@@ -363,17 +365,20 @@ export class WaterModel {
    * vertex colours are made and darken by about 35% (art.md: wet ground, not mud).
    */
   wetBank(x: number, z: number, groundY: number): number {
-    let surface = -Infinity;
+    let surface = -Infinity, best = Infinity;
     const arr = this.cells.get(this.key(Math.floor(x / CELL), Math.floor(z / CELL)));
     if (arr) {
+      // the nearest river (relative to its width) sets the waterline
       for (let k = 0; k < arr.length; k++) {
         const ri = Math.floor(arr[k] / 65536), seg = arr[k] - ri * 65536;
         const r = this.rivers[ri], sp = r.spline;
         const ax = sp.xs[seg], az = sp.zs[seg], dx = sp.xs[seg + 1] - ax, dz = sp.zs[seg + 1] - az, l2 = dx * dx + dz * dz;
         let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
         t = t < 0 ? 0 : t > 1 ? 1 : t;
-        if (Math.hypot(ax + dx * t - x, az + dz * t - z) > r.reach[seg] * 1.3) continue;
-        surface = Math.max(surface, r.surface[seg] + (r.surface[seg + 1] - r.surface[seg]) * t);
+        const score = Math.hypot(ax + dx * t - x, az + dz * t - z) / r.reach[seg];
+        if (score > 1.3 || score >= best) continue;
+        best = score;
+        surface = r.surface[seg] + (r.surface[seg + 1] - r.surface[seg]) * t;
       }
     }
     const lake = this.lakeAt(x, z, 30);

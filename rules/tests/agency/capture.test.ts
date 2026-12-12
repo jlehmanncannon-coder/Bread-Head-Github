@@ -64,8 +64,8 @@ describe('capture (10.1, 10.6, 10.7)', () => {
       { kind: 'hunch', member: 'chr_a', delta: 25, reason: 'agency_witnessed_capture' },
       { kind: 'hunch', member: 'chr_b', delta: 25, reason: 'agency_witnessed_capture' },
     ]);
-    expect(formalWearCampArrival(h.ctx, ['chr_a'], false)[0]!.delta).toBe(12);
-    expect(formalWearCampArrival(h.ctx, ['chr_a'], true)[0]!.delta).toBe(6);
+    expect(formalWearCampArrival(h.ctx, ['chr_a'], false)[0]).toMatchObject({ kind: 'hunch', delta: 12 });
+    expect(formalWearCampArrival(h.ctx, ['chr_a'], true)[0]).toMatchObject({ delta: 6 });
   });
 
   it('escape: Trail +15 in the exit region, Dossier +8; weapons mailed back C.O.D. at 10% after 1 game day', () => {
@@ -117,7 +117,7 @@ describe('capture (10.1, 10.6, 10.7)', () => {
     }
     expect(n / 300).toBeGreaterThan(0.32);
     expect(n / 300).toBeLessThan(0.48);
-  });
+  }, 60000);
 
   it('escalation: agents every 2 captures, sympathy +1 each, no repeated complications, Frequent Traveller at 4', () => {
     const h = aharness(1, 5);

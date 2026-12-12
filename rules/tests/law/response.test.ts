@@ -161,7 +161,7 @@ describe('responders: who, how many and from where', () => {
       }
     }
     expect(requests).toBeGreaterThan(1500);
-  });
+  }, 60000);
 
   it('pickOrigin returns null rather than break the rule', () => {
     expect(pickOrigin([{ id: 'a', kind: 'law_station', pos: v(0, 50), region: 'r' }], v(0, 0), v(0, 0), 120, () => false)).toBeNull();

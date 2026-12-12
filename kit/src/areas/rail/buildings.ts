@@ -325,7 +325,7 @@ export const depot: KitEntry<DepotOptions> = {
       b.box([0.75, 0.12, 0.75], [-1.2, eaveY + 2.34, -2.0], PAL.brickBrown);
     }
     // station name boards: on both gable ends and on the trackside wall under the eave
-    for (const e of [-1, 1] as const) signBoard(b, name, [0, eaveY + 0.75, e * (D / 2 + 0.05)], e > 0 ? 'z+' : 'z-', Math.min(4.4, 0.75 + name.length * 0.3), 0.6);
+    for (const e of [-1, 1] as const) signBoard(b, name, [0, eaveY + 0.38, e * (D / 2 + 0.05)], e > 0 ? 'z+' : 'z-', Math.min(3.4, 0.6 + name.length * 0.3), 0.5);
     signBoard(b, name, [W / 2 + 0.1, eaveY - 0.45, -2.8], 'x+', Math.min(4.2, 0.6 + name.length * 0.3), 0.55);
     // the platform (walkable) with a baggage cart and a lamp post
     const pl = 26;
@@ -1051,6 +1051,7 @@ export const engineShed: KitEntry<{ length: number; doorsOpen: number; cutaway: 
       const dp = new PartBuilder();
       dp.box([2.5, 5.3, 0.12], [-s * 1.25, 2.65, 0], shade(wood, -0.1));
       bar(dp, [-s * 0.1, 0.2, -0.07], [-s * 2.4, 5.1, -0.07], 0.14, PAL.paintCream);
+      bar(dp, [-s * 2.4, 0.2, -0.07], [-s * 0.1, 5.1, -0.07], 0.14, PAL.paintCream);
       dp.box([2.5, 0.14, 0.14], [-s * 1.25, 2.65, -0.07], PAL.paintCream);
       const part = m.part(s < 0 ? 'door_l' : 'door_r', dp.build('door'), [s * 2.5, 0, -L / 2]);
       part.rotation.y = s * (o.doorsOpen ?? 0) * 1.7;

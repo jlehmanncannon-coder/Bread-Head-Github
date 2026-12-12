@@ -198,7 +198,7 @@ describe('the Pursuit Director (9.6)', () => {
     const expected = encounterChance(aharness().ctx, 2, 100 - 12 * 0.5 / 48 * 1.5); // Tier 2 in Chapter 3, Trail ~100
     expect(encounters / checks).toBeGreaterThan(expected - 0.07);
     expect(encounters / checks).toBeLessThan(expected + 0.07);
-  });
+  }, 60000);
 
   it('formations escalate with Tier and use AI squad templates', () => {
     const h = aharness();

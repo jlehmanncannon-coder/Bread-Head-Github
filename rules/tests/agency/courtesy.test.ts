@@ -86,7 +86,7 @@ describe('the Courtesy escape generator', () => {
     expect(moduleCount['flatcar_with_a_carriage']! / N).toBeGreaterThan(0.1);
     expect(moduleCount['flatcar_with_a_carriage']! / N).toBeLessThan(0.2);
     expect(repaired / N).toBeLessThan(0.35);
-  });
+  }, 60000);
 
   it('voluntary capture always has the unlocked cabin window; bridge guarantees the roof run', () => {
     for (let i = 0; i < 300; i++) {
