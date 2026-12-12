@@ -27,8 +27,17 @@ export function pair(pb: PartBuilder, outline: P2[], z: number, d: number, color
   pb.pop();
 }
 
-export function buttons(pb: PartBuilder, x: number, ys: number[], z: number, color: number): void {
-  for (const y of ys) pb.box([0.02, 0.02, 0.006], [x, y, z], color);
+/** Buttons as flat squares facing -Z (2 triangles each), a few millimetres proud of the panel. */
+export function buttons(pb: PartBuilder, x: number, ys: number[], z: number, color: number, r = 0.011): void {
+  for (const y of ys) pb.quad([x + r, y - r, z], [x - r, y - r, z], [x - r, y + r, z], [x + r, y + r, z], color);
+}
+
+/** A flat strip from a to b in a plane of constant z, facing -Z (lacing, stripes, stitching). */
+export function flatStrip(pb: PartBuilder, a: [number, number], b: [number, number], w: number, z: number, color: number): void {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const l = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / l) * (w / 2), ny = (dx / l) * (w / 2);
+  pb.quad([a[0] - nx, a[1] - ny, z], [b[0] - nx, b[1] - ny, z], [b[0] + nx, b[1] + ny, z], [a[0] + nx, a[1] + ny, z], color);
 }
 
 /** Flat welt pocket decal on a panel front. */
@@ -168,7 +177,8 @@ export const garments: KitEntry<WearOptions>[] = [
       for (let i = 0; i < 8; i++) {
         const s = i % 2 ? 1 : -1;
         const x = s * rng.range(0.06, 0.2), y = rng.range(-0.18, 0.0);
-        pb.box([0.018, 0.018, 0.004], [x, y, VZ - 0.007], mix(fig, col(o.color, CLOTH.wine), 0.35), { rot: [0, 0, Math.PI / 4] });
+        const k = mix(fig, col(o.color, CLOTH.wine), 0.35);
+        pb.quad([x, y - 0.013, VZ - 0.0065], [x - 0.013, y, VZ - 0.0065], [x, y + 0.013, VZ - 0.0065], [x + 0.013, y, VZ - 0.0065], k);
       }
     },
   }),
@@ -176,7 +186,7 @@ export const garments: KitEntry<WearOptions>[] = [
     id: 'wear_vest_leather', name: 'Vest, leather', attach: 'torso', slot: 'torso', layer: 'vest', tags: ['western'],
     draw: (pb, o) => {
       vest(pb, { accent: PAL.leatherDark, ...o }, PAL.leather, { vee: 0.0, bottom: -0.25, point: false });
-      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) pb.box([0.012, 0.05, 0.006], [s * (0.03 + i * 0.05), -0.265, VZ - 0.003], shade(col(o.color, PAL.leather), -0.15));
+      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) flatStrip(pb, [s * (0.03 + i * 0.05), -0.245], [s * (0.03 + i * 0.05), -0.29], 0.012, VZ - 0.0065, shade(col(o.color, PAL.leather), -0.15));
     },
   }),
   garment({
@@ -212,8 +222,8 @@ export const garments: KitEntry<WearOptions>[] = [
       pb.box([0.46, 0.03, 0.3], [0, 0.155, 0], lace);
       for (let i = 0; i < 4; i++) {
         const y = 0.12 - i * 0.09;
-        strap(pb, [-0.02, y, VZ - 0.009], [0.02, y - 0.07, VZ - 0.009], 0.008, 0.004, lace);
-        strap(pb, [0.02, y, VZ - 0.01], [-0.02, y - 0.07, VZ - 0.01], 0.008, 0.004, lace);
+        flatStrip(pb, [-0.02, y], [0.02, y - 0.07], 0.009, VZ - 0.0075, lace);
+        flatStrip(pb, [0.02, y], [-0.02, y - 0.07], 0.009, VZ - 0.008, lace);
       }
       for (const s of [-1, 1]) pb.box([0.008, 0.36, 0.004], [s * 0.12, -0.06, VZ - 0.008], shade(c, -0.25));
     },
@@ -269,7 +279,7 @@ export const garments: KitEntry<WearOptions>[] = [
     draw: (pb, o) => {
       const c = col(o.color, PAL.leather);
       const Z = LAYER_Z.vest - 0.004;
-      pb.box([0.28, 0.24, 0.012], [0, 0.07, Z], c);
+      pb.box([0.28, 0.4, 0.012], [0, -0.01, Z], c);
       pb.box([0.46, 0.62, 0.012], [0, -0.5, Z - 0.012], c, { rot: [0.05, 0, 0] });
       for (const s of [-1, 1]) strap(pb, [s * 0.13, 0.18, Z], [s * 0.06, 0.24, 0.0], 0.03, 0.008, shade(c, -0.25), [0, 1, -1]);
       pb.box([0.5, 0.03, 0.29], [0, -0.19, 0], shade(c, -0.25));
@@ -283,12 +293,12 @@ export const garments: KitEntry<WearOptions>[] = [
       const c = col(o.color, CLOTH.linen);
       const st = col(o.accent, CLOTH.denim);
       const Z = LAYER_Z.vest - 0.004;
-      pb.box([0.26, 0.22, 0.01], [0, 0.08, Z], c);
+      pb.box([0.26, 0.38, 0.01], [0, 0.0, Z], c);
       pb.box([0.44, 0.42, 0.01], [0, -0.38, Z - 0.012], c, { rot: [0.04, 0, 0] });
       for (let i = 0; i < 5; i++) {
         const x = -0.18 + i * 0.09;
         pb.box([0.016, 0.42, 0.004], [x, -0.38, Z - 0.019], st, { rot: [0.04, 0, 0] });
-        if (i > 0 && i < 4) pb.box([0.016, 0.22, 0.004], [x, 0.08, Z - 0.007], st);
+        if (i > 0 && i < 4) pb.box([0.016, 0.38, 0.004], [x, 0.0, Z - 0.007], st);
       }
       for (const s of [-1, 1]) strap(pb, [s * 0.12, 0.18, Z], [s * 0.06, 0.24, 0.0], 0.025, 0.006, c, [0, 1, -1]);
       pb.box([0.5, 0.025, 0.29], [0, -0.19, 0], c);

@@ -269,10 +269,20 @@ RIVERS = [
     {"id": "thistledown_creek", "name": "Thistledown Creek", "w": (3, 18), "depth": (0.3, 1.4), "d0": 110, "wall": 0.15, "into": "gulf_of_ennui",
      "pts": [(4500, 6600, 125), (4900, 7100, 95), (5250, 7650, 75), (5450, 8300, 50), (5600, 8900, 25), (5750, 9450, 6),
              (6000, 9850, 3), (6300, 10150, 1.0), (6750, 10550, 1.2), (7000, 11000, 0.5), (7100, 11500, -1.5)]},
+    # --- story rivers (Chapter 1 and Chapter 3) ---
+    {"id": "coyote_creek", "name": "Coyote Creek", "w": (3, 28), "depth": (0.4, 3.0), "d0": 50, "wall": 0.18, "into": "dawdle_river",
+     "pts": [(7150, 5800, 89), (7350, 5980, 85), (7600, 6120, 82), (7520, 6330, 79), (7680, 6520, 75), (7560, 6750, 72), (7520, 6930, 66),
+             (7700, 7250, 60), (8100, 7450, 54), (8600, 7600, 47), (9320, 7620, None)]},
+    {"id": "dry_creek", "name": "Dry Creek", "w": (2, 8), "depth": (0.1, 0.4), "d0": 25, "wall": 0.35, "into": "thistledown_creek", "intermittent": True,
+     "pts": [(6600, 5800, 95), (6400, 6100, 90), (6250, 6350, 85), (6200, 6580, 80), (6200, 6850, 74), (6150, 7300, 66), (6000, 7800, 57),
+             (5750, 8150, 52), (5470, 8330, None)]},
+    {"id": "widowmaker_creek", "name": "Widowmaker Creek", "w": (3, 12), "depth": (0.3, 1.0), "d0": 70, "wall": 0.22, "into": "shavings_river",
+     "pts": [(1050, 4350, 300), (1550, 4380, 232), (2000, 4380, 195), (2450, 4350, 168), (2950, 4250, 160), (3500, 4120, 153), (4000, 3980, 148), (4420, 3930, None)]},
     {"id": "bayou_lethargic", "name": "Bayou Lethargic", "w": (14, 35), "depth": (1.5, 3.0), "d0": 110, "wall": 0.08, "into": "gulf_of_ennui",
      "pts": [(8800, 9200, 10), (8500, 9800, 4), (7750, 10250, 2), (7900, 10900, 0.8), (8000, 11450, -1.5)]},
 ]
-CARVE_ORDER = ["dawdle_river", "west_pass", "shavings_river", "pickaxe_creek", "holler_creek", "sulk_river", "thistledown_creek", "bayou_lethargic"]
+CARVE_ORDER = ["dawdle_river", "west_pass", "shavings_river", "pickaxe_creek", "holler_creek", "sulk_river", "thistledown_creek", "bayou_lethargic",
+               "coyote_creek", "dry_creek", "widowmaker_creek"]
 WATERFALLS = [
     {"id": "chilblain_falls", "name": "Chilblain Falls", "river": "dawdle_river", "pos": (7370, 1250), "drop_m": 60},
     {"id": "peril_falls", "name": "Peril Falls", "river": "sulk_river", "pos": (2600, 9000), "drop_m": 35},
@@ -465,13 +475,13 @@ SUBREGIONS = [
 #      motto, services, plan, axis_deg, region)
 SETTLEMENTS = {
     "pickaxe": ("Pickaxe", (8560, 2200), 320, 230, None, 420, "mining camp town", "Strike It Modest.",
-                "general_store assay_office saloon saloon hotel doctor sheriff post_office train_station blacksmith gunsmith stable barber undertaker bathhouse fence church", "main_street", 165, "hollerhorn_mountains"),
+                "general_store assay_office saloon saloon hotel doctor sheriff post_office train_station blacksmith gunsmith stable barber undertaker bathhouse fence church company_office", "main_street", 165, "hollerhorn_mountains"),
     "thin_air": ("Thin Air", (9300, 1600), 180, 150, None, 60, "high mining camp", "You'll get used to it. Or faint.",
                  "general_store saloon assay_office incline_station bunkhouse doctor", "organic", 0, "hollerhorn_mountains"),
     "switchback": ("Switchback", (8560, 2560), 180, 150, 170, 90, "railway camp", "We go back and forth on this.",
                    "train_station water_tower saloon general_store boarding_house blacksmith engine_shed", "main_street", 135, "hollerhorn_mountains"),
     "splinter": ("Splinter", (2700, 3050), 380, 280, None, 650, "logging town", "Mind your fingers.",
-                 "general_store saloon saloon hotel doctor sheriff post_office train_station sawmill blacksmith stable barber gunsmith church newspaper tailor bathhouse undertaker", "main_street", 40, "the_whisperpines"),
+                 "general_store saloon saloon hotel doctor sheriff post_office train_station sawmill blacksmith stable barber gunsmith church newspaper tailor bathhouse undertaker company_store boarding_house telegraph", "main_street", 40, "the_whisperpines"),
     "shush": ("Shush", (950, 1550), 160, 120, None, 45, "hamlet", "Shhh.",
               "general_store trading_post stable chapel", "organic", 0, "the_whisperpines"),
     "clearcut": ("Clearcut", (3600, 4700), 200, 150, None, 140, "logging camp", "We'll grow it back. Eventually.",
@@ -485,7 +495,7 @@ SETTLEMENTS = {
     "dustup": ("Dustup", (7300, 7600), 150, 110, None, 55, "stagecoach stop", "Mind the dust.",
                "stage_station saloon stable general_store blacksmith", "main_street", 80, "big_lonesome"),
     "humble_pie": ("Humble Pie", (6600, 3950), 380, 270, None, 900, "farm town", "Eat up.",
-                   "general_store gunsmith stable saloon temperance_hall hotel doctor bank sheriff post_office train_station tailor barber blacksmith newspaper church grain_elevator feed_store school bakery", "grid", 0, "buttermilk_valley"),
+                   "general_store gunsmith stable saloon temperance_hall hotel doctor bank sheriff post_office train_station tailor barber blacksmith newspaper church grain_elevator feed_store school bakery company_office", "grid", 0, "buttermilk_valley"),
     "harrowgate_hall": ("Harrowgate Hall", (8300, 3450), 350, 250, 136, 40, "family estate", "Ex Ferro, Pecunia. (From Iron, Money.)",
                         "private_station luxury_stable chapel carriage_house servants_quarters glasshouse kennels boathouse", "estate", 0, "buttermilk_valley"),
     "churnwood": ("Churnwood", (6950, 4750), 220, 160, None, 260, "orchard village", "Life is a churn of butter.",
@@ -513,7 +523,7 @@ SETTLEMENTS = {
     "ninety_nine_stilts": ("Ninety-Nine Stilts", (9050, 10500), 220, 160, 3, 160, "stilt village", "Ninety-eight and counting.",
                            "general_store saloon boat_dock train_station chapel", "organic", 0, "mudcat_bayou"),
     "last_resort": ("Last Resort", (3050, 10150), 330, 250, None, 140, "failed spa town", "Take the Waters! (Please.)",
-                    "grand_sanatorium bathhouse doctor saloon general_store train_station post_office sheriff stable gunsmith undertaker", "main_street", 90, "the_scorch"),
+                    "grand_sanatorium bathhouse doctor saloon general_store train_station post_office sheriff stable gunsmith undertaker bank hotel telegraph", "main_street", 90, "the_scorch"),
     "mild_peril": ("Mild Peril", (2300, 8200), 150, 110, None, 25, "canyon outlaw hideout", "It's only mildly perilous.",
                    "hideout_cabins corral fence still lookout", "organic", 0, "the_scorch"),
     "parched": ("Parched", (1000, 11050), 160, 120, None, 40, "railway water stop", "Bring your own.",
@@ -605,6 +615,11 @@ GT_LANDMARKS = [
     ("Professor Quill's Dime Museum of Probable Wonders", "museum", (11400, 9150), (14, 24), 3, "a two-headed calf, a mermaid of doubtful provenance"),
     ("Steamboat Landing", "wharf", (12230, 9800), (80, 20), 0, "river steamers up the Dawdle as far as Slagton"),
     ("Harrowgate Yards Grain Elevator", "elevator", (11450, 8600), (20, 20), 10, "35 m; first thing you see from the prairie"),
+    # --- story landmarks ---
+    ("Sloane & Sons, Tailors", "shop", (11900, 9160), (12, 20), 3, "the family tailor since the christening gown; fitting rooms, a back door to the alley (ch7_measured)"),
+    ("Fennimore & Vasey, Gunmakers & Engravers", "shop", (12060, 9180), (12, 18), 3, "the city master gunsmith; tier-3 upgrades and engraving (ch7_the_big_city)"),
+    ("Terminus Park", "park", (11320, 8380), (320, 220), 0, "bridle paths, a bandstand and a boating pond below the Heights (ch7_mother)"),
+    ("Iron Sovereign (display locomotive)", "locomotive", (11520, 8900), (24, 4), 1, "the H.T.'s biggest engine, on display at the Union Terminal's Exposition platform (ch7_union_terminal)"),
 ]
 
 GT_STREETCAR_LOOP = [(11580, 8960), (11900, 8960), (12150, 9100), (12120, 9400), (11950, 9600), (11900, 9900), (11650, 10180),
@@ -628,8 +643,9 @@ RAILS = [
     {"id": "ht_main_line", "name": "H.T. Main Line (Territory Division)", "company": "harrowgate_transcontinental", "class": "main", "gauge": "standard", "double_track": True,
      "pts": [(0, 5850), (800, 5860), (1700, 5900), (2600, 5980), (3400, 6060), (4300, 6200), (5000, 6320), (5600, 6450), (6400, 6620), (7200, 6850),
              (8000, 7050), (8900, 7230), (9600, 7650), (10000, 8000), (10380, 8380), (10700, 8620), (10950, 8720), (11250, 8800), (11580, 8880)],
-     "stations": [("yonder_gap", "Yonder Gap"), ("adequate", "Adequate"), ("slagton", "Slagton"), ("grand_terminus", "Grand Terminus Union Station")],
-     "halts": [((800, 5860), "West Portal Halt"), ((8000, 7050), "Thumbprint Siding")]},
+     "stations": [("yonder_gap", "Yonder Gap"), ("adequate", "Adequate"), ("slagton", "Slagton"), ("grand_terminus", "Grand Terminus Union Terminal")],
+     "halts": [((800, 5860), "West Portal Halt"), ((8000, 7050), "Mile 40 Siding"), ((8630, 7176), "Halfway Tank")],
+     "milepost_at_chainage_0": 35.0, "aliases": ["Big Lonesome mainline", "Big Lonesome Branch (story usage)"]},
     {"id": "ht_buttermilk_branch", "name": "H.T. Buttermilk Branch", "company": "harrowgate_transcontinental", "class": "branch", "gauge": "standard",
      "pts": [(5600, 6450), (5750, 5900), (6000, 5300), (6250, 5000), (6700, 4850), (6950, 4600), (6900, 4300), (6650, 4050)],
      "stations": [("churnwood", "Churnwood"), ("humble_pie", "Humble Pie")], "halts": [((6000, 5300), "Shavings Crossing Halt")]},
@@ -660,8 +676,21 @@ RAILS = [
      "pts": [(5450, 9600), (5900, 9350), (6250, 8950), (6200, 8500), (5900, 8150), (5550, 7900), (5450, 7500)],
      "stations": [("damp", "Damp"), ("tolerable", "Tolerable")], "halts": []},
     {"id": "tsr_streetcar_loop", "name": "Terminus Streetcar Loop", "company": "terminus_street_railway", "class": "streetcar", "gauge": "standard",
-     "pts": GT_STREETCAR_LOOP, "stations": [], "halts": [((11580, 8960), "Union Station"), ((12150, 9100), "Bayside"), ((11900, 9900), "Exposition North"),
+     "pts": GT_STREETCAR_LOOP, "stations": [], "halts": [((11580, 8960), "Union Terminal"), ((12150, 9100), "Bayside"), ((11900, 9900), "Exposition North"),
                                                            ((11350, 10050), "Exposition West"), ((11500, 9200), "Haymarket"), ((11800, 8400), "Terminus Heights")]},
+]
+RAILS += [
+    # --- story lines ---
+    {"id": "ht_sawdust_hollow_spur", "name": "Sawdust Hollow Logging Spur", "company": "harrowgate_transcontinental", "class": "branch", "gauge": "standard", "private": True,
+     "pts": [(2445, 4400), (2540, 4480), (2640, 4560), (2700, 4610)], "stations": [], "halts": [((2690, 4600), "Sawdust Hollow Yard")],
+     "note": "Leaves the Whisperpine Branch by a switch on Widowmaker Trestle; the Gilded Comet is diverted onto it in ch3_gilded_comet."},
+    {"id": "ht_exposition_line", "name": "H.T. Exposition Line", "company": "harrowgate_transcontinental", "class": "branch", "gauge": "standard", "private": True,
+     "pts": [(11430, 8880), (11420, 9080), (11460, 9300), (11520, 9480), (11545, 9700), (11610, 9900), (11650, 10050)],
+     "stations": [], "halts": [((11430, 8880), "Exposition Line throat (Harrowgate Yards)"), ((11650, 10050), "Palace of Progress (display floor)")],
+     "note": "Exhibition track from Harrowgate Yards across the Gilt Bridge into the Palace of Progress; the last 35 m run INSIDE the hall to a 30 m display turntable."},
+    {"id": "tsr_boulevard_line", "name": "Grand Boulevard Tramway", "company": "terminus_street_railway", "class": "streetcar", "gauge": "standard",
+     "pts": [(11640, 8960), (11690, 9150), (11720, 9300), (11660, 9440), (11540, 9510), (11420, 9660), (11320, 9750)],
+     "stations": [], "halts": [((11640, 8960), "Union Terminal (Boulevard)"), ((11720, 9300), "Civic Square"), ((11540, 9510), "Gilt Bridge"), ((11320, 9750), "Exposition Midway Gate")]},
 ]
 TUNNEL_NAMES = ["The Gulp", "Fiddlesticks Tunnel", "The Keyhole", "Tunnel of Mild Regret", "The Snore", "Coal Seam Tunnel",
                 "Long Dark", "The Hiccup", "Grubstake Bore", "The Burrow", "Tunnel No. 13", "The Sneeze"]
@@ -691,6 +720,10 @@ ROADS = [
     ("clearcut_road", "Clearcut Road", "wagon_trail", ["splinter", (3250, 3800), "clearcut", (4400, 5100), (5300, 5450), (5900, 5700)]),
     ("middling_trail", "Middling Trail", "wagon_trail", ["adequate", (6700, 6150), (7600, 5950), (8200, 6000), "fair_to_middling", (9600, 5400), (10000, 4900), "soot"]),
     ("dustup_cutoff", "Dustup Cutoff", "wagon_trail", ["fair_to_middling", (8400, 6800), "dustup"]),
+    # --- story roads ---
+    ("old_ore_road", "Old Ore Road", "wagon_trail", ["splinter", (3400, 2650), (4200, 2350), (4900, 2150), (5700, 2250), (6500, 2450), (7050, 2650),
+                                                     (7700, 2350), (8200, 2250), "pickaxe"]),
+    ("grand_boulevard", "The Grand Boulevard", "main_road", ["grand_terminus", (11690, 9150), (11720, 9300), (11660, 9440), (11540, 9510), (11420, 9660), (11320, 9750)]),
 ]
 
 # ============================================================================

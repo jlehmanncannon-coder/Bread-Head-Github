@@ -231,7 +231,7 @@ const HATS: HatDef[] = [
       c.pb.wedge([0.35, 0.09, 0.32], [0, 0.09 + 0.045, 0.005], c.crown, { rot: [0, Math.PI, 0] });
       c.pb.box([0.05, 0.01, 0.24], [0, 0.135, -0.005], shade(c.crown, -0.1), { rot: [-0.26, 0, 0] });
       band(c, cr, -0.04, 0.0);
-      brim(c, { w: 0.7, d: 0.64, curl: 0.22, curlW: 0.12, droopF: 0.12, flap: 0.1 });
+      brim(c, { w: 0.7, d: 0.64, curl: 0.22, curlW: 0.12, droopF: 0.08, flap: 0.1 });
       extras(c, cr, -0.02);
     },
   },

@@ -320,3 +320,14 @@ export function clockHand(len: number, width: number): PartBuilder {
   slab(p, [width, len, 0.03], [0, len / 2 - width, -0.015], PAL.ink);
   return p;
 }
+
+/** Fills the corners between a semicircular arch (centre cx, cy, radius r) and a flat top at y = top. Faces dir z (-1 front, +1 back). */
+export function spandrel(b: PartBuilder, cx: number, cy: number, r: number, top: number, segs: number, z: number, color: number, dir: -1 | 1 = -1): void {
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI;
+    const a1 = ((i + 1) / segs) * Math.PI;
+    const p0: Vec3 = [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, z];
+    const p1: Vec3 = [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, z];
+    oquad(b, p0, p1, [p1[0], top, z], [p0[0], top, z], color, [0, 0, dir]);
+  }
+}

@@ -5,6 +5,7 @@ import { boxcar, caboose, flatCar, gondolaCar, hopperCar, payrollCar, reeferCar,
 import { privatePlunkettCar } from './privatecar';
 import { electricStreetcar, handcar, horseStreetcar, velocipede } from './small';
 import { tenderCoal, tenderWood } from './tenders';
+import { bufferStop, levelCrossing, trackCurve, trackDiamond, trackStraight, trackTurnout } from './track';
 
 export const entries: KitArea['entries'] = [
   americanLoco,
@@ -33,6 +34,12 @@ export const entries: KitArea['entries'] = [
   velocipede,
   horseStreetcar,
   electricStreetcar,
+  trackStraight,
+  trackCurve,
+  trackTurnout,
+  trackDiamond,
+  bufferStop,
+  levelCrossing,
 ];
 import { debugEntry } from './zz_debug';
 entries.push(debugEntry(entries));

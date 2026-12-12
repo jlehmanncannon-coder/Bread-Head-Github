@@ -139,6 +139,8 @@ export interface Plan {
   parsed: ParsedEntry[];
   /** What changed on engine actions that already existed. */
   rebinds: { id: string; removed: string[]; added: string[] }[];
+  /** Presses turned into taps because a timed hold shares the input. */
+  tapped: string[];
 }
 
 export interface PlanOptions {
@@ -148,6 +150,8 @@ export interface PlanOptions {
   padRateY?: number;
   /** Actions whose primary press binding becomes a toggle (settings: toggle instead of hold). */
   toggles?: Partial<Record<'sprint' | 'crouch' | 'aim' | 'walk', boolean>>;
+  /** Player rebinding: replaces an action's gestures for one device. */
+  overrides?: Record<string, { kbm?: Gesture[]; pad?: Gesture[] }>;
 }
 
 /** Build the full plan. `engine` is the engine's current action list (ids and bindings). */
@@ -194,11 +198,32 @@ export function buildPlan(map: ControlMap, engine: ActionDef[], opts: PlanOption
   }
 
   // settings: toggle instead of hold
+  for (const [id, o] of Object.entries(opts.overrides ?? {})) {
+    const a = actions.find((x) => x.id === id);
+    if (!a) continue;
+    if (o.kbm) a.kbm = o.kbm.map((x) => ({ ...x, inputs: [...x.inputs] }));
+    if (o.pad) a.pad = o.pad.map((x) => ({ ...x, inputs: [...x.inputs] }));
+  }
   const toggles = opts.toggles ?? {};
   for (const [id, on] of Object.entries(toggles)) {
     const a = actions.find((x) => x.id === id);
     if (!a) continue;
-    for (const gs of a.kbm) if (gs.mode === 'press' || gs.mode === 'toggle') gs.mode = on ? 'toggle' : 'press';
+    // keyboard always; the pad too for crouch (spec 20.1 "Crouch (toggle)"); pad sprint is a toggle in the map already
+    const lists = id === 'crouch' || id === 'aim' ? [a.kbm, a.pad] : [a.kbm];
+    for (const list of lists) for (const gs of list) {
+      if (gs.inputs.length !== 1 || 'padAxis' in gs.inputs[0]! || 'virtual' in gs.inputs[0]!) continue;
+      if (gs.mode === 'press' || gs.mode === 'toggle') gs.mode = on ? 'toggle' : 'press';
+    }
+  }
+
+  // tap versus hold (spec 20.4): a plain press that shares its input with a timed hold in an overlapping context
+  // becomes a tap, so "R" reload and "R hold 0.4 s" ammunition type, or F mount and F-hold horse menu, coexist.
+  const tapped: string[] = [];
+  for (const a of actions) for (const dev of ['kbm', 'pad'] as const) for (const x of a[dev]) {
+    if (x.mode !== 'press' || 'virtual' in x.inputs[0]! || 'padAxis' in x.inputs[0]! || 'mouseAxis' in x.inputs[0]!) continue;
+    const k = JSON.stringify(x.inputs);
+    const hold = actions.find((o) => o !== a && contextsOverlap(o.context, a.context) && o[dev].some((y) => y.mode === 'hold' && JSON.stringify(y.inputs) === k));
+    if (hold) { x.mode = 'tap'; tapped.push(`${a.id} ${gestureLabel(x).replace(/ tap$/, '')} -> tap (hold is ${hold.id})`); }
   }
 
   // engine-only actions keep their bindings, minus keys the control map reserves or pad buttons it uses
@@ -226,7 +251,7 @@ export function buildPlan(map: ControlMap, engine: ActionDef[], opts: PlanOption
   }
   void engineIds;
   const byId = new Map(actions.map((a) => [a.id, a]));
-  return { actions, byId, resolved, parsed, rebinds };
+  return { actions, byId, resolved, parsed, rebinds, tapped };
 }
 
 /** A gesture that needs evaluating outside the ActionMap, published as a virtual input. */

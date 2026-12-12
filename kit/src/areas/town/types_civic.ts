@@ -14,7 +14,7 @@ function tower(b: TownBuilding, o: { x: number; z: number; w: number; y0: number
   const { pb, m, col } = b;
   const { x, z, w } = o;
   const yb = o.y0 + o.bodyH;
-  boxF(pb, [w, o.bodyH, w], [x, o.y0 + o.bodyH / 2, z], o.color, 'XxZz');
+  boxF(pb, [w, o.bodyH, w], [x, o.y0 + o.bodyH / 2, z], o.color, 'XxyZz', { y: col.inner });
   for (let y = o.y0 + 0.3; y < yb - 0.1; y += 0.34) {
     decal(pb, x - w / 2 + 0.02, x + w / 2 - 0.02, y, y + 0.03, z - w / 2 - 0.004, shade(o.color, -0.16));
   }

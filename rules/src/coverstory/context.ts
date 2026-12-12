@@ -30,6 +30,12 @@ export const today = (ctx: CoverCtx): number => gameDay(ctx.ports.clock.now());
 export const chapter = (ctx: CoverCtx): number => Math.max(1, ctx.ports.clock.chapter());
 export const realSToGameS = (s: number): number => s * 30;
 
+/** Is this member eligible for Hard Questions (the Squint)? Captain, Lettie, Virgil are not (D15). */
+export function hardQuestionsEligible(ctx: CoverCtx, id: string): boolean {
+  const r = ctx.ports.roster.roster().find((m) => m.id === id);
+  return r?.hard_questions_eligible ?? ctx.cfg.data.member_defaults.hard_questions_eligible ?? true;
+}
+
 /** Full traits for a member (roster values over cover.json defaults). */
 export function traitsOf(ctx: CoverCtx, id: string): Required<Omit<MemberTraits, 'closest'>> & { closest?: string } {
   const d = ctx.cfg.data.member_defaults;
@@ -42,7 +48,7 @@ export function traitsOf(ctx: CoverCtx, id: string): Required<Omit<MemberTraits,
     worldliness: r?.worldliness ?? d.worldliness,
     can_confide: r?.can_confide ?? d.can_confide,
     vice: r?.vice ?? d.vice,
-    fondness: r?.fondness ?? d.fondness,
+    fondness: ctx.state.members[id]?.fondness ?? r?.fondness ?? d.fondness,
     courage: r?.courage ?? 0.5,
     closest: r?.closest,
   };
@@ -62,6 +68,7 @@ export function newMemberState(id: string, hunch = 0): MemberState {
   return {
     id, hunch, floor: 0, crossed: [], squintsSurvived: 0, status: 'active', inTheKnow: false, band: 'oblivious',
     lastInvolvedT: null, roughDay: -1, roughToday: 0, showyDay: -1, showyToday: 0, showyCarry: 0,
+    scriptedKnow: false, fondness: null, shineDay: -1,
     excuseUses: {}, fatigueClock: 0, firstHand: [], squintArmed: true, squintPending: false, squintRestricted: false,
     nextQuizDay: 0, quizDue: false, baitDue: false, confidedDay: -1, drinkReadyDay: 0,
     boughtNextDemandDay: 0, boughtDueByDay: null, looseLipsDay: 0,

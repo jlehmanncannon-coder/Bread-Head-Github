@@ -14,7 +14,7 @@ export interface LegendData { id: string; mitigation: Record<string, number>; pr
 
 /** The shape of data/systems/cover.json (only what the code reads). */
 export interface CoverData {
-  member_defaults: { perceptiveness: number; gossip: number; class_resentment: number; worldliness: number; can_confide: boolean; vice: string; fondness: number };
+  member_defaults: { perceptiveness: number; gossip: number; class_resentment: number; worldliness: number; can_confide: boolean; vice: string; fondness: number; start_hunch?: number; hard_questions_eligible?: boolean };
   hunch: {
     min: number; max: number; per_deed_cap: number; confidant_shield_mult: number; confidant_shield_radius_m: number;
     fondness_mult_at_0: number; fondness_mult_at_100: number; worldliness_categories: string[]; worldliness_base: number;
@@ -69,14 +69,18 @@ export interface CoverData {
     bought_hunch_lock: number; bought_demand_c_per_chapter: number; bought_demand_every_game_days: number;
     bluster_requires: { decency_max: number; or_polish_max: number }; bluster_hunch: number; bluster_floor_add: number;
     hostile_knower_gossip_mult: number; hostile_knower_spread_per_day: number;
+    triggers?: string[]; deny_fail_result?: string; scripted_confidants_count_toward_cap?: boolean;
   };
+  /** Trust after the reveal (D26). */
+  trust?: { min: number; max: number; active_while_flag: string; start_base: number; start_per_in_the_know: number; start_bonus_if_avg_cover_ch1_5_above_60: number; start_penalty_if_avg_cover_ch1_5_below_40: number };
   unmasking: {
     mission_id: string; witnesses: number; acquit_rebuttals_needed: number; acquit_hunch: number; acquit_floor_add: number;
     probation_exile_game_days: number; probation_fine_c_per_chapter: number; probation_return_hunch: number; probation_return_job: string;
   };
   family_purse: {
     wire_home: { cooldown_game_days: number; tiers: { id: string; amount_c: number; unlock_chapter: number; arrive_game_h: number; trail: number; dossier: number; polish: number; society_story?: boolean; agent_team_dispatched?: boolean }[] };
-    signet_credit: { max_purchase_c: number; trail_base: number; trail_per_1000c: number; dossier: number; polish: number; ledger_marks_for_accountant: number; ledger_window_game_days: number; gang_radius_m: number; freeze_days_after_accountant?: number };
+    signet_credit: { max_purchase_c: number; trail_base: number; trail_per_1000c: number; dossier: number; polish: number; ledger_marks_for_accountant: number; ledger_window_game_days: number; gang_radius_m: number; freeze_days_after_accountant?: number;
+      gilded_hour?: { start_c_per_s: number; doubling_s: number; cap_c_per_s: number; ledger_marks_per_activation: number; money_deed_if_gang_los_within_m: number; unlock_flag: string } };
     fresh_notes: { trail_per_10000c_spent: number; washing: { fence_rate: number; fence_trail: number; poker_remark_chance: number; faro_rate: number; found_on_job_cap_c: number; jeweller_route_rate: number; jeweller_route_game_days: number } };
     family_lawyers: { trail_all_regions: number; dossier: number; agents_eta_real_min: number; uses_per_chapter: number; second_use_society_story: boolean };
     fortune_display_start_c: number;
@@ -91,15 +95,15 @@ export interface CoverExtras {
   /** Witness weight for a gang member's clear view (filled dot) and peripheral view (half dot); doc 1.5 / 6.5.2. */
   gang_clear_weight: number;
   gang_peripheral_weight: number;
-  /** Bible 6.4: Scrubbed lasts one game day; seen by a member on arrival = tiny slip (bible -2 Cover) per witness. */
+  /** D28: Scrubbed lasts one game day; seen on arrival in camp = Minor `formal_wear` deed sized as the story's -2 (2 per witness). */
   scrubbed_duration_game_days: number;
   scrubbed_per_witness_flat: number;
-  /** Bible 6.3: Habit Check window (refined action happens after ~2.5 s unless the rough input is given). */
-  habit_check_window_s: number;
-  /** Bible 6.1: Trust after the reveal. */
-  trust: { base: number; per_in_the_know: number; high_avg_cover: number; high_bonus: number; low_avg_cover: number; low_penalty: number; last_cover_chapter: number };
+  /** Last chapter whose Cover counts toward the Trust start average (story bible 6.1: chapters 1-5). */
+  trust_last_cover_chapter: number;
   /** Ostentation (gunplay `cover_risk_add`, horse `cover_leak_tag`): Hunch per real second per unit of risk while in view, daily cap shared with fine clothing. */
-  ostentation: { weapon_hunch_per_risk_per_real_s: number; tack_leak_risk: number; on_the_account_risk_per_s: number; daily_cap: number };
+  ostentation: { weapon_hunch_per_risk_per_real_s: number; tack_leak_risk: number; daily_cap: number };
+  /** D31: the horse's `shine` at or above this in camp is a Minor Cover deed (once per member per day). */
+  horse_shine_threshold: number;
   /** Bought members: days of grace to pay a demand before it counts as missed. */
   bought_grace_game_days: number;
   /** Heirloom watch glance (doc 2.1): Nerve +15, 120 s cooldown. */
@@ -120,9 +124,9 @@ export const DEFAULT_EXTRAS: CoverExtras = {
   gang_peripheral_weight: 0.7,
   scrubbed_duration_game_days: 1,
   scrubbed_per_witness_flat: 2,
-  habit_check_window_s: 2.5,
-  trust: { base: 20, per_in_the_know: 5, high_avg_cover: 60, high_bonus: 10, low_avg_cover: 40, low_penalty: -10, last_cover_chapter: 5 },
-  ostentation: { weapon_hunch_per_risk_per_real_s: 0.05, tack_leak_risk: 0.1, on_the_account_risk_per_s: 0.05, daily_cap: 6 },
+  trust_last_cover_chapter: 5,
+  ostentation: { weapon_hunch_per_risk_per_real_s: 0.05, tack_leak_risk: 0.1, daily_cap: 6 },
+  horse_shine_threshold: 0.6,
   bought_grace_game_days: 1,
   watch_glance_nerve: 15,
   watch_glance_cooldown_real_s: 120,

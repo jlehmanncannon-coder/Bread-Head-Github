@@ -17,7 +17,7 @@ import { HEALTH_PANEL_LOCI } from './doc_tables';
 import { poolFreqs } from './founder';
 import { genotypeKey, genotypeLabel, partOf, type GenotypeMap } from './genome';
 import { ageDays, growthStage, type HorseRecord } from './horse';
-import { colourParts, coatPhenotype, greyStage, patternParts } from './phenotype';
+import { colourParts, coatPhenotype, greyStage, nonViableId, patternParts } from './phenotype';
 import { geneticScore, type TraitId } from './polygenic';
 import { traitG } from './genome';
 import { rngForKey } from './prng';
@@ -78,20 +78,25 @@ export function hwe(L: LocusInfo, freqs: number[]): number[] {
   return L.genotypes.map(([i, j]) => (i === j ? freqs[i]! * freqs[i]! : 2 * freqs[i]! * freqs[j]!));
 }
 
-/** What anyone can see of a horse. */
+/** What anyone can see of a horse. null = not seen. */
 export interface Observation {
   /** colour id + '|' + primitive, or null when a late grey stage hides the birth colour and the book lacks it. */
   colour: string | null;
-  pattern: string;
-  grey: string;
+  pattern: string | null;
+  grey: string | null;
   ageDays: number;
-  metallic: boolean;
+  metallic: boolean | null;
   /** Expressed special traits once the horse has been ridden (green or older); null before. */
   specials: Record<string, boolean> | null;
 }
 
+/**
+ * The visible phenotype of a horse. A record flagged 'unobserved' (a name on someone's papers, never seen) gives
+ * no evidence of its own; it is known only through relatives and tests.
+ */
 export function observe(t: GeneticsTables, h: HorseRecord, nowDay: number): Observation {
   const age = ageDays(h, nowDay);
+  if (h.flags.includes('unobserved')) return { colour: null, pattern: null, grey: null, ageDays: age, metallic: null, specials: null };
   const p = coatPhenotype(t, h.genome, age);
   const k = h.knowledge;
   const lateGrey = p.grey === 'light' || p.grey === 'white' || p.grey === 'fleabitten';
@@ -140,6 +145,23 @@ function groupLikelihood(t: GeneticsTables, ids: string[], priors: number[][], m
   return out;
 }
 
+/** Pattern-group likelihoods, memoised on (pattern, priors) because books are full of look-alike horses. */
+const patternMemo = new WeakMap<GeneticsTables, Map<string, number[][]>>();
+function patternLikelihood(t: GeneticsTables, pattern: string, priorG: number[][]): number[][] {
+  let memo = patternMemo.get(t);
+  if (!memo) patternMemo.set(t, (memo = new Map()));
+  const key = pattern + '|' + PATTERN_GROUP.map((id) => priorG[t.locus[id]!.globalIndex]!.join(',')).join(';');
+  let r = memo.get(key);
+  if (!r) {
+    const rules = t.gen.phenotype_rules;
+    // a living horse is never a non-viable genotype (O/O, W/W)
+    r = groupLikelihood(t, PATTERN_GROUP, priorG, (g) => nonViableId(t.gen, g) ? 0 : 0.5 * ((patternParts(rules, g, 10).pattern === pattern ? 1 : 0) + (patternParts(rules, g, 90).pattern === pattern ? 1 : 0)));
+    if (memo.size > 512) memo.clear();
+    memo.set(key, r);
+  }
+  return r.map((row) => row.slice());
+}
+
 /** Per-locus likelihood vectors (aligned with LocusInfo.genotypes) from a horse's own visible phenotype and tests. */
 export function localLikelihoods(t: GeneticsTables, obs: Observation, priors: number[][], tested: Record<string, string> = {}): number[][] {
   const rules = t.gen.phenotype_rules;
@@ -152,13 +174,19 @@ export function localLikelihoods(t: GeneticsTables, obs: Observation, priors: nu
     });
     COLOUR_GROUP.forEach((id, i) => (lam[t.locus[id]!.globalIndex] = res[i]!));
   }
-  // pattern: the pattern_mod side (>= 50 or not) is a nuisance variable with prior 1/2 each
-  const res = groupLikelihood(t, PATTERN_GROUP, priorG, (g) => 0.5 * ((patternParts(rules, g, 10).pattern === obs.pattern ? 1 : 0) + (patternParts(rules, g, 90).pattern === obs.pattern ? 1 : 0)));
-  PATTERN_GROUP.forEach((id, i) => (lam[t.locus[id]!.globalIndex] = res[i]!));
-  const grey = t.locus['grey']!;
-  lam[grey.globalIndex] = grey.genotypes.map(([a, b]) => (greyStage(rules, { grey: [grey.alleles[a]!, grey.alleles[b]!] }, obs.ageDays) === obs.grey ? 1 : 0));
-  const sheen = t.locus['sheen']!;
-  lam[sheen.globalIndex] = sheen.genotypes.map(([a, b]) => ((a === 1 && b === 1) === obs.metallic ? 1 : 0));
+  if (obs.pattern !== null) {
+    // the pattern_mod side (>= 50 or not) is a nuisance variable with prior 1/2 each
+    const res = patternLikelihood(t, obs.pattern, priorG);
+    PATTERN_GROUP.forEach((id, i) => (lam[t.locus[id]!.globalIndex] = res[i]!));
+  }
+  if (obs.grey !== null) {
+    const grey = t.locus['grey']!;
+    lam[grey.globalIndex] = grey.genotypes.map(([a, b]) => (greyStage(rules, { grey: [grey.alleles[a]!, grey.alleles[b]!] }, obs.ageDays) === obs.grey ? 1 : 0));
+  }
+  if (obs.metallic !== null) {
+    const sheen = t.locus['sheen']!;
+    lam[sheen.globalIndex] = sheen.genotypes.map(([a, b]) => ((a === 1 && b === 1) === obs.metallic ? 1 : 0));
+  }
   if (obs.specials) {
     for (const L of t.specialLoci) {
       if (L.id === 'sheen') continue;
@@ -360,8 +388,11 @@ export function applyInference(t: GeneticsTables, horses: HorseRecord[], inf: Bo
       const own = inf.local[h.uid]![L.globalIndex]!.map((x, gi) => x * hwe(L, inf.priors[h.uid]![L.globalIndex]!)[gi]!);
       const lk = locusKnowledge(t, L, inf.posterior[h.uid]![L.globalIndex]!, own, k.tested[L.id]);
       loci[L.id] = lk;
-      const before = k.loci[L.id]?.status ?? 'unknown';
-      if (rank(lk.status) > rank(before) && lk.status !== 'unknown') found.push({ uid: h.uid, locus: L.id, status: lk.status, ...(lk.label ? { label: lk.label } : {}), carries: lk.carries });
+      const prev = k.loci[L.id];
+      const before = prev?.status ?? 'unknown';
+      // a newborn's own-coat facts are not discoveries; anything learned later, or through relatives, is
+      const ownOnly = !prev && locusKnowledge(t, L, normalizeVec(own), own).status === lk.status;
+      if (rank(lk.status) > rank(before) && lk.status !== 'unknown' && !ownOnly) found.push({ uid: h.uid, locus: L.id, status: lk.status, ...(lk.label ? { label: lk.label } : {}), carries: lk.carries });
     }
     h.knowledge = { ...k, loci };
   }
@@ -375,6 +406,11 @@ export interface Discovery {
   label?: string;
   carries: string[];
 }
+
+const normalizeVec = (v: number[]): number[] => {
+  const s = v.reduce((a, b) => a + b, 0);
+  return s > 0 ? v.map((x) => x / s) : v;
+};
 
 const rank = (s: KnowledgeStatus) => ({ unknown: 0, inferred_carrier: 1, inferred_exact: 2, tested: 3 })[s];
 

@@ -41,7 +41,6 @@ function holster(pb: PartBuilder, color: number, sx = 1, at: Vec3 = [0.25, -0.04
   pb.box([0.075, 0.19, 0.11], [0, -0.09, 0.0], color, { rot: [0.12, 0, 0] });
   pb.box([0.07, 0.06, 0.08], [0, -0.2, 0.025], shade(color, -0.12), { rot: [0.12, 0, 0] });
   pb.box([0.08, 0.03, 0.12], [0, 0.0, 0.0], shade(color, -0.25));
-  pb.box([0.012, 0.1, 0.05], [sx * -0.04, 0.03, 0.0], color); // loop over the belt
   pb.pop();
 }
 

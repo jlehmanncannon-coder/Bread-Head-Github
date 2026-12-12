@@ -2,7 +2,7 @@
  * Bond (design/horses.md §e.1-§e.2) and care (§e.3): XP, levels, daily caps, unlocks, needs, items, injuries.
  * The functions here mutate the HorseState they are given; the public API in api.ts clones first.
  */
-import { clamp } from '../core';
+import { clamp, GAME_SECONDS_PER_REAL_SECOND } from '../core';
 import type { BondState, CareState, HorseState, InjuryState } from './state';
 import type { HorseStats, TreatId } from './ports';
 import type { TackEffects } from './tack';
@@ -115,7 +115,7 @@ export function newInjuries(): InjuryState {
   return { bleeding: false, lame: false, lameRestGameS: 0, liniment: false, snakebiteGameS: 0, brambleGameS: 0 };
 }
 
-function rollDay(b: BondState, gameTime: number): void {
+export function rollDay(b: BondState, gameTime: number): void {
   const day = Math.floor(gameTime / 86400);
   if (day !== b.day) {
     b.day = day;
@@ -169,7 +169,7 @@ export function awardBond(
       b.hourRideXp += Math.max(0, base);
       break;
     case 'pat':
-      if (used >= t.patPerDay || gameTime - b.lastPatGameS < t.patCooldownS * 30 /* real s to game s */) return 0;
+      if (used >= t.patPerDay || gameTime - b.lastPatGameS < t.patCooldownS * GAME_SECONDS_PER_REAL_SECOND) return 0;
       b.lastPatGameS = gameTime;
       break;
     case 'feed':

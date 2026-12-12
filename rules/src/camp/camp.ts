@@ -44,6 +44,8 @@ export interface CampState {
   party_nights_left: number;
   log: { day: number; id: string }[];
   moves: number;
+  /** Chapter 6 (exile): no gang camp; camp systems are suspended until the gang returns (12.7). */
+  suspended: boolean;
 }
 
 export function createCamp(data: CampJson, region: string, site: string | null = null): CampState {
@@ -67,6 +69,7 @@ export function createCamp(data: CampJson, region: string, site: string | null =
     party_nights_left: 0,
     log: [],
     moves: 0,
+    suspended: false,
   };
 }
 
@@ -129,7 +132,7 @@ export function receiveKitty(camp: CampState, cents: number, reason: string, por
 
 export interface ContributionResult {
   ok: boolean;
-  reason?: 'cannot_afford' | 'fresh_notes_refused';
+  reason?: 'cannot_afford' | 'fresh_notes_refused' | 'no_camp';
   excess_c: number;
   effects: Effect[];
 }
@@ -139,6 +142,7 @@ export interface ContributionResult {
  * contribution is a money Cover deed: each member present gains min(15, excess/$10) Hunch; Gossip the same.
  */
 export function contribute(camp: CampState, inv: InventoryState, cents: number, membersPresent: string[], ports: CampPorts = {}, currency: 'cash' | 'notes' = 'cash'): ContributionResult {
+  if (camp.suspended) return { ok: false, reason: 'no_camp', excess_c: 0, effects: [] };
   if (currency === 'notes') return { ok: false, reason: 'fresh_notes_refused', excess_c: 0, effects: [] };
   if (!debit(inv.wallet, cents, 'kitty:contribution', ports)) return { ok: false, reason: 'cannot_afford', excess_c: 0, effects: [] };
   kitty(camp, cents, 'contribution', ports);
@@ -172,7 +176,7 @@ export function nextUpgradeCost(data: CampJson, camp: CampState, id: string, bal
 
 export interface UpgradeResult {
   ok: boolean;
-  reason?: 'unknown' | 'maxed' | 'kitty_short';
+  reason?: 'unknown' | 'maxed' | 'kitty_short' | 'no_camp';
   cost_c: number;
   tier: number;
   effects: Effect[];
@@ -185,6 +189,7 @@ export interface UpgradeResult {
 export function buyUpgrade(data: CampJson, camp: CampState, id: string, opts: { balanceBooks?: boolean; memberLooking?: string | null } = {}, ports: CampPorts = {}): UpgradeResult {
   const u = data.upgrades.find((x) => x.id === id);
   if (!u) return { ok: false, reason: 'unknown', cost_c: 0, tier: 0, effects: [] };
+  if (camp.suspended) return { ok: false, reason: 'no_camp', cost_c: 0, tier: upgradeTier(camp, id), effects: [] };
   const cost = nextUpgradeCost(data, camp, id, opts.balanceBooks);
   if (cost === null) return { ok: false, reason: 'maxed', cost_c: 0, tier: upgradeTier(camp, id), effects: [] };
   if (camp.kitty_c < cost) return { ok: false, reason: 'kitty_short', cost_c: cost, tier: upgradeTier(camp, id), effects: [] };
@@ -287,6 +292,10 @@ const AMBIENT = ['sing_along', 'campfire_yarns', 'drunk_shooting_contest', 'argu
  */
 export function campDailyTick(data: CampJson, camp: CampState, day: number, ctx: CampDayContext, worldSeed: number, ports: CampPorts = {}): CampDayResult {
   const res: CampDayResult = { events: [], effects: [] };
+  if (camp.suspended) {
+    camp.day = Math.max(camp.day, day);
+    return res;
+  }
   while (camp.day < day) {
     camp.day += 1;
     const d = camp.day;
@@ -373,9 +382,24 @@ export function resolveCampEvent(data: CampJson, camp: CampState, id: string, ch
 
 // ---- Moving camp -------------------------------------------------------------------------------
 
+/** Chapter 6 exile: suspend (no camp) and resume when the gang returns. Kitty and upgrades are kept. */
+export function setCampSuspended(camp: CampState, suspended: boolean, day: number): void {
+  camp.suspended = suspended;
+  camp.day = Math.max(camp.day, day);
+  if (suspended) {
+    camp.forced_move_by = null;
+    camp.close_call_days = 0;
+  }
+}
+
+/** World POIs tagged `gang_camp_candidate` in a region (12.7, DECISIONS D39). */
+export function campSites(world: { pois?: { id: string; type: string; region: string; tags?: string[] }[] }, region: string): string[] {
+  return (world.pois ?? []).filter((p) => p.region === region && (p.tags ?? []).includes('gang_camp_candidate')).map((p) => p.id);
+}
+
 export interface MoveResult {
   ok: boolean;
-  reason?: 'too_early' | 'region_not_allowed' | 'kitty_short';
+  reason?: 'too_early' | 'region_not_allowed' | 'kitty_short' | 'not_a_camp_site';
   cost_c: number;
   effects: Effect[];
 }
@@ -384,9 +408,10 @@ export interface MoveResult {
  * 12.7: story moves camp at chapter boundaries (free). From Ch3 the player may relocate within the regions the
  * story allows; it costs $150 from the Kitty. Upgrades carry over; the new region's Trail resets to 0 (Agency).
  */
-export function moveCamp(data: CampJson, camp: CampState, to: { region: string; site: string | null }, opts: { chapter: number; story?: boolean; allowedRegions?: string[] }, ports: CampPorts = {}): MoveResult {
+export function moveCamp(data: CampJson, camp: CampState, to: { region: string; site: string | null }, opts: { chapter: number; story?: boolean; allowedRegions?: string[]; sites?: string[] }, ports: CampPorts = {}): MoveResult {
   let cost = 0;
   if (!opts.story) {
+    if (opts.sites && (!to.site || !opts.sites.includes(to.site))) return { ok: false, reason: 'not_a_camp_site', cost_c: 0, effects: [] };
     if (opts.chapter < data.move.player_choice_from_chapter) return { ok: false, reason: 'too_early', cost_c: 0, effects: [] };
     if (opts.allowedRegions && !opts.allowedRegions.includes(to.region)) return { ok: false, reason: 'region_not_allowed', cost_c: 0, effects: [] };
     cost = data.move.cost_c;
@@ -395,6 +420,7 @@ export function moveCamp(data: CampJson, camp: CampState, to: { region: string; 
   }
   camp.region = to.region;
   camp.site = to.site;
+  camp.suspended = false;
   camp.forced_move_by = null;
   camp.close_call_days = 0;
   camp.moves += 1;

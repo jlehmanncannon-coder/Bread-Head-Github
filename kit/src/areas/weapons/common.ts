@@ -26,6 +26,8 @@ export function startGun(
 /** Assemble the model, record the facts the game needs, then apply the requested pose. */
 export function finishGun(g: Gun, w: WeaponData, extra: Record<string, unknown>): KitModel {
   const o = g.o;
+  const O = g.rig.O;
+  if (Array.isArray(extra.bores)) extra = { ...extra, bores: (extra.bores as [number, number][]).map(([x, y]) => [r3(x + O[0]), r3(y + O[1])]) };
   const model = g.rig.finish(
     {
       weapon_id: w.id,
@@ -41,6 +43,7 @@ export function finishGun(g: Gun, w: WeaponData, extra: Record<string, unknown>)
       barrel_option: o.barrel,
       condition: o.condition,
       upgrades: o.upgrades,
+      grip_origin_offset: O,
       ...extra,
     },
     undefined,

@@ -22,6 +22,10 @@ export interface MemberState {
   status: MemberStatus;
   /** "In the Know" (story bible): knows and keeps the secret. True for confidants. */
   inTheKnow: boolean;
+  /** Made In the Know by the story (Dee, Corny): does not count toward the cap of 3 (DECISIONS D15). */
+  scriptedKnow: boolean;
+  /** Fondness 0..100 (Effect kind `loyalty`; on screen "Loyalty"). null = use the roster / default value. */
+  fondness: number | null;
   band: MemberBand;
   /** Last time a Cover deed involved this member (daily decay skips them that day). */
   lastInvolvedT: GameTime | null;
@@ -58,6 +62,8 @@ export interface MemberState {
   boughtDueByDay: number | null;
   /** Confidant loose lips: next weekly roll day. */
   looseLipsDay: number;
+  /** Day this member last noticed the horse's shine (D31: once per day). */
+  shineDay: number;
 }
 
 export interface LegendState {
@@ -236,6 +242,12 @@ export interface CoverState {
   grimyInCampDay: number;
   stories: PendingStory[];
   purse: PurseState;
+  /** Hard Questions also fires when Cover drops below 20 (D15); re-armed when Cover is back at 20+. */
+  lowCoverSquintArmed: boolean;
+  /** Story flags Cover listens to: `global.cover_retired`, `global.on_the_account`. */
+  flags: Record<string, boolean>;
+  /** An open Gilded Hour "On the Account" billing (D13), or null. */
+  onTheAccount: { elapsedS: number; billedC: number; seenBy: string[]; region: string } | null;
   revealed: boolean;
   trust: number | null;
   coverSamples: { sum: number; n: number };
@@ -251,6 +263,10 @@ export interface ActionResult {
 
 declare module '../core/events' {
   interface RuleEvents {
+    /** Story hook name for a member band change (same moment as `hunch_threshold_crossed`). */
+    cover_band_changed: { member: string; band: MemberBand };
+    /** Story hook name for a Legend's proof (same moment as `legend_advanced` stage `proved`). */
+    legend_proved: { legend: string };
     /** A slip fired; the Reflex card is up. */
     slip_triggered: { slipId: string; tier: number; witnesses: GangView[]; urgeText: string; director: boolean };
     /** A slip finished (after the Fib, if any). gains = final Hunch change per member. */

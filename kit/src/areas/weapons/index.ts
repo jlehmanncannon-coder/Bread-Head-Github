@@ -8,7 +8,7 @@ export { applyPartMotion, poseWeapon, poseBow } from './rig';
 export type { PartMotion } from './rig';
 export type { WeaponOptions } from './look';
 export { UPGRADE_VISUALS } from './look';
-export { REQUIRED_PARTS, requiredPartsFor, BUDGETS, budgetFor } from './rules';
+export { REQUIRED_PARTS, requiredPartsFor, BUDGETS, BUDGET_EXCEPTIONS, budgetFor } from './rules';
 
 /** Kit entry id for a weapon id from data/weapons/weapons.json. */
 export function weaponEntryId(weaponId: string): string {

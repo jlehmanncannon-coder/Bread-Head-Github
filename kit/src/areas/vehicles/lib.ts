@@ -531,3 +531,18 @@ export function sideText(pb: PartBuilder, text: string, side: 1 | -1, x: number,
   pb.pop();
   return w;
 }
+
+/** Cheap railing for big decks: a top rail, a mid rail and open-ended posts every `spacing` metres. */
+export function lightRail(pb: PartBuilder, a: Vec3, b: Vec3, h: number, color: ColorInput, spacing = 2.0, t = 0.06): void {
+  const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  if (len < 0.05) return;
+  beam(pb, [a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], t, color);
+  beam(pb, [a[0], a[1] + h * 0.45, a[2]], [b[0], b[1] + h * 0.45, b[2]], t * 0.6, color);
+  const n = Math.max(1, Math.round(len / spacing));
+  for (let i = 0; i <= n; i++) {
+    const f = i / n;
+    pb.push([a[0] + (b[0] - a[0]) * f, a[1] + h / 2, a[2] + (b[2] - a[2]) * f]);
+    openBar(pb, t, h / 2, t, color);
+    pb.pop();
+  }
+}

@@ -125,7 +125,7 @@ export function runScenario(arsenal: Arsenal, o: ScenarioOptions): ScenarioResul
 }
 
 const pad = (s: string, n: number) => (s.length >= n ? s : ' '.repeat(n - s.length) + s);
-const num = (v: number, d: number, w: number) => pad(Number.isFinite(v) ? v.toFixed(d) : '-', w);
+const num = (v: number, d: number, w: number) => pad(Number.isFinite(v) ? (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d) : '-', w);
 
 /** A fixed-width text table of every weapon with ballistics and its default ammunition, for designers. */
 export function formatArsenalTable(arsenal: Arsenal, ranges: readonly number[] = DEFAULT_SCENARIO_RANGES_M): string {

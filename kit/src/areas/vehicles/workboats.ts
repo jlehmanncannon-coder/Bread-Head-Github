@@ -130,7 +130,7 @@ const launch: KitEntry<Record<string, never>> = {
     const ty = 2.25;
     for (const s of [-1, 1]) for (const z of [-0.2, 1.4, 2.9]) b.box([0.04, ty - 0.8, 0.04], [s * 0.85, (ty + 0.8) / 2, z], PAL.brass);
     b.box([2.0, 0.05, 3.6], [0, ty, 1.35], canopy);
-    for (let i = 0; i < 4; i++) b.box([2.02, 0.06, 0.3], [0, ty - 0.03, -0.3 + i * 1.1], shade(canopy === PAL.paintRed ? PAL.paintCream : PAL.paintRed, 0));
+    for (let i = 0; i < 4; i++) b.box([2.02, 0.08, 0.3], [0, ty, -0.3 + i * 1.1], shade(canopy === PAL.paintRed ? PAL.paintCream : PAL.paintRed, 0));
     // wheel forward of the boiler, propeller and rudder
     b.box([0.1, 0.9, 0.1], [0, 0.45, -2.3], PAL.woodHoney);
     b.prism(0.28, 0.04, 8, [0, 0.95, -2.18], PAL.woodHoney, { rot: [Math.PI / 2, 0, 0] });

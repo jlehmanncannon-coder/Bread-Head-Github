@@ -172,9 +172,9 @@ export const accents: KitEntry<WearOptions>[] = [
       ribbons.forEach((r, i) => {
         const x = -0.18 + i * 0.035;
         pb.box([0.03, 0.04, 0.006], [x, 0.1, z], r);
-        pb.box([0.006, 0.04, 0.007], [x, 0.1, z - 0.001], PAL.paintWhite);
+        pb.quad([x + 0.004, 0.08, z - 0.0035], [x - 0.004, 0.08, z - 0.0035], [x - 0.004, 0.12, z - 0.0035], [x + 0.004, 0.12, z - 0.0035], PAL.paintWhite);
         if (i === 1) star(pb, [x, 0.06, z - 0.002], 5, 0.02, 0.009, 0.006, PAL.gold);
-        else pb.prism(0.014, 0.006, 8, [x, 0.062, z - 0.002], i === 2 ? PAL.nickel : PAL.copper, { rot: [Math.PI / 2, 0, 0] });
+        else pb.prism(0.015, 0.006, 6, [x, 0.062, z - 0.002], i === 2 ? PAL.nickel : PAL.copper, { rot: [Math.PI / 2, 0, 0] });
       });
       return { note: 'Awarded for something. Possibly.' };
     },
@@ -221,7 +221,7 @@ export const accents: KitEntry<WearOptions>[] = [
     id: 'wear_sleeve_garter', name: 'Sleeve garter', attach: 'shoulder', sided: true, slot: 'hands',
     draw(pb, o) {
       const c = col(o.color, CLOTH.crimson);
-      pb.box([0.15, 0.032, 0.155], [0, -0.13, 0], c);
+      pb.box([0.15, 0.042, 0.155], [0, -0.13, 0], c);
       pb.box([0.012, 0.02, 0.02], [0.076, -0.13, 0], col(o.accent, PAL.nickel));
     },
   }),

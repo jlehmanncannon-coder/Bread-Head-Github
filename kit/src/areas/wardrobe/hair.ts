@@ -26,14 +26,14 @@ interface HairCtx {
 const box = (h: HairCtx, size: Vec3, at: Vec3, color = h.c, rot?: Vec3) => h.pb.box(size, at, color, rot ? { rot } : undefined);
 
 /** The close cap every style starts from: top, back to the nape, temples above the ears. */
-function cap(h: HairCtx, opts: { nape?: number; temple?: boolean; fringe?: number } = {}): void {
+function cap(h: HairCtx, opts: { nape?: number; temple?: boolean; behindEar?: boolean; fringe?: number } = {}): void {
   box(h, [0.384, 0.055, 0.352], [0, 0.1825, 0.005]);
   const nape = opts.nape ?? -0.07;
   box(h, [0.384, 0.175 - nape, 0.016], [0, (0.175 + nape) / 2, 0.174]);
   if (opts.temple !== false) {
     for (const s of [-1, 1]) {
       box(h, [0.014, 0.14, 0.3], [s * 0.187, 0.105, 0.02]);
-      box(h, [0.014, 0.08, 0.1], [s * 0.187, 0.0, 0.12]); // behind the ear
+      if (opts.behindEar !== false) box(h, [0.014, 0.08, 0.1], [s * 0.187, 0.0, 0.12]); // behind the ear
     }
   }
   const fr = opts.fringe ?? 0.035;
@@ -133,10 +133,9 @@ const HAIRS: HairDef[] = [
   {
     id: 'wear_hair_braids', name: 'Two braids', color: HAIR.hairFlaxen, tags: ['ladies'],
     draw: (h) => {
-      cap(h, { fringe: 0.015 });
-      box(h, [0.012, 0.01, 0.3], [0, 0.211, 0.0], h.lo);
+      cap(h, { fringe: 0.015, behindEar: false });
       for (const s of [-1, 1]) {
-        const pts: Vec3[] = [[s * 0.17, -0.03, 0.08], [s * 0.2, -0.2, 0.01], [s * 0.18, -0.25, -0.17], [s * 0.17, -0.34, -0.175], [s * 0.165, -0.43, -0.17]];
+        const pts: Vec3[] = [[s * 0.17, -0.03, 0.08], [s * 0.2, -0.2, 0.01], [s * 0.18, -0.26, -0.172], [s * 0.165, -0.43, -0.17]];
         for (let i = 0; i + 1 < pts.length; i++) strap(h.pb, pts[i]!, pts[i + 1]!, 0.055, 0.045, i % 2 ? h.lo : h.c, [0, 0, -1], 0.02);
         box(h, [0.06, 0.03, 0.05], [s * 0.165, -0.45, -0.17], CLOTH.crimson);
         box(h, [0.045, 0.05, 0.04], [s * 0.165, -0.49, -0.17], h.c);
@@ -202,7 +201,7 @@ const HAIRS: HairDef[] = [
   {
     id: 'wear_hair_curly', name: 'Curly top', color: HAIR.hairJet,
     draw: (h) => {
-      cap(h, { fringe: 0.02 });
+      cap(h, { fringe: 0.02, behindEar: false });
       const lift = h.under ? 0 : 1;
       for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) {
         const y = 0.2 + lift * (0.025 + 0.012 * (1 - Math.abs(ix)) + h.j(0.008));
@@ -260,9 +259,8 @@ const HAIRS: HairDef[] = [
       cap(h, { fringe: 0.03, temple: false });
       if (!h.under) box(h, [0.32, 0.05, 0.25], [0, 0.205, 0.03], h.c);
       for (const s of [-1, 1]) {
-        box(h, [0.014, 0.12, 0.34], [s * 0.188, 0.11, 0.0]);
-        for (let k = 0; k < 2; k++) for (let i = 0; i < 4; i++) {
-          box(h, [0.05, 0.055, 0.05], [s * (0.21 + k * 0.01), 0.0 - i * 0.06, 0.02 + k * 0.09], (i + k) % 2 ? h.lo : h.hi, [0, 0.4 * i, 0]);
+        for (let k = 0; k < 3; k++) for (let i = 0; i < 2; i++) {
+          box(h, [0.05, 0.12, 0.05], [s * (0.205 + k * 0.006), 0.07 - k * 0.03 - i * 0.12, -0.04 + k * 0.08], (i + k) % 2 ? h.lo : h.hi, [0, 0.5 * i + 0.3 * k, s * 0.05]);
         }
       }
     },

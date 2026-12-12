@@ -101,7 +101,7 @@ export interface StatForecast {
 export interface FoalForecast {
   /** P(O/O or W/W): "Chance this pairing doesn't take". */
   p_did_not_take: number;
-  /** False when either parent's frame or kit genotype is uncertain ("unknown risk"). */
+  /** False when either parent might or might not carry a lethal allele (frame O, kit W): "unknown risk". */
   did_not_take_known: boolean;
   non_viable: { id: string; p: number }[];
   /** Coat tables over live foals. */
@@ -307,9 +307,21 @@ export function forecastFromModels(t: GeneticsTables, coats: CoatsData, s: Paren
       .filter((r) => r.p > 0);
   };
   const certain = (m: ParentModel, ids: string[]) => ids.every((id) => m.loci[t.locus[id]!.globalIndex]!.filter((x) => x > 1e-12).length === 1);
+  /** The lethal risk is known when each parent's chance of carrying each lethal allele is 0 or 1. */
+  const lethalKnown = (m: ParentModel) =>
+    t.gen.non_viable.every((nvDef) =>
+      Object.entries(nvDef.genotype).every(([locus, pair]) => {
+        const L = t.locus[locus]!;
+        return [...new Set(pair)].every((alleleId) => {
+          const a = L.alleles.indexOf(alleleId);
+          const p = L.genotypes.reduce((acc, [x, y], gi) => acc + (x === a || y === a ? m.loci[L.globalIndex]![gi]! : 0), 0);
+          return p < 1e-9 || p > 1 - 1e-9;
+        });
+      }),
+    );
   return {
     p_did_not_take: pDnt,
-    did_not_take_known: certain(s, ['frame', 'kit']) && certain(d, ['frame', 'kit']),
+    did_not_take_known: lethalKnown(s) && lethalKnown(d),
     non_viable: [...nv].map(([id, p]) => ({ id, p })),
     colour: colourRows,
     pattern: patternRows,

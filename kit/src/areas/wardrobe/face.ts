@@ -57,7 +57,7 @@ export const faceExtras: KitEntry<WearOptions>[] = [
     draw(pb, o) {
       const c = col(o.color, PAL.ink);
       pb.box([0.085, 0.095, 0.012], [0.08, 0.025, F - 0.029], c);
-      const pts: Vec3[] = [[0.12, 0.045, F - 0.028], [0.2, 0.06, -0.11], [0.2, 0.08, 0.12], [0.0, 0.11, 0.19], [-0.2, 0.135, 0.1], [-0.2, 0.15, -0.1], [-0.05, 0.12, F - 0.012], [0.05, 0.065, F - 0.028]];
+      const pts: Vec3[] = [[0.12, 0.045, F - 0.028], [0.19, 0.06, -0.12], [0.19, 0.08, 0.12], [0.0, 0.11, 0.177], [-0.19, 0.135, 0.1], [-0.19, 0.15, -0.12], [-0.1, 0.14, F - 0.008], [0.05, 0.065, F - 0.028]];
       cord(pb, pts, 0.016, 0.008, c, [0, 1, 0]);
     },
   }),
@@ -134,7 +134,7 @@ export const faceExtras: KitEntry<WearOptions>[] = [
   face({
     id: 'wear_face_scar_cheek', name: 'Cheek scar (decal)', attach: 'face', slot: 'face', stackable: true, tags: ['decal'],
     draw(pb, o) {
-      const c = mix(skinOf(o), TRIM.scar, 0.55);
+      const c = mix(skinOf(o), TRIM.scar, 0.85);
       pb.box([0.012, 0.1, 0.004], [-0.12, -0.05, -0.0025], c, { rot: [0, 0, 0.5] });
       for (const t of [-0.03, 0, 0.03]) pb.box([0.03, 0.007, 0.004], [-0.12 + t * 0.5, -0.05 + t, -0.004], c, { rot: [0, 0, 0.5] });
       return { decal: true, uses_skin: true };
@@ -143,7 +143,7 @@ export const faceExtras: KitEntry<WearOptions>[] = [
   face({
     id: 'wear_face_scar_eye', name: 'Scar through the brow (decal)', attach: 'face', slot: 'face', stackable: true, tags: ['decal'],
     draw(pb, o) {
-      const c = mix(skinOf(o), TRIM.scar, 0.6);
+      const c = mix(skinOf(o), TRIM.scar, 0.85);
       pb.box([0.013, 0.2, 0.004], [0.095, 0.03, -0.0025], c, { rot: [0, 0, -0.18] });
       pb.box([0.014, 0.03, 0.03], [0.087, 0.083, -0.01], c, { rot: [0, 0, -0.18] });
       return { decal: true, uses_skin: true };
@@ -152,10 +152,10 @@ export const faceExtras: KitEntry<WearOptions>[] = [
   face({
     id: 'wear_face_freckles', name: 'Freckles (decal)', attach: 'face', slot: 'face', stackable: true, tags: ['decal'],
     draw(pb, o, rng) {
-      const c = mix(skinOf(o), TRIM.freckle, 0.5);
+      const c = mix(skinOf(o), TRIM.freckle, 0.7);
       for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
         const x = s * rng.range(0.05, 0.15), y = rng.range(-0.07, -0.02);
-        pb.quad([x + 0.006, y - 0.006, -0.003], [x - 0.006, y - 0.006, -0.003], [x - 0.006, y + 0.006, -0.003], [x + 0.006, y + 0.006, -0.003], c);
+        pb.quad([x + 0.008, y - 0.008, -0.003], [x - 0.008, y - 0.008, -0.003], [x - 0.008, y + 0.008, -0.003], [x + 0.008, y + 0.008, -0.003], c);
       }
       for (let i = 0; i < 3; i++) {
         const x = -0.02 + i * 0.02;

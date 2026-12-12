@@ -19,6 +19,10 @@ export interface MemberTraits {
   courage?: number;
   /** The member they confide in at Nearly There (doc 6.9). */
   closest?: string;
+  /** False for the Captain, Lettie and Virgil (story rule, D15): they never get Hard Questions. */
+  hard_questions_eligible?: boolean;
+  /** Starting Hunch (cover.json `member_defaults.start_hunch`, 30 = story Cover 70). */
+  start_hunch?: number;
 }
 
 export interface ClockPort {

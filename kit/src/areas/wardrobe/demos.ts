@@ -55,10 +55,12 @@ export function fitSheet(id: string, name: string, items: () => FitItem[], mode:
       const m = new ModelBuilder(id);
       const labels = new PartBuilder();
       list.forEach((it, i) => {
-        const fig = buildFigure(body);
+        const piece = it.entry.build({ ...(it.options ?? {}), onFigure: false }, seed);
+        const replaces = piece.meta.replaces as string[] | undefined;
+        const fig = buildFigure(replaces?.includes('brows') ? { ...body, brows: false } : body);
         if (mode === 'bust') toBust(fig);
         if (mode === 'upper') toUpper(fig);
-        attachTo(fig, it.entry.build({ ...(it.options ?? {}), onFigure: false }, seed));
+        attachTo(fig, piece);
         for (const w of it.with ?? []) attachTo(fig, w.entry.build({ ...(w.options ?? {}), onFigure: false }, seed));
         const cx = (i % cols - (cols - 1) / 2) * cw;
         const cy = (rows - 1 - Math.floor(i / cols)) * ch + (mode === 'bust' ? 0 : 0.2);

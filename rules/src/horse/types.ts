@@ -137,6 +137,8 @@ export interface HorseContext {
   threats?: readonly Threat[];
   stimuli?: readonly Stimulus[];
   hits?: readonly HorseHit[];
+  /** A rattlesnake struck the horse this step (snakebite injury). */
+  snakebite?: boolean;
   /** The rider was lassoed off this step. */
   lassoed?: boolean;
   /** The horse is in the loaded (streamed-in) area. Default true. */

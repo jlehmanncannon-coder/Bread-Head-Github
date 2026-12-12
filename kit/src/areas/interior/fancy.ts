@@ -2,7 +2,7 @@ import { PAL, drawText, shade } from '../../core';
 import type { KitEntry, PartBuilder, Rng, Vec3 } from '../../core';
 import { bedding } from './home';
 import {
-  bottleLo, bx, cyl, decal, def, extrude, frame, mirrorCol, part, ring, rod, silver, skinTone, tube, turnedLeg, vary, woodOf,
+  bottleLo, bx, cyl, decal, def, extrude, frame, mirrorCol, part, rod, silver, skinTone, tube, turnedLeg, vary, woodOf,
 } from './lib';
 
 const CAT = 'furniture/fancy';
@@ -313,42 +313,37 @@ const globe = def({
   defaults: { spin: 0 },
   build({ o, rng, m, b }) {
     const wood = woodOf(rng, MAHOGANY);
-    const R = 0.28, cy = 0.82;
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2;
-      b.push([Math.sin(a) * 0.16, 0.28, Math.cos(a) * 0.16], [0, a, 0]);
-      b.box([0.05, 0.56, 0.05], [0, 0, 0], wood, { rot: [0.35, 0, 0] });
-      b.pop();
+    const R = 0.28, cy = 0.85, tilt = 0.41;
+    cyl(b, 0.24, 0.05, 6, [0, 0, 0], shade(wood, -0.15), { rt: 0.2 });
+    cyl(b, 0.04, cy - R - 0.12, 6, [0, 0.05, 0], wood, { rt: 0.03 });
+    cyl(b, 0.08, 0.06, 6, [0, cy - R - 0.1, 0], wood, { rt: 0.05 });
+    // brass meridian half-ring, tilted with the axis, open toward the viewer's side
+    b.push([0, cy, 0], [0, 0, tilt]);
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI * ((i + 0.5) / 6);
+      const r = R + 0.04;
+      bx(b, [0.03, 0.17, 0.03], [Math.sin(a) * r, -Math.cos(a) * r, 0], PAL.brass, { rot: [0, 0, a - Math.PI / 2] });
     }
-    cyl(b, 0.2, 0.03, 6, [0, 0.2, 0], shade(wood, -0.15));
-    cyl(b, 0.03, cy - 0.5, 4, [0, 0.5, 0], wood);
-    // horizon ring at the equator on four short posts
-    ring(b, R + 0.07, cy, 8, 0.07, 0.03, shade(wood, 0.1));
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      bx(b, [0.03, 0.4, 0.03], [Math.sin(a) * (R + 0.07), cy - 0.2, Math.cos(a) * (R + 0.07)], wood);
-    }
-    bx(b, [0.03, 0.04, 0.03], [0, cy - R - 0.05, 0], PAL.brass);
+    b.pop();
     const g = part(m, 'globe', [0, cy, 0], (p) => {
       const sea = vary(rng, 0x6f9fb8, 0.04);
-      tube(p, R * 0.62, R * 0.36, 8, [0, R * 0.62, 0], sea, 0.001);
-      tube(p, R, R * 0.3, 8, [0, R * 0.2, 0], sea, R * 0.62);
-      tube(p, R, R * 0.4, 8, [0, -R * 0.2, 0], sea);
-      tube(p, R * 0.62, R * 0.3, 8, [0, -R * 0.5, 0], sea, R);
-      tube(p, 0.001, R * 0.36, 8, [0, -R * 0.86, 0], sea, R * 0.62);
+      const lat: [number, number][] = [[-R, 0.001], [-0.7 * R, 0.71 * R], [-0.25 * R, 0.97 * R], [0.25 * R, 0.97 * R], [0.7 * R, 0.71 * R], [R, 0.001]];
+      for (let i = 0; i < lat.length - 1; i++) {
+        const [y0, r0] = lat[i]!, [y1, r1] = lat[i + 1]!;
+        tube(p, r0, y1 - y0, 8, [0, y0, 0], i === 2 ? sea : shade(sea, i % 2 ? 0.05 : -0.03), r1);
+      }
       const land = [0xc9a86a, 0x8faa7a, 0xb5824f];
       const r = rng.fork('land');
-      for (let i = 0; i < 6; i++) {
-        const a = ((i + r.range(0, 0.6)) / 6) * Math.PI * 2 + Math.PI / 8, yy = r.range(-0.07, 0.1);
-        p.push([0, yy, 0], [0, a, 0]);
-        bx(p, [r.range(0.1, 0.18), r.range(0.06, 0.12), 0.02], [0, 0, R * 0.93], land[i % 3]!, { skip: 'k' });
+      for (const k of [0, 1, 3, 5, 6]) {
+        p.push([0, r.range(-0.03, 0.03), 0], [0, (k * Math.PI) / 4, 0]);
+        bx(p, [r.range(0.12, 0.18), r.range(0.08, 0.13), 0.02], [0, 0, 0.915 * R], land[k % 3]!, { skip: 'f' });
         p.pop();
       }
-      p.box([0.012, R * 2.5, 0.012], [0, 0, 0], PAL.brass);
+      p.box([0.014, R * 2.3, 0.014], [0, 0, 0], PAL.brass);
     });
-    g.rotation.z = 0.41;
+    g.rotation.z = tilt;
     g.children[0]!.rotation.y = o.spin;
-    m.collider([0, 0.55, 0], [0.62, 1.1, 0.62], 'prop');
+    m.collider([0, (cy + R + 0.05) / 2, 0], [0.48, cy + R + 0.05, 0.48], 'prop');
     return { material: 'wood', breakable: true, interact: 'use', parts_note: 'globe: spin its child mesh about local Y (the axis is tilted 23 deg).' };
   },
 });
@@ -608,7 +603,7 @@ const clocheTrolley = def({
     });
     cl.position.y += o.lift * 0.35;
     m.anchor('stand', [0, 0, -0.55], [0, Math.PI, 0]);
-    m.collider([0, (H + 0.2) / 2, 0], [W + 0.08, H + 0.2, D + 0.06], 'prop');
+    m.collider([0, (H + 0.2) / 2, 0], [W, H + 0.2, D], 'prop');
     return { material: 'metal', breakable: false, interact: 'eat', parts_note: 'cloche lifts +Y to reveal (0.35 m).' };
   },
 });

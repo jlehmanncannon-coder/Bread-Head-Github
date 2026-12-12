@@ -208,8 +208,9 @@ export interface MemorySlot {
   coverNormal: { x: number; z: number };
   peekSpots: PeekSpot[];
   source: MemorySource;
-  /** Tick on which this pair's sight is next updated. */
+  /** Tick on which this pair's sight is next updated, and the world time of the last update. */
   nextVisTick: number;
+  lastVisT: number;
   /** Continuous visibility start (for tracking) or -1. */
   visibleSince: number;
   /** When visibility was last lost (for the 50% keep rule), -1 if never. */
@@ -571,6 +572,7 @@ export interface StatClash {
 
 export interface AiState {
   version: 1;
+  config: import('./config').AiConfig;
   seed: number;
   tick: number;
   /** World-time accumulator (b.5 rule 4). */
@@ -617,4 +619,8 @@ export interface PlayerMemory {
   firedAtLawAt: number;
   surrenderedAt: number;
   lastSeenByAnyAt: number;
+  /** Faction -> last time the player hit or nearly hit one of its members with lethal intent. */
+  hostileFactions: Record<string, number>;
+  /** "attackerFaction>victimFaction" -> last time (wary stance turns hostile when fired upon). */
+  factionFire: Record<string, number>;
 }

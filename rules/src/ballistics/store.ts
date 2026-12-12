@@ -64,17 +64,50 @@ export type ProjectileStore = {
 } & { readonly [K in FloatField]: Float64Array } & { readonly [K in IntField]: K extends 'rng' ? Uint32Array : Int32Array };
 
 export function createStore(capacity = POOL_CAPACITY): ProjectileStore {
-  const s: Record<string, unknown> = {
+  // Built as one literal so V8 gives it a fixed shape (fast property access in the hot loop).
+  const F = () => new Float64Array(capacity);
+  const I = () => new Int32Array(capacity);
+  const store: ProjectileStore = {
     capacity,
     count: 0,
     live: new Int32Array(capacity),
     livePos: new Int32Array(capacity).fill(-1),
     free: new Int32Array(capacity),
     freeTop: capacity,
+    id: F(),
+    shotId: F(),
+    px: F(),
+    py: F(),
+    pz: F(),
+    vx: F(),
+    vy: F(),
+    vz: F(),
+    qx: F(),
+    qy: F(),
+    qz: F(),
+    kd: F(),
+    mass: F(),
+    diam: F(),
+    pen: F(),
+    age: F(),
+    ttl: F(),
+    fuse: F(),
+    dist: F(),
+    wx: F(),
+    wy: F(),
+    wz: F(),
+    ownerId: F(),
+    lastTarget: F(),
+    ignoreCollider: F(),
+    spawnStep: F(),
+    load: I(),
+    flags: I(),
+    bounces: I(),
+    surfaces: I(),
+    ignoreTtl: I(),
+    pellet: I(),
+    rng: new Uint32Array(capacity),
   };
-  for (const f of FLOAT_FIELDS) s[f] = new Float64Array(capacity);
-  for (const f of INT_FIELDS) s[f] = f === 'rng' ? new Uint32Array(capacity) : new Int32Array(capacity);
-  const store = s as ProjectileStore;
   // Free stack: pop gives slot 0 first.
   for (let i = 0; i < capacity; i++) store.free[i] = capacity - 1 - i;
   return store;
