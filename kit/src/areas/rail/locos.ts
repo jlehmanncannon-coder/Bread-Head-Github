@@ -77,7 +77,7 @@ const SPEC_AMERICAN: LocoSpec = {
   mainAxle: 0,
   crankR: 0.32,
   spokes: 12,
-  driverSides: 14,
+  driverSides: 16,
   lead: { axles: 2, r: 0.42, wb: 1.7, z: -3.5, style: 'passenger' },
   boilerY: 2.35,
   boilerR: 0.66,
@@ -549,7 +549,7 @@ function buildLoco(spec: LocoSpec, options: Partial<LocoOptions>, seed: number):
       wheelbase: spec.lead.wb,
       axles: spec.lead.axles,
       style: spec.lead.style,
-      wheel: { sides: 10, spokes: 8, spokeColor: L.spoke, tyre: L.tyre, wheel: PAL.ironDark },
+      wheel: { sides: 12, spokes: 8, spokeColor: L.spoke, tyre: L.tyre, wheel: PAL.ironDark },
     });
     bogieCentres.push(spec.lead.z);
   }

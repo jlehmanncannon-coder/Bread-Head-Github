@@ -95,7 +95,7 @@ export function patchSurfaceMaterial(mat: THREE.MeshLambertMaterial | THREE.Mesh
       .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n\tkitVertex();`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
+      .replace('void main() {', `${FRAG_PARS}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n\tdiffuseColor.rgb = kitSurface( diffuseColor.rgb );`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += kitEmissive;`);
   };

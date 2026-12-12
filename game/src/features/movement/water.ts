@@ -8,8 +8,8 @@ export interface WaterVolume { minX: number; maxX: number; minZ: number; maxZ: n
 
 export class WaterMap {
   readonly volumes: WaterVolume[] = [];
-  private ts = new TerrainSample();
-  constructor(private terrain: Terrain) {}
+  private ts: TerrainSample;
+  constructor(private terrain: Terrain) { this.ts = new TerrainSample(terrain.regions.length); }
 
   add(v: WaterVolume): () => void {
     this.volumes.push(v);

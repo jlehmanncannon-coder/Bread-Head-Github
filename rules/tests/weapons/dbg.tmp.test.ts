@@ -1,16 +1,9 @@
 import { it } from 'vitest';
 import { appendFileSync } from 'node:fs';
-const console = { log: (...a: unknown[]) => appendFileSync('/tmp/claude-0/s/908304630804/scratchpad/dbg.txt', a.join(' ') + '\n') };
 import { catalog } from './helpers';
-import { runScript, defaultReserve, mashPolicy, readyToFire } from '../../src/weapons';
+import { runScript } from '../../src/weapons';
+const log = (...a: unknown[]) => appendFileSync('/tmp/claude-0/s/908304630804/scratchpad/dbg.txt', a.join(' ') + '\n');
 it('dbg', () => {
-  const cat = catalog();
-  for (const id of ['gristmill_buttstock_repeater']) {
-  const reserve = defaultReserve(cat, id, 0);
-  const dry = runScript(cat, id, [], 20, { poses: false, policy: mashPolicy(cat), reserve, settings: { autoReloadOnEmpty: false } });
-  const w = runScript(cat, id, [], 1, { state: dry.state, reserve, poses: false }).state; console.log(id, JSON.stringify({sp:w.spares,tube:w.tube.length,act:w.act,ch:w.chambers,idx:w.idx,h:w.hammer,open:w.open, rl:w.reloading}), dry.shots.length);
-  for (const k of Object.keys(reserve)) reserve[k] = 999;
-  const tl = runScript(cat, id, [{ t: 0, tap: ['reload'] }], 5, { state: w, reserve, poses: false, onStep:(s,t)=>{ if (t<0.1||readyToFire(cat,s)) {} } });
-  console.log(JSON.stringify(tl.events.map(e=>e.type+'@'+e.t.toFixed(2))));console.log(tl.cues.map(c=>c.type+'@'+c.t.toFixed(3)).join(' '));
-  }
+  const tl = runScript(catalog(), 'bellweather_arbiter', [{ t: 0, sprinting: true }, { t: 0.5, sprinting: false, fire: true, tap: ['fire'] }], 1.5, { onStep: (w, t) => { if (t > 0.45 && t < 0.7) log(t.toFixed(3), w.sprintLock, w.fireBufUntil, w.clock, w.pendingFire, w.act, w.hammer); } });
+  log(JSON.stringify(tl.shots.map(s=>s.t)), JSON.stringify(tl.cues.map(c=>c.type+c.t)));
 });

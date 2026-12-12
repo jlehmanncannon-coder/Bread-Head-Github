@@ -34,7 +34,7 @@ export interface FieldRecipe {
   /** Grid angle (radians). */
   angle: number;
   /** Probability of each crop (the rest is pasture). */
-  wheat: number; corn: number; fallow: number;
+  wheat: number; corn: number; fallow: number; orchard: number;
   /** Probability that a field edge carries a hedgerow. */
   hedge: number;
 }
@@ -88,7 +88,7 @@ const NAME_MAP: [RegExp, string | null, number][] = [
   [/huckleberry/, 'huckleberry', 0.08],
   [/fallen log/, 'fallen_log', 0.3],
   [/stump/, 'stump', 0.45],
-  [/orchard/, 'orchard_tree', 1.0],
+  [/orchard/, 'orchard_tree', 0], // orchards come from Orchard Bench and orchard fields
   [/white oak/, 'white_oak', 0.3],
   [/hedgerow/, 'hedgerow', 0],
   [/wheat field/, null, 0],
@@ -184,7 +184,7 @@ const SUBS: Record<string, SubOverride> = {
   // Buttermilk
   harrowgate_estate: { none: true, set: { white_oak: 2.5, topiary: 6, hero_oak: 0 }, fields: null, hero: 6,
     grass: { density: 2.6, height: [0.08, 0.16], tall: 0, bare: 0, tip: '#86c85e', tipAlt: '#7cbc56', flowers: 0 } },
-  orchard_bench: { set: { orchard_tree: 110, white_oak: 0.5, poppies: 1, wildflowers: 3 }, fields: null, trees: 1,
+  orchard_bench: { set: { orchard_tree: 250, white_oak: 0.5, poppies: 1, wildflowers: 3 }, fields: null, trees: 1,
     grass: { height: [0.15, 0.4], tall: 0.1, tip: '#8cbc58', flowers: 0.04, flowerColors: ['#f4f1ea', '#f0b4c8'] } },
   // Big Lonesome
   the_swells: { trees: 0.5, mul: { wildflowers: 1.6, sunflower: 1.3 }, grass: { height: [0.6, 1.6], tall: 0.75, density: 2.9 } },
@@ -216,7 +216,7 @@ const SUBS: Record<string, SubOverride> = {
 const HERO: Record<string, number> = { big_lonesome: 1.4, buttermilk_valley: 1.0, the_gilded_delta: 0.6, hickory_hollows: 0.2 };
 
 const FIELDS: Record<string, FieldRecipe> = {
-  buttermilk_valley: { w: 110, l: 180, angle: 0.28, wheat: 0.4, corn: 0.18, fallow: 0.12, hedge: 0.7 },
+  buttermilk_valley: { w: 110, l: 180, angle: 0.28, wheat: 0.36, corn: 0.16, fallow: 0.1, orchard: 0.12, hedge: 0.7 },
 };
 
 const CLEARINGS: Record<string, number> = { the_whisperpines: 1, hickory_hollows: 1, hollerhorn_mountains: 0.8, mudcat_bayou: 0.6 };

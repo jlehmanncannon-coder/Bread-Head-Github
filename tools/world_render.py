@@ -291,8 +291,9 @@ def main():
         off = {"the_gilded_delta": (900, 1700), "hollerhorn_mountains": (-2400, 200), "mudcat_bayou": (-600, 1050),
                "the_scorch": (-500, -650), "big_lonesome": (200, 350), "hickory_hollows": (800, 900),
                "buttermilk_valley": (0, 0), "the_whisperpines": (-200, 900)}.get(r["id"], (0, 0))
-        if r["id"] == "buttermilk_valley":      # absolute spot in the open fields west of Humble Pie
-            cx, cz = 5000, 4450
+        ABS = {"buttermilk_valley": (5150, 3450), "big_lonesome": (8700, 8250), "the_gilded_delta": (11650, 11500)}
+        if r["id"] in ABS:                      # absolute spots in open ground, clear of story labels
+            cx, cz = ABS[r["id"]]; off = (0, 0)
         o.append(label(X(cx + off[0]), Y(cz + off[1]), r["name"].upper(), 19, "middle", "bold",
                        fill="#3a2f22" if r["id"] == "buttermilk_valley" else REGION_TINT[r["id"]], halo="#fffbe8", spacing=3))
     for r in subs:
@@ -338,6 +339,40 @@ def main():
         dx, dy, an = LABEL_NUDGE.get(s["id"], (r + 4, 4, "start"))
         size = 17 if big else 13 if pop >= 1500 else 11.5 if pop >= 300 else 10.5
         o.append(label(x + dx, y + dy, s["name"], size, an, "bold" if pop >= 1500 else "normal"))
+
+    # story layer: chapter camps, key story sites, chapter gates
+    gold = "#b8860b"
+    for g in w.get("region_gates_proposal", []):
+        chl = "Ep" if g["opens_chapter"] == "epilogue" else "Ch%s" % g["opens_chapter"]
+        for b in g.get("blocks", []):
+            x, y = X(b["pos"][0]), Y(b["pos"][1])
+            o.append('<rect x="%.1f" y="%.1f" width="9" height="9" fill="#a51d1d" stroke="#fff" stroke-width="1" transform="rotate(45 %.1f %.1f)"/>' % (x - 4.5, y - 4.5, x, y))
+            o.append(label(x + 7, y - 5, chl, 8, weight="bold", fill="#a51d1d"))
+    key_story = {"halfway_tank", "mother_lode_mine", "fort_contrition", "the_soddy", "dry_wash", "thornes_crossing", "sweetbriar_stud",
+                 "red_shelf_quarry", "splinter_flume_head", "stagecoach_bend", "mile_40_track_camp", "glory_hole_lower_adit"}
+    for p in w["pois"]:
+        if "story" not in p["tags"]:
+            continue
+        x, y = X(p["pos"][0]), Y(p["pos"][1])
+        cc = p.get("chapter_camp")
+        if cc:
+            o.append('<circle cx="%.1f" cy="%.1f" r="7.5" fill="none" stroke="%s" stroke-width="2.4"/>' % (x, y, gold))
+            o.append(label(x + 9, y + 12, "%s (%s camp)" % (p["name"], "Ep" if cc == "epilogue" else "Ch" + cc), 9.5, weight="bold", fill="#5a3d00"))
+        else:
+            o.append('<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="1.6"/>' % (x, y, gold))
+            if p["id"] in key_story:
+                o.append(label(x + 7, y + 11, p["name"], 8.5, italic=True, fill="#5a3d00"))
+    for p in w["pois"]:   # gang camps of chapters 7 and epilogue are not "story" sites but are chapter camps
+        if p.get("chapter_camp") and "story" not in p["tags"]:
+            x, y = X(p["pos"][0]), Y(p["pos"][1])
+            o.append('<circle cx="%.1f" cy="%.1f" r="7.5" fill="none" stroke="%s" stroke-width="2.4"/>' % (x, y, gold))
+            o.append(label(x + 9, y + 12, "%s (%s camp)" % (p["name"], "Ep" if p["chapter_camp"] == "epilogue" else "Ch" + p["chapter_camp"]), 9.5, weight="bold", fill="#5a3d00"))
+    for Lr in w["rails"]["lines"]:
+        for st in Lr["structures"]:
+            if st.get("story_missions") and st["type"] in ("bridge", "trestle") and "Gilt" not in st["name"]:
+                x, y = X(st["pos"][0]), Y(st["pos"][1])
+                o.append('<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="1.6"/>' % (x, y, gold))
+                o.append(label(x + 7, y - 6, st["name"], 9, weight="bold", fill="#5a3d00"))
 
     # scale bar and north arrow (bottom-left of map)
     bx, by = MX + 20, MY + Hh - 30
@@ -406,6 +441,10 @@ def main():
         ly += 15
         o.append(poi_symbol(lx + 12, ly - 4, sh, f))
         o.append('<text x="%d" y="%d" font-size="10.5" fill="#222">%s</text>' % (lx + 34, ly, esc(lab)))
+    head("Story")
+    item('<circle cx="@X" cy="@Y" r="7.5" fill="none" stroke="#b8860b" stroke-width="2.4"/>', "Chapter camp")
+    item('<circle cx="@X" cy="@Y" r="5" fill="none" stroke="#b8860b" stroke-width="1.6"/>', "Story site (%d)" % sum(1 for p in w["pois"] if "story" in p["tags"]))
+    item('<rect x="@X" y="@Y" width="8" height="8" fill="#a51d1d" stroke="#fff" transform="translate(-4,-4)"/>', "Region gate (opens in chapter)")
     head("Regions")
     for r in regs:
         ly += 15

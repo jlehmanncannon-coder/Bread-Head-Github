@@ -175,6 +175,7 @@ const longTable = def({
   name: 'Very long dining table with candelabra',
   category: CAT,
   budget: 'large',
+  over: 'Generator: legs and candelabras scale with length; the 8 m variant reaches about 950.',
   defaults: { length: 5.2 },
   variants: [{ id: 'absurd', name: '8 m (the family reunion)', options: { length: 8 } }],
   build({ o, rng, m, b }) {
@@ -683,6 +684,7 @@ const velvetRope = def({
   id: 'furn_velvet_rope',
   name: 'Velvet rope and posts',
   category: CAT,
+  budget: 'large',
   defaults: { posts: 2, spacing: 1.4 },
   variants: [{ id: 'line', name: 'Four posts', options: { posts: 4 } }],
   build({ o, rng, m, b }) {

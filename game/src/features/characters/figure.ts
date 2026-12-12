@@ -134,6 +134,8 @@ export interface FigureState {
   gunplayArmed: boolean;
   /** Settled body whose matrices are final. */
   still: boolean;
+  /** Wardrobe hat zone box (hat space), when the hat is a kit piece. */
+  hatBox: number[] | null;
 }
 
 declare module '../../sim/entities' {
@@ -169,7 +171,7 @@ export function createFigureState(id: number, a: CreateFigureArgs): FigureState 
     react: newReactState(), pose: { aim: 0, aimPitch: 0, handsUp: 0, cower: 0 },
     hat: null, dropped: null, sim: 'none', diedAtS: -1, lastHitS: -1e9, bodyLifeS: 75, tags: new Set(a.tags), mask: a.looks.mask,
     inScene: false, seed: a.seed,
-    timers: { hatStun: 0, trousers: 0, trousersShow: 0, lock: 0 }, palette: new Float32Array(a.looks.linear), gunplayArmed: false, still: false,
+    timers: { hatStun: 0, trousers: 0, trousersShow: 0, lock: 0 }, palette: new Float32Array(a.looks.linear), gunplayArmed: false, still: false, hatBox: null,
   };
 }
 
@@ -283,7 +285,7 @@ export function ensureZones(f: FigureState, origin: { x: number; z: number }, fr
   // (only when the last boxes are from the frame just before; older ones would sweep a stale pose)
   const t = f.prevRigBoxes; f.prevRigBoxes = f.rigBoxes; f.rigBoxes = t;
   f.hasPrev = f.boxFrame === frame - 1 && f.matsFrame === frame;
-  computeZoneBoxes(f.mats, { ox: origin.x, oz: origin.z, hatOn: f.dmg.hatOn && !f.hat, weaponLength: f.weaponLength }, f.boxes, f.sphere);
+  computeZoneBoxes(f.mats, { ox: origin.x, oz: origin.z, hatOn: f.dmg.hatOn && !f.hat, weaponLength: f.weaponLength, hatBox: f.hatBox }, f.boxes, f.sphere);
   const bx = f.boxes;
   for (let i = 0; i < ZONE_BOX_COUNT; i++) {
     const r = f.rigBoxes[i]!, k = i * BOX_STRIDE;

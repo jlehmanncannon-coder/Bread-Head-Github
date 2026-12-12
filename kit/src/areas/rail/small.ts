@@ -102,8 +102,8 @@ export const velocipede: KitEntry<{ crankRad: number }> = {
     // single-wheel helper: a spoked wheel centred on the rail
     const wheel = (name: string, r: number, wx: number, z: number) => {
       const w = new PartBuilder();
-      wheelDisc(w, r, 0.06, 0, 1, 10, PAL.ironDark, PAL.ironDark);
-      wheelDisc(w, r, 0.06, 0, -1, 10, PAL.ironDark, PAL.ironDark);
+      wheelDisc(w, r, 0.06, 0, 1, 12, PAL.ironDark, PAL.ironDark);
+      wheelDisc(w, r, 0.06, 0, -1, 12, PAL.ironDark, PAL.ironDark);
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * Math.PI;
         for (const s of [-1, 1]) w.box([0.012, r * 1.7, 0.025], [s * 0.035, 0, 0], PAL.steel, { rot: [a, 0, 0] });

@@ -73,6 +73,8 @@ export interface ZoneOptions {
   hatOn: boolean;
   /** 0 when nothing is held; otherwise the held weapon's length, m. */
   weaponLength: number;
+  /** A wardrobe hat's own box in hat space [cx, cy, cz, hx, hy, hz]; replaces the rig hat's two boxes. */
+  hatBox?: readonly number[] | null;
 }
 
 /**
@@ -91,6 +93,10 @@ export function computeZoneBoxes(mats: ArrayLike<number>, o: ZoneOptions, out: F
     let cx = def.c[0], cy = def.c[1], cz = def.c[2];
     let hx = def.h[0], hy = def.h[1], hz = def.h[2];
     if (def.zone === 'weapon') { hz = o.weaponLength / 2; cz = -hz + 0.04; }
+    if (def.zone === 'hat' && o.hatBox) {
+      if (i !== HAT_BOXES[0]) { for (let j = 0; j < BOX_STRIDE; j++) out[k + j] = 0; continue; }
+      cx = o.hatBox[0]!; cy = o.hatBox[1]!; cz = o.hatBox[2]!; hx = o.hatBox[3]!; hy = o.hatBox[4]!; hz = o.hatBox[5]!;
+    }
     // centre
     out[k] = mats[m] * cx + mats[m + 4] * cy + mats[m + 8] * cz + mats[m + 12] + o.ox;
     out[k + 1] = mats[m + 1] * cx + mats[m + 5] * cy + mats[m + 9] * cz + mats[m + 13];

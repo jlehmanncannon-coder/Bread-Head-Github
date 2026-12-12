@@ -73,7 +73,7 @@ export function polySignedDistance(r: Poly, x: number, z: number): number {
   return inside ? -d : d;
 }
 
-export const enum Crop { None = 0, Pasture = 1, Wheat = 2, Corn = 3, Fallow = 4 }
+export const enum Crop { None = 0, Pasture = 1, Wheat = 2, Corn = 3, Fallow = 4, Orchard = 5 }
 
 /** Blend width of sub-region borders (m). */
 const SUB_BLEND = 70;
@@ -178,6 +178,7 @@ export class VegContext {
     if (h < f.wheat) return Crop.Wheat;
     if (h < f.wheat + f.corn) return Crop.Corn;
     if (h < f.wheat + f.corn + f.fallow) return Crop.Fallow;
+    if (h < f.wheat + f.corn + f.fallow + f.orchard) return Crop.Orchard;
     return Crop.Pasture;
   }
 }

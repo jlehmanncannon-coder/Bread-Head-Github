@@ -8,7 +8,6 @@
 import { NavFlag, type NavConfig, type NavProfile } from './config';
 import type { NavLink, NavTileData, P3 } from './types';
 import { DIR_X, DIR_Z, buildCellOf, tileBytes, tileKey } from './tile';
-import { neighbourTable } from './tileBuild';
 
 export interface LoadedTile {
   data: NavTileData;
@@ -18,11 +17,12 @@ export interface LoadedTile {
   version: number;
   /** Cell of spans above the ground level (index s - n*n). */
   upperCell: Int32Array;
-  nb: Int32Array;
   /** Explicit links leaving each span: span -> list of [linkId, forward(1)|backward(0)]. */
   linksFrom: Map<number, number[]>;
   /** Original pmask of door spans, to restore when a door unlocks. */
   doorBase: Map<number, number>;
+  /** Door span -> door link id. */
+  doorOfSpan: Map<number, number>;
   bytes: number;
   /** Profile index in this tile for each navigator profile (tiles built with the same profile list map 1:1). */
   pmap: number[];
@@ -73,7 +73,6 @@ export class NavWorld {
       }
       this.bySlotKey.set(key, slot);
     }
-    const nb = neighbourTable(data.con, data.next, cellOfAll(data), data.spanCount, data.n);
     const linksFrom = new Map<number, number[]>();
     for (const l of data.links) {
       if (!l.explicit || l.spanA < 0 || l.spanB < 0) continue;
@@ -87,17 +86,20 @@ export class NavWorld {
       key,
       version: ++this.versionCounter,
       upperCell: buildCellOf(data),
-      nb,
       linksFrom,
       doorBase: new Map(),
-      bytes: tileBytes(data) + nb.byteLength,
+      doorOfSpan: new Map(),
+      bytes: tileBytes(data),
       pmap,
     };
     this.tiles[slot] = rec;
     for (const l of data.links) {
       if (l.exec.kind !== 'door') continue;
       this.doors.set(l.exec.doorId, { slot, linkId: l.id });
-      for (const s of l.exec.spans) rec.doorBase.set(s, data.pmask[s]!);
+      for (const s of l.exec.spans) {
+        rec.doorBase.set(s, data.pmask[s]!);
+        rec.doorOfSpan.set(s, l.id);
+      }
     }
     this.afterChange(slot);
     return rec;
@@ -211,6 +213,21 @@ export class NavWorld {
     return o;
   }
 
+  /** Extra time (s) to pass the door at this node (closed door), 0 otherwise. */
+  doorTime(node: number): number {
+    const rec = this.tiles[nodeSlot(node)]!;
+    const id = rec.doorOfSpan.get(nodeSpan(node));
+    return id === undefined ? 0 : rec.data.links[id]!.cost_s;
+  }
+
+  /** Cost per metre (×10) of entering a node for profile p. */
+  moveCost(node: number, p: number): number {
+    const t = this.tiles[nodeSlot(node)]!.data;
+    const s = nodeSpan(node);
+    const pr = this.profiles[p]!;
+    return t.cost[s]! * (t.flags[s]! & NavFlag.Road ? pr.roadMult : pr.offRoadMult);
+  }
+
   nodeY(node: number): number {
     const t = this.tiles[nodeSlot(node)]!.data;
     return t.baseY + t.h[nodeSpan(node)]! / 100;
@@ -239,13 +256,17 @@ export class NavWorld {
     const rec = this.tiles[slot];
     if (!rec) return -1;
     const s = nodeSpan(node);
-    const k = rec.nb[s * 4 + d]!;
-    if (k >= 0) return slot * NODE_SHIFT + k;
     const t = rec.data;
     const c = this.cellOf(rec, s);
     const i = (c % t.n) + DIR_X[d]!;
     const j = ((c / t.n) | 0) + DIR_Z[d]!;
-    if (i >= 0 && j >= 0 && i < t.n && j < t.n) return -1;
+    if (i >= 0 && j >= 0 && i < t.n && j < t.n) {
+      const l = (t.con[s]! >> (d * 3)) & 7;
+      if (l === 7) return -1;
+      let k = j * t.n + i;
+      for (let q = 0; q < l; q++) k = t.next[k]!;
+      return slot * NODE_SHIFT + k;
+    }
     const os = this.slotAt(t.tx + DIR_X[d]!, t.tz + DIR_Z[d]!);
     if (os < 0) return -1;
     const ob = this.tiles[os]!;
@@ -452,14 +473,4 @@ function push(m: Map<number, number[]>, k: number, a: number, b: number): void {
   const l = m.get(k);
   if (l) l.push(a, b);
   else m.set(k, [a, b]);
-}
-
-function cellOfAll(t: NavTileData): Int32Array {
-  const nn = t.n * t.n;
-  const out = new Int32Array(t.spanCount);
-  for (let c = 0; c < nn; c++) {
-    out[c] = c;
-    for (let k = t.next[c]!; k; k = t.next[k]!) out[k] = c;
-  }
-  return out;
 }

@@ -219,8 +219,8 @@ export function carShell(o: ShellOpts): ShellCtx {
           for (const n of [1, -1] as const) quadSide(b, x, n, gy0, winTop, wz - win.w / 2, wz + win.w / 2, PAL.glass);
         }
         if (win.bars) {
-          for (let k = 1; k < 4; k++) {
-            const bz = wz - win.w / 2 + (k * win.w) / 4;
+          for (let k = 1; k < 3; k++) {
+            const bz = wz - win.w / 2 + (k * win.w) / 3;
             for (const n of [1, -1] as const) quadSide(b, x + s * 0.03 + n * 0.012, n, sill, winTop, bz - 0.018, bz + 0.018, PAL.brass);
           }
         }
@@ -301,11 +301,11 @@ export function carShell(o: ShellOpts): ShellCtx {
       });
       // clerestory wall with a strip of small glazing (body length only)
       b.box([0.06, clH, L - 0.6], [s * cx, eaveY + lowRise + clH / 2 - 0.02, 0], o.body, { faceColors: s > 0 ? [undefined, ceiling] : [ceiling] });
-      for (const n of [1, -1] as const) {
-        for (let k = 0; k < Math.floor((L - 1) / 1.6); k++) {
-          const z = -L / 2 + 0.8 + 0.8 + k * 1.6;
-          quadSide(b, s * cx + n * 0.032, (n * 1) as 1 | -1, eaveY + lowRise + 0.08, eaveY + lowRise + clH - 0.1, z - 0.4, z + 0.4, n * s > 0 ? PAL.glassDark : PAL.glassLit);
-        }
+      // clerestory lights: outward faces only (from inside the ceiling-coloured wall reads fine)
+      const nl = Math.max(1, Math.floor((L - 1) / 2.0));
+      for (let k = 0; k < nl; k++) {
+        const z = -((nl - 1) * 2.0) / 2 + k * 2.0;
+        quadSide(b, s * (cx + 0.032), s as 1 | -1, eaveY + lowRise + 0.08, eaveY + lowRise + clH - 0.1, z - 0.45, z + 0.45, PAL.glassDark);
       }
       m.collider([s * (cx + (w2 - cx) / 2), eaveY + 0.12, roofMid], [w2 - cx, 0.24, roofLen - 0.02], 'roof');
     }

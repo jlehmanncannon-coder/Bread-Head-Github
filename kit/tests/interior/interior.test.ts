@@ -91,7 +91,7 @@ describe('interior area', () => {
       it('stays within its triangle budget or declares why not', () => {
         const budget = models[0]!.meta.budget as Budget;
         const limit = BUDGET_TRIS[budget];
-        for (const m of models) {
+        for (const m of [...models, ...(e.variants ?? []).map((v) => e.build(v.options, 1))]) {
           const tris = countTriangles(m.root);
           if (tris > limit) expect(typeof m.meta.over_budget, `${e.id}: ${tris} > ${limit}`).toBe('string');
         }
@@ -139,12 +139,12 @@ describe('interior area', () => {
 // INTERIOR_REPORT=/path/to/out.txt npx vitest run tests/interior  prints a budget table.
 if (process.env.INTERIOR_REPORT) {
   it('report', () => {
-    const rows = entries.map((e) => {
-      const m = e.build({}, 1);
+    const rows = entries.flatMap((e) => [{ e, v: '', o: {} }, ...(e.variants ?? []).map((v) => ({ e, v: `.${v.id}`, o: v.options }))]).map(({ e, v, o }) => {
+      const m = e.build(o, 1);
       const s = bounds(m).getSize(new THREE.Vector3());
       const budget = m.meta.budget as Budget;
       const t = countTriangles(m.root);
-      return `${t > BUDGET_TRIS[budget] ? '!!' : '  '} ${e.id.padEnd(40)} ${String(t).padStart(5)} / ${String(BUDGET_TRIS[budget]).padEnd(8)} ${s.toArray().map((v) => v.toFixed(2)).join(' x ')}`;
+      return `${t > BUDGET_TRIS[budget] ? '!!' : '  '} ${(e.id + v).padEnd(40)} ${String(t).padStart(5)} / ${String(BUDGET_TRIS[budget]).padEnd(8)} ${s.toArray().map((v) => v.toFixed(2)).join(' x ')}`;
     });
     writeFileSync(process.env.INTERIOR_REPORT!, rows.join('\n'));
   });

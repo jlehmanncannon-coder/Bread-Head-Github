@@ -79,6 +79,7 @@ function finishTubeSwap(w: WeaponState, k: K): void {
     w.tube = Array.from({ length: incoming }, () => a);
     event(k, { type: 'round_loaded', count: incoming, ammoId: a });
   }
+  cue(w, k, 'tube_swap', 'done');
   rest(w);
   finishReload(w, k, false);
   if (w.chambers[0]!.r !== 'L' && w.tube.length > 0) startCycle(w, k);

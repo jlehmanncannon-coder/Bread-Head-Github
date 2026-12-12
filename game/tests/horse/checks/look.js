@@ -1,19 +1,20 @@
-// Side views of the paddock horses for judging the rig.
+// Side and three-quarter views of the paddock horses for judging the rig.
 const w = lab.world;
-const h = w.horses.get(lab.horse);
-const f = h.components.horse.driver.frame;
-const rig = game.cameraRig;
+const ids = [...w.horses.keys()];
+const view = async (id, yawOff, dist, h, name) => {
+  const he = w.horses.get(id);
+  const f = he.components.horse.driver.frame;
+  const H = he.components.horse.dims.H;
+  const rig = game.cameraRig;
+  const a = f.heading + yawOff; // camera direction from the horse
+  rig.pos.x = f.pos.x - Math.sin(a) * dist; rig.pos.z = f.pos.z - Math.cos(a) * dist; rig.pos.y = f.pos.y + h * H;
+  rig.yaw = a + Math.PI; rig.pitch = -Math.atan2(h * H - 0.8 * H, dist);
+  await sleep(250);
+  await shot(name);
+};
 game.setCameraMode('fly');
-rig.pos.x = f.pos.x + 5.5; rig.pos.y = f.pos.y + 1.4; rig.pos.z = f.pos.z;
-rig.yaw = Math.PI / 2; rig.pitch = -0.08;
-await sleep(800);
-await shot('side_halt.png');
-rig.pos.x = f.pos.x + 5; rig.pos.y = f.pos.y + 2.2; rig.pos.z = f.pos.z - 5;
-rig.yaw = Math.atan2(5, -5) ; rig.pitch = -0.22;
-await sleep(300);
-await shot('threequarter.png');
-rig.pos.x = f.pos.x + 2; rig.pos.y = f.pos.y + 6; rig.pos.z = f.pos.z + 14;
-rig.yaw = 0.05; rig.pitch = -0.32;
-await sleep(300);
-await shot('herd.png');
-return { tris: h.components.horse.rig.triangles, stats: game.stats().drawCalls };
+game.overlay.setVisible(false);
+await view(ids[0], Math.PI / 2, 5.5, 0.75, 'side_mine.png');
+await view(ids[0], Math.PI / 4, 5, 1.1, 'q_mine.png');
+for (let i = 1; i < ids.length; i++) await view(ids[i], -Math.PI / 3 , 4.2 * w.horses.get(ids[i]).components.horse.dims.s, 1.0, `q_${i}.png`);
+return { tris: w.horses.get(ids[0]).components.horse.rig.triangles };

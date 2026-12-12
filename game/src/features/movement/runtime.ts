@@ -52,11 +52,12 @@ export class MovementRuntime implements CharacterHooks, MovementApi {
   costMs = 0;
   private stances = new Map<number, Stance>();
   private wq = { surface: -Infinity, bottom: 0 };
-  private ts = new TerrainSample();
+  private ts: TerrainSample;
   private feet: Vec3 = { x: 0, y: 0, z: 0 };
 
   constructor(private g: Game) {
     this.water = new WaterMap(g.terrain);
+    this.ts = new TerrainSample(g.terrain.regions.length);
     this.prober = new Prober(g.physics);
   }
 

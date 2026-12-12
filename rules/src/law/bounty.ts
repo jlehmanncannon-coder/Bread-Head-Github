@@ -47,7 +47,7 @@ export function dailyStep(s: LawState, ctx: LawContext, now: GameTime): void {
   const { growth, clearing } = ctx.data;
   while (s.last_daily_day < today) {
     s.last_daily_day += 1;
-    const boundary = (s.last_daily_day + 1) * DAY + 4 * 3600; // the 04:00 that ends that day
+    const boundary = s.last_daily_day * DAY + 4 * 3600; // the 04:00 that starts that day
     for (const r of Object.values(s.regions)) {
       if (r.bounty_c <= 0) continue;
       const cleanDays = r.last_report_t === null ? Infinity : (boundary - r.last_report_t) / DAY;

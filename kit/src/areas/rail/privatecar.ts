@@ -66,7 +66,6 @@ export const privatePlunkettCar: KitEntry<PrivateCarOptions> = {
       b.box([0.42, 0.2, 0.02], [0, 0, -0.003], PAL.paintWhite);
       b.box([0.14, 0.14, 0.02], [0, 0, -0.008], RP.plunkettPlumDark, { rot: [0, 0, Math.PI / 4] });
       b.pop();
-      sideText(b, String(number).padStart(2, '0'), s, s * w2, floorY + 0.42, s * (hz - 1.0), 0.14, PAL.gold, 0.5);
     }
     // velvet drapes tied back inside every window (both sides of each opening)
     for (const s of [-1, 1] as const) {
@@ -260,7 +259,7 @@ export const privatePlunkettCar: KitEntry<PrivateCarOptions> = {
     for (const e of [-1, 1]) {
       const z = bedZ + e * 1.0;
       const h = e < 0 ? 1.25 : 0.85;
-      for (const sx of [-1, 1]) cylY(b, 0.035, h, [bedX + sx * 0.55, floorY + h / 2, z], PAL.brass, 6);
+      for (const sx of [-1, 1]) boxF(b, [0.07, h, 0.07], [bedX + sx * 0.55, floorY + h / 2, z], PAL.brass, ['-y']);
       bar(b, [bedX - 0.55, floorY + h - 0.05, z], [bedX + 0.55, floorY + h - 0.05, z], 0.04, PAL.brass);
       bar(b, [bedX - 0.55, floorY + h - 0.35, z], [bedX + 0.55, floorY + h - 0.35, z], 0.03, PAL.brass);
     }

@@ -91,6 +91,7 @@ function finishCylinderSwap(w: WeaponState, k: K): void {
   w.idx = q0;
   w.hammer = isSA(k) ? 1 : 0;
   event(k, { type: 'round_loaded', count: incoming, ammoId: w.spareAmmo ?? w.ammoId ?? '' });
+  cue(w, k, 'cylinder_swap', 'done');
   rest(w);
   finishReload(w, k, false);
 }
@@ -241,6 +242,7 @@ export const revolver: Family = {
           const a = secAmmo(k);
           if (k.supply.take(a, 1) > 0) {
             w.sec.ch = { r: 'L', a };
+            cue(w, k, 'insert');
             event(k, { type: 'round_loaded', count: 1, ammoId: a });
           }
         }

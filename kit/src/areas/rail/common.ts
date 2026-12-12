@@ -443,7 +443,6 @@ export function addCoupler(pb: PartBuilder, m: ModelBuilder, zFace: number, dir:
   const len = Math.abs(zFace - zMount);
   pb.box([0.16, 0.14, len], [0, y, (zFace + zMount) / 2 - dir * 0.08], color);
   pb.box([0.3, 0.22, 0.18], [0, y, zFace - dir * 0.09], shade(color as number, 0.15));
-  pb.box([0.12, 0.08, 0.1], [0.08, y, zFace - dir * 0.02], shade(color as number, 0.3));
   m.anchor(dir < 0 ? 'coupler_front' : 'coupler_rear', [0, y, zFace], [0, dir < 0 ? 0 : Math.PI, 0]);
 }
 

@@ -1,0 +1,26 @@
+import { it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { adaptTerritoryWorld } from '../../../src/sim/territoryAdapter';
+import { Terrain, TerrainSample } from '../../../src/sim/terrain';
+import { buildVegPlan } from '../../../src/render/vegetation/biomes';
+import { VegContext } from '../../../src/render/vegetation/context';
+const raw = JSON.parse(readFileSync(new URL('../../../../data/world/world.json', import.meta.url), 'utf8'));
+const def = adaptTerritoryWorld(raw);
+const terrain = new Terrain(def);
+const ctx = new VegContext(terrain, buildVegPlan(def, raw));
+it('prof', () => {
+  const N = 2000; const s = new TerrainSample(terrain.regions.length); const o = { w: 0 };
+  const time = (name: string, f: (x: number, z: number) => void) => { const t0 = performance.now(); for (let i = 0; i < N; i++) f(2300 + (i % 40) * 7, 3600 + Math.floor(i / 40) * 7); console.log(name, ((performance.now() - t0) / N * 1000).toFixed(1), 'us'); };
+  for (let i = 0; i < 3; i++) time('sample', (x, z) => terrain.sample(x, z, s));
+  time('waterLevel', (x, z) => ctx.waterLevel(x, z, -Infinity));
+  time('waterDistance', (x, z) => ctx.waterDistance(x, z));
+  for (let i = 0; i < 3; i++) time('roadDistance', (x, z) => ctx.roadDistance(x, z));
+  time('pad', (x, z) => ctx.padMask(x, z));
+  time('clearing', (x, z) => ctx.clearing(x, z));
+  time('subRegion', (x, z) => ctx.subRegion(x, z, o));
+  const w = new Float64Array(terrain.regions.length);
+  time('regionWeights', (x, z) => terrain.regionWeights(x, z, w));
+  const c = [0, 0, 0];
+  time('color', (x, z) => { terrain.sample(x, z, s); terrain.color(x, z, s, 0.1, c, 0); });
+  console.log('subs verts', raw.regions.filter((r: any) => r.level === 'subregion').map((r: any) => r.polygon.length).join(','), 'lakes', terrain.lakes.map((l) => l.def.polygon_m.length).join(','));
+});

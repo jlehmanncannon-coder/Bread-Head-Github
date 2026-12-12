@@ -71,7 +71,7 @@ const shelfUnit = def({
     for (let i = 0; i < n; i++) {
       const y = 0.12 + i * gap;
       bx(b, [W - 0.08, 0.03, D - 0.02], [0, y, 0], wood, { skip: 'b' });
-      goods(b, rng.fork(`s${i}`), o.stock, -W / 2 + 0.04, W / 2 - 0.04, y + 0.015, -D / 2 + 0.03, D - 0.06, gap - 0.06, 640 / n);
+      goods(b, rng.fork(`s${i}`), o.stock, -W / 2 + 0.04, W / 2 - 0.04, y + 0.015, -D / 2 + 0.03, D - 0.06, gap - 0.06, 600 / n);
     }
     m.anchor('stand', [0, 0, -0.7], [0, Math.PI, 0]);
     m.collider([0, (H + 0.08) / 2, 0], [W, H + 0.08, D + 0.04], 'cover_high');

@@ -95,6 +95,8 @@ export function stepWeapon(w: WeaponState, input: WeaponInput, dt: number, ctx: 
     w.sprintLock = Math.max(w.sprintLock, def.timings.sprint_to_fire_s);
   }
   w.wasSprinting = !!ctx.sprinting;
+  // a press during the sprint-to-fire recovery is held until the gun can fire (it may outlast the 0.20 s buffer)
+  if (k.firePressed && w.sprintLock > 0) w.pendingFire = true;
 
   // carry requests
   carryRequests(w, k);

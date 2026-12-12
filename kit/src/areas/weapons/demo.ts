@@ -92,14 +92,15 @@ function actionStudy(id: string, weaponId: string, title: string, poses: [string
         wrap.updateMatrixWorld(true);
         placed.push({ obj: wrap, box: new THREE.Box3().setFromObject(wrap) });
       }
-      const standTop = 0.9;
+      const standTop = 0.22;
       const gap = 0.12;
       poses.forEach(([label], i) => {
         const { obj, box } = placed[i]!;
         const len = box.max.x - box.min.x;
-        obj.position.set(x - box.min.x, standTop + 0.02 - box.min.y, -box.min.z - (box.max.z - box.min.z) / 2);
+        // laid out toward -X so the poses read left to right from the front
+        obj.position.set(-x - box.max.x, standTop + 0.02 - box.min.y, -box.min.z - (box.max.z - box.min.z) / 2);
         m.add(obj);
-        const cx = x + len / 2;
+        const cx = -x - len / 2;
         b.box([len + 0.04, 0.02, 0.2], [cx, standTop + 0.01, 0], PAL.woodDark);
         b.box([0.08, standTop, 0.08], [cx, standTop / 2, 0], PAL.woodDark);
         b.box([Math.max(0.2, len * 0.6), 0.07, 0.01], [cx, standTop - 0.08, -0.11], PAL.paintCream);

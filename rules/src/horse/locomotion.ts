@@ -306,16 +306,30 @@ export function autoAvoid(h: HorseState, env: Env, courseYaw: number, pushing: b
   // corridor test at the gap width: free distance along a direction, ignoring what is already beside or behind us
   const corridorR = a.minGap / 2 - 1e-3;
   let hitBy: ProbeObstacle | null = null;
+  const bodyR = tun.body.radius * (env.d.H / 1.6) + 0.1;
+  const px = h.pos.x;
+  const pz = h.pos.z;
   const freeDist = (yaw: number): number => {
-    const f = fwd(yaw);
-    let best = Infinity;
     hitBy = null;
+    // the next leadM metres are committed (the heading cannot change yet)
+    let best = Infinity;
     for (const p of cand) {
       const c = p.o.shape;
-      if ((c.x - ox) * f.x + (c.z - oz) * f.z < 0.3) continue;
-      const d = sweepCircle(ox, oz, yaw, lenFor(p), corridorR, p.o);
+      if ((c.x - px) * lead.x + (c.z - pz) * lead.z < 0.3) continue;
+      const d = sweepCircle(px, pz, h.velYaw, leadM, bodyR, p.o);
       if (d !== null && d < best) {
         best = d;
+        hitBy = p;
+      }
+    }
+    if (best < Infinity) return best;
+    const f = fwd(yaw);
+    for (const p of cand) {
+      const c = p.o.shape;
+      if ((c.x - px) * f.x + (c.z - pz) * f.z < 0.3) continue;
+      const d = sweepCircle(ox, oz, yaw, lenFor(p), corridorR, p.o);
+      if (d !== null && leadM + d < best) {
+        best = leadM + d;
         hitBy = p;
       }
     }
@@ -532,7 +546,11 @@ export function interpretInput(h: HorseState, inp: HorseInput, dt: number, env: 
     if (inp.desiredHeading !== null && (inp.moveHeld || h.cruise)) {
       const err = wrapAngle(inp.desiredHeading - h.heading);
       targetYaw = inp.desiredHeading;
-      if (Math.abs(err) > 5 * DEG) steerSign = Math.sign(err);
+      // override intent: the player moves the stick toward the obstacle side after an avoidance began, i.e. the
+      // desired heading changes from where it was when the correction started (not the horse's own deviation)
+      if (Math.abs(h.avoidOffset) < 0.5 * DEG) h.course = inp.desiredHeading;
+      const turnReq = wrapAngle(inp.desiredHeading - h.course);
+      if (Math.abs(turnReq) > 5 * DEG) steerSign = Math.sign(turnReq);
       if (Math.abs(err) > tun.cameraReverseDeg * DEG && v >= d.walk * 0.75) {
         // "more than 135° away at walk or faster means slow down"; Whip-Around at bond 3 from canter or faster
         if (env.bond >= 3 && GAIT_RANK[h.anim.gait] >= GAIT_RANK.canter) whip = true;

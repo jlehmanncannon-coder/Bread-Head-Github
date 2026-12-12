@@ -153,8 +153,7 @@ export function layTrack(pb: PartBuilder, path: PathPoint[], o: LayOpts = {}): v
         const b = path[i + 1]!;
         const [rax, raz] = rightOf(a.h);
         quadN(pb, at(a, off - hw, TRACK_RAIL_Y), at(a, off + hw, TRACK_RAIL_Y), at(b, off + hw, TRACK_RAIL_Y), at(b, off - hw, TRACK_RAIL_Y), RP.railSteel, [0, 1, 0]);
-        const inner = off > 0 ? -1 : 1;
-        for (const side of detail === 'near' ? [-1, 1] : [inner]) {
+        for (const side of detail === 'near' ? [-1, 1] : []) {
           const x = off + side * hw;
           quadN(pb, at(a, x, TIE_TOP_Y), at(b, x, TIE_TOP_Y), at(b, x, TRACK_RAIL_Y), at(a, x, TRACK_RAIL_Y), shade(RP.railSteel, -0.3), [rax * side, 0, raz * side]);
         }

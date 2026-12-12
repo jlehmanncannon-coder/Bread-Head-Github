@@ -88,7 +88,7 @@ export interface PalaverRequest {
   polish: number;
   /** Distance to the nearest gang member, or null if none nearby. */
   nearestGang_m: number | null;
-  /** Real seconds, for the 60 s escalation window. */
+  /** Real seconds, for the 60 s repeat-escalation rule. */
   t_s: number;
   needsHelp?: boolean;
   /** Decency lost hurting this NPC within the last 5 minutes (for an apology refund). */

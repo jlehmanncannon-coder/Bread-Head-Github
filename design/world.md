@@ -44,8 +44,9 @@ Why it is laid out like this:
   giant pines, the rolling grass, the mesas, the cypress, the city skyline.
 
 Totals (from the last build): land 153.2 km2, playable land 147.7 km2 (100 m edge margin, slope under 100%),
-8 regions and 25 subregions, 29 settlements, 315 POIs, 50.0 km of track in 10 lines, 84.8 km of road in
-20 roads, 8 rivers, 5 lakes, 3 waterfalls, 3 cave systems.
+8 regions and 25 subregions, 29 settlements, 341 POIs (39 of them story sites), 52.5 km of track in 13 lines,
+91.9 km of road in 22 roads, 11 rivers, 5 lakes, 3 waterfalls, 5 cave systems and 8 building interiors.
+Section 15 maps every place in the story to a world id.
 
 ### Terrain recipe (what the generator does)
 
@@ -183,46 +184,63 @@ line and none longer than 1.5 km.
 
 | Line | Company | km | Max grade | Stations | Big structures |
 |---|---|---|---|---|---|
-| H.T. Main Line (Territory Division) | H.T., double track | 12.24 | 2.20% | West Portal Halt, Yonder Gap, Adequate, Thumbprint Siding, Slagton, Grand Terminus Union Station | Dawdle River Bridge (steel truss, 112 m), Holler Creek Bridge |
+| H.T. Main Line (Territory Division) | H.T., double track | 12.24 | 2.20% | West Portal Halt, Yonder Gap, Adequate, Mile 40 Siding, Halfway Tank, Slagton, Grand Terminus Union Terminal | Dry Creek Trestle (90 m, 12 m high), Coyote Bridge (steel truss, 120 m), Dawdle River Bridge (steel truss, 112 m), Holler Creek Bridge |
 | H.T. Buttermilk Branch | H.T. | 3.10 | 2.50% | Shavings Crossing Halt, Churnwood, Humble Pie | Shavings River Bridge |
 | Harrowgate Private Spur | H.T. (private) | 1.73 | 2.50% | Harrowgate Hall | The Gulp tunnel (298 m), Dawdle bridge |
 | Pickaxe & Peak Narrow Gauge | P.&P., 914 mm | 3.25 | 4.00% | Humble Pie (P.&P. platform), Switchback, Pickaxe | zigzag with one reversing point at (8330, 2780); Avalanche Sheds |
 | Thin Air Incline | P.&P. | 0.83 | 59.6% | Incline Foot, Incline Head | cable-hauled, one car up while one comes down |
-| H.T. Whisperpine Logging Branch | H.T. | 2.98 | 2.50% | Yonder Gap, Mossbottom Halt, Splinter | short trestle |
+| H.T. Whisperpine Logging Branch | H.T. | 2.98 | 2.50% | Yonder Gap, Mossbottom Halt, Splinter | Widowmaker Trestle (577 m, 42 m over Widowmaker Gorge), short trestle |
 | H.T. Hollows Coal Branch | H.T. | 5.70 | 2.50% | Catfish Halt, Second Thoughts, Soot | Fiddlesticks Tunnel (1,019 m), 380 m trestle |
 | S.S.&P. Spite Line | S.S.&P. | 12.23 | 2.20% | Spite Street Depot, Ninety-Nine Stilts, Crawdad Landing, Damp, Clinker Gap Tank, Last Resort, Parched | Spite Swing Bridge over West Pass, 420 m pile trestle across the bayou, 480 m trestle, Clinker Gap cutting |
 | S.S.&P. Tolerable Cattle Branch | S.S.&P. | 2.80 | 2.50% | Damp, Tolerable | Thistledown Creek bridge |
-| Terminus Streetcar Loop | T.S.R. | 5.13 | 6.00% | Union Station, Bayside, Exposition North, Exposition West, Haymarket, Terminus Heights | two Dawdle bridges |
+| Terminus Streetcar Loop | T.S.R. | 5.13 | 6.00% | Union Terminal, Bayside, Exposition North, Exposition West, Haymarket, Terminus Heights | two Dawdle bridges |
+| Sawdust Hollow Logging Spur | H.T. (private) | 0.34 | 2.50% | Sawdust Hollow Yard | switch at the south abutment of Widowmaker Trestle |
+| H.T. Exposition Line | H.T. (private) | 1.20 | 2.50% | Harrowgate Yards throat, Palace of Progress (display floor) | Gilt Bridge; the last 35 m run inside the Palace of Progress |
+| Grand Boulevard Tramway | T.S.R. | 0.97 | 6.00% | Union Terminal (Boulevard), Civic Square, Gilt Bridge, Exposition Midway Gate | Gilt Bridge |
 
-Total 50.0 km. Junctions: Adequate Wye, Humble Pie Junction (standard and narrow gauge transfer), Yonder Gap
-Junction, Holler Junction, Damp Junction. Yards: Harrowgate Yards with the Great Roundhouse (24 stalls,
+Total 52.5 km. Main-line mileposts count from Mile 35.0 at the west edge (`milepost_at_chainage_0`; each
+station has `milepost`), so the Mile 40 Siding is at Mile 40.0. Junctions: Adequate Wye, Humble Pie Junction
+(standard and narrow gauge transfer), Yonder Gap Junction, Holler Junction, Damp Junction, Widowmaker Switch,
+Exposition Line Throat. Yards: Harrowgate Yards with the Great Roundhouse (24 stalls,
 30 m turntable), Adequate Stockyards (2,000 head), Spite Street Yard (6 stalls). Every station has a passing
 siding; every water tower is listed per line (a water tower is also an ambush tag). The two networks do not
 connect except across Grand Terminus by streetcar (10 min), which is part of the rivalry: H.T. owns the north
 and the centre, S.S.&P. the south.
 
 Set pieces on the rails: Neck-and-Neck Curve (road and track side by side for a horse-versus-train race),
-Rattletrap Trestle (ride the wash beneath it), Avalanche Sheds (P.&P.), Spite Swing Bridge (it swings open;
+Dry Creek Trestle (formerly Rattletrap Trestle; ride the wash beneath it), Coyote Bridge, Widowmaker Trestle, Avalanche Sheds (P.&P.), Spite Swing Bridge (it swings open;
 the strike gate uses it), Trestle Fourteen (canoe-only ambush), Yonder Gap Cutting and Clinker Gap Ambush
 (where trains slow on the climb), and the Fiddlesticks Tunnel (robbery in the dark).
 
 Train services (`fast_travel.train_services`): The Territorial Limited (4 a day each way, 17 min end to
 end), Buttermilk Local, Pickaxe Mixed, Thin Air Incline Car, Timber Shuttle, Coal Drag & Passenger, The
-Spite Express, Spite Cattle Local, Terminus Streetcar (30 a day) and the Harrowgate Private (family only).
+Spite Express, Spite Cattle Local, Terminus Streetcar (30 a day), Grand Boulevard Tram (40 a day) and the
+Harrowgate Private (family only).
+
+**Ownership.** Every line, station, structure, water tower, siding, yard, junction and train service carries
+`owner`: `ht` (Harrowgate Transcontinental and its P.&P. subsidiary), `ssp` (Southern Spite & Pacific) or
+`tsr` (Terminus Street Railway). So do H.T. and family property elsewhere: station and depot buildings, the
+H.T. Land Office in Adequate, the H.T. District Office in Humble Pie, the H.T. Company Store and Great Sawmill in
+Splinter, the Harrowgate Savings & Trust in Last Resort, every building of Harrowgate Hall, the Union Terminal,
+Roundhouse, H.T. Building, Townhouse and grain elevator in the city, and POIs tagged `owner:ht` (29) or
+`owner:ssp` (6), which also get an `owner` field.
 
 ---
 
 ## 5. Roads
 
-20 roads, 84.8 km, in one connected network that reaches every settlement. The Territorial Pike (main road,
+22 roads, 91.9 km, in one connected network that reaches every settlement. Added for the story: the Old Ore
+Road (wagon trail, 6.2 km, Splinter to Pickaxe through Frostbite Ridge; the Chapter 3 escape) and the Grand
+Boulevard (Grand Terminus, 0.8 km, Union Terminal to the Exposition Midway Gate). The Territorial Pike (main road,
 12.7 km) shadows the H.T. from the west edge to the city. Main roads: the Pike, Buttermilk Road, Harrowgate
 Hall Drive, Holler Road, Coast Road, Exposition Road. Wagon trails: Gulch Road, Doily Lane, Cousins Trail,
 Bayou Road (10.3 km through the swamp), Desert Road, Anvil Trail, Fort Road, Whisperpine Road, Shavings
 Trail, Clearcut Road, Middling Trail, Dustup Cutoff. Footpaths: Thin Air Trail, Peril Trail.
 
 Stagecoach routes (all robbable): Lonesome Stage, Hollows Stage, Pines Stage, Frontier Stage, Terminus
-Omnibus Coach. Riverboats: Dawdle Packet (sternwheeler, Grand Terminus to Slagton) and the Bayou Launch
-(Crawdad Landing, Damp, Ninety-Nine Stilts).
+Omnibus Coach. Riverboats: Dawdle Packet (sternwheeler, Grand Terminus to Slagton), the Bayou Launch
+(Crawdad Landing, Damp, Ninety-Nine Stilts) and the Prosperity (Ironside riverboat, patrols Bayou Lethargic;
+boarded in ch6_the_prosperity).
 
 ---
 
@@ -297,17 +315,22 @@ A city of 48,000 on the delta where the Dawdle meets Terminus Bay. 9 districts w
 
 ## 7. Points of interest
 
-315 POIs, each with id, name, type, position, ground elevation, region, description and tags. POIs are
-nudged up to 800 m (in practice 600 m at most, 11 over 150 m) to sit on land, out of lakes and channels, at a
-sane slope.
+341 POIs, each with id, name, type, position, ground elevation, region, description and tags; optional
+`aliases`, `owner`, `story_missions`, `chapter_camp` and (wild-horse ranges) `breeds`. POIs are nudged up to
+800 m (in practice 600 m at most, 12 over 150 m) to sit on land, out of lakes and channels, at a sane slope.
+Story sites tagged `on_water` (houseboat, flatboat camp, Stiltwater) may sit on a channel.
 
-By type: oddity 35, homestead 25, rail feature 24, viewpoint 23, camp site 19, hunting ground 18, fishing
-spot 15, hideout 12, mine 12, ruin 12, stranger 12, mill 11, wreck 11, ambush site 10, grave 10, wild horse
-range 10, ranch 9, shrine 9, treasure 9, cave 8, legendary animal 8, lookout 8, bridge 4, fort 1.
+By type: oddity 35, rail feature 30, homestead 26, camp site 24, viewpoint 23, hunting ground 18, fishing
+spot 15, hideout 14, mine 13, ruin 13, mill 12, stranger 12, grave 11, wreck 11, ambush site 10, ranch 10,
+wild horse range 10, cave 9, shrine 9, treasure 9, legendary animal 8, lookout 8, bridge 5, story site 5,
+fort 2. `story_site` is a new type for story places that fit no other type.
 
-By region (count, per km2): Hollerhorns 42 (1.7), Whisperpines 33 (1.5), Buttermilk 29 (2.1), Hickory
-Hollows 41 (2.0), Big Lonesome 45 (2.2), The Scorch 62 (2.2), Mudcat Bayou 33 (2.3), Gilded Delta 30 (3.4,
-plus the city).
+By region (count): Hollerhorns 45, Whisperpines 38, Buttermilk 32, Hickory Hollows 41, Big Lonesome 53,
+The Scorch 64, Mudcat Bayou 37, Gilded Delta 32 (plus the city).
+
+Wild-horse ranges carry `herd:<id>` (design/horses.md d.9) and `breed:<id>` tags that are all ids from
+`data/horses/breeds.json`; the build checks this. `pemberton_folly` keeps its id but is now displayed as
+Mortgagewood Folly (the old name belonged to a retired draft).
 
 Required sets:
 
@@ -444,15 +467,25 @@ Fast travel (`fast_travel.rules`): only from a manned station, coach office or l
 have been visited; the clock advances by the route time; the horse comes too; a railroad-police wanted
 level closes that company's stations only.
 
-Region gate proposals (`region_gates_proposal`) for the story team to use or ignore. Each is an in-world
-blocker that a story beat can remove:
+**Region gating is final (DECISIONS D51).** Big Lonesome and Buttermilk Valley are open from the start; the
+others open by chapter. The key is still called `region_gates_proposal` and the gate ids are unchanged,
+because `data/systems/progression.json` refers to them; each entry now has `region`, `opens_chapter`,
+`status` and `blocks`, the list of every road and rail crossing into the region from an earlier-open one (the
+build finds them), which is where the in-world blocker has to stand.
 
-- Hollerhorns: snow on the P.&P. above Switchback until a "line cleared" telegram.
-- Whisperpines: washed-out logging branch and a log jam on Whisperpine Road.
-- Hickory Hollows: a "mumps" quarantine fence that is really a moonshine blockade.
-- Mudcat Bayou: the Spite Swing Bridge left open during a strike; the Bayou Road ford flooded.
-- The Scorch: rockfall in Clinker Gap; Fort Bluster checkpoint at Yonder Gap.
-- Gilded Delta: Exposition construction closes the Pike at the Holler Creek bridge; Plunkett checkpoint.
+| Gate | Region | Opens | Blocker | Crossings to block |
+|---|---|---|---|---|
+| `shavings_bridge_out` | The Whisperpines | Ch3 | washout and log jam | Shavings Trail, Clearcut Road |
+| `chilblain_pass_snow` | Hollerhorn Mountains | Ch4 | snow on the P.&P. and the trails | Gulch Road, P.&P., Old Ore Road |
+| `clinker_gap_rockfall` | The Scorch | Ch5 | rockfall, Fort Bluster checkpoint | Pike, H.T. main line, Fort Road, Anvil Trail, Bayou Road, Whisperpine Road, Whisperpine Branch at Yonder Gap |
+| `spite_strike` | Mudcat Bayou | Ch6 | strike, flooded ford | Bayou Road, Desert Road, S.S.&P. line and Tolerable branch |
+| `terminus_toll` | The Gilded Delta | Ch7 | Exposition works, Plunkett checkpoint | Pike, H.T. main line, Bayou Road, S.S.&P. line |
+| `hollows_quarantine` | Hickory Hollows | epilogue | "mumps" quarantine | Doily Lane, Middling Trail, Holler Road, Coal Branch |
+
+Every chapter's hub and story sites lie in regions open by that chapter (checked by the build). One
+deliberate exception: the Old Ore Road, the Chapter 3 escape route at the end of ch3_sawmill, climbs into the
+Hollerhorns, which open in Chapter 4. Trains still run through closed regions (the Gilded Comet reaches the
+Whisperpine Branch through Yonder Gap, which is in the Scorch); only the player is gated.
 
 ---
 
@@ -492,7 +525,10 @@ day-length and other systems numbers, and a 560-POI / 1,640-building scale that 
 - Harrowgate Hall is listed as a settlement so it gets a pad, a station and a street plan.
 - Mild Peril is both a settlement (a hideout hamlet) and the canyon that holds Bellyrumble Caverns.
 - The 100 m base grid cannot hold cliffs; the engine must add mesa and canyon walls with an SDF pass.
-- Gates in section 11 are proposals for the story team.
+- Gates in section 11 are final (D51).
+- Gang camp candidates are now 17 (13 plus Applejack Orchard, Sawdust Hollow, Frostbite Ridge and Stiltwater).
+  DECISIONS D39 says there is no gang camp in Chapter 6, but plot.md makes Stiltwater the gang's late-Chapter-6
+  hideout; it is tagged as a candidate so systems can choose.
 
 ---
 
