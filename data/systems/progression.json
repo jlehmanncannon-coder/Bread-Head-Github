@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "file": "progression.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "habits": [
+    {
+      "id": "hide",
+      "counter": "damage_survived_100hp_plus_meals",
+      "ranks_at": [
+        5,
+        15,
+        35
+      ],
+      "rewards": [
+        "health_cap+20",
+        "health_cap+20",
+        "health_cap+20"
+      ]
+    },
+    {
+      "id": "lungs",
+      "counter": "sprint_km_plus_swim_km_x3",
+      "ranks_at": [
+        3,
+        10,
+        25
+      ],
+      "rewards": [
+        "stamina_cap+15",
+        "stamina_cap+15",
+        "stamina_cap+20"
+      ]
+    },
+    {
+      "id": "cool_head",
+      "counter": "focus_ability_uses",
+      "ranks_at": [
+        10,
+        40,
+        100
+      ],
+      "rewards": [
+        "nerve_cap+15",
+        "nerve_cap+15",
+        "nerve_cap+20"
+      ]
+    },
+    {
+      "id": "brawler",
+      "counter": "brawls_won",
+      "ranks_at": [
+        3,
+        10,
+        25
+      ],
+      "rewards": [
+        "daze_dealt+10pct",
+        "daze_dealt+20pct",
+        "tackle_knocks_down_2"
+      ]
+    },
+    {
+      "id": "light_fingers",
+      "counter": "lockpicks_and_robberies",
+      "ranks_at": [
+        5,
+        15,
+        40
+      ],
+      "rewards": [
+        "lockpick_time-25pct",
+        "lockpick_time-50pct",
+        "till_robbery_4s"
+      ]
+    },
+    {
+      "id": "trail_sense",
+      "counter": "animals_skinned",
+      "ranks_at": [
+        10,
+        30,
+        70
+      ],
+      "rewards": [
+        "pelt_floor_2star",
+        "tracks_visible_30m",
+        "legendary_hint"
+      ]
+    },
+    {
+      "id": "silver_tongue",
+      "counter": "palaver_successes_and_fibs",
+      "ranks_at": [
+        10,
+        30,
+        80
+      ],
+      "rewards": [
+        "fib_plausibility+0.05",
+        "fib_plausibility+0.10",
+        "fib_plausibility+0.15"
+      ]
+    },
+    {
+      "id": "common_touch",
+      "counter": "rough_acts_in_camp",
+      "ranks_at": [
+        10,
+        30,
+        70
+      ],
+      "rewards": [
+        "rough_daily_cap_-14",
+        "rough_daily_cap_-18",
+        "excuse_fatigue_decay_x2"
+      ]
+    },
+    {
+      "id": "card_sense",
+      "counter": "parlour_games_played",
+      "ranks_at": [
+        10,
+        30,
+        80
+      ],
+      "rewards": [
+        "one_tell_visible",
+        "two_tells_visible",
+        "bluff_percent_visible"
+      ]
+    },
+    {
+      "id": "slippery",
+      "counter": "agency_escapes",
+      "ranks_at": [
+        3,
+        8,
+        20
+      ],
+      "rewards": [
+        "struggle_-9",
+        "struggle_-11",
+        "net_restraint_1.5s"
+      ]
+    },
+    {
+      "id": "old_money_instinct",
+      "counter": "mansions_burgled_and_gentry_palaver",
+      "ranks_at": [
+        3,
+        10,
+        25
+      ],
+      "rewards": [
+        "valuables_highlight_fine_houses",
+        "safe_combination_hints",
+        "impersonation+0.15"
+      ]
+    }
+  ],
+  "pool_caps_at_full_ranks": {
+    "health": 160,
+    "stamina": 150,
+    "nerve": 150
+  },
+  "feats": [
+    {
+      "category": "poker",
+      "id": "win_a_pot_with_a_bluff",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "poker",
+      "id": "bust_a_gentleman",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "poker",
+      "id": "launder_500_dollars_clean",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "faro",
+      "id": "call_the_turn",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "faro",
+      "id": "beat_the_bank_three_nights",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "faro",
+      "id": "break_a_faro_bank",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "dominoes",
+      "id": "score_a_15",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "dominoes",
+      "id": "win_shutout",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "dominoes",
+      "id": "beat_every_gang_member",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "fishing",
+      "id": "catch_every_common_species",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "fishing",
+      "id": "land_a_legendary",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "fishing",
+      "id": "catch_a_boot_and_wear_it",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "hunting",
+      "id": "three_star_pelt_each_size",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "hunting",
+      "id": "legendary_trophy",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "hunting",
+      "id": "skin_a_rabbit_without_fainting",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "bounties",
+      "id": "deliver_alive_5",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "bounties",
+      "id": "deliver_the_mime",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "bounties",
+      "id": "clear_a_notorious_hideout_no_kills",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "duels",
+      "id": "disarm_win",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "duels",
+      "id": "win_with_hat_shot",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "duels",
+      "id": "refuse_three_duels_wittily",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "robbery",
+      "id": "rob_ht_train",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "robbery",
+      "id": "stagecoach_no_shots",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "robbery",
+      "id": "bank_with_combination",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "cover",
+      "id": "indulge_slip_zero_witnesses",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "cover",
+      "id": "survive_a_squint",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "cover",
+      "id": "prove_two_legends",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "agency",
+      "id": "return_to_sender_1",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "agency",
+      "id": "return_to_sender_5",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "agency",
+      "id": "return_to_sender_10",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "agency",
+      "id": "escape_via_gift_carriage",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "agency",
+      "id": "frequent_traveller",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "camp",
+      "id": "all_upgrades_tier1",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "camp",
+      "id": "great_campfire_yarn",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "camp",
+      "id": "pass_for_common_win",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "trains",
+      "id": "drive_a_train_end_to_end",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "trains",
+      "id": "hop_a_freight_across_two_regions",
+      "reward": "see_feat_rewards_table"
+    },
+    {
+      "category": "trains",
+      "id": "buy_up_every_edition",
+      "reward": "see_feat_rewards_table"
+    }
+  ],
+  "feat_reward_types": [
+    "outfit_piece",
+    "trinket",
+    "legend_unlock",
+    "camp_decoration",
+    "excuse",
+    "horse_tack_cosmetic"
+  ],
+  "chapter_unlocks": {
+    "wire_home_tiers": {
+      "1": 1,
+      "2": 2,
+      "4": 3
+    },
+    "legends_available": {
+      "2": 2,
+      "3": 4,
+      "4": 6
+    },
+    "camp_relocation": 3,
+    "small_banks": 3,
+    "gilded_limited": 4
+  },
+  "regional_standing": {
+    "min": -100,
+    "max": 100,
+    "lawful_job": 2,
+    "help_encounter": 2,
+    "bounty": 5,
+    "crime_sev_ge3": -5,
+    "decay_to_zero_per_game_day": 1,
+    "palaver_range": [
+      -20,
+      20
+    ],
+    "shop_discount_range": [
+      -0.05,
+      0.05
+    ],
+    "unique_jobs_at": 50
+  }
+}

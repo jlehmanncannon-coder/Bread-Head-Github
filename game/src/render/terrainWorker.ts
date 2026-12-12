@@ -15,7 +15,7 @@ export type WorkerRequest =
 
 export type WorkerResponse =
   | { type: 'ready'; ms: number }
-  | { type: 'chunk'; id: number; positions: Float32Array; colors: Uint8Array; indices: Uint16Array | Uint32Array; minY: number; maxY: number; bytes: number; triangles: number; ms: number }
+  | { type: 'chunk'; id: number; positions: Float32Array; colors: Uint8Array; skirt: Uint8Array; indices: Uint16Array | Uint32Array; minY: number; maxY: number; bytes: number; triangles: number; ms: number }
   | { type: 'scatter'; id: number; data: Float32Array; ms: number }
   | { type: 'error'; id: number; message: string };
 
@@ -34,8 +34,8 @@ ctx.onmessage = (ev: MessageEvent<WorkerRequest>) => {
     if (!terrain) throw new Error('worker not initialised');
     if (msg.type === 'chunk') {
       const m = buildChunkMesh(terrain, msg.x0, msg.z0, msg.size, msg.res);
-      const res: WorkerResponse = { type: 'chunk', id: msg.id, positions: m.positions, colors: m.colors, indices: m.indices, minY: m.minY, maxY: m.maxY, bytes: m.bytes, triangles: m.triangles, ms: performance.now() - t0 };
-      ctx.postMessage(res, [m.positions.buffer, m.colors.buffer, m.indices.buffer]);
+      const res: WorkerResponse = { type: 'chunk', id: msg.id, positions: m.positions, colors: m.colors, skirt: m.skirt, indices: m.indices, minY: m.minY, maxY: m.maxY, bytes: m.bytes, triangles: m.triangles, ms: performance.now() - t0 };
+      ctx.postMessage(res, [m.positions.buffer, m.colors.buffer, m.skirt.buffer, m.indices.buffer]);
     } else if (msg.type === 'scatter') {
       const data = generateScatterTile(terrain, msg.x0, msg.z0, msg.size, msg.kinds);
       ctx.postMessage({ type: 'scatter', id: msg.id, data, ms: performance.now() - t0 } satisfies WorkerResponse, [data.buffer]);

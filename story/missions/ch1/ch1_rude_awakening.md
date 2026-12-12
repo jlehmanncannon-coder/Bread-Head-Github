@@ -100,9 +100,10 @@ the door):
 |---|---|---|
 | Wardrobe | `Search` | Text: "Evening Dress (Agency Issue). Evening Dress (Agency Issue). Evening Dress (Agency Issue). One nightshirt, monogrammed." Cash: "Nothing to wear." |
 | Writing desk | `Search` | Pick up **Engraved Invitation No. 1** (collectible). Card text below. |
+| Blotter on the desk | `Read` | **Wren's Itinerary, page 1** (collectible series, see below). Cash reads it and looks at the clock. |
 | Copper bath | `Examine` | Cash: "Still warm." *(beat)* "Still nice." *(beat)* "No." |
 | Silver tray | `Examine` | A boiled egg in a cup, toast soldiers. Optional `Eat` restores health; Cash eats it correctly, then looks guilty. |
-| Bookshelf | `Examine` | Cash reads titles aloud: "*The Duties of an Heir.* *The Duties of an Heir, Volume Two.* *Railways and You: A Primer for the Young Chairman.* *Black Beauty.*" *(beat)* "...I liked that one." |
+| Bookshelf | `Examine` | Cash reads titles aloud: "*The Duties of an Heir.* *The Duties of an Heir, Volume Two.* *Railways and You: A Primer for the Young Chairman.* *Little Tom Trot, the Pony Who Ran Away.*" *(beat)* "...I liked that one." |
 | Window | `Open` | Bolted. A small brass plate: "FOR YOUR SAFETY AND COMFORT. — P.N.D.A." |
 | Front door | `Open` | Completes the objective. |
 
@@ -114,6 +115,15 @@ the door):
 > *to take his Seat.*
 > *Carriages at your convenience. Evening dress.*
 > *R.S.V.P. is not required. You are already attending.*
+
+**Wren's Itinerary, page 1** (collectible; one page per chapter, 30 in the game, each predicting
+Cash's escape to the minute, because the agency plans for failure as carefully as for success):
+> *9:40. Depart Adequate siding.*
+> *10:15. Mr. H. wakes. Pomfrey to shave.*
+> *10:24. Mr. H. attempts escape.*
+> *10:31. Mr. H. succeeds. (Coyote Bridge.)*
+> *10:32. Forward hat.*
+> *10:33. Tea.*
 
 ### 3. Get past Pomfrey
 The pantry/vestibule: POMFREY irons a cravat at a board with his back to the door, humming the same
@@ -140,20 +150,66 @@ joke: the "stealth" is that he's dressed for it.
   > **DOWAGER:** Young man. My hatbox. The rack. I can't reach and the porter's an idiot.
   > `[Interact: lift hatbox down]` (Teaches interact-carry.)
   > **DOWAGER:** *(peering)* You've a look of the Harrowgates about you.
-  > **CASH:** *(choice)*
-  > - **A:** "I get that a lot." → **DOWAGER:** "Hm. Poor thing."
-  > - **B:** "Never heard of 'em." → **DOWAGER:** "Liar. Everyone's heard of them. That's the trouble with them."
-  > - **C:** *(say nothing, tip an imaginary hat)* → **DOWAGER:** "Manners. Rare on a train. Rare *everywhere*."
-  (No meter effect. Flavour; sets tone.)
+
+```choice
+id: ch1_rude_awakening.dowager
+prompt: "DOWAGER: You've a look of the Harrowgates about you."
+witnesses: []
+options:
+  - key: a
+    label: "I get that a lot."
+    line: "CASH: I get that a lot."
+    reply: ["DOWAGER: Hm. Poor thing."]
+    effects: {}
+  - key: b
+    label: "Never heard of 'em."
+    line: "CASH: Never heard of 'em."
+    reply: ["DOWAGER: Liar. Everyone's heard of them. That's the trouble with them."]
+    effects: {}
+  - key: c
+    label: "[Tip imaginary hat]"
+    line: "(CASH says nothing and tips a hat he isn't wearing.)"
+    reply: ["DOWAGER: Manners. Rare on a train. Rare everywhere."]
+    effects: {}
+```
+  (No meter effect; flavour that sets the tone.)
 - **Scripted encounter: the Conductor.** In coach A, a CONDUCTOR in a uniform two sizes too large
   blocks the forward door. This is **AGENT BARTY FINCH**, in disguise. His moustache is crooked.
   > **CONDUCTOR (BARTY):** Tickets, please. Tickets. *(He sees Cash. His eyes go very wide.)* Ah. Sir.
   > **CASH:** Ticket's in the car.
   > **BARTY:** Of course, sir. Of course. I am an ordinary conductor. *(adjusting moustache)* Are you on your way to... the dining car?
-  > **CASH:** *(choice)*
-  > - **A:** "Luggage van. Left my cufflinks." → **BARTY:** "Your cufflinks are on your wrists, sir." **CASH:** "My *other* cufflinks." **BARTY:** "Ah. Very good. Through you go." *(He opens the door. Then, to himself:)* "...Other cufflinks."
-  > - **B:** "Who's asking?" → **BARTY:** "A conductor, sir. A normal one. From the railroad. Which I work for. As a conductor." **CASH:** "Your moustache is on sideways." **BARTY:** *(fixing it)* "Through you go, sir."
-  > - **C:** "Agent Finch." → **BARTY:** *(long pause)* "I am not Agent Finch. I am a conductor." **CASH:** "Your badge says Plunkett." **BARTY:** *(covering the badge)* "...Through you go, sir."
+
+```choice
+id: ch1_rude_awakening.conductor
+prompt: "BARTY: Are you on your way to... the dining car?"
+witnesses: []
+options:
+  - key: a
+    label: "Other cufflinks."
+    line: "CASH: Luggage van. Left my cufflinks."
+    reply:
+      - "BARTY: Your cufflinks are on your wrists, sir."
+      - "CASH: My other cufflinks."
+      - "BARTY: Ah. Very good. Through you go. (He opens the door. Then, to himself:) ...Other cufflinks."
+    effects: {flags_set: [barty_suspicious_early]}
+  - key: b
+    label: "Who's asking?"
+    line: "CASH: Who's asking?"
+    reply:
+      - "BARTY: A conductor, sir. A normal one. From the railroad. Which I work for. As a conductor."
+      - "CASH: Your moustache is on sideways."
+      - "BARTY: (fixing it) Through you go, sir."
+    effects: {}
+  - key: c
+    label: "Agent Finch."
+    line: "CASH: Agent Finch."
+    reply:
+      - "BARTY: (long pause) I am not Agent Finch. I am a conductor."
+      - "CASH: Your badge says Plunkett."
+      - "BARTY: (covering the badge) ...Through you go, sir."
+    effects: {}
+```
+- `barty_suspicious_early` shortens the bridge timer in Objective 6 from 90 s to 75 s (he works it out sooner).
 - In every branch Barty lets him pass, and the forward door to the luggage van is locked. A sign:
   "LUGGAGE VAN. STAFF ONLY. CONTENTS LAUNDERED."
 

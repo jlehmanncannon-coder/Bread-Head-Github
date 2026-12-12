@@ -22,7 +22,11 @@ Claim work by adding or editing a row in a small commit of its own **before** yo
 | World map data, generator, rendered map | `design/world.md`, `data/world/`, `tools/world_*` | build session | in progress |
 | Core systems (Cover, agency, honor, law, economy, HUD, controls) | `design/systems.md`, `data/systems/` | build session | in progress |
 | Game client (engine, terrain, physics, character, cameras) | `game/` | build session | in progress |
-| Next up: gunplay, horses, world data and systems implemented in the client | `game/` | build session | queued |
+| Next up: gunplay, horses, movement and combat implemented in the client, each with its own test page | `game/` | build session | queued |
+| Combat and NPC AI design | `design/ai.md`, `data/ai/` | build session | in progress |
+| Nature: wildlife, hunting, fishing, weather | `design/nature.md`, `data/nature/` | build session | in progress |
+| Procedural model kit: shared helpers and gallery | `kit/src/core/`, `kit/src/gallery/`, `kit/scripts/` | build session | done |
+| Kit models: town buildings, city buildings, rail, vehicles and boats, props, furniture, weapons, wardrobe | `kit/src/areas/<area>/` | build session | in progress |
 | Sound: design, synthesised effects library with a demo page, music direction | `audio/` | **open** (suggested for the project chat) | unclaimed |
 | Hosting: build and deploy the client to a public URL | `.github/workflows/` | **open** (suggested for the project chat) | unclaimed |
 | Side content: strangers, random encounters, newspapers (after `story/bible.md` lands) | `story/side/` | **open** (suggested for the project chat) | unclaimed |

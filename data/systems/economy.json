@@ -1,0 +1,1015 @@
+{
+  "schema_version": 1,
+  "file": "economy.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "currency": "cents",
+  "price_index": [
+    {
+      "id": "beer_glass",
+      "price_c": 5,
+      "note": null
+    },
+    {
+      "id": "whiskey_shot",
+      "price_c": 15,
+      "note": null
+    },
+    {
+      "id": "whiskey_bottle",
+      "price_c": 100,
+      "note": null
+    },
+    {
+      "id": "coffee_cup",
+      "price_c": 5,
+      "note": null
+    },
+    {
+      "id": "newspaper",
+      "price_c": 5,
+      "note": null
+    },
+    {
+      "id": "saloon_meal",
+      "price_c": 35,
+      "note": "fed+70"
+    },
+    {
+      "id": "fine_dining",
+      "price_c": 300,
+      "note": "fed+100 polish+8"
+    },
+    {
+      "id": "beans_tin",
+      "price_c": 10,
+      "note": null
+    },
+    {
+      "id": "jerky",
+      "price_c": 15,
+      "note": null
+    },
+    {
+      "id": "bath_hotel",
+      "price_c": 25,
+      "note": null
+    },
+    {
+      "id": "hotel_room",
+      "price_c": 100,
+      "note": null
+    },
+    {
+      "id": "grand_hotel_suite",
+      "price_c": 1500,
+      "note": "trail+6"
+    },
+    {
+      "id": "shave_haircut",
+      "price_c": 25,
+      "note": "polish+3"
+    },
+    {
+      "id": "telegram",
+      "price_c": 50,
+      "note": null
+    },
+    {
+      "id": "train_ticket_per_km",
+      "price_c": 2,
+      "note": "min 25c; first class x3"
+    },
+    {
+      "id": "pistol_cartridges_50",
+      "price_c": 100,
+      "note": "gunplay +-50% per calibre"
+    },
+    {
+      "id": "rifle_cartridges_20",
+      "price_c": 75,
+      "note": null
+    },
+    {
+      "id": "revolver_common",
+      "price_c": 1500,
+      "note": "band 1000-2500"
+    },
+    {
+      "id": "rifle_common",
+      "price_c": 2500,
+      "note": "band 1500-4500"
+    },
+    {
+      "id": "shotgun_common",
+      "price_c": 2000,
+      "note": "band 1500-4500"
+    },
+    {
+      "id": "firearm_fine",
+      "price_c": [
+        6000,
+        25000
+      ],
+      "note": "signet bait"
+    },
+    {
+      "id": "gun_upgrade_part",
+      "price_c": [
+        300,
+        4000
+      ],
+      "note": null
+    },
+    {
+      "id": "horse_common",
+      "price_c": 6000,
+      "note": null
+    },
+    {
+      "id": "horse_good",
+      "price_c": 25000,
+      "note": null
+    },
+    {
+      "id": "horse_prize",
+      "price_c": 90000,
+      "note": null
+    },
+    {
+      "id": "saddle",
+      "price_c": 3500,
+      "note": "band 2000-15000"
+    },
+    {
+      "id": "stable_boarding_day",
+      "price_c": 25,
+      "note": null
+    },
+    {
+      "id": "stud_fee",
+      "price_c": [
+        2500,
+        40000
+      ],
+      "note": null
+    },
+    {
+      "id": "work_shirt",
+      "price_c": 100,
+      "note": null
+    },
+    {
+      "id": "hat",
+      "price_c": 300,
+      "note": null
+    },
+    {
+      "id": "boots",
+      "price_c": 400,
+      "note": null
+    },
+    {
+      "id": "everyday_suit",
+      "price_c": 1500,
+      "note": "class middle"
+    },
+    {
+      "id": "white_tie_tails",
+      "price_c": 6000,
+      "note": "class upper"
+    },
+    {
+      "id": "disguise_kit",
+      "price_c": 200,
+      "note": "disguise 0.3"
+    },
+    {
+      "id": "theatrical_disguise",
+      "price_c": 2500,
+      "note": "disguise 0.7, 3 uses"
+    },
+    {
+      "id": "tonic_common",
+      "price_c": 50,
+      "note": null
+    },
+    {
+      "id": "tonic_fine",
+      "price_c": 250,
+      "note": null
+    },
+    {
+      "id": "cigar_cheap",
+      "price_c": 5,
+      "note": null
+    },
+    {
+      "id": "cigar_havana",
+      "price_c": 50,
+      "note": null
+    },
+    {
+      "id": "dynamite_stick",
+      "price_c": 150,
+      "note": "fences only"
+    },
+    {
+      "id": "lockpick_set",
+      "price_c": 100,
+      "note": "5 uses"
+    },
+    {
+      "id": "cowhand_day_wage",
+      "price_c": 100,
+      "note": "reference"
+    },
+    {
+      "id": "bounty_typical",
+      "price_c": [
+        2500,
+        15000
+      ],
+      "note": null
+    },
+    {
+      "id": "pelt_rabbit",
+      "price_c": 15,
+      "note": null
+    },
+    {
+      "id": "pelt_deer",
+      "price_c": 150,
+      "note": null
+    },
+    {
+      "id": "pelt_wolf",
+      "price_c": 400,
+      "note": null
+    },
+    {
+      "id": "pelt_bear",
+      "price_c": 1000,
+      "note": null
+    },
+    {
+      "id": "pelt_legendary",
+      "price_c": 4000,
+      "note": null
+    }
+  ],
+  "price_formula": "base_c * region_mult * (1 - 0.001*decency) * town_talk_mult * polish_mult * difficulty_mult",
+  "region_mult": {
+    "the_scorch": 1.15,
+    "hollerhorn_mountains": 1.1,
+    "mudcat_bayou": 0.9,
+    "gilded_delta": 1.2,
+    "whisperpines": 1.0,
+    "big_lonesome": 1.0,
+    "buttermilk_valley": 1.0,
+    "hickory_hollows": 1.0
+  },
+  "polish_fancy_shop_mult": 0.95,
+  "polish_fancy_shop_min": 40,
+  "shops": [
+    {
+      "id": "general_store",
+      "where": "every_town",
+      "sells": [
+        "food",
+        "ammo_common",
+        "tonics",
+        "lockpicks",
+        "tools"
+      ],
+      "buys": {
+        "pelts": 0.7,
+        "trinkets": 0.5
+      },
+      "robbable": true,
+      "signet_eligible": false
+    },
+    {
+      "id": "gunsmith",
+      "where": "mid_large",
+      "sells": [
+        "weapons",
+        "ammo",
+        "upgrades"
+      ],
+      "buys": {
+        "weapons": 0.4
+      },
+      "robbable": false,
+      "signet_eligible": "showroom_only"
+    },
+    {
+      "id": "outfitter",
+      "where": "mid_large",
+      "sells": [
+        "outfits"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": "tailor_only"
+    },
+    {
+      "id": "butcher",
+      "where": "most_towns",
+      "sells": [
+        "meat",
+        "trapper_outfits"
+      ],
+      "buys": {
+        "pelts": 1.0
+      },
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "trapper",
+      "where": "wilderness",
+      "sells": [
+        "trapper_crafting"
+      ],
+      "buys": {
+        "pelts": 1.0
+      },
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "doctor",
+      "where": "mid_large",
+      "sells": [
+        "tonics",
+        "healing"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "saloon",
+      "where": "every_town",
+      "sells": [
+        "drink",
+        "meals",
+        "rooms",
+        "games"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "hotel",
+      "where": "mid_large",
+      "sells": [
+        "rooms",
+        "baths",
+        "fine_dining"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": "grand_only"
+    },
+    {
+      "id": "barber",
+      "where": "mid_large",
+      "sells": [
+        "shave",
+        "haircut",
+        "bath"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "post_office",
+      "where": "rail_towns",
+      "sells": [
+        "telegram",
+        "wire_home",
+        "decoy_wire",
+        "return_to_sender",
+        "cod_pickup",
+        "bounty_payment",
+        "stash"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "station",
+      "where": "rail_towns",
+      "sells": [
+        "tickets"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "fence",
+      "where": "one_per_region",
+      "sells": [
+        "dynamite"
+      ],
+      "buys": {
+        "stolen_goods": [
+          0.55,
+          0.7
+        ],
+        "fresh_notes": 0.75
+      },
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "jeweller",
+      "where": "grand_terminus;humble_pie;pickaxe",
+      "sells": [
+        "trinkets",
+        "gold"
+      ],
+      "buys": {
+        "gold_jewellery_legal": 0.85
+      },
+      "robbable": false,
+      "signet_eligible": true
+    },
+    {
+      "id": "costumer",
+      "where": "grand_terminus;last_resort",
+      "sells": [
+        "disguises",
+        "actor_outfits"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": false
+    },
+    {
+      "id": "bookseller",
+      "where": "grand_terminus;humble_pie",
+      "sells": [
+        "books",
+        "legend_props"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": true
+    },
+    {
+      "id": "photographer_studio",
+      "where": "three_large_towns",
+      "sells": [
+        "portraits"
+      ],
+      "buys": {},
+      "robbable": false,
+      "signet_eligible": false
+    }
+  ],
+  "item_interface_fields": [
+    "item_id",
+    "base_price_c",
+    "shop_tags",
+    "class",
+    "legal",
+    "signet_eligible"
+  ],
+  "income_targets_per_real_h_c": {
+    "bounties": {
+      "ch1_2": [
+        6000,
+        12000
+      ],
+      "ch3_4": [
+        12000,
+        20000
+      ],
+      "ch5_6": [
+        15000,
+        25000
+      ]
+    },
+    "hunting": {
+      "ch1_2": [
+        2000,
+        4000
+      ],
+      "ch3_4": [
+        4000,
+        7000
+      ],
+      "ch5_6": [
+        6000,
+        9000
+      ]
+    },
+    "fishing": [
+      1000,
+      2500
+    ]
+  },
+  "income_per_event_c": {
+    "gang_job_player_share": {
+      "ch1_2": 4000,
+      "ch3_4": 12000,
+      "ch5_6": 25000
+    },
+    "store_robbery": [
+      1500,
+      6000
+    ],
+    "stagecoach": [
+      4000,
+      20000
+    ],
+    "train_robbery": {
+      "ch3_4": [
+        30000,
+        90000
+      ],
+      "ch5_6": [
+        60000,
+        200000
+      ]
+    },
+    "bank_small": {
+      "ch3_4": [
+        80000,
+        150000
+      ],
+      "ch5_6": [
+        150000,
+        300000
+      ]
+    },
+    "treasure_map": [
+      5000,
+      50000
+    ],
+    "horse_race_purse": [
+      2000,
+      20000
+    ],
+    "cattle_drive_per_head": 50,
+    "ghost_writing": [
+      50,
+      300
+    ]
+  },
+  "mission_income_share": {
+    "ch1_2": 0.45,
+    "ch3_4": 0.4,
+    "ch5_6": 0.35
+  },
+  "sinks_lifetime_c": {
+    "weapons_upgrades": 350000,
+    "horses": 200000,
+    "camp_upgrades": 280000,
+    "kitty_dues": 120000,
+    "outfits": 60000,
+    "consumables_ammo": 100000,
+    "fines_bribes_cod": 50000,
+    "bought_members": [
+      0,
+      150000
+    ]
+  },
+  "money_curve": [
+    {
+      "chapter": 1,
+      "hours": [
+        0,
+        5
+      ],
+      "earned_c": 22000,
+      "spent_c": 15000,
+      "wallet_end_c": 7000
+    },
+    {
+      "chapter": 2,
+      "hours": [
+        5,
+        12
+      ],
+      "earned_c": 100000,
+      "spent_c": 75000,
+      "wallet_end_c": 32000
+    },
+    {
+      "chapter": 3,
+      "hours": [
+        12,
+        20
+      ],
+      "earned_c": 200000,
+      "spent_c": 170000,
+      "wallet_end_c": 62000
+    },
+    {
+      "chapter": 4,
+      "hours": [
+        20,
+        28
+      ],
+      "earned_c": 290000,
+      "spent_c": 260000,
+      "wallet_end_c": 92000
+    },
+    {
+      "chapter": 5,
+      "hours": [
+        28,
+        36
+      ],
+      "earned_c": 340000,
+      "spent_c": 300000,
+      "wallet_end_c": 132000
+    },
+    {
+      "chapter": 6,
+      "hours": [
+        36,
+        44
+      ],
+      "earned_c": 300000,
+      "spent_c": 260000,
+      "wallet_end_c": 172000
+    }
+  ],
+  "money_curve_rule": "if wallet > 2x target at chapter end, add an expensive desirable to next chapter's stock; never cut income",
+  "robbery": {
+    "store": {
+      "till_c": [
+        800,
+        4000
+      ],
+      "till_s": 6,
+      "safe_c": [
+        2000,
+        8000
+      ],
+      "safe_s": 12,
+      "shotgun_chance_base": 0.25,
+      "cooldown_game_days": 7
+    },
+    "stagecoach": {
+      "types": {
+        "passenger": {
+          "passengers": [
+            3,
+            6
+          ],
+          "each_c": [
+            200,
+            3000
+          ]
+        },
+        "mail": {
+          "draft_chance": 0.2,
+          "draft_c": [
+            2000,
+            10000
+          ],
+          "cash_letter_chance": 0.1
+        },
+        "strongbox": {
+          "c": [
+            8000,
+            40000
+          ],
+          "guards": [
+            1,
+            3
+          ]
+        }
+      },
+      "lockpick_s": 6,
+      "horses_untargetable": true,
+      "report": "next_town"
+    },
+    "bank_small": {
+      "count": 3,
+      "drill_s": 60,
+      "drill_tier": 2,
+      "dynamite_tier": 3,
+      "vault_open_tier": 3,
+      "cooldown_game_days": 30
+    },
+    "mansion": {
+      "night_only": true,
+      "valuables_c": [
+        10000,
+        60000
+      ],
+      "butler_knows_harrowgate": 0.6
+    },
+    "gang_split": {
+      "kitty": 0.4,
+      "cash": 0.3,
+      "others": 0.3
+    }
+  },
+  "satchel": {
+    "consumable_stacks": 6,
+    "stack_size": 10,
+    "valuables": 20,
+    "pelts": {
+      "small": 20,
+      "medium": 6,
+      "large": 2
+    },
+    "keepsakes": 12,
+    "upgrade_tiers": 3,
+    "upgrade_stacks": 2,
+    "post_office_stash_c_per_day": 25
+  },
+  "bounty_hunting": {
+    "concurrent_per_region": 3,
+    "reroll_game_days": 7,
+    "tiers": {
+      "petty": [
+        1500,
+        3000
+      ],
+      "armed": [
+        4000,
+        8000
+      ],
+      "notorious": [
+        10000,
+        15000
+      ]
+    },
+    "alive_mult": 1.0,
+    "dead_mult": 0.5,
+    "dead_or_alive_dead_mult": 0.75,
+    "target_bribe_frac": 0.5,
+    "gimmicks": [
+      "a_mime",
+      "only_travels_by_rowboat",
+      "insists_on_finishing_his_pie",
+      "wanted_for_bad_poetry",
+      "twin_brothers_who_deny_it",
+      "wears_three_hats"
+    ]
+  },
+  "hunting": {
+    "species_common": 24,
+    "species_legendary": 12,
+    "quality_mult": {
+      "1": 0.5,
+      "2": 1.0,
+      "3": 1.6
+    },
+    "quality_start": 2,
+    "bonus_matching_damage_class": 1,
+    "bonus_vital_hit": 1,
+    "penalty_over_hits": 2,
+    "skin_s": 1.5,
+    "spoilage": false,
+    "legendary_max_visits": 2
+  },
+  "camp": {
+    "spirits": {
+      "start": 55,
+      "daily_decay": 4,
+      "chore": 2,
+      "chore_daily_cap": 10,
+      "dues_met_weekly": 5,
+      "dues_missed": -8,
+      "upgrade": 3,
+      "party": 8,
+      "agency_close_call": -10,
+      "high": 70,
+      "low": 40
+    },
+    "dues": {
+      "frac_of_known_take_per_week": 0.1,
+      "excess_triggers_cover": 0.2,
+      "ledger_balance_saving": 0.05
+    },
+    "upgrades": [
+      {
+        "id": "provisions",
+        "tiers_c": [
+          15000,
+          35000
+        ]
+      },
+      {
+        "id": "medicine_chest",
+        "tiers_c": [
+          12000,
+          30000
+        ]
+      },
+      {
+        "id": "ammo_crate",
+        "tiers_c": [
+          15000,
+          40000
+        ]
+      },
+      {
+        "id": "cot_tent_wagon",
+        "tiers_c": [
+          8000,
+          25000,
+          50000
+        ],
+        "stash_slots": [
+          10,
+          20,
+          40
+        ],
+        "search_chance_cut": [
+          0.1,
+          0.2,
+          0.3
+        ]
+      },
+      {
+        "id": "hitching_feed",
+        "tiers_c": [
+          10000,
+          25000
+        ]
+      },
+      {
+        "id": "lookout_post",
+        "tiers_c": [
+          20000,
+          45000
+        ],
+        "alert_m": [
+          400,
+          800
+        ],
+        "trail_decay_mult": 1.5
+      },
+      {
+        "id": "map_table",
+        "tiers_c": [
+          15000
+        ]
+      },
+      {
+        "id": "bathtub",
+        "tiers_c": [
+          6000
+        ]
+      },
+      {
+        "id": "music_games_box",
+        "tiers_c": [
+          12000
+        ]
+      },
+      {
+        "id": "dog_house",
+        "tiers_c": [
+          4000
+        ],
+        "bark_agents_m": 200
+      }
+    ],
+    "chores": [
+      {
+        "id": "chop_wood",
+        "s": 15
+      },
+      {
+        "id": "haul_water",
+        "s": 20
+      },
+      {
+        "id": "feed_chickens",
+        "s": 10
+      },
+      {
+        "id": "stir_stew",
+        "s": 10
+      },
+      {
+        "id": "mend_saddle",
+        "s": 20
+      },
+      {
+        "id": "patrol_perimeter",
+        "s": 60
+      },
+      {
+        "id": "clean_guns",
+        "s": 20
+      },
+      {
+        "id": "wash_dishes",
+        "s": 15
+      }
+    ],
+    "events": [
+      "sing_along",
+      "poker_night",
+      "campfire_yarns",
+      "newspaper_day",
+      "visiting_tinker",
+      "drunk_shooting_contest",
+      "stray_animal",
+      "lawmen_nearby",
+      "agency_close_call",
+      "argument",
+      "birthday",
+      "letter_for_cash"
+    ],
+    "move": {
+      "player_choice_from_chapter": 3,
+      "sites_per_region": [
+        2,
+        3
+      ],
+      "cost_c": 15000,
+      "close_call_trail": 80,
+      "close_call_game_days": 3,
+      "forced_move_game_days": 2
+    },
+    "companion_fondness_per_activity": 5
+  },
+  "trains": {
+    "types": [
+      "passenger",
+      "freight",
+      "mixed",
+      "express_mail",
+      "gilded_limited",
+      "plunkett_special",
+      "capture_car_train"
+    ],
+    "owners": [
+      "ht",
+      "rival",
+      "mining_co"
+    ],
+    "conductor_knows_harrowgate": {
+      "ht": 0.5,
+      "gilded_limited": 0.9
+    },
+    "cadence_real_min": {
+      "main_line": [
+        8,
+        12
+      ],
+      "spur": 25
+    },
+    "daily_delay_game_min": [
+      0,
+      20
+    ],
+    "ticket_c_per_km": 2,
+    "ticket_min_c": 25,
+    "first_class_mult": 3,
+    "no_ticket_fine_c": 100,
+    "stock_car_c": 50,
+    "doze_real_s": 10,
+    "freight_hop_max_kmh": 35,
+    "board_from_horse_max_kmh": 50,
+    "snatch_team_chance_tier3": 0.2,
+    "robbery": {
+      "blockade_setup_s": 60,
+      "lantern_stop_chance": 0.6,
+      "passenger_c": [
+        200,
+        4000
+      ],
+      "guards": {
+        "freight": 0,
+        "express": [
+          2,
+          4
+        ],
+        "bullion": [
+          6,
+          10
+        ]
+      },
+      "line_cooldown_game_days": 3,
+      "cooldown_extra_guards": 2
+    },
+    "driving": {
+      "throttle_notches": 6,
+      "top_speed_kmh": 80,
+      "pressure_drop_per_notch_per_s": 1,
+      "shovel_pressure": 8,
+      "min_pressure": 20,
+      "topple_over_limit": 1.3
+    },
+    "plunkett_special_kmh": 70
+  }
+}

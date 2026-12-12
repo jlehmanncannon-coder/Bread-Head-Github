@@ -39,6 +39,16 @@ export class TerrainStreamer {
   constructor(private pool: WorkerPool, private origin: FloatingOrigin, readonly res = 64, readonly lod: LodParams = DEFAULT_LOD) {
     this.group.name = 'terrain';
     this.material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    // Skirts (seam fillers) are vertical; flat shading would draw them as dark lines. Light them
+    // as if they faced up so a seam takes the colour and brightness of the ground around it.
+    this.material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float skirt;\nvarying float vSkirt;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkirt = skirt;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vSkirt;')
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, step(0.5, vSkirt)));');
+    };
   }
 
   /** Call every frame with the camera's world position and height above ground. */
@@ -86,6 +96,7 @@ export class TerrainStreamer {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(r.positions, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(r.colors, 3, true));
+    geo.setAttribute('skirt', new THREE.BufferAttribute(r.skirt, 1, true));
     geo.setIndex(new THREE.BufferAttribute(r.indices, 1));
     geo.boundingBox = new THREE.Box3(new THREE.Vector3(0, r.minY, 0), new THREE.Vector3(c.size, r.maxY, c.size));
     geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());

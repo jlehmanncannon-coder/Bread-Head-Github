@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "file": "save.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "slots": {
+    "manual": 3,
+    "quicksave": 1,
+    "autosave_ring": 5,
+    "mission_start_per_active_mission": 1
+  },
+  "autosave_triggers": [
+    "mission_complete",
+    "stage_checkpoint",
+    "sleep",
+    "enter_camp",
+    "fast_travel",
+    "free_roam_every_10_real_min_if_safe",
+    "before_capture_fade"
+  ],
+  "safe_requires": [
+    "not_in_combat",
+    "law_tier_0_current_region",
+    "no_agency_encounter",
+    "not_in_capture_car",
+    "not_in_minigame",
+    "on_ground"
+  ],
+  "storage": {
+    "indexeddb_db": "off_the_rails",
+    "stores": [
+      "saves",
+      "meta"
+    ],
+    "compression": "gzip (CompressionStream)",
+    "target_max_bytes": 1500000,
+    "integrity": "sha256_uncompressed"
+  },
+  "export_extension": ".otrsave",
+  "deed_log_kept": 200,
+  "blob_wrapper": {
+    "owner": "string",
+    "version": "int",
+    "data": "object"
+  },
+  "server_later": {
+    "put": "/saves/{slot}",
+    "fields": [
+      "version",
+      "hash",
+      "blob"
+    ]
+  }
+}

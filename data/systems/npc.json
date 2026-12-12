@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "file": "npc.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "lod": [
+    {
+      "id": "L0",
+      "max_m": 60
+    },
+    {
+      "id": "L1",
+      "max_m": 400
+    },
+    {
+      "id": "L2",
+      "max_m": 2000
+    },
+    {
+      "id": "L3",
+      "max_m": -1
+    }
+  ],
+  "lod_hysteresis_m": 15,
+  "max_l0": {
+    "low": 24,
+    "medium": 48,
+    "high": 72
+  },
+  "needs": {
+    "hunger": 6,
+    "rest": 4,
+    "rest_night": 6,
+    "social": 3,
+    "vice": [
+      0,
+      5
+    ],
+    "interrupt_threshold": 60,
+    "interrupt_cooldown_game_h": 4
+  },
+  "archetype_fields": [
+    "archetype_id",
+    "class",
+    "job",
+    "courage",
+    "civic",
+    "greed",
+    "gossip",
+    "perceptiveness",
+    "knows_harrowgate"
+  ],
+  "schedule_templates": [
+    "shopkeeper",
+    "bartender",
+    "ranch_hand",
+    "miner",
+    "logger",
+    "farmer",
+    "drunk",
+    "lady_of_means",
+    "child",
+    "preacher",
+    "sheriff",
+    "deputy",
+    "doctor",
+    "undertaker",
+    "telegraph_clerk",
+    "station_master",
+    "conductor",
+    "prospector",
+    "hobo",
+    "gambler",
+    "musician",
+    "gentry_visitor",
+    "butler"
+  ],
+  "example_schedule": {
+    "template": "shopkeeper",
+    "blocks": [
+      {
+        "from_h": 6,
+        "to_h": 7.5,
+        "activity": "home"
+      },
+      {
+        "from_h": 7.5,
+        "to_h": 12,
+        "activity": "work",
+        "place_tag": "shop"
+      },
+      {
+        "from_h": 12,
+        "to_h": 13,
+        "activity": "eat",
+        "place_tag": "saloon"
+      },
+      {
+        "from_h": 13,
+        "to_h": 18.5,
+        "activity": "work",
+        "place_tag": "shop"
+      },
+      {
+        "from_h": 18.5,
+        "to_h": 21,
+        "activity": "social",
+        "place_tag": "saloon"
+      },
+      {
+        "from_h": 21,
+        "to_h": 6,
+        "activity": "sleep",
+        "place_tag": "home"
+      }
+    ],
+    "weekday_mask": "MTWTFS-"
+  },
+  "reaction": {
+    "calm_after_s": 30,
+    "curious_s": 20,
+    "cower_courage_max": 0.4,
+    "confront_courage_min": 0.7
+  },
+  "town_talk": {
+    "half_life_game_days": 3,
+    "big_deed_half_life_game_days": 21,
+    "big_deeds": [
+      "robbery_bank",
+      "massacre",
+      "saved_town"
+    ],
+    "spread_min_weight": 5,
+    "spread_radius_m": 6000,
+    "spread_frac": 0.4,
+    "spread_frac_rail": 0.6,
+    "price_mod_max": 0.1,
+    "palaver_mod_max": 15,
+    "lawman_prealert_weight": 20,
+    "posh_gossip_weight": 10
+  },
+  "children_untargetable": true
+}

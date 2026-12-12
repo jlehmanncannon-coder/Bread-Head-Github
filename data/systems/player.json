@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "file": "player.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "pools": {
+    "health": {
+      "base": 100,
+      "max": 160
+    },
+    "stamina": {
+      "base": 100,
+      "max": 150
+    },
+    "nerve": {
+      "base": 100,
+      "max": 150
+    }
+  },
+  "health_regen_by_difficulty": {
+    "greenhorn": {
+      "hp_per_s": 20,
+      "delay_s": 4
+    },
+    "hand": {
+      "hp_per_s": 15,
+      "delay_s": 5
+    },
+    "old_hand": {
+      "hp_per_s": 10,
+      "delay_s": 6
+    },
+    "purist": {
+      "hp_per_s": 0,
+      "delay_s": 0
+    }
+  },
+  "drowning_hp_per_s": 10,
+  "breath_s": 20,
+  "breath_refill_s": 3,
+  "tonics": {
+    "common": {
+      "hp": 50,
+      "price_c": 50
+    },
+    "fine": {
+      "hp": 100,
+      "cap_bonus": 0.1,
+      "cap_bonus_game_h": 1,
+      "polish": 4,
+      "price_c": 250
+    }
+  },
+  "stamina": {
+    "sprint_per_s": 10,
+    "fast_swim_per_s": 8,
+    "swim_regen_per_s": 5,
+    "dive_roll": 15,
+    "melee_light": 6,
+    "melee_heavy": 14,
+    "grapple": 10,
+    "regen_per_s": 20,
+    "regen_delay_s": 1.0,
+    "rested_mult": 1.25,
+    "at_zero": "drop_to_run"
+  },
+  "nerve": {
+    "passive_per_s": 0.4,
+    "passive_cap_frac": 0.4,
+    "coffee": 35,
+    "cigar": 20,
+    "cigar_regen_per_s": 0.6,
+    "cigar_regen_s": 60,
+    "chew": 25,
+    "watch_glance": 15,
+    "watch_cooldown_s": 120,
+    "precise_hit": 6,
+    "precise_hit_cap_per_10s": 30,
+    "bravado": 12,
+    "bravado_cooldown_s": 25,
+    "card_win": 10,
+    "stifle_cost": 10,
+    "sleep_full_h": 6
+  },
+  "fed": {
+    "decay_per_game_h": 8,
+    "ceiling": [
+      {
+        "min": 60,
+        "frac": 1.0
+      },
+      {
+        "min": 30,
+        "frac": 0.75
+      },
+      {
+        "min": 1,
+        "frac": 0.55
+      },
+      {
+        "min": 0,
+        "frac": 0.4
+      }
+    ],
+    "meals": {
+      "snack": 25,
+      "camp_stew": 60,
+      "saloon_meal": 70,
+      "fine_dining": 100
+    }
+  },
+  "rested": {
+    "sleep_min_game_h": 4,
+    "duration_game_h": 12
+  },
+  "grime": {
+    "outdoor_per_game_h": 1,
+    "brawl": 5,
+    "swamp_swim": 10,
+    "mud_roll": 15,
+    "river_wash": -50,
+    "threshold": 50,
+    "upper_palaver": -15,
+    "low_palaver": 5
+  },
+  "weather": {
+    "wrong_outfit_stamina_regen_mult": 0.75,
+    "damage": false
+  },
+  "locomotion": {
+    "capsule_radius_m": 0.35,
+    "height_m": 1.8,
+    "crouch_height_m": 1.1,
+    "modes": [
+      {
+        "id": "walk",
+        "speed_mps": 1.5,
+        "accel_s": 0.1,
+        "stop_s": 0.08,
+        "turn_dps": 720
+      },
+      {
+        "id": "jog",
+        "speed_mps": 3.5,
+        "accel_s": 0.12,
+        "stop_s": 0.1,
+        "turn_dps": 720
+      },
+      {
+        "id": "run",
+        "speed_mps": 5.0,
+        "accel_s": 0.15,
+        "stop_s": 0.12,
+        "turn_dps": 540
+      },
+      {
+        "id": "sprint",
+        "speed_mps": 7.0,
+        "accel_s": 0.25,
+        "stop_s": 0.22,
+        "turn_dps": 360
+      },
+      {
+        "id": "crouch",
+        "speed_mps": 2.2,
+        "accel_s": 0.1,
+        "stop_s": 0.08,
+        "turn_dps": 540
+      },
+      {
+        "id": "aim_walk",
+        "speed_mps": 2.8,
+        "accel_s": 0.1,
+        "stop_s": 0.1,
+        "turn_dps": -1
+      },
+      {
+        "id": "wade",
+        "speed_mps": 3.3,
+        "accel_s": 0.2,
+        "stop_s": 0.15,
+        "turn_dps": 540
+      },
+      {
+        "id": "deep_wade",
+        "speed_mps": 2.0,
+        "accel_s": 0.2,
+        "stop_s": 0.15,
+        "turn_dps": 540
+      },
+      {
+        "id": "swim",
+        "speed_mps": 1.8,
+        "accel_s": 0.4,
+        "stop_s": 0.5,
+        "turn_dps": 270
+      },
+      {
+        "id": "fast_swim",
+        "speed_mps": 2.8,
+        "accel_s": 0.4,
+        "stop_s": 0.5,
+        "turn_dps": 270
+      }
+    ],
+    "reversal": {
+      "min_angle_deg": 150,
+      "pivot_s": 0.12,
+      "keep_speed": 0.6
+    },
+    "slopes": {
+      "full_speed_max_deg": 30,
+      "scaled_max_deg": 45,
+      "scaled_min_mult": 0.6,
+      "walk_only_max_deg": 55,
+      "slide_mps": 6
+    },
+    "crouch_noise_mult": 0.4,
+    "crouch_awareness_mult": 0.6
+  },
+  "cancel_windows": {
+    "buffer_s": 0.2,
+    "actions": {
+      "jump": [
+        0.05,
+        0.6
+      ],
+      "soft_landing": [
+        0,
+        0.1
+      ],
+      "hard_landing": [
+        0.1,
+        0.25
+      ],
+      "landing_roll": [
+        0.15,
+        0.45
+      ],
+      "vault": [
+        0.2,
+        0.35
+      ],
+      "climb": [
+        0.3,
+        0.6
+      ],
+      "slide": [
+        0.1,
+        0.6
+      ],
+      "pickup": [
+        0,
+        0.4
+      ],
+      "loot_body": [
+        0,
+        1.0
+      ],
+      "open_door": [
+        0,
+        0.25
+      ],
+      "mount": [
+        0.2,
+        0.6
+      ],
+      "melee_swing": [
+        0.12,
+        0.45
+      ],
+      "dive_roll": [
+        0.15,
+        0.55
+      ]
+    }
+  },
+  "jump": {
+    "max_height_m": 1.25,
+    "min_height_m": 0.6,
+    "rise_gravity_mps2": 25,
+    "fall_gravity_mps2": 32,
+    "terminal_mps": 45,
+    "air_control": 0.5,
+    "coyote_s": 0.12,
+    "buffer_s": 0.15,
+    "step_up_m": 0.5
+  },
+  "mantle": {
+    "vault": {
+      "h": [
+        0.5,
+        1.2
+      ],
+      "depth_max_m": 0.8,
+      "keep_speed": 0.8,
+      "time_s": 0.35
+    },
+    "hop_up": {
+      "h": [
+        0.5,
+        1.2
+      ],
+      "time_s": 0.3
+    },
+    "climb": {
+      "h": [
+        1.2,
+        2.2
+      ],
+      "time_s": 0.6
+    },
+    "ladder_mps": 2.0,
+    "ladder_slide_mps": 6.0,
+    "ledge_casts_m": [
+      0.6,
+      1.2,
+      2.2
+    ],
+    "ledge_ahead_m": 0.7,
+    "ledge_angle_deg": 30
+  },
+  "slide": {
+    "start_mps": 8.5,
+    "end_mps": 3.5,
+    "time_s": 0.6,
+    "capsule_m": 0.8,
+    "continue_slope_deg": 20
+  },
+  "cover": {
+    "snap_range_m": 2.5,
+    "low_cover_max_m": 1.2
+  },
+  "dive_roll": {
+    "distance_m": 3,
+    "time_s": 0.55,
+    "reduced_capsule_s": 0.25
+  },
+  "water": [
+    {
+      "max_depth_m": 0.6,
+      "state": "normal",
+      "speed_mult": 0.9,
+      "weapons": "all"
+    },
+    {
+      "max_depth_m": 1.2,
+      "state": "wade",
+      "weapons": "all"
+    },
+    {
+      "max_depth_m": 1.6,
+      "state": "deep_wade",
+      "weapons": "pistols"
+    },
+    {
+      "max_depth_m": 999,
+      "state": "swim",
+      "weapons": "none"
+    }
+  ],
+  "camera_on_foot": {
+    "distance_run_m": 3.2,
+    "distance_sprint_m": 3.6,
+    "height_m": 0.4,
+    "fov_deg": 70,
+    "fp_fov_range_deg": [
+      60,
+      100
+    ],
+    "sprint_fov_boost_deg": 5,
+    "spring_s": 0.08,
+    "collision_radius_m": 0.25,
+    "ease_out_s": 0.4,
+    "auto_recentre": false,
+    "head_bob": false
+  },
+  "fall": {
+    "points": [
+      [
+        4,
+        0
+      ],
+      [
+        6,
+        0.13
+      ],
+      [
+        8,
+        0.35
+      ],
+      [
+        10,
+        0.65
+      ],
+      [
+        12,
+        1.0
+      ]
+    ],
+    "unit": "fraction_of_max_health",
+    "roll_window_s": 0.2,
+    "roll_bonus_m": 2,
+    "water_depth_min_m": 2,
+    "water_safe_m": 25,
+    "ragdoll_from_m": 6
+  },
+  "death": {
+    "doctor_fee_frac": 0.05,
+    "doctor_fee_min_c": 100,
+    "doctor_fee_max_c": 4000,
+    "time_skip_game_h": 4,
+    "doctor_radius_m": 2000,
+    "camp_radius_m": 4000,
+    "agency_saves": true
+  },
+  "melee": {
+    "daze_max": 100,
+    "knockout_s": [
+      30,
+      90
+    ],
+    "fists_lethal_below_hp_frac": 0.1,
+    "guard_block": 0.8,
+    "duck_window_s": 0.25,
+    "heavy_windup_s": 0.35,
+    "choke_s": 4,
+    "takedown_s": 1.2,
+    "hogtie_s": 1.6,
+    "carry_mps": 1.3,
+    "hogtie_free_game_h": 3
+  }
+}

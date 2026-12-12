@@ -188,14 +188,12 @@ export class Terrain {
       if (ts > 0) { terraceStep += w * ts; terraceAmt += w * (r.def.noise.terrace_strength ?? 1); }
     }
     if (terraceStep > 1 && terraceAmt > 0) {
-      // mesas: masked terraces with steep risers
-      const mask = smoothstep(0.05, 0.35, this.noise.noise(x * 0.0007 + 3.1, z * 0.0007 - 8.4)) * terraceAmt;
-      if (mask > 0) {
-        const t = h / terraceStep;
-        const f = Math.floor(t);
-        const stepped = (f + smoothstep(0.7, 0.95, t - f)) * terraceStep;
-        h = lerp(h, stepped, mask);
-      }
+      // mesas and buttes: flat-topped plateaus with steep, two-tier sides
+      const m = this.noise.noise(x * 0.0011 + 3.1, z * 0.0011 - 8.4) * 0.75 + this.noise.noise(x * 0.0034 - 1.7, z * 0.0034 + 5.2) * 0.25;
+      const th = 0.55 - 0.4 * Math.min(1, terraceAmt);
+      const tier1 = smoothstep(th, th + 0.05, m);
+      const tier2 = smoothstep(th + 0.2, th + 0.24, m);
+      h += (tier1 * 2.2 + tier2 * 1.3) * terraceStep;
     }
     return h;
   }
@@ -249,7 +247,7 @@ export class Terrain {
    */
   color(x: number, z: number, s: TerrainSample, slope: number, out: Float32Array | number[], o: number): void {
     const h = s.height;
-    let r = 0, g = 0, b = 0;
+    let r = 0, g = 0, b = 0, strata = 0;
     const variation = this.noise.noise(x * 0.012, z * 0.012) * 0.5 + 0.5;
     const detail = this.noise.noise(x * 0.06 + 7.7, z * 0.06 - 3.3) * 0.5 + 0.5;
     for (let i = 0; i < this.regions.length; i++) {
@@ -268,6 +266,7 @@ export class Terrain {
         cr = lerp(cr, R.snow[0], sn); cg = lerp(cg, R.snow[1], sn); cb = lerp(cb, R.snow[2], sn);
       }
       r += w * cr; g += w * cg; b += w * cb;
+      if ((R.def.noise.terrace_m ?? 0) > 0) strata += w;
     }
     // shore sand just around sea level
     const shore = smoothstep(this.seaLevel + 3.5, this.seaLevel + 0.8, h) * (1 - smoothstep(0.25, 0.4, slope));
@@ -275,6 +274,12 @@ export class Terrain {
     if (s.river > 0) { const k = s.river; r = lerp(r, this.colors.riverBed[0], k); g = lerp(g, this.colors.riverBed[1], k); b = lerp(b, this.colors.riverBed[2], k); }
     if (s.road > 0) { const k = s.road; r = lerp(r, this.colors.road[0], k); g = lerp(g, this.colors.road[1], k); b = lerp(b, this.colors.road[2], k); }
     if (s.rail > 0) { const k = s.rail; r = lerp(r, this.colors.rail[0], k); g = lerp(g, this.colors.rail[1], k); b = lerp(b, this.colors.rail[2], k); }
+    // sedimentary strata on cliffs (mesas, canyon walls)
+    if (strata > 0 && slope > 0.2) {
+      const band = 0.88 + 0.12 * Math.sin(h * 0.42 + Math.sin(h * 0.07) * 2);
+      const k = smoothstep(0.2, 0.35, slope) * strata;
+      r *= 1 - k + k * band; g *= 1 - k + k * band * 0.97; b *= 1 - k + k * band * 0.95;
+    }
     // per-vertex jitter for the faceted toy look (stable per world position)
     const j = 0.94 + 0.12 * hash2f(Math.round(x * 2), Math.round(z * 2), this.def.seed);
     out[o] = clamp(r * j, 0, 1); out[o + 1] = clamp(g * j, 0, 1); out[o + 2] = clamp(b * j, 0, 1);

@@ -118,8 +118,14 @@ data/weapons/            gunplay agent
 data/horses/             horse agent
 data/world/              world agent
 data/systems/            systems agent
+design/ai.md             combat and NPC AI agent
+design/nature.md         nature agent (wildlife, hunting, fishing, weather)
+data/ai/, data/nature/   same owners as the matching design doc
 tools/                   small scripts (name yours distinctly)
-game/                    the playable client (engine agent)
+game/                    the playable client (engine agent, then one owner per subfolder)
+kit/                     procedural models: buildings, props, vehicles, trains, weapons, gear
+                         (kit/src/core and kit/src/gallery: coordinator; kit/src/areas/<area>: one owner each)
+audio/, .github/, story/side/   reserved for the project chat (see README)
 ```
 
 Write only inside the paths you own. Do not run git commands; the coordinator commits.
@@ -136,3 +142,19 @@ Write only inside the paths you own. Do not run git commands; the coordinator co
   economy, camp.
 - **Phase 4, scale:** remaining chapters, side content, activities, the whole map dressed.
 - **Phase 5, ship:** audio, performance, saves, hosting. Multiplayer is a later question.
+- **Phase 6, the Big City (pinned, not started):** an expansion reached by steamship from
+  Grand Terminus or by the railroad over the mountains. An original turn-of-the-century
+  coastal metropolis, around 1900, played as a crime-sandbox: Cash arrives as a fancy-boy
+  heir who is still playing poker, robbing people and up to no good. Heists, rackets, early
+  motor cars and streetcars, a much denser urban map. It is its own city with its own
+  story, not a copy of any existing game's city. Start with a small city district first and
+  grow it. Nothing in Phases 0 to 5 should block it: keep world streaming, travel links
+  (ship routes, rail lines that leave the map edge) and vehicles general enough to extend.
+
+## 9. The owner's standing priorities
+
+1. **Feel first.** Top-tier physics and game feel for shooting, movement, riding and combat,
+   even in a browser. Several agents work on feel at all times. A playable build the owner
+   can try comes before more content.
+2. Then world scale.
+3. Then a comedic dialogue tree for every mission.

@@ -1,0 +1,823 @@
+{
+  "schema_version": 1,
+  "file": "encounters.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "rules": {
+    "check_real_s": {
+      "road": 60,
+      "wilderness": 60,
+      "town": 120
+    },
+    "base_chance": {
+      "road": 0.22,
+      "wilderness": 0.12,
+      "town": 0.15
+    },
+    "cooldown_real_min": 3,
+    "same_template_real_min": 45,
+    "same_template_per_game_day": 3,
+    "despawn_m": 300,
+    "agency_rolled_by": "agency.director",
+    "shared_cooldown": true
+  },
+  "templates": [
+    {
+      "n": 1,
+      "id": "broken_wheel",
+      "name": "Broken Wheel",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {},
+      "setup": "family wagon with a broken wheel",
+      "outcomes": {
+        "help": {
+          "decency": 3,
+          "cash_c": [
+            100,
+            300
+          ]
+        },
+        "rob": {
+          "decency": -6
+        }
+      }
+    },
+    {
+      "n": 2,
+      "id": "snakebite",
+      "name": "Snakebit",
+      "regions": [
+        "the_scorch",
+        "big_lonesome"
+      ],
+      "place": "road",
+      "time": "day",
+      "gates": {},
+      "setup": "stranger bitten",
+      "outcomes": {
+        "help": {
+          "decency": 5
+        }
+      }
+    },
+    {
+      "n": 3,
+      "id": "faker_in_the_road",
+      "name": "Faker in the Road",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {
+        "decency_min": -35
+      },
+      "setup": "injured man is bait for bandits",
+      "outcomes": {
+        "fight": {
+          "loot": true
+        },
+        "wry_spot_tell": {
+          "nerve": 10
+        }
+      }
+    },
+    {
+      "n": 4,
+      "id": "prisoner_transport",
+      "name": "Prisoner Transport",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {},
+      "setup": "deputy escorting a man who claims innocence",
+      "outcomes": {
+        "free": {
+          "crime": "jailbreak"
+        },
+        "help_deputy": {
+          "decency": 2
+        }
+      }
+    },
+    {
+      "n": 5,
+      "id": "runaway_cart",
+      "name": "Runaway Cart",
+      "regions": [
+        "any"
+      ],
+      "place": "town_edge",
+      "time": "day",
+      "gates": {},
+      "setup": "bolting horse and cart with a kid aboard",
+      "outcomes": {
+        "stop": {
+          "decency": 6,
+          "town_talk": 5
+        }
+      }
+    },
+    {
+      "n": 6,
+      "id": "tonic_salesman",
+      "name": "The Miracle Man",
+      "regions": [
+        "any"
+      ],
+      "place": "town",
+      "time": "any",
+      "gates": {},
+      "setup": "snake-oil wagon",
+      "outcomes": {
+        "buy": {
+          "random_tonic": true
+        },
+        "heckle": {
+          "slip": "latin_correction"
+        }
+      }
+    },
+    {
+      "n": 7,
+      "id": "drunk_challenge",
+      "name": "Drunken Challenge",
+      "regions": [
+        "any"
+      ],
+      "place": "saloon",
+      "time": "any",
+      "gates": {},
+      "setup": "a drunk demands a duel",
+      "outcomes": {
+        "duel": {
+          "activity": "duel"
+        },
+        "defuse": {
+          "tone": "wry"
+        }
+      }
+    },
+    {
+      "n": 8,
+      "id": "lost_child",
+      "name": "Lost Child",
+      "regions": [
+        "any"
+      ],
+      "place": "wilderness_near_town",
+      "time": "day",
+      "gates": {},
+      "setup": "a lost child",
+      "outcomes": {
+        "escort": {
+          "decency": 6
+        }
+      }
+    },
+    {
+      "n": 9,
+      "id": "grave_robbers",
+      "name": "Night Shift",
+      "regions": [
+        "any"
+      ],
+      "place": "cemetery",
+      "time": "night",
+      "gates": {},
+      "setup": "grave robbers",
+      "outcomes": {
+        "stop": {
+          "decency": 3
+        },
+        "join": {
+          "decency": -4
+        }
+      }
+    },
+    {
+      "n": 10,
+      "id": "coach_under_attack",
+      "name": "Coach Under Attack",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {},
+      "setup": "bandits robbing a stagecoach",
+      "outcomes": {
+        "intervene": {
+          "decency": 4,
+          "cash_c": 1000
+        }
+      }
+    },
+    {
+      "n": 11,
+      "id": "bounty_hunters",
+      "name": "Paper on You",
+      "regions": [
+        "any"
+      ],
+      "place": "any",
+      "time": "any",
+      "gates": {
+        "region_bounty_min_c": 10000
+      },
+      "setup": "hunter group with a 3 s tell",
+      "outcomes": {
+        "see": "law.bounty_hunters"
+      }
+    },
+    {
+      "n": 12,
+      "id": "rustlers",
+      "name": "Rustlers",
+      "regions": [
+        "big_lonesome"
+      ],
+      "place": "plains",
+      "time": "any",
+      "gates": {},
+      "setup": "cattle being driven off",
+      "outcomes": {
+        "return": {
+          "cash_c": 2000,
+          "decency": 3
+        }
+      }
+    },
+    {
+      "n": 13,
+      "id": "porch_card_sharp",
+      "name": "Porch Sharp",
+      "regions": [
+        "any"
+      ],
+      "place": "town",
+      "time": "day",
+      "gates": {},
+      "setup": "three-card monte",
+      "outcomes": {
+        "play": {},
+        "expose": {
+          "tone": "wry",
+          "decency": 1
+        },
+        "rob": {
+          "crime": "robbery_person"
+        }
+      }
+    },
+    {
+      "n": 14,
+      "id": "inventor_flight",
+      "name": "The Aeronaut",
+      "regions": [
+        "big_lonesome",
+        "the_scorch"
+      ],
+      "place": "plains",
+      "time": "day",
+      "gates": {},
+      "setup": "inventor needs a test pilot",
+      "outcomes": {
+        "fly": {
+          "nerve": 30,
+          "distance_m": 40
+        }
+      }
+    },
+    {
+      "n": 15,
+      "id": "claim_jumpers",
+      "name": "Claim Jumpers",
+      "regions": [
+        "hollerhorn_mountains"
+      ],
+      "place": "wilderness",
+      "time": "any",
+      "gates": {},
+      "setup": "prospector besieged",
+      "outcomes": {
+        "defend": {
+          "decency": 4,
+          "item": "gold_nugget"
+        }
+      }
+    },
+    {
+      "n": 16,
+      "id": "rival_toll",
+      "name": "Toll Road",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {},
+      "setup": "rival gang charges a $1 toll",
+      "outcomes": {
+        "pay": {
+          "cash_c": -100
+        },
+        "fight": {},
+        "negotiate": {
+          "tone": "wry"
+        }
+      }
+    },
+    {
+      "n": 17,
+      "id": "wolves_at_the_flock",
+      "name": "Wolves at the Flock",
+      "regions": [
+        "big_lonesome",
+        "hollerhorn_mountains"
+      ],
+      "place": "pasture",
+      "time": "night",
+      "gates": {},
+      "setup": "wolves on sheep",
+      "outcomes": {
+        "defend": {
+          "decency": 3,
+          "pelts": true
+        }
+      }
+    },
+    {
+      "n": 18,
+      "id": "chained_convicts",
+      "name": "Two Men, One Chain",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {},
+      "setup": "escaped convicts chained together",
+      "outcomes": {
+        "free": {
+          "crime": "jailbreak_minor"
+        },
+        "turn_in": {
+          "cash_c": 3000
+        }
+      }
+    },
+    {
+      "n": 19,
+      "id": "wedding_witness",
+      "name": "Need a Witness",
+      "regions": [
+        "any"
+      ],
+      "place": "chapel",
+      "time": "day",
+      "gates": {},
+      "setup": "a couple needs a witness",
+      "outcomes": {
+        "sign": {
+          "decency": 2,
+          "slip": "copperplate_signature"
+        }
+      }
+    },
+    {
+      "n": 20,
+      "id": "runaway_heiress",
+      "name": "The Other Runaway",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {
+        "chapter_min": 2
+      },
+      "setup": "a rich girl fleeing her family's hired men",
+      "outcomes": {
+        "help": {
+          "decency": 5,
+          "cover_risk": "etiquette"
+        }
+      }
+    },
+    {
+      "n": 21,
+      "id": "revival_wagon",
+      "name": "Revival",
+      "regions": [
+        "any"
+      ],
+      "place": "town",
+      "time": "sunday",
+      "gates": {},
+      "setup": "travelling preacher",
+      "outcomes": {
+        "donate": {
+          "decency_per_500c": 1
+        },
+        "heckle": {
+          "decency": -0.5
+        }
+      }
+    },
+    {
+      "n": 22,
+      "id": "moonshine_still",
+      "name": "The Still",
+      "regions": [
+        "hickory_hollows"
+      ],
+      "place": "wilderness",
+      "time": "any",
+      "gates": {},
+      "setup": "moonshiners",
+      "outcomes": {
+        "buy": {
+          "item": "rotgut"
+        },
+        "report": {
+          "decency": 2,
+          "cash_c": 1000
+        }
+      }
+    },
+    {
+      "n": 23,
+      "id": "gator_outhouse",
+      "name": "Occupied",
+      "regions": [
+        "mudcat_bayou"
+      ],
+      "place": "homestead",
+      "time": "any",
+      "gates": {},
+      "setup": "an alligator in an outhouse",
+      "outcomes": {
+        "remove": {
+          "decency": 2
+        }
+      }
+    },
+    {
+      "n": 24,
+      "id": "lumberjack_contest",
+      "name": "Log Rolling",
+      "regions": [
+        "whisperpines"
+      ],
+      "place": "logging_camp",
+      "time": "day",
+      "gates": {},
+      "setup": "loggers' contest",
+      "outcomes": {
+        "play": {
+          "prize_c": 500
+        }
+      }
+    },
+    {
+      "n": 25,
+      "id": "trapped_miners",
+      "name": "Cave-In",
+      "regions": [
+        "hollerhorn_mountains"
+      ],
+      "place": "mine",
+      "time": "any",
+      "gates": {},
+      "setup": "miners trapped",
+      "outcomes": {
+        "dig": {
+          "decency": 6,
+          "chore_s": 30
+        }
+      }
+    },
+    {
+      "n": 26,
+      "id": "spa_tout",
+      "name": "Restorative Waters",
+      "regions": [
+        "the_scorch"
+      ],
+      "place": "road",
+      "time": "day",
+      "gates": {},
+      "setup": "a tout for a failed spa",
+      "outcomes": {
+        "bathe": {
+          "grime_set": 0,
+          "polish": 5,
+          "cash_c": -50
+        }
+      }
+    },
+    {
+      "n": 27,
+      "id": "society_reporter",
+      "name": "The Society Column",
+      "regions": [
+        "gilded_delta",
+        "buttermilk_valley",
+        "any_large_town"
+      ],
+      "place": "town",
+      "time": "day",
+      "gates": {
+        "polish_min_or_trail_min": [
+          30,
+          40
+        ]
+      },
+      "setup": "reporter seeks the well-spoken stranger",
+      "outcomes": {
+        "refuse": {
+          "tone": "cool"
+        },
+        "quote": {
+          "trail": 10,
+          "gossip_newspaper": 10,
+          "nerve": 10
+        }
+      }
+    },
+    {
+      "n": 28,
+      "id": "butler_on_holiday",
+      "name": "Butler on Holiday",
+      "regions": [
+        "buttermilk_valley",
+        "gilded_delta",
+        "the_scorch"
+      ],
+      "place": "town",
+      "time": "any",
+      "gates": {},
+      "setup": "a butler on his day off",
+      "outcomes": {
+        "recognition": {
+          "knows_harrowgate": 0.9
+        }
+      }
+    },
+    {
+      "n": 29,
+      "id": "wagon_race",
+      "name": "Race You to Town",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {},
+      "setup": "a cocky rider challenges",
+      "outcomes": {
+        "race": {
+          "activity": "horse_racing"
+        }
+      }
+    },
+    {
+      "n": 30,
+      "id": "lost_tourists",
+      "name": "Lost Tourists",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {},
+      "setup": "Eastern tourists lost",
+      "outcomes": {
+        "guide": {
+          "decency": 3,
+          "cash_c": 500
+        },
+        "posh_tip": {
+          "cash_c": 2000,
+          "slip": "i_say"
+        }
+      }
+    },
+    {
+      "n": 31,
+      "id": "widow_eviction",
+      "name": "Notice to Quit",
+      "regions": [
+        "buttermilk_valley",
+        "big_lonesome"
+      ],
+      "place": "homestead",
+      "time": "day",
+      "gates": {},
+      "setup": "an H.T. land agent evicting a widow",
+      "outcomes": {
+        "stop": {
+          "decency": 6,
+          "recognition_risk": 0.5
+        },
+        "rob_agent": {
+          "deed": "rob_ht_property"
+        }
+      }
+    },
+    {
+      "n": 32,
+      "id": "agency_courier",
+      "name": "An Engraved Invitation",
+      "regions": [
+        "any"
+      ],
+      "place": "any",
+      "time": "any",
+      "gates": {
+        "agency_tier_min": 1,
+        "agency": true
+      },
+      "setup": "courier with a silver tray",
+      "outcomes": {
+        "accept": {
+          "capture": "voluntary"
+        },
+        "decline": {
+          "trail": 5
+        }
+      }
+    },
+    {
+      "n": 33,
+      "id": "agency_net_pair",
+      "name": "Two Gentlemen on a Road",
+      "regions": [
+        "any"
+      ],
+      "place": "road",
+      "time": "any",
+      "gates": {
+        "agency_tier_min": 1,
+        "agency": true
+      },
+      "setup": "two agents fixing a fence",
+      "outcomes": {
+        "ambush": {
+          "archetype": "netman"
+        }
+      }
+    },
+    {
+      "n": 34,
+      "id": "agency_old_friend",
+      "name": "An Old Friend",
+      "regions": [
+        "any"
+      ],
+      "place": "town",
+      "time": "any",
+      "gates": {
+        "agency_tier_min": 2,
+        "agency": true
+      },
+      "setup": "a figure from his past",
+      "outcomes": {
+        "hush": {},
+        "netmen_eta_s": 30
+      }
+    },
+    {
+      "n": 35,
+      "id": "agency_apothecary",
+      "name": "On the House",
+      "regions": [
+        "any"
+      ],
+      "place": "saloon",
+      "time": "any",
+      "gates": {
+        "agency_tier_min": 2,
+        "agency": true
+      },
+      "setup": "a free drink, too fine for this place",
+      "outcomes": {
+        "sample": {
+          "drowsy": true,
+          "reflex_polish_min": 40
+        }
+      }
+    },
+    {
+      "n": 36,
+      "id": "agency_photographer",
+      "name": "Hold Still",
+      "regions": [
+        "any"
+      ],
+      "place": "town_or_road",
+      "time": "day",
+      "gates": {
+        "agency_tier_min": 3,
+        "agency": true
+      },
+      "setup": "a camera on a tripod",
+      "outcomes": {
+        "break_los": {},
+        "smash_camera": {
+          "crime": "theft"
+        }
+      }
+    },
+    {
+      "n": 37,
+      "id": "agency_accountant",
+      "name": "The Auditor",
+      "regions": [
+        "any"
+      ],
+      "place": "town",
+      "time": "any",
+      "gates": {
+        "ledger_marks_min": 3,
+        "agency": true
+      },
+      "setup": "an accountant follows him",
+      "outcomes": {
+        "lose_in_crowd": {},
+        "bribe": {}
+      }
+    },
+    {
+      "n": 38,
+      "id": "agency_roper",
+      "name": "Riders",
+      "regions": [
+        "any"
+      ],
+      "place": "road_plains",
+      "time": "any",
+      "gates": {
+        "agency_tier_min": 2,
+        "agency": true
+      },
+      "setup": "mounted Ropers",
+      "outcomes": {
+        "chase": {}
+      }
+    },
+    {
+      "n": 39,
+      "id": "agency_bloodhounds",
+      "name": "The Dogs",
+      "regions": [
+        "any"
+      ],
+      "place": "wilderness",
+      "time": "any",
+      "gates": {
+        "agency_tier_min": 3,
+        "agency": true
+      },
+      "setup": "baying in the distance",
+      "outcomes": {
+        "cross_water_or_rail": {}
+      }
+    },
+    {
+      "n": 40,
+      "id": "agency_impostor",
+      "name": "The Pretender",
+      "regions": [
+        "any"
+      ],
+      "place": "town_or_station",
+      "time": "any",
+      "gates": {
+        "agency_tier_min": 2,
+        "agency": true
+      },
+      "setup": "agents bundling up a con man claiming to be Cornelius",
+      "outcomes": {
+        "let_take": {
+          "trail": -30
+        },
+        "rescue": {
+          "decency": 4,
+          "ally": true
+        },
+        "expose": {
+          "tone": "wry",
+          "trail": 10
+        }
+      }
+    }
+  ]
+}

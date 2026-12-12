@@ -2,6 +2,7 @@
  "schema_version": 1,
  "notes": "See design/gunplay.md section L for the full schema. Derived fields (muzzle_energy_j, recoil_impulse_ns, muzzle_torso_damage_ref, kick_pitch_deg) are generated from formulas in the doc and must be regenerated if inputs change.",
  "constants": {
+  "tune_budget_per_weapon": 10,
   "damage_k": 2.25,
   "pellet_damage_factor": 0.4,
   "gas_factor": {
@@ -129,7 +130,9 @@
    "compatible_ammo_ids": [
     "c45_colt_standard",
     "c45_colt_hot_load",
-    "c45_colt_hardened"
+    "c45_colt_hardened",
+    "c45_colt_smokeless",
+    "c45_colt_wax"
    ],
    "weight_kg": 1.05,
    "barrel_length_m": 0.19,
@@ -244,7 +247,9 @@
    "compatible_ammo_ids": [
     "c45_colt_standard",
     "c45_colt_hot_load",
-    "c45_colt_hardened"
+    "c45_colt_hardened",
+    "c45_colt_smokeless",
+    "c45_colt_wax"
    ],
    "weight_kg": 0.95,
    "barrel_length_m": 0.1,
@@ -359,7 +364,9 @@
    "compatible_ammo_ids": [
     "c41_long_colt_standard",
     "c41_long_colt_hot_load",
-    "c41_long_colt_hardened"
+    "c41_long_colt_hardened",
+    "c41_long_colt_smokeless",
+    "c41_long_colt_wax"
    ],
    "weight_kg": 0.65,
    "barrel_length_m": 0.114,
@@ -471,7 +478,9 @@
    "compatible_ammo_ids": [
     "c38_long_colt_standard",
     "c38_long_colt_hot_load",
-    "c38_long_colt_hardened"
+    "c38_long_colt_hardened",
+    "c38_long_colt_smokeless",
+    "c38_long_colt_wax"
    ],
    "weight_kg": 0.95,
    "barrel_length_m": 0.152,
@@ -584,7 +593,9 @@
    "compatible_ammo_ids": [
     "c45_sw_standard",
     "c45_sw_hot_load",
-    "c45_sw_hardened"
+    "c45_sw_hardened",
+    "c45_sw_smokeless",
+    "c45_sw_wax"
    ],
    "weight_kg": 1.15,
    "barrel_length_m": 0.178,
@@ -700,7 +711,9 @@
     "c44_40_standard",
     "c44_40_hot_load",
     "c44_40_express",
-    "c44_40_hardened"
+    "c44_40_hardened",
+    "c44_40_smokeless",
+    "c44_40_wax"
    ],
    "weight_kg": 1.2,
    "barrel_length_m": 0.19,
@@ -814,8 +827,7 @@
    "default_ammo_id": "c38_rimfire_standard",
    "compatible_ammo_ids": [
     "c38_rimfire_standard",
-    "c38_rimfire_hot_load",
-    "c38_rimfire_hardened"
+    "c38_rimfire_wax"
    ],
    "weight_kg": 1.2,
    "barrel_length_m": 0.19,
@@ -923,7 +935,8 @@
    "caliber_id": "c41_rimfire",
    "default_ammo_id": "c41_rimfire_standard",
    "compatible_ammo_ids": [
-    "c41_rimfire_standard"
+    "c41_rimfire_standard",
+    "c41_rimfire_wax"
    ],
    "weight_kg": 0.31,
    "barrel_length_m": 0.076,
@@ -1036,7 +1049,9 @@
    "compatible_ammo_ids": [
     "c44_duquesne_standard",
     "c44_duquesne_hot_load",
-    "c44_duquesne_hardened"
+    "c44_duquesne_hardened",
+    "c44_duquesne_smokeless",
+    "c44_duquesne_wax"
    ],
    "weight_kg": 1.6,
    "barrel_length_m": 0.17,
@@ -1284,7 +1299,9 @@
    "compatible_ammo_ids": [
     "c45_colt_standard",
     "c45_colt_hot_load",
-    "c45_colt_hardened"
+    "c45_colt_hardened",
+    "c45_colt_smokeless",
+    "c45_colt_wax"
    ],
    "weight_kg": 1.1,
    "barrel_length_m": 0.19,
@@ -1401,7 +1418,8 @@
    "compatible_ammo_ids": [
     "c44_henry_standard",
     "c44_henry_express",
-    "c44_henry_hardened"
+    "c44_henry_hardened",
+    "c44_henry_smokeless"
    ],
    "weight_kg": 4.1,
    "barrel_length_m": 0.61,
@@ -1517,7 +1535,9 @@
     "c44_40_standard",
     "c44_40_hot_load",
     "c44_40_express",
-    "c44_40_hardened"
+    "c44_40_hardened",
+    "c44_40_smokeless",
+    "c44_40_wax"
    ],
    "weight_kg": 4.3,
    "barrel_length_m": 0.61,
@@ -1633,7 +1653,9 @@
     "c44_40_standard",
     "c44_40_hot_load",
     "c44_40_express",
-    "c44_40_hardened"
+    "c44_40_hardened",
+    "c44_40_smokeless",
+    "c44_40_wax"
    ],
    "weight_kg": 3.4,
    "barrel_length_m": 0.51,
@@ -1748,7 +1770,8 @@
    "compatible_ammo_ids": [
     "c44_henry_standard",
     "c44_henry_express",
-    "c44_henry_hardened"
+    "c44_henry_hardened",
+    "c44_henry_smokeless"
    ],
    "weight_kg": 4.2,
    "barrel_length_m": 0.61,
@@ -1870,7 +1893,8 @@
    "compatible_ammo_ids": [
     "c56_50_standard",
     "c56_50_express",
-    "c56_50_hardened"
+    "c56_50_hardened",
+    "c56_50_smokeless"
    ],
    "weight_kg": 3.8,
    "barrel_length_m": 0.51,
@@ -1991,7 +2015,8 @@
    "compatible_ammo_ids": [
     "c45_70_standard",
     "c45_70_express",
-    "c45_70_hardened"
+    "c45_70_hardened",
+    "c45_70_smokeless"
    ],
    "weight_kg": 4.1,
    "barrel_length_m": 0.66,
@@ -2107,7 +2132,9 @@
     "c44_40_standard",
     "c44_40_hot_load",
     "c44_40_express",
-    "c44_40_hardened"
+    "c44_40_hardened",
+    "c44_40_smokeless",
+    "c44_40_wax"
    ],
    "weight_kg": 3.0,
    "barrel_length_m": 0.51,
@@ -2223,7 +2250,8 @@
    "compatible_ammo_ids": [
     "c45_70_standard",
     "c45_70_express",
-    "c45_70_hardened"
+    "c45_70_hardened",
+    "c45_70_smokeless"
    ],
    "weight_kg": 3.9,
    "barrel_length_m": 0.83,
@@ -2338,7 +2366,8 @@
    "compatible_ammo_ids": [
     "c50_70_standard",
     "c50_70_express",
-    "c50_70_hardened"
+    "c50_70_hardened",
+    "c50_70_smokeless"
    ],
    "weight_kg": 4.1,
    "barrel_length_m": 0.76,
@@ -2454,7 +2483,8 @@
    "compatible_ammo_ids": [
     "c45_70_standard",
     "c45_70_express",
-    "c45_70_hardened"
+    "c45_70_hardened",
+    "c45_70_smokeless"
    ],
    "weight_kg": 4.0,
    "barrel_length_m": 0.61,
@@ -3056,6 +3086,242 @@
    ]
   },
   {
+   "id": "pomfrey_express_double",
+   "name": "Pomfrey & Dunmore Express Double Rifle",
+   "manufacturer_id": "pomfrey",
+   "category": "rifle",
+   "action_type": "break_action",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "break_action",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "has_ejectors",
+    "rifle_length"
+   ],
+   "historical_basis": "British black-powder express double rifle, .577 BPE, hammerless boxlock with ejectors",
+   "verified": false,
+   "verification_notes": "Big-game double rifle; figures approximate.",
+   "blurb": "For tigers, elephants and the occasional regrettable bank manager. Comes in a fitted oak case with your initials.",
+   "caliber_id": "c577_bpe",
+   "default_ammo_id": "c577_bpe_standard",
+   "compatible_ammo_ids": [
+    "c577_bpe_standard",
+    "c577_bpe_hardened"
+   ],
+   "weight_kg": 5.4,
+   "barrel_length_m": 0.71,
+   "ballistics": {
+    "muzzle_velocity_mps": 503,
+    "sight_height_m": 0.022,
+    "zero_range_m": 75,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 5328,
+    "recoil_impulse_ns": 27.79
+   },
+   "capacity": 2,
+   "reload_type": "break_open",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.22,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.22,
+    "ads_out_s": 0.12,
+    "sprint_to_fire_s": 0.16,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.12,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 8.75,
+    "kick_yaw_deg": 2.19,
+    "recovery_time_s": 0.3,
+    "recovery_frac": 0.88,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.098
+   },
+   "spread": {
+    "ads_deg": 0.06,
+    "hip_deg": 1.5,
+    "bloom_per_shot_deg": 0.6,
+    "bloom_max_deg": 3.0,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.09,
+    "period_s": 3.4
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 164.2,
+    "melee": null
+   },
+   "effective_range_m": 120,
+   "max_assist_range_m": 180,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 400.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "shops": [
+     "grand_terminus"
+    ]
+   },
+   "upgrade_slots": [
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Two regulated barrels: barrel 2 is available 0.12 s after barrel 1; the barrels converge at 75 m (beyond, alternate shots land 0.15 m apart per 100 m).",
+    "Move speed x0.75 while aiming.",
+    "Owning one is a tell: cover_risk_add 0.25 while it is visible on the hero (who else carries a $400 English rifle?)."
+   ]
+  },
+  {
+   "id": "kettleby_sparrow_22",
+   "name": "Kettleby Sparrow .22",
+   "manufacturer_id": "kettleby",
+   "category": "rifle",
+   "action_type": "single_shot_block",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "single_shot",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "rifle_length",
+    "falling_block"
+   ],
+   "historical_basis": "Stevens Favorite-type light single-shot rifle (1889), .22 rimfire",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "For rabbits, squirrels and people you only want to annoy.",
+   "caliber_id": "c22_rimfire",
+   "default_ammo_id": "c22_rimfire_standard",
+   "compatible_ammo_ids": [
+    "c22_rimfire_standard"
+   ],
+   "weight_kg": 2.0,
+   "barrel_length_m": 0.56,
+   "ballistics": {
+    "muzzle_velocity_mps": 335,
+    "sight_height_m": 0.022,
+    "zero_range_m": 50,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 145,
+    "recoil_impulse_ns": 1.03
+   },
+   "capacity": 1,
+   "reload_type": "single_shot",
+   "reload": {
+    "start_s": 0.22,
+    "per_round_s": 0.3,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.18,
+    "cock_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.55,
+    "holster_s": 0.45,
+    "ads_in_s": 0.22,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.2,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.6,
+    "kick_yaw_deg": 0.15,
+    "recovery_time_s": 0.32,
+    "recovery_frac": 0.92,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.016
+   },
+   "spread": {
+    "ads_deg": 0.03,
+    "hip_deg": 1.8,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.07,
+    "period_s": 3.8
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 27.1,
+    "melee": null
+   },
+   "effective_range_m": 60,
+   "max_assist_range_m": 90,
+   "noise_radius_m": 30,
+   "smoke_mult": 0.3,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 7.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Small-game rifle: clean pelts on small animals (ideal energy band).",
+    "Quietest firearm: heard at 30 m, tiny smoke puff."
+   ]
+  },
+  {
    "id": "kettleby_coach_gun",
    "name": "Kettleby Coach Gun",
    "manufacturer_id": "kettleby",
@@ -3080,7 +3346,8 @@
     "g12_buckshot",
     "g12_birdshot",
     "g12_slug",
-    "g12_rock_salt"
+    "g12_rock_salt",
+    "g12_phosphorus"
    ],
    "weight_kg": 3.3,
    "barrel_length_m": 0.51,
@@ -3196,7 +3463,8 @@
     "g12_buckshot",
     "g12_birdshot",
     "g12_slug",
-    "g12_rock_salt"
+    "g12_rock_salt",
+    "g12_phosphorus"
    ],
    "weight_kg": 3.0,
    "barrel_length_m": 0.76,
@@ -3315,7 +3583,8 @@
     "g12_buckshot",
     "g12_birdshot",
     "g12_slug",
-    "g12_rock_salt"
+    "g12_rock_salt",
+    "g12_phosphorus"
    ],
    "weight_kg": 3.6,
    "barrel_length_m": 0.76,
@@ -3429,7 +3698,8 @@
     "g12_buckshot",
     "g12_birdshot",
     "g12_slug",
-    "g12_rock_salt"
+    "g12_rock_salt",
+    "g12_phosphorus"
    ],
    "weight_kg": 3.5,
    "barrel_length_m": 0.76,
@@ -3552,7 +3822,8 @@
     "g10_buckshot",
     "g10_birdshot",
     "g10_slug",
-    "g10_rock_salt"
+    "g10_rock_salt",
+    "g10_phosphorus"
    ],
    "weight_kg": 3.9,
    "barrel_length_m": 0.91,
@@ -4587,7 +4858,8 @@
    "compatible_ammo_ids": [
     "c45_70_standard",
     "c45_70_express",
-    "c45_70_hardened"
+    "c45_70_hardened",
+    "c45_70_smokeless"
    ],
    "weight_kg": 90.0,
    "barrel_length_m": 0.81,

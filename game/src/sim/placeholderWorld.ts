@@ -69,8 +69,8 @@ export function makePlaceholderWorld(seed = 1893): WorldDef {
     {
       id: 'hollerhorn_mountains', name: 'Hollerhorn Mountains', blend_m: 1200,
       polygon_m: poly([2600, -800], [14800, -800], [14800, 2600], [11000, 3300], [7000, 3400], [3200, 2800]),
-      noise: { amplitude_m: 430, wavelength_m: 2600, octaves: 6, ridged: 0.9, persistence: 0.5, offset_m: 120 },
-      palette: { ground: '#6f8f4e', ground_alt: '#5d7d45', high: '#8a8378', high_from_m: 750, steep: '#6e665e', snow: '#f4f6f8', snow_from_m: 1080 },
+      noise: { amplitude_m: 440, wavelength_m: 2800, octaves: 5, ridged: 0.75, persistence: 0.45, offset_m: 110 },
+      palette: { ground: '#6f9a4a', ground_alt: '#5f8a44', high: '#8f8d88', high_from_m: 820, steep: '#7d7570', snow: '#f4f6f8', snow_from_m: 1060 },
       scatter: scatter(9, 0.95, 3, 0, 1, 25),
     },
     {
@@ -97,8 +97,8 @@ export function makePlaceholderWorld(seed = 1893): WorldDef {
     {
       id: 'the_scorch', name: 'The Scorch', blend_m: 900,
       polygon_m: poly([-800, 6000], [3300, 6300], [3300, 7000], [5200, 8300], [5600, 12800], [-800, 12800]),
-      noise: { amplitude_m: 70, wavelength_m: 1700, octaves: 5, ridged: 0.2, persistence: 0.45, terrace_m: 45, terrace_strength: 0.85 },
-      palette: { ground: '#d8a467', ground_alt: '#e2bb7c', high: '#c97f4f', high_from_m: 380, steep: '#b4613d' },
+      noise: { amplitude_m: 45, wavelength_m: 1700, octaves: 5, ridged: 0.2, persistence: 0.45, terrace_m: 40, terrace_strength: 0.75 },
+      palette: { ground: '#dba76a', ground_alt: '#e8c48a', high: '#d08a58', high_from_m: 420, steep: '#b55a37' },
       scatter: scatter(0.05, 0, 1.6, 4, 3, 6),
     },
     {

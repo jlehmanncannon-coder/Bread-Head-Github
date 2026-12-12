@@ -32,8 +32,8 @@ type BoneName = 'hips' | 'torso' | 'neck' | 'armL' | 'elbowL' | 'wristL' | 'armR
 
 /** Rest heights, metres above the feet. */
 export const RIG_DIMS = {
-  hipsY: 0.92, ankleY: 0.09, kneeY: 0.47, hipJointY: 0.87, waistY: 1.0, shoulderY: 1.40, neckY: 1.46,
-  headSize: 0.31, upperArm: 0.29, lowerArm: 0.25, height: 1.8, eyeY: 1.64,
+  hipsY: 0.9, ankleY: 0.09, kneeY: 0.46, hipJointY: 0.85, waistY: 0.97, shoulderY: 1.32, neckY: 1.4,
+  headSize: 0.36, upperArm: 0.27, lowerArm: 0.24, height: 1.8, eyeY: 1.64,
 };
 
 export class CharacterRig {
@@ -79,46 +79,50 @@ export class CharacterRig {
     this.box(hips, 0.46, 0.065, 0.28, 0, 0.065, 0, pal.belt);
     this.box(hips, 0.085, 0.055, 0.02, 0, 0.065, -0.145, pal.buckle);
     this.box(hips, 0.07, 0.2, 0.12, 0.25, -0.04, 0.02, pal.belt); // holster (empty)
-    // --- torso: shirt, vest panels, bandana, collar, chest pocket
-    this.box(torso, 0.46, 0.44, 0.25, 0, 0.23, 0, pal.shirt);
-    this.box(torso, 0.5, 0.2, 0.27, 0, 0.36, 0, pal.shirt); // broad shoulders
-    this.box(torso, 0.15, 0.4, 0.03, -0.155, 0.21, -0.13, pal.vest);
-    this.box(torso, 0.15, 0.4, 0.03, 0.155, 0.21, -0.13, pal.vest);
-    this.box(torso, 0.48, 0.42, 0.03, 0, 0.22, 0.135, pal.vest);
-    this.box(torso, 0.04, 0.4, 0.27, -0.235, 0.21, 0, pal.vest);
-    this.box(torso, 0.04, 0.4, 0.27, 0.235, 0.21, 0, pal.vest);
-    this.box(torso, 0.05, 0.05, 0.02, 0.155, 0.32, -0.148, pal.buckle); // sheriff-free brass button
-    this.box(torso, 0.3, 0.07, 0.29, 0, 0.445, 0, pal.bandana);
-    this.box(torso, 0.16, 0.1, 0.03, 0, 0.39, -0.145, pal.bandana);
-    this.box(torso, 0.08, 0.06, 0.03, 0, 0.32, -0.145, pal.bandana);
-    // --- head (neck bone): head block, hair, face, hat
+    // --- torso: shirt, vest panels, bandana, brass button
+    this.box(torso, 0.46, 0.42, 0.25, 0, 0.21, 0, pal.shirt);
+    this.box(torso, 0.52, 0.18, 0.27, 0, 0.33, 0, pal.shirt); // broad shoulders
+    this.box(torso, 0.15, 0.37, 0.03, -0.155, 0.2, -0.13, pal.vest);
+    this.box(torso, 0.15, 0.37, 0.03, 0.155, 0.2, -0.13, pal.vest);
+    this.box(torso, 0.48, 0.39, 0.03, 0, 0.21, 0.135, pal.vest);
+    this.box(torso, 0.04, 0.37, 0.27, -0.235, 0.2, 0, pal.vest);
+    this.box(torso, 0.04, 0.37, 0.27, 0.235, 0.2, 0, pal.vest);
+    this.box(torso, 0.045, 0.045, 0.02, 0.155, 0.29, -0.148, pal.buckle);
+    this.box(torso, 0.045, 0.045, 0.02, 0.155, 0.17, -0.148, pal.buckle);
+    this.box(torso, 0.3, 0.07, 0.29, 0, 0.405, 0, pal.bandana);
+    this.box(torso, 0.17, 0.1, 0.03, 0, 0.35, -0.145, pal.bandana);
+    this.box(torso, 0.08, 0.06, 0.03, 0, 0.28, -0.145, pal.bandana);
+    // --- head (neck bone): head block, hair, face, hat. Big head = toy charm.
     const hs = D.headSize;
     const head = (w: number, h: number, d: number, x: number, y: number, z: number, c: string) => this.box(neck, w, h, d, x, y, z, c);
-    head(0.13, 0.05, 0.13, 0, 0.02, 0, pal.skin); // neck
-    head(hs, hs, hs * 0.94, 0, 0.04 + hs / 2, 0, pal.skin);
-    head(hs + 0.01, 0.07, hs * 0.94 + 0.01, 0, 0.04 + hs - 0.05, 0.005, pal.hair); // hair under the hat
-    head(hs + 0.012, 0.12, 0.08, 0, 0.04 + hs - 0.1, 0.12, pal.hair); // back of the hair
-    const fz = -hs * 0.47 - 0.006;
-    head(0.05, 0.07, 0.02, -0.068, 0.22, fz, pal.eyes);
-    head(0.05, 0.07, 0.02, 0.068, 0.22, fz, pal.eyes);
-    head(0.018, 0.022, 0.01, -0.058, 0.237, fz - 0.011, '#ffffff'); // eye glints
-    head(0.018, 0.022, 0.01, 0.078, 0.237, fz - 0.011, '#ffffff');
-    head(0.075, 0.022, 0.02, -0.07, 0.275, fz, pal.hair); // eyebrows
-    head(0.075, 0.022, 0.02, 0.07, 0.275, fz, pal.hair);
-    head(0.055, 0.06, 0.045, 0, 0.17, fz - 0.012, '#d99c74'); // nose
-    head(0.18, 0.04, 0.025, 0, 0.12, fz - 0.004, pal.hair); // moustache
-    head(0.035, 0.06, 0.025, -0.08, 0.095, fz - 0.004, pal.hair);
-    head(0.035, 0.06, 0.025, 0.08, 0.095, fz - 0.004, pal.hair);
-    head(0.03, 0.06, 0.12, -hs / 2 - 0.012, 0.17, 0, '#d99c74'); // ears
-    head(0.03, 0.06, 0.12, hs / 2 + 0.012, 0.17, 0, '#d99c74');
-    const hatY = 0.04 + hs + 0.005;
-    head(0.62, 0.035, 0.56, 0, hatY, 0, pal.hat); // brim
-    head(0.5, 0.03, 0.12, 0, hatY + 0.025, 0.23, pal.hat); // brim curl back
-    head(0.12, 0.03, 0.4, -0.27, hatY + 0.025, 0, pal.hat); // brim curl sides
-    head(0.12, 0.03, 0.4, 0.27, hatY + 0.025, 0, pal.hat);
-    head(0.33, 0.05, 0.31, 0, hatY + 0.04, 0, pal.hatBand);
-    head(0.32, 0.14, 0.3, 0, hatY + 0.13, 0, pal.hat); // crown
-    head(0.1, 0.03, 0.31, 0, hatY + 0.205, 0, pal.hat); // crown crease ridge
+    const hy = (f: number) => 0.04 + hs * f; // height on the head, 0 = chin, 1 = crown
+    head(0.14, 0.05, 0.14, 0, 0.02, 0, pal.skin); // neck
+    head(hs, hs, hs * 0.92, 0, hy(0.5), 0, pal.skin);
+    head(hs + 0.012, 0.08, hs * 0.92 + 0.012, 0, hy(0.9), 0.004, pal.hair); // hair under the hat
+    head(hs + 0.014, 0.16, 0.09, 0, hy(0.72), 0.14, pal.hair); // back of the hair
+    head(0.03, 0.1, 0.1, -hs / 2 - 0.008, hy(0.72), 0.08, pal.hair); // sideburns
+    head(0.03, 0.1, 0.1, hs / 2 + 0.008, hy(0.72), 0.08, pal.hair);
+    const fz = -hs * 0.46 - 0.006;
+    head(0.06, 0.085, 0.02, -0.08, hy(0.56), fz, pal.eyes);
+    head(0.06, 0.085, 0.02, 0.08, hy(0.56), fz, pal.eyes);
+    head(0.022, 0.026, 0.01, -0.068, hy(0.6), fz - 0.011, '#ffffff'); // eye glints
+    head(0.022, 0.026, 0.01, 0.092, hy(0.6), fz - 0.011, '#ffffff');
+    head(0.085, 0.025, 0.02, -0.08, hy(0.73), fz, pal.hair); // eyebrows
+    head(0.085, 0.025, 0.02, 0.08, hy(0.73), fz, pal.hair);
+    head(0.06, 0.07, 0.05, 0, hy(0.42), fz - 0.015, '#dc9e76'); // nose
+    head(0.2, 0.045, 0.03, 0, hy(0.29), fz - 0.006, pal.hair); // moustache
+    head(0.04, 0.07, 0.03, -0.09, hy(0.22), fz - 0.006, pal.hair);
+    head(0.04, 0.07, 0.03, 0.09, hy(0.22), fz - 0.006, pal.hair);
+    head(0.03, 0.08, 0.13, -hs / 2 - 0.012, hy(0.48), 0, '#dc9e76'); // ears
+    head(0.03, 0.08, 0.13, hs / 2 + 0.012, hy(0.48), 0, '#dc9e76');
+    const hatY = hy(1) + 0.004;
+    head(0.7, 0.04, 0.64, 0, hatY, 0, pal.hat); // brim
+    head(0.56, 0.035, 0.12, 0, hatY + 0.03, 0.27, pal.hat); // brim curl back
+    head(0.12, 0.035, 0.46, -0.31, hatY + 0.03, 0, pal.hat); // brim curls at the sides
+    head(0.12, 0.035, 0.46, 0.31, hatY + 0.03, 0, pal.hat);
+    head(0.38, 0.055, 0.35, 0, hatY + 0.045, 0, pal.hatBand);
+    head(0.37, 0.16, 0.34, 0, hatY + 0.145, 0, pal.hat); // crown
+    head(0.12, 0.035, 0.35, 0, hatY + 0.235, 0, pal.hat); // crown crease ridge
     // --- arms: shirt sleeves, vest-free forearms, hands
     for (const [arm, elbow, wrist] of [[armL, elbowL, wristL], [armR, elbowR, wristR]] as const) {
       this.box(arm, 0.135, D.upperArm + 0.03, 0.14, 0, -D.upperArm / 2 + 0.01, 0, pal.shirt);

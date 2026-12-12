@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "file": "honor.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "name": "decency",
+  "min": -100,
+  "max": 100,
+  "start": 5,
+  "band_hysteresis": 3,
+  "bands": [
+    {
+      "id": 1,
+      "name": "Rattlesnake",
+      "min": -100,
+      "max": -71
+    },
+    {
+      "id": 2,
+      "name": "Bad Penny",
+      "min": -70,
+      "max": -36
+    },
+    {
+      "id": 3,
+      "name": "Rough Customer",
+      "min": -35,
+      "max": -11
+    },
+    {
+      "id": 4,
+      "name": "Fair-to-Middling",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "id": 5,
+      "name": "Decent Sort",
+      "min": 11,
+      "max": 35
+    },
+    {
+      "id": 6,
+      "name": "Good Egg",
+      "min": 36,
+      "max": 70
+    },
+    {
+      "id": 7,
+      "name": "Living Saint",
+      "min": 71,
+      "max": 100
+    }
+  ],
+  "witness_scaling": "delta * (0.5 + 0.5 * min(1, sum_w))",
+  "diminishing": {
+    "full_value_per_game_day": 3,
+    "after_mult": 0.25
+  },
+  "deeds": {
+    "help_stranger": {
+      "delta": [
+        3,
+        8
+      ],
+      "witness_scaled": true
+    },
+    "spare_enemy": {
+      "delta": 2
+    },
+    "return_lost_item": {
+      "delta": 3
+    },
+    "return_lost_pet": {
+      "delta": 3
+    },
+    "donate": {
+      "delta_per_500c": 1,
+      "daily_cap": 10
+    },
+    "pay_bounty_voluntarily": {
+      "delta": 2
+    },
+    "feed_animal": {
+      "delta": 0.5,
+      "daily_cap": 3
+    },
+    "tend_horse": {
+      "delta": 0.5,
+      "daily_cap": 3
+    },
+    "greet": {
+      "delta": 0
+    },
+    "keep_promise_gang": {
+      "delta": 3
+    },
+    "break_promise_gang": {
+      "delta": -5
+    },
+    "apologise": {
+      "refund_frac": 0.25,
+      "window_real_min": 5
+    },
+    "murder": {
+      "delta": -15,
+      "witnessed_mult": 2
+    },
+    "murder_lawman": {
+      "delta": -10
+    },
+    "kill_agent": {
+      "delta": -12
+    },
+    "rob_person": {
+      "delta": -4,
+      "low_class_delta": -8
+    },
+    "rob_store": {
+      "delta": -5
+    },
+    "rob_stagecoach_passengers": {
+      "delta": -4
+    },
+    "rob_stagecoach_strongbox": {
+      "delta": -1
+    },
+    "rob_train_passengers": {
+      "delta": -3
+    },
+    "rob_ht_property": {
+      "delta": 0
+    },
+    "loot_civilian_body": {
+      "delta": -0.5
+    },
+    "hogtie_civilian": {
+      "delta": -1
+    },
+    "antagonize": {
+      "delta": -0.5,
+      "daily_cap": -3
+    },
+    "horse_abuse": {
+      "delta": -2
+    },
+    "cheat_at_cards_caught": {
+      "delta": -2
+    },
+    "dishonorable_duel": {
+      "delta": -5
+    },
+    "duel_disarm": {
+      "delta": 2
+    },
+    "deliver_hunter": {
+      "delta": 3
+    },
+    "let_hunter_go": {
+      "delta": 2
+    },
+    "intimidate_witness": {
+      "delta": -1
+    },
+    "sorry_accident": {
+      "delta": 0
+    },
+    "posh_kindness_tip": {
+      "delta": 2,
+      "cover_category": "money"
+    },
+    "baron_cruelty": {
+      "delta": -4,
+      "cover_category": "baron"
+    }
+  },
+  "effects": {
+    "legal_shop_price_per_point": -0.001,
+    "fence_price_per_point": 0.0005,
+    "palaver_disposition_per_point": 0.25,
+    "tier1_warning_instead_of_fine": {
+      "decency_min": 36,
+      "crime_max_c": 1000
+    },
+    "hunters_shoot_on_sight_max": -36,
+    "unlocks": {
+      "band7": [
+        "outfit_preachers_coat",
+        "outfit_white_hat",
+        "perk_benefit_of_doubt",
+        "perk_good_word"
+      ],
+      "band1": [
+        "outfit_rattler_duster",
+        "outfit_black_hat",
+        "perk_reputation_precedes",
+        "perk_cold_stare"
+      ]
+    }
+  },
+  "interaction": {
+    "focus_range_m": 8,
+    "focus_cone_deg": 25,
+    "dial_hold_s": 0.25,
+    "time_slow": 0.6,
+    "time_slow_s": 3,
+    "hard_dwell_s": 0.4,
+    "repeat_escalation_window_s": 60,
+    "tones": [
+      "warm",
+      "wry",
+      "hard",
+      "cool",
+      "ask",
+      "posh"
+    ],
+    "posh_requires_polish": 60,
+    "posh_gang_radius_m": 20,
+    "disposition": {
+      "weights": {
+        "decency": 0.25,
+        "town_talk": [
+          -15,
+          15
+        ],
+        "outfit_match_same": 10,
+        "outfit_match_two_steps": -10,
+        "grime_upper": -0.3,
+        "grime_low": 0.1,
+        "regional_standing": [
+          -20,
+          20
+        ],
+        "weapon_drawn": -30,
+        "bounty_known": -20
+      }
+    },
+    "disposition_bands": [
+      {
+        "id": "hostile",
+        "max": -41
+      },
+      {
+        "id": "wary",
+        "min": -40,
+        "max": -1
+      },
+      {
+        "id": "neutral",
+        "min": 0,
+        "max": 39
+      },
+      {
+        "id": "friendly",
+        "min": 40,
+        "max": 79
+      },
+      {
+        "id": "fond",
+        "min": 80
+      }
+    ],
+    "tone_table": {
+      "warm": {
+        "hostile": "rebuffed",
+        "wary": "grudging_reply",
+        "neutral": "small_talk_unlock_ask",
+        "friendly": "rumour_tip_discount_5pct",
+        "fond": "gift_secret_follower"
+      },
+      "wry": {
+        "hostile": "fight_or_flee",
+        "wary": "insulted_disp_-10",
+        "neutral": "laugh_or_bristle",
+        "friendly": "banter_disp_+5_nerve_+5",
+        "fond": "running_joke_flag"
+      },
+      "hard": {
+        "hostile": "fight_or_draw",
+        "wary": "comply_if_armed",
+        "neutral": "comply_if_courage_lt_0.5_else_fight",
+        "friendly": "comply_disp_-30",
+        "fond": "comply_disp_-50_decency_-2"
+      },
+      "cool": {
+        "hostile": "leave",
+        "wary": "leave",
+        "neutral": "end",
+        "friendly": "end_disp_-2",
+        "fond": "end"
+      },
+      "ask": {
+        "hostile": "refuse",
+        "wary": "one_topic",
+        "neutral": "all_topics",
+        "friendly": "all_topics_discount",
+        "fond": "all_topics_free"
+      },
+      "posh": {
+        "upper": "disp_+25",
+        "middle": "disp_+5",
+        "low": "mocked_disp_-10"
+      }
+    }
+  }
+}

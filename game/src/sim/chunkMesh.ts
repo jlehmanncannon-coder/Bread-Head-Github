@@ -12,6 +12,8 @@ import { Terrain, TerrainSample } from './terrain';
 export interface ChunkMeshData {
   positions: Float32Array; // xyz, local to (x0, z0)
   colors: Uint8Array; // rgb, normalised
+  /** 1 for skirt vertices, 0 for surface (lets the shader light skirts like the ground). */
+  skirt: Uint8Array;
   indices: Uint16Array | Uint32Array;
   minY: number;
   maxY: number;
@@ -48,6 +50,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
   const vCount = n * n + skirtCount;
   const positions = new Float32Array(vCount * 3);
   const colors = new Uint8Array(vCount * 3);
+  const skirt = new Uint8Array(vCount);
   const col = [0, 0, 0];
   let minY = Infinity, maxY = -Infinity;
 
@@ -88,6 +91,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       positions[sv * 3] = positions[src * 3];
       positions[sv * 3 + 1] = positions[src * 3 + 1] - depth;
       positions[sv * 3 + 2] = positions[src * 3 + 2];
+      skirt[sv] = 1;
       colors[sv * 3] = colors[src * 3]; colors[sv * 3 + 1] = colors[src * 3 + 1]; colors[sv * 3 + 2] = colors[src * 3 + 2];
       sv++;
     }
@@ -114,8 +118,8 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       indices[p++] = top1; indices[p++] = bot1; indices[p++] = bot0;
     }
   }
-  const bytes = positions.byteLength + colors.byteLength + indices.byteLength;
-  return { positions, colors, indices, minY, maxY, bytes, triangles: triCount };
+  const bytes = positions.byteLength + colors.byteLength + skirt.byteLength + indices.byteLength;
+  return { positions, colors, skirt, indices, minY, maxY, bytes, triangles: triCount };
 }
 
 /** Heights on a regular grid (for physics heightfields). Row-major: index = j * n + i, x = x0 + i*step. */

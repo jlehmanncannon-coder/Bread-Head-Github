@@ -272,6 +272,17 @@ master. The elbow is a gentleman."). It is literally his privileged upbringing m
 FOCUS in sight of gang members has no Cover cost; using it while saying something French does
 (scripted moments only).
 
+### 6.6 The three standard Cover answers
+When a gang member gets close to the truth in a scripted scene, offer the player (where it fits) the
+house pattern of three answers, each funny in its own way:
+- **Blame** someone or something else (Sergeant the dog, Corny, "a Prussian", the weather). Usually
+  succeeds (+5) and costs a little honor or loyalty with whoever got blamed.
+- **Deflect** (change the subject, start humming, ask about the stew, brood like a prestige cowboy).
+  Neutral; often 0 Cover with a joke.
+- **Half-truth** (say something true that sounds like a lie: "I grew up around horses."). Risky: +5 if
+  the listener laughs, -5 if they think about it.
+Full confession is only offered in the Hard Questions encounters and in `ch4_snow_tracks`.
+
 ---
 
 ## 7. Endings
@@ -362,3 +373,55 @@ slang term per line is plenty.
    `chr_<firstname>` or `chr_<nickname>` as listed in `characters.md`. Never rename an id once shipped.
 10. **Before naming anyone, search `characters.md`.** No two speaking characters share a first name,
     except Cornelius, which is a deliberate gag (Corny Webb).
+
+---
+
+## 10. Script format and the CHOICE block
+
+Every mission script is a Markdown file `story/missions/ch<N>/<mission_id>.md` with these sections, in
+order: header table (chapter, giver, start, prerequisites, unlocks, teaches/showcases, length, reason to
+exist, best laugh); cutscenes and objectives (numbered); fail conditions; optional and ambient lines;
+Cover / honor table; rewards; notes for builders.
+
+Dialogue lines: `**SPEAKER:** line` with stage directions in `*(italics)*` and camera/scene
+directions in `**[BRACKETS]**`. Habit Checks: `[HABIT CHECK: refined / rough | delta]`.
+
+**Every mission has at least one dialogue choice.** Choices are written as fenced code blocks with the
+info string `choice`, in a YAML subset, so the mission framework can extract them with a regex
+(```` ```choice ... ``` ````) and a YAML parser.
+
+````
+```choice
+id: ch1_where_have_you_been.excuse        # required, unique: <mission_id>.<slug>
+prompt: "CAPTAIN: Where have you been?"    # the line the player is answering (display only)
+witnesses: [chr_captain, chr_lettie]      # gang ids in earshot; Cover deltas apply only if non-empty
+timer_s: 6                                # optional; when it runs out, `default` is chosen
+default: c                                # required if timer_s is set
+condition: "outfit == evening_dress"      # optional; whole block only shown if true
+options:                                  # 2 to 4 options
+  - key: a                                # a, b, c, d
+    label: "Robbed an undertaker."         # short on-screen label, max ~5 words
+    tag: blame                            # optional: blame | deflect | half_truth | confess | rough | refined | kind | cruel
+    line: "CASH: Robbed an undertaker."    # what Cash actually says (may differ from label)
+    reply:                                # list of "SPEAKER: text" lines, played in order
+      - "CAPTAIN: Was he wearing it?"
+      - "CASH: He was not happy about it."
+    effects:                              # all keys optional
+      cover: 5                            # integer delta (bible 6.1 sizes)
+      honor: 0                            # integer delta
+      trust: 0                            # post-reveal only
+      money_usd: 0                        # positive or negative
+      flags_set: [told_undertaker_story]  # string flags
+      loyalty: {chr_pratt: -1}            # per-member loyalty deltas (systems decide the scale)
+    goto: dinner                          # optional: jump label in the script; default is "continue"
+    condition: "has_item(card_case)"      # optional: option only shown if true
+```
+````
+
+Rules for writers:
+1. Labels are what the player reads; lines are what Cash says. Make the label the setup and the line
+   the punchline when you can.
+2. Every option gets its own reply. No option may be a dead "..." with no response.
+3. At least one option per mission is funny *because* of the Cover or honor consequence, not despite it.
+4. Mark at most one option "correct"-feeling. Good choices are trade-offs.
+5. Inline flavour choices with no effects use `effects: {}`.

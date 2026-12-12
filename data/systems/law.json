@@ -1,0 +1,583 @@
+{
+  "schema_version": 1,
+  "file": "law.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "perception": {
+    "sight_day_m": 45,
+    "sight_night_m": 15,
+    "sight_night_lit_m": 30,
+    "sight_cone_deg": 110,
+    "peripheral_day_m": 10,
+    "peripheral_night_m": 5,
+    "peripheral_cone_deg": 220,
+    "peripheral_fill_mult": 0.5,
+    "gunshot_m": 120,
+    "gunshot_through_walls_m": 40,
+    "commotion_m": 25,
+    "awareness_fill_at_5m_per_s": 60,
+    "awareness_fill_at_edge_per_s": 10,
+    "awareness_drain_per_s": 15,
+    "states": [
+      {
+        "id": "unaware",
+        "min": 0
+      },
+      {
+        "id": "suspicious",
+        "min": 30
+      },
+      {
+        "id": "witness",
+        "min": 70
+      },
+      {
+        "id": "recognised",
+        "min": 100
+      }
+    ],
+    "recognition": {
+      "day_m": 12,
+      "night_m": 6,
+      "face_time_s": 1.0,
+      "cover_mult": {
+        "none": 1.0,
+        "hat_low": 1.5,
+        "disguise_kit": 2.0,
+        "bandana": 3.0,
+        "theatrical": 4.0,
+        "full_mask": 6.0
+      },
+      "crowd_size": 6,
+      "crowd_mult": 2.0
+    },
+    "witness_weight": {
+      "recognised": 1.0,
+      "witness": 0.7,
+      "sound_only": 0.3,
+      "told_mult": 0.5
+    }
+  },
+  "crimes": [
+    {
+      "id": "loitering_rail_property",
+      "bounty_c": 100,
+      "tier_added": 0,
+      "needs_witness": true,
+      "decency": 0
+    },
+    {
+      "id": "trespass",
+      "bounty_c": 0,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": 0
+    },
+    {
+      "id": "brandish",
+      "bounty_c": 0,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": 0
+    },
+    {
+      "id": "brawl",
+      "bounty_c": 0,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": -0.5
+    },
+    {
+      "id": "assault",
+      "bounty_c": 500,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": -1
+    },
+    {
+      "id": "theft",
+      "bounty_c": 300,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": -1
+    },
+    {
+      "id": "menacing_witness",
+      "bounty_c": 500,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": -1
+    },
+    {
+      "id": "horse_theft",
+      "bounty_c": 1500,
+      "tier_added": 2,
+      "needs_witness": true,
+      "decency": -2
+    },
+    {
+      "id": "loot_civilian_body",
+      "bounty_c": 1000,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": -1
+    },
+    {
+      "id": "kidnapping",
+      "bounty_c": 2500,
+      "tier_added": 2,
+      "needs_witness": true,
+      "decency": -3
+    },
+    {
+      "id": "robbery_person",
+      "bounty_c": 1000,
+      "tier_added": 2,
+      "needs_witness": true,
+      "decency": -4
+    },
+    {
+      "id": "robbery_store",
+      "bounty_c": 4000,
+      "tier_added": 3,
+      "needs_witness": false,
+      "decency": -5
+    },
+    {
+      "id": "robbery_stagecoach",
+      "bounty_c": 4000,
+      "tier_added": 3,
+      "needs_witness": false,
+      "decency": -4
+    },
+    {
+      "id": "arson",
+      "bounty_c": 4000,
+      "tier_added": 2,
+      "needs_witness": true,
+      "decency": -3
+    },
+    {
+      "id": "murder",
+      "bounty_c": 5000,
+      "tier_added": 3,
+      "needs_witness": true,
+      "decency": -15
+    },
+    {
+      "id": "murder_lawman",
+      "bounty_c": 10000,
+      "tier_added": 4,
+      "needs_witness": false,
+      "decency": -10
+    },
+    {
+      "id": "robbery_train",
+      "bounty_c": 7500,
+      "tier_added": 3,
+      "needs_witness": false,
+      "decency": -3
+    },
+    {
+      "id": "robbery_bank",
+      "bounty_c": 20000,
+      "tier_added": 4,
+      "needs_witness": false,
+      "decency": -5
+    },
+    {
+      "id": "jailbreak",
+      "bounty_c": 15000,
+      "tier_added": 4,
+      "needs_witness": false,
+      "decency": -2
+    },
+    {
+      "id": "livestock_kill",
+      "bounty_c": 500,
+      "tier_added": 1,
+      "needs_witness": true,
+      "decency": -1
+    },
+    {
+      "id": "robbery_ht_property",
+      "bounty_c": 0,
+      "tier_added": 2,
+      "needs_witness": false,
+      "decency": 0
+    },
+    {
+      "id": "return_to_sender",
+      "bounty_c": 0,
+      "tier_added": 0,
+      "needs_witness": true,
+      "decency": 0
+    }
+  ],
+  "trespass_warning_s": 10,
+  "brawl_fine_c": 200,
+  "accidents": {
+    "collision_crime_speed_mps": 9,
+    "sorry_window_s": 3,
+    "npc_caused_never_crime": true
+  },
+  "growth": {
+    "repeat_same_type_mult_step": 0.1,
+    "repeat_cap": 2.0,
+    "repeat_window_game_days": 1,
+    "daily_growth": 0.03,
+    "growth_cap": 1.5,
+    "region_cap_c": 200000
+  },
+  "reporting": {
+    "deciding_s": [
+      1,
+      3
+    ],
+    "run_mps": 4,
+    "ride_mps": 9,
+    "telegraph_region_delay_s": 60,
+    "posters_print_game_days": 1,
+    "report_points": [
+      "lawman",
+      "sheriff_office",
+      "telegraph_office",
+      "rail_station",
+      "call_box"
+    ],
+    "stop_methods": {
+      "intimidate": {
+        "base": 0.7,
+        "good_man_penalty": -0.2,
+        "good_man_band_min": 6
+      },
+      "bribe": {
+        "base": 0.9,
+        "cost_c": [
+          500,
+          2500
+        ],
+        "not_for": [
+          "murder",
+          "murder_lawman"
+        ]
+      },
+      "talk_down": {
+        "base": 0.4,
+        "fail_speed_mult": 1.2
+      },
+      "tackle_hogtie": {
+        "base": 1.0,
+        "crime_if_seen": "assault"
+      }
+    },
+    "investigation_game_days": 3,
+    "investigation_link_chance": 0.25
+  },
+  "tiers": [
+    {
+      "tier": 0,
+      "id": "quiet"
+    },
+    {
+      "tier": 1,
+      "id": "looking_into_it",
+      "responders": "1 deputy (talk: fine or warning)",
+      "search_radius_m": 60,
+      "escape_s": 20,
+      "alive_cap": 2
+    },
+    {
+      "tier": 2,
+      "id": "hue_and_cry",
+      "responders": "3-4 town lawmen + armed citizens",
+      "search_radius_m": 150,
+      "escape_s": 45,
+      "alive_cap": 6
+    },
+    {
+      "tier": 3,
+      "id": "posse",
+      "responders": "6-8 riders, hoofprint tracking",
+      "search_radius_m": 300,
+      "escape_s": 90,
+      "alive_cap": 10
+    },
+    {
+      "tier": 4,
+      "id": "manhunt",
+      "responders": "marshals, dogs, roadblocks",
+      "search_radius_m": 500,
+      "escape_s": 150,
+      "leave_region_hide_s": 240,
+      "alive_cap": 14
+    }
+  ],
+  "spawn": {
+    "origins": [
+      "law_station",
+      "patrol_route",
+      "rail_station"
+    ],
+    "min_distance_m": 120,
+    "outside_frustum": true,
+    "no_los": true,
+    "show_last_known_position": true
+  },
+  "surrender": {
+    "tiers": [
+      1,
+      2,
+      3
+    ],
+    "hold_holster_s": 1.0,
+    "ceasefire_s": 1.5,
+    "fine_max_c": 5000
+  },
+  "description": {
+    "outfit_match_weight": 0.15,
+    "horse_match_weight": 0.25,
+    "roll_every_s": 5,
+    "memory_game_days": 3,
+    "poster_tear_recog_cut": 0.1,
+    "poster_tear_cap": 0.5
+  },
+  "masked_in_town": {
+    "lawman_suspicious_tier0": true
+  },
+  "regions": [
+    {
+      "id": "hollerhorn_mountains",
+      "response_s": 50,
+      "tier_cap": 3,
+      "quirk": "company_police_ignore_rival_claims; snow_tracks_1_day"
+    },
+    {
+      "id": "whisperpines",
+      "response_s": 45,
+      "tier_cap": 3,
+      "quirk": "sight_mult_0.7; gunshot_m_150"
+    },
+    {
+      "id": "big_lonesome",
+      "response_s": 75,
+      "tier_cap": 4,
+      "quirk": "few_witnesses; marksmen_150m"
+    },
+    {
+      "id": "buttermilk_valley",
+      "response_s": 30,
+      "tier_cap": 4,
+      "quirk": "report_speed_1.2; gentry_knows_harrowgate"
+    },
+    {
+      "id": "hickory_hollows",
+      "response_s": 40,
+      "tier_cap": 3,
+      "quirk": "bribe_cost_0.5; moonshiners_never_report; report_speed_0.7"
+    },
+    {
+      "id": "gilded_delta",
+      "response_s": 15,
+      "tier_cap": 4,
+      "quirk": "call_box_every_200m; crowd_recognition_x2"
+    },
+    {
+      "id": "mudcat_bayou",
+      "response_s": 70,
+      "tier_cap": 2,
+      "quirk": "tier_decay_x2_in_swamp; water_breaks_scent"
+    },
+    {
+      "id": "the_scorch",
+      "response_s": 50,
+      "tier_cap": 4,
+      "quirk": "rifle_teams_on_mesas; mild_peril_tier_cap_0"
+    },
+    {
+      "id": "ht_trains",
+      "response_s": 0,
+      "tier_cap": 3,
+      "quirk": "guards_wire_next_station"
+    }
+  ],
+  "bounty_hunters": {
+    "bounty_min_c": 10000,
+    "gap_real_min": 12,
+    "gap_after_win_real_min": 20,
+    "max_per_real_hour": 3,
+    "max_groups_alive": 1,
+    "setup_ahead_m": 150,
+    "tell_s": 3,
+    "excluded_states": [
+      "mission",
+      "camp",
+      "shop",
+      "menu",
+      "duel",
+      "combat"
+    ],
+    "tiers": [
+      {
+        "id": "two_bit",
+        "bounty_min_c": 10000,
+        "group": [
+          2,
+          3
+        ],
+        "hp": 150,
+        "flee_at_losses": 0.5
+      },
+      {
+        "id": "professionals",
+        "bounty_min_c": 25000,
+        "group": [
+          3,
+          4
+        ],
+        "hp": 175,
+        "lasso": true
+      },
+      {
+        "id": "legends",
+        "bounty_min_c": 60000,
+        "group": [
+          4,
+          6
+        ],
+        "hp": 200,
+        "leader_hp": 400,
+        "dogs": true
+      }
+    ],
+    "capture": {
+      "struggle_every_s": 20,
+      "gang_rescue_window": true
+    },
+    "on_defeat": {
+      "deliver": {
+        "bounty_c": [
+          1000,
+          4000
+        ],
+        "decency": 3
+      },
+      "let_go": {
+        "decency": 2,
+        "skip_next": true
+      },
+      "kill": {
+        "crime": false,
+        "decency": 0
+      }
+    }
+  },
+  "clearing": {
+    "pay": {
+      "fee_c": 500,
+      "other_region_mult": 1.25,
+      "requires_tier": 0
+    },
+    "bribe_lawman": {
+      "cost_c_per_tier": 1000,
+      "max_bounty_c": 5000,
+      "tiers": [
+        1,
+        2
+      ],
+      "greed_min": 0.4
+    },
+    "lie_low": {
+      "clean_days": 2,
+      "daily_reduction": 0.1,
+      "floor_frac": 0.5
+    },
+    "alibi": {
+      "max_held": 2,
+      "max_crime_c": 5000,
+      "window_game_days": 1
+    },
+    "decency_discount": {
+      "5": 0.1,
+      "6": 0.2,
+      "7": 0.3
+    }
+  },
+  "jail": {
+    "montage_s": 20,
+    "time_game_days": 1,
+    "cash_cost_frac": 0.1,
+    "cash_cost_cap_c": 10000,
+    "jailbreak_bounty_c": 15000,
+    "gang_breakout": {
+      "spirits_min": 60,
+      "fondness_min": 50,
+      "hunch_all": -5
+    },
+    "agency_interception": {
+      "dossier_tier_min": 3,
+      "chance": 0.5,
+      "requires_telegraph": true
+    }
+  },
+  "death_while_wanted": {
+    "fee_frac_of_region_bounty": 0.25,
+    "tier_reset": true,
+    "bounty_growth": false
+  },
+  "decency_band_mults": [
+    {
+      "band": 1,
+      "report_speed": 1.3,
+      "new_bounty": 1.5,
+      "stop_bonus_pts": -30,
+      "hunter_tier_shift": 1,
+      "poster": "horns_and_tail"
+    },
+    {
+      "band": 2,
+      "report_speed": 1.2,
+      "new_bounty": 1.3,
+      "stop_bonus_pts": -15,
+      "hunter_tier_shift_above_c": 40000,
+      "poster": "horns"
+    },
+    {
+      "band": 3,
+      "report_speed": 1.1,
+      "new_bounty": 1.15,
+      "stop_bonus_pts": -5,
+      "poster": "scowl"
+    },
+    {
+      "band": 4,
+      "report_speed": 1.0,
+      "new_bounty": 1.0,
+      "stop_bonus_pts": 0,
+      "poster": "none"
+    },
+    {
+      "band": 5,
+      "report_speed": 0.9,
+      "new_bounty": 0.9,
+      "stop_bonus_pts": 5,
+      "poster": "tidy_moustache"
+    },
+    {
+      "band": 6,
+      "report_speed": 0.8,
+      "new_bounty": 0.8,
+      "stop_bonus_pts": 10,
+      "hunter_surrender_offer_s": 5,
+      "poster": "halo"
+    },
+    {
+      "band": 7,
+      "report_speed": 0.7,
+      "new_bounty": 0.7,
+      "stop_bonus_pts": 15,
+      "hunter_surrender_offer_s": 5,
+      "poster": "halo_polite_notice"
+    }
+  ]
+}

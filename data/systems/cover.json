@@ -1,0 +1,1015 @@
+{
+  "schema_version": 1,
+  "file": "cover.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "member_defaults": {
+    "perceptiveness": 1.0,
+    "gossip": 0.5,
+    "class_resentment": 1.0,
+    "worldliness": 0.5,
+    "can_confide": false,
+    "vice": "none",
+    "fondness": 30
+  },
+  "member_trait_ranges": {
+    "perceptiveness": [
+      0.5,
+      1.5
+    ],
+    "gossip": [
+      0,
+      1
+    ],
+    "class_resentment": [
+      0.5,
+      1.5
+    ],
+    "worldliness": [
+      0,
+      1
+    ],
+    "fondness": [
+      0,
+      100
+    ]
+  },
+  "hunch": {
+    "min": 0,
+    "max": 100,
+    "per_deed_cap": 35,
+    "confidant_shield_mult": 0.5,
+    "confidant_shield_radius_m": 15,
+    "fondness_mult_at_0": 1.2,
+    "fondness_mult_at_100": 0.8,
+    "worldliness_categories": [
+      "learning",
+      "taste"
+    ],
+    "worldliness_base": 0.4,
+    "daily_decay": 2,
+    "residue_thresholds": [
+      25,
+      50,
+      75
+    ],
+    "residue_step": 5,
+    "residue_cap_before_squint": 20,
+    "residue_after_squint": 10,
+    "residue_hard_cap": 35,
+    "low_spirits_gain_mult": 1.1,
+    "low_spirits_threshold": 40
+  },
+  "gossip": {
+    "min": 0,
+    "max": 100,
+    "witness_factor": 0.25,
+    "diffusion_rate_per_game_h": 0.03,
+    "diffusion_gossip_offset": 0.5,
+    "party_mult": 1.6,
+    "daily_decay": 5,
+    "yarn_reduction_min": 10,
+    "yarn_reduction_max": 25,
+    "newspaper_gain": 10,
+    "town_talk_posh_gain_min": 3,
+    "town_talk_posh_gain_max": 8,
+    "murder_of_recogniser_gain": 5
+  },
+  "cover_display": {
+    "weight_max_hunch": 0.6,
+    "weight_mean_hunch": 0.4,
+    "confidant_counts_as": 0,
+    "bought_counts_as": 50,
+    "bands": [
+      {
+        "id": "airtight",
+        "min": 80
+      },
+      {
+        "id": "snug",
+        "min": 60
+      },
+      {
+        "id": "frayed",
+        "min": 40
+      },
+      {
+        "id": "threadbare",
+        "min": 20
+      },
+      {
+        "id": "hanging_by_a_thread",
+        "min": 1
+      },
+      {
+        "id": "unmasked",
+        "min": 0
+      }
+    ],
+    "unmasked_if_fraction_at_100": 0.5
+  },
+  "member_bands": [
+    {
+      "id": "oblivious",
+      "min": 0
+    },
+    {
+      "id": "curious",
+      "min": 25,
+      "money_gain_mult": 1.2
+    },
+    {
+      "id": "suspicious",
+      "min": 50,
+      "quiz_every_game_days": 2,
+      "quiz_right": -5,
+      "quiz_wrong": 8
+    },
+    {
+      "id": "onto_something",
+      "min": 70,
+      "bait_tier_bonus": 1,
+      "satchel_search_chance_per_night": 0.25,
+      "search_find_heirloom": 30,
+      "search_find_fresh_notes": 15,
+      "tail_chance_per_town_ride": 0.15
+    },
+    {
+      "id": "nearly_there",
+      "min": 90,
+      "confide_gain_to_closest": 10
+    },
+    {
+      "id": "squint",
+      "min": 100
+    }
+  ],
+  "severity_mult": {
+    "minor": 1.0,
+    "moderate": 2.0,
+    "major": 3.5
+  },
+  "categories": {
+    "table": {
+      "base": 3
+    },
+    "speech": {
+      "base": 3
+    },
+    "learning": {
+      "base": 4
+    },
+    "taste": {
+      "base": 4
+    },
+    "etiquette": {
+      "base": 2
+    },
+    "squeamish": {
+      "base": 3
+    },
+    "baron": {
+      "base": 5,
+      "uses_class_resentment": true
+    },
+    "recognition": {
+      "base": 10
+    },
+    "posh_palaver": {
+      "base": 3
+    },
+    "money": {
+      "base": "formula",
+      "uses_class_resentment": true
+    },
+    "agency": {
+      "talking": 8,
+      "fleeing": 12,
+      "witnessed_capture_flat": 25
+    },
+    "heirloom": {
+      "glance": 4,
+      "found_in_search_flat": 30
+    },
+    "formal_wear": {
+      "per_witness_flat": 12
+    }
+  },
+  "money_rules": {
+    "known_take_window_game_days": 7,
+    "purchase_ratio_floor_c": 1000,
+    "purchase_ratio_steps": [
+      {
+        "ratio_gt": 0.5,
+        "base": 3
+      },
+      {
+        "ratio_gt": 1.0,
+        "base": 8
+      },
+      {
+        "ratio_gt": 3.0,
+        "base": 15
+      }
+    ],
+    "kitty_excess_mult": 1.2,
+    "kitty_excess_per_point_c": 1000,
+    "kitty_excess_cap": 15,
+    "fresh_notes_spent_base": 10,
+    "upper_outfit_in_camp_per_game_h": 1,
+    "upper_outfit_daily_cap": 6
+  },
+  "lower_sources": {
+    "rough_act_per_witness": {
+      "spit": -2,
+      "belch": -2,
+      "eat_with_hands": -3,
+      "brawl_win": -5,
+      "chew_tobacco": -3,
+      "rotgut_neat": -3,
+      "spittoon_shot_win": -3,
+      "horseshoes_win": -1,
+      "arm_wrestle_win": -3
+    },
+    "rough_daily_cap_per_member": -10,
+    "grime_camp_threshold": 50,
+    "grime_camp_daily": -1,
+    "yarn_listener_min": -3,
+    "yarn_listener_max": -8,
+    "drink_under_table": -15,
+    "drink_under_table_cooldown_game_days": 7,
+    "let_them_win_per_hand": -8,
+    "let_them_win_max_per_session": 3,
+    "shared_danger_per_kill": -1,
+    "shared_danger_cap_per_job": -10,
+    "legend_proof": -10,
+    "gang_jailbreak_rescue": -5,
+    "rob_ht_train_on_job": -3
+  },
+  "slip_director": {
+    "base_rate_per_real_min": 0.04,
+    "cooldown_real_min": 8,
+    "cooldown_after_squint_game_days": 1,
+    "max_per_game_day": 4,
+    "eligibility_radius_m": 25,
+    "suppress_within_objective_change_s": 60,
+    "polish_rate_formula": "0.5 + polish/50",
+    "chapter_mult": [
+      0.7,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.2
+    ],
+    "target_mean_hunch_by_chapter": [
+      12,
+      22,
+      32,
+      40,
+      48,
+      55
+    ],
+    "bias_band": 15,
+    "bias_high": 1.3,
+    "bias_low": 0.6,
+    "no_repeat_window": 12,
+    "director_cannot_cross_from_below": 90
+  },
+  "reflex": {
+    "window_s": 3.0,
+    "relaxed_window_mult": 1.5,
+    "urge_start_frac": 0.4,
+    "rise_pct_per_s_base": 18,
+    "rise_pct_per_s_per_tier": 10,
+    "wobble_amp_pct_per_tier": 6,
+    "wobble_hz": 1.3,
+    "stifle_push_pct_per_s": 45,
+    "breeding_line_frac": 0.75,
+    "success_time_below_s": 1.8,
+    "stifle_nerve_cost": 10,
+    "stifle_polish": 1,
+    "indulge_polish": -8,
+    "tier_by_severity": {
+      "minor": 1,
+      "moderate": 2,
+      "major": 3
+    }
+  },
+  "fib": {
+    "window_s": 4.0,
+    "fatigue_base": 0.6,
+    "fatigue_decay_one_use_per_game_days": 3,
+    "worldliness_mod_a": 1.1,
+    "worldliness_mod_b": 0.3,
+    "legend_excuse_without_legend_mult": 0.5,
+    "rough_excuse_bonus": -1,
+    "rough_excuse_backfire_courage_gt": 0.7,
+    "rough_excuse_backfire": 2
+  },
+  "excuses": [
+    {
+      "id": "cigar_box",
+      "text": "Read it on a cigar box.",
+      "plausibility": {
+        "learning": 0.5,
+        "taste": 0.3,
+        "speech": 0.2
+      },
+      "requires_legend": null
+    },
+    {
+      "id": "prison_library",
+      "text": "Prison library. Long sentence.",
+      "plausibility": {
+        "learning": 0.4,
+        "speech": 0.3
+      },
+      "requires_legend": "jailhouse_scholar"
+    },
+    {
+      "id": "ma_cooked_rich",
+      "text": "My ma cooked for rich folks.",
+      "plausibility": {
+        "table": 0.7,
+        "etiquette": 0.6,
+        "taste": 0.4
+      },
+      "requires_legend": null
+    },
+    {
+      "id": "butler_years",
+      "text": "Spent three years buttlin'. Don't ask.",
+      "plausibility": {
+        "table": 0.8,
+        "etiquette": 0.8,
+        "taste": 0.6
+      },
+      "requires_legend": "ex_butler"
+    },
+    {
+      "id": "travelling_show",
+      "text": "Saw it in a travellin' show.",
+      "plausibility": {
+        "any": 0.35
+      },
+      "requires_legend": null
+    },
+    {
+      "id": "acting_bit",
+      "text": "It's a bit. From a play I was in.",
+      "plausibility": {
+        "speech": 0.7,
+        "learning": 0.6,
+        "formal_wear": 0.7
+      },
+      "requires_legend": "travelling_actor"
+    },
+    {
+      "id": "won_it_at_cards",
+      "text": "Won it at cards. Fella was crying.",
+      "plausibility": {
+        "money": 0.6,
+        "heirloom": 0.4
+      },
+      "requires_legend": "card_sharp"
+    },
+    {
+      "id": "cousin_valet",
+      "text": "My cousin valets for a senator. Rubs off.",
+      "plausibility": {
+        "speech": 0.5,
+        "etiquette": 0.5,
+        "recognition": 0.4
+      },
+      "requires_legend": "remittance_man_cousin"
+    },
+    {
+      "id": "con_practice",
+      "text": "Practisin' my rich-fella act. For a job.",
+      "plausibility": {
+        "any": 0.5,
+        "recognition": 0.6,
+        "heirloom": 0.6
+      },
+      "requires_legend": "swindled_heir_impersonator"
+    },
+    {
+      "id": "make_something",
+      "text": "You want to make somethin' of it?",
+      "plausibility": {
+        "any": 0.3
+      },
+      "requires_legend": null
+    },
+    {
+      "id": "drunk_talk",
+      "text": "Whiskey talkin'.",
+      "plausibility": {
+        "speech": 0.5,
+        "learning": 0.3
+      },
+      "requires_legend": null
+    },
+    {
+      "id": "found_it",
+      "text": "Found it on a dead man.",
+      "plausibility": {
+        "heirloom": 0.5,
+        "money": 0.3
+      },
+      "requires_legend": null
+    }
+  ],
+  "slips": [
+    {
+      "id": "pinky_cup",
+      "category": "table",
+      "tier": 1,
+      "contexts": [
+        "camp",
+        "saloon",
+        "dinner"
+      ],
+      "urge_text": "Your little finger is rising from the cup.",
+      "indulge_reward": "nerve_20"
+    },
+    {
+      "id": "napkin_lap",
+      "category": "table",
+      "tier": 1,
+      "contexts": [
+        "saloon",
+        "dinner",
+        "camp"
+      ],
+      "urge_text": "Your hand is reaching for a napkin that isn't there.",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "correct_fork",
+      "category": "table",
+      "tier": 1,
+      "contexts": [
+        "dinner",
+        "mission_social"
+      ],
+      "urge_text": "Three forks. You know exactly which one.",
+      "indulge_reward": "gentry_tip_200c"
+    },
+    {
+      "id": "refuse_hands",
+      "category": "table",
+      "tier": 2,
+      "contexts": [
+        "camp"
+      ],
+      "urge_text": "Everyone is eating beans with their fingers. Your hand wants a spoon.",
+      "indulge_reward": "fed_bonus_10"
+    },
+    {
+      "id": "wine_swirl",
+      "category": "taste",
+      "tier": 2,
+      "contexts": [
+        "saloon",
+        "dinner"
+      ],
+      "urge_text": "The wine wants swirling. It is begging.",
+      "indulge_reward": "won_bet_500c"
+    },
+    {
+      "id": "vintage_named",
+      "category": "taste",
+      "tier": 2,
+      "contexts": [
+        "saloon",
+        "dinner",
+        "mission_social"
+      ],
+      "urge_text": "You can taste the year. It was a good year.",
+      "indulge_reward": "discount_15pct"
+    },
+    {
+      "id": "coffee_wince",
+      "category": "taste",
+      "tier": 1,
+      "contexts": [
+        "camp"
+      ],
+      "urge_text": "The camp coffee has achieved sentience. Your face wants to say so.",
+      "indulge_reward": "nerve_20"
+    },
+    {
+      "id": "piano_too_well",
+      "category": "taste",
+      "tier": 2,
+      "contexts": [
+        "saloon"
+      ],
+      "urge_text": "Someone is murdering a waltz on the piano. You could save it.",
+      "indulge_reward": "tips_300c"
+    },
+    {
+      "id": "aria_recognised",
+      "category": "taste",
+      "tier": 2,
+      "contexts": [
+        "saloon",
+        "ride",
+        "camp"
+      ],
+      "urge_text": "Somebody is whistling an opera aria. You know the next bar.",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "latin_correction",
+      "category": "learning",
+      "tier": 2,
+      "contexts": [
+        "camp",
+        "saloon",
+        "store",
+        "mission_social"
+      ],
+      "urge_text": "Someone just mangled a Latin motto. Badly.",
+      "indulge_reward": "discount_15pct"
+    },
+    {
+      "id": "quote_poetry",
+      "category": "learning",
+      "tier": 2,
+      "contexts": [
+        "camp",
+        "ride"
+      ],
+      "urge_text": "A sunset. A couplet is clawing its way up your throat.",
+      "indulge_reward": "fondness_5"
+    },
+    {
+      "id": "painter_named",
+      "category": "learning",
+      "tier": 2,
+      "contexts": [
+        "store",
+        "mission_social",
+        "saloon"
+      ],
+      "urge_text": "That painting behind the bar is a real Old Master. Probably stolen.",
+      "indulge_reward": "info_rumour"
+    },
+    {
+      "id": "french_label",
+      "category": "learning",
+      "tier": 2,
+      "contexts": [
+        "store",
+        "saloon",
+        "dinner"
+      ],
+      "urge_text": "A French label. You could read it aloud. Beautifully.",
+      "indulge_reward": "discount_15pct"
+    },
+    {
+      "id": "fast_sums",
+      "category": "learning",
+      "tier": 1,
+      "contexts": [
+        "camp",
+        "store"
+      ],
+      "urge_text": "The gang is splitting the take on their fingers. You already know the answer.",
+      "indulge_reward": "kitty_bonus_5pct"
+    },
+    {
+      "id": "i_say",
+      "category": "speech",
+      "tier": 1,
+      "contexts": [
+        "camp",
+        "saloon",
+        "ride",
+        "store"
+      ],
+      "urge_text": "\"I say\" is loading.",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "my_good_man",
+      "category": "speech",
+      "tier": 2,
+      "contexts": [
+        "camp",
+        "saloon",
+        "store"
+      ],
+      "urge_text": "You are about to call a gang member \"my good man\".",
+      "indulge_reward": "nerve_20"
+    },
+    {
+      "id": "perfect_grammar",
+      "category": "speech",
+      "tier": 1,
+      "contexts": [
+        "camp",
+        "ride"
+      ],
+      "urge_text": "Someone said \"irregardless\".",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "whom",
+      "category": "speech",
+      "tier": 1,
+      "contexts": [
+        "camp",
+        "saloon"
+      ],
+      "urge_text": "The word \"whom\" is right there.",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "stand_for_lady",
+      "category": "etiquette",
+      "tier": 1,
+      "contexts": [
+        "saloon",
+        "dinner",
+        "store",
+        "mission_social"
+      ],
+      "urge_text": "A lady has entered. Your knees want to stand.",
+      "indulge_reward": "decency_1"
+    },
+    {
+      "id": "bow_reflex",
+      "category": "etiquette",
+      "tier": 1,
+      "contexts": [
+        "store",
+        "mission_social",
+        "saloon"
+      ],
+      "urge_text": "Someone was introduced. Your spine wants to bow.",
+      "indulge_reward": "palaver_disp_10"
+    },
+    {
+      "id": "hold_door_gang",
+      "category": "etiquette",
+      "tier": 1,
+      "contexts": [
+        "camp",
+        "saloon",
+        "store"
+      ],
+      "urge_text": "A gang member is coming through the door. You want to hold it. And announce them.",
+      "indulge_reward": "fondness_5"
+    },
+    {
+      "id": "tip_hat_wrong",
+      "category": "etiquette",
+      "tier": 1,
+      "contexts": [
+        "ride",
+        "store"
+      ],
+      "urge_text": "A lady on the road. Your hat wants to be doffed with a flourish.",
+      "indulge_reward": "decency_1"
+    },
+    {
+      "id": "gut_fish",
+      "category": "squeamish",
+      "tier": 1,
+      "contexts": [
+        "camp"
+      ],
+      "urge_text": "The fish needs gutting. The fish is looking at you.",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "outhouse_horror",
+      "category": "squeamish",
+      "tier": 1,
+      "contexts": [
+        "camp",
+        "saloon"
+      ],
+      "urge_text": "The outhouse. You have opinions about the outhouse.",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "spittoon_flinch",
+      "category": "squeamish",
+      "tier": 1,
+      "contexts": [
+        "saloon"
+      ],
+      "urge_text": "Somebody missed the spittoon. Near your boot.",
+      "indulge_reward": "laugh"
+    },
+    {
+      "id": "these_people",
+      "category": "baron",
+      "tier": 2,
+      "contexts": [
+        "ride",
+        "store",
+        "mission_social"
+      ],
+      "urge_text": "Workers on strike by the tracks. The phrase \"these people\" is forming.",
+      "indulge_reward": "info_rumour"
+    },
+    {
+      "id": "timetable_recital",
+      "category": "baron",
+      "tier": 3,
+      "contexts": [
+        "camp",
+        "ride"
+      ],
+      "urge_text": "The gang is guessing when the next H.T. train comes. You know. To the minute.",
+      "indulge_reward": "job_intel"
+    },
+    {
+      "id": "tip_five_dollars",
+      "category": "money",
+      "tier": 2,
+      "contexts": [
+        "saloon",
+        "store"
+      ],
+      "urge_text": "The waitress was lovely. Your hand reaches for a five-dollar tip.",
+      "indulge_reward": "decency_2"
+    },
+    {
+      "id": "monogram_reflex",
+      "category": "heirloom",
+      "tier": 2,
+      "contexts": [
+        "camp",
+        "saloon"
+      ],
+      "urge_text": "Your hand drifts to your watch pocket to check the time.",
+      "indulge_reward": "exact_time_nerve_15"
+    },
+    {
+      "id": "school_song",
+      "category": "speech",
+      "tier": 3,
+      "contexts": [
+        "ride",
+        "camp",
+        "saloon"
+      ],
+      "urge_text": "A brass band. That's... your school song. You know all eleven verses.",
+      "indulge_reward": "nerve_30"
+    }
+  ],
+  "polish": {
+    "min": 0,
+    "max": 100,
+    "start": 35,
+    "decay_per_game_h": 1,
+    "sources": {
+      "hotel_bath": 5,
+      "fine_dining": 8,
+      "signet_purchase": 10,
+      "upper_outfit_per_game_h": 1,
+      "library_opera_gallery": 6,
+      "fine_tonic": 4,
+      "havana_cigar": 2,
+      "shave_haircut": 3,
+      "night_in_camp": -6,
+      "camp_stew": -3,
+      "brawl": -4,
+      "chew_tobacco": -2
+    },
+    "grime_decay_mult_threshold": 50,
+    "grime_decay_mult": 2,
+    "benefits": [
+      {
+        "min": 40,
+        "upper_palaver": 10,
+        "fancy_shop_discount": 0.05
+      },
+      {
+        "min": 60,
+        "posh_tone": true,
+        "parlour_vs_gentry_bonus": 0.1,
+        "impersonation_base": 0.3
+      },
+      {
+        "min": 80,
+        "impersonation_jobs": true
+      }
+    ]
+  },
+  "recognition": {
+    "radius_m": 10,
+    "continuous_s": 3,
+    "reroll_game_min": 10,
+    "formula": "knows_harrowgate * perceptiveness * face_exposure * (0.5 + polish/100) * (1 - grime/200) * (1 - disguise_rating)",
+    "face_exposure": {
+      "hatless": 1.0,
+      "hat": 0.8,
+      "hat_low_or_collar_up": 0.4,
+      "bandana_or_mask": 0.0
+    },
+    "disguise_rating": {
+      "none": 0,
+      "false_moustache": 0.3,
+      "costume_kit": 0.5,
+      "theatrical": 0.7
+    },
+    "hush_window_s": 2.5,
+    "hush_cut_bark_s": 1.2,
+    "hush_warm_success": "1 - knows_harrowgate*0.6",
+    "hush_bribe_c_per_chapter": 500,
+    "gang_radius_m": 20,
+    "trail_gain": 15,
+    "dossier_gain": 2
+  },
+  "legends": {
+    "max_active": 2,
+    "switch_gossip_cost": 10,
+    "list": [
+      {
+        "id": "ex_butler",
+        "mitigation": {
+          "table": 0.5,
+          "etiquette": 0.5,
+          "taste": 0.3
+        },
+        "proof_event": "serve_gang_dinner",
+        "contradiction_event": "butler_quiz_silver"
+      },
+      {
+        "id": "jailhouse_scholar",
+        "mitigation": {
+          "learning": 0.6,
+          "speech": 0.3
+        },
+        "proof_event": "recite_prison_poem",
+        "contradiction_event": "prison_has_no_library"
+      },
+      {
+        "id": "card_sharp",
+        "mitigation": {
+          "money": 0.4
+        },
+        "proof_event": "win_big_in_view",
+        "contradiction_event": "lose_big_in_view"
+      },
+      {
+        "id": "remittance_man_cousin",
+        "mitigation": {
+          "recognition": 0.3,
+          "speech": 0.2
+        },
+        "proof_event": "cousin_letter_arrives",
+        "contradiction_event": "cousin_shows_up"
+      },
+      {
+        "id": "travelling_actor",
+        "mitigation": {
+          "speech": 0.4,
+          "learning": 0.3,
+          "formal_wear": 0.5
+        },
+        "proof_event": "perform_saloon_scene",
+        "contradiction_event": "perform_on_demand"
+      },
+      {
+        "id": "swindled_heir_impersonator",
+        "mitigation": {
+          "recognition": 0.5,
+          "heirloom": 0.5,
+          "agency": 0.3
+        },
+        "proof_event": "fake_gentleman_con",
+        "contradiction_event": "asked_to_play_cornelius"
+      }
+    ],
+    "availability_by_chapter": {
+      "2": 2,
+      "3": 4,
+      "4": 6
+    }
+  },
+  "squint": {
+    "deny_rounds": 3,
+    "deny_wins_needed": 2,
+    "deny_plausibility_needed": 0.5,
+    "deny_win_hunch": 60,
+    "deny_win_floor_add": 10,
+    "confide_max_confidants": 3,
+    "loose_lips_weekly_chance_per_gossip": 0.15,
+    "loose_lips_gossip": 15,
+    "buy_cost_c_per_chapter": 15000,
+    "bought_hunch_lock": 50,
+    "bought_demand_c_per_chapter": 5000,
+    "bought_demand_every_game_days": 7,
+    "bluster_requires": {
+      "decency_max": -36,
+      "or_polish_max": 20
+    },
+    "bluster_hunch": 75,
+    "bluster_floor_add": 10,
+    "hostile_knower_gossip_mult": 3,
+    "hostile_knower_spread_per_day": 10
+  },
+  "unmasking": {
+    "mission_id": "mission_kangaroo_court",
+    "witnesses": 3,
+    "acquit_rebuttals_needed": 2,
+    "acquit_hunch": 55,
+    "acquit_floor_add": 10,
+    "probation_exile_game_days": 3,
+    "probation_fine_c_per_chapter": 10000,
+    "probation_return_hunch": 65,
+    "probation_return_job": "solo_ht_train_robbery"
+  },
+  "family_purse": {
+    "wire_home": {
+      "cooldown_game_days": 3,
+      "tiers": [
+        {
+          "id": "pocket_money",
+          "amount_c": 10000,
+          "unlock_chapter": 1,
+          "arrive_game_h": 1,
+          "trail": 30,
+          "dossier": 4,
+          "polish": 5
+        },
+        {
+          "id": "allowance",
+          "amount_c": 50000,
+          "unlock_chapter": 2,
+          "arrive_game_h": 2,
+          "trail": 50,
+          "dossier": 8,
+          "polish": 8,
+          "society_story": true
+        },
+        {
+          "id": "letter_of_credit",
+          "amount_c": 200000,
+          "unlock_chapter": 4,
+          "arrive_game_h": 4,
+          "trail": 80,
+          "dossier": 15,
+          "polish": 10,
+          "agent_team_dispatched": true
+        }
+      ]
+    },
+    "signet_credit": {
+      "max_purchase_c": 50000,
+      "trail_base": 20,
+      "trail_per_1000c": 1,
+      "dossier": 2,
+      "polish": 10,
+      "ledger_marks_for_accountant": 3,
+      "ledger_window_game_days": 7,
+      "gang_radius_m": 30,
+      "freeze_days_after_accountant": 7
+    },
+    "fresh_notes": {
+      "trail_per_10000c_spent": 5,
+      "washing": {
+        "fence_rate": 0.75,
+        "fence_trail": 5,
+        "poker_remark_chance": 0.1,
+        "faro_rate": 1.0,
+        "found_on_job_cap_c": 20000,
+        "jeweller_route_rate": 0.8,
+        "jeweller_route_game_days": 1
+      }
+    },
+    "family_lawyers": {
+      "trail_all_regions": 60,
+      "dossier": 12,
+      "agents_eta_real_min": 5,
+      "uses_per_chapter": 1,
+      "second_use_society_story": true
+    },
+    "fortune_display_start_c": 4137720415,
+    "fortune_growth_c_per_real_s": 37
+  },
+  "story_hooks": [
+    "cover_band_changed",
+    "squint_ready",
+    "confidant_added",
+    "cover_unmasked",
+    "legend_proved",
+    "slip_indulged"
+  ],
+  "ending_inputs": [
+    "decency_band",
+    "cover_band",
+    "confidants",
+    "captures_count",
+    "fortune_drawn_c"
+  ]
+}

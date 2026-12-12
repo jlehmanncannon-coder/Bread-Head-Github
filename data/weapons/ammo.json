@@ -240,6 +240,58 @@
     "light_duration_s:25"
    ]
   },
+  "smokeless": {
+   "desc": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "velocity_mult": 1.05,
+   "mass_mult": 1.0,
+   "bc_mult": 1.0,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "price_mult": 2.2,
+   "effects": [
+    "no_smoke_trail"
+   ]
+  },
+  "wax": {
+   "desc": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "velocity_mult": 0.7,
+   "mass_mult": 0.35,
+   "bc_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "price_mult": 0.8,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ]
+  },
+  "phosphorus": {
+   "desc": "Phosphorus-and-oil shell. Sets hay, wood and cloth alight. Leaves a bright trail back to you.",
+   "velocity_mult": 0.95,
+   "mass_mult": 1.0,
+   "bc_mult": 1.0,
+   "damage_mult": 0.8,
+   "penetration_mult": 0.5,
+   "spread_mult": 1.2,
+   "smoke_mult": 1.3,
+   "wear_mult": 1.5,
+   "ricochet_mult": 0.2,
+   "price_mult": 4.0,
+   "effects": [
+    "ignite:1.0",
+    "tracer_visible",
+    "crafting_only"
+   ]
+  },
   "net": {
    "desc": "A weighted net folded into a canister.",
    "velocity_mult": 1.0,
@@ -279,7 +331,12 @@
   "dynamite_raw",
   "fuse_cord",
   "moonshine",
-  "jug"
+  "jug",
+  "guncotton_oz",
+  "paraffin_wax",
+  "chalk",
+  "phosphorus",
+  "lamp_oil"
  ],
  "calibers": [
   {
@@ -521,6 +578,34 @@
    "verification_notes": "~2,000 fps service load widely cited; BC estimated."
   },
   {
+   "id": "c577_bpe",
+   "name": ".577 Express",
+   "historical_basis": ".577 Black Powder Express (British double-rifle cartridge, c. 1870s-80s), ~650 gr",
+   "bullet_mass_kg": 0.04212,
+   "bullet_diameter_m": 0.01488,
+   "bc_g1": 0.25,
+   "charge_mass_kg": 0.00875,
+   "propellant": "black_powder",
+   "ref_muzzle_velocity_mps": 503,
+   "ref_barrel_length_m": 0.71,
+   "verified": false,
+   "verification_notes": "MV ~1,650 fps from memory; load weights varied by maker."
+  },
+  {
+   "id": "c22_rimfire",
+   "name": ".22 Rimfire Long",
+   "historical_basis": ".22 Long Rifle rimfire (introduced 1887), 40 gr over black powder",
+   "bullet_mass_kg": 0.00259,
+   "bullet_diameter_m": 0.0057,
+   "bc_g1": 0.12,
+   "charge_mass_kg": 0.00032,
+   "propellant": "black_powder",
+   "ref_muzzle_velocity_mps": 335,
+   "ref_barrel_length_m": 0.56,
+   "verified": false,
+   "verification_notes": "Black-powder .22 LR ~1,100 fps approximate."
+  },
+  {
    "id": "g12",
    "name": "12 gauge (black powder shell)",
    "historical_basis": "12 gauge paper/brass shell, ~3 drams black powder, 1-1/8 oz shot",
@@ -726,6 +811,82 @@
    }
   },
   {
+   "id": "c45_colt_smokeless",
+   "caliber_id": "c45_colt",
+   "variant": "smokeless",
+   "name": ".45 Colt Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.01652,
+   "projectile_diameter_m": 0.01143,
+   "projectile_bc_g1": 0.15,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 2.42,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
+   "id": "c45_colt_wax",
+   "caliber_id": "c45_colt",
+   "variant": "wax",
+   "name": ".45 Colt Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00578,
+   "projectile_diameter_m": 0.01143,
+   "projectile_bc_g1": 0.105,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ],
+   "price_usd_per_box": 0.88,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   }
+  },
+  {
    "id": "c45_sw_standard",
    "caliber_id": "c45_sw",
    "variant": "standard",
@@ -828,6 +989,82 @@
    "unlock": {
     "type": "shop",
     "min_gunsmith_tier": 3
+   }
+  },
+  {
+   "id": "c45_sw_smokeless",
+   "caliber_id": "c45_sw",
+   "variant": "smokeless",
+   "name": ".45 S&W short Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.0149,
+   "projectile_diameter_m": 0.01143,
+   "projectile_bc_g1": 0.14,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 2.2,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
+   "id": "c45_sw_wax",
+   "caliber_id": "c45_sw",
+   "variant": "wax",
+   "name": ".45 S&W short Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00522,
+   "projectile_diameter_m": 0.01143,
+   "projectile_bc_g1": 0.098,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ],
+   "price_usd_per_box": 0.8,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
    }
   },
   {
@@ -972,6 +1209,82 @@
    }
   },
   {
+   "id": "c44_40_smokeless",
+   "caliber_id": "c44_40",
+   "variant": "smokeless",
+   "name": ".44 Thackeray Centre-Fire (.44-40) Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.01296,
+   "projectile_diameter_m": 0.01087,
+   "projectile_bc_g1": 0.14,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 2.2,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
+   "id": "c44_40_wax",
+   "caliber_id": "c44_40",
+   "variant": "wax",
+   "name": ".44 Thackeray Centre-Fire (.44-40) Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00454,
+   "projectile_diameter_m": 0.01087,
+   "projectile_bc_g1": 0.098,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ],
+   "price_usd_per_box": 0.8,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   }
+  },
+  {
    "id": "c44_henry_standard",
    "caliber_id": "c44_henry",
    "variant": "standard",
@@ -1074,6 +1387,43 @@
    "unlock": {
     "type": "shop",
     "min_gunsmith_tier": 3
+   }
+  },
+  {
+   "id": "c44_henry_smokeless",
+   "caliber_id": "c44_henry",
+   "variant": "smokeless",
+   "name": ".44 Rimfire Flat Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.01296,
+   "projectile_diameter_m": 0.0111,
+   "projectile_bc_g1": 0.13,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 2.64,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
    }
   },
   {
@@ -1182,6 +1532,82 @@
    }
   },
   {
+   "id": "c41_long_colt_smokeless",
+   "caliber_id": "c41_long_colt",
+   "variant": "smokeless",
+   "name": ".41 Long Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.01296,
+   "projectile_diameter_m": 0.01026,
+   "projectile_bc_g1": 0.12,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 2.09,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
+   "id": "c41_long_colt_wax",
+   "caliber_id": "c41_long_colt",
+   "variant": "wax",
+   "name": ".41 Long Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00454,
+   "projectile_diameter_m": 0.01026,
+   "projectile_bc_g1": 0.084,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ],
+   "price_usd_per_box": 0.76,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   }
+  },
+  {
    "id": "c38_long_colt_standard",
    "caliber_id": "c38_long_colt",
    "variant": "standard",
@@ -1287,6 +1713,82 @@
    }
   },
   {
+   "id": "c38_long_colt_smokeless",
+   "caliber_id": "c38_long_colt",
+   "variant": "smokeless",
+   "name": ".38 Long Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00972,
+   "projectile_diameter_m": 0.00912,
+   "projectile_bc_g1": 0.12,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 1.87,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
+   "id": "c38_long_colt_wax",
+   "caliber_id": "c38_long_colt",
+   "variant": "wax",
+   "name": ".38 Long Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.0034,
+   "projectile_diameter_m": 0.00912,
+   "projectile_bc_g1": 0.084,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ],
+   "price_usd_per_box": 0.68,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   }
+  },
+  {
    "id": "c38_rimfire_standard",
    "caliber_id": "c38_rimfire",
    "variant": "standard",
@@ -1321,32 +1823,35 @@
    }
   },
   {
-   "id": "c38_rimfire_hot_load",
+   "id": "c38_rimfire_wax",
    "caliber_id": "c38_rimfire",
-   "variant": "hot_load",
-   "name": ".38 Rimfire Long Hot Load",
-   "description": "Stuffed to the case mouth. Hits harder, kicks harder, fouls faster.",
+   "variant": "wax",
+   "name": ".38 Rimfire Long Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
    "projectiles_per_shot": 1,
-   "projectile_mass_kg": 0.00842,
+   "projectile_mass_kg": 0.00295,
    "projectile_diameter_m": 0.0095,
-   "projectile_bc_g1": 0.1,
-   "velocity_mult": 1.1,
-   "damage_mult": 1.0,
-   "penetration_mult": 1.1,
-   "spread_mult": 1.1,
-   "smoke_mult": 1.25,
-   "wear_mult": 2.0,
-   "ricochet_mult": 1.0,
+   "projectile_bc_g1": 0.07,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
    "effects": [
-    "kick_mult:1.2"
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
    ],
-   "price_usd_per_box": 1.12,
+   "price_usd_per_box": 0.56,
    "rounds_per_box": 50,
    "craftable": true,
    "craft_yield_rounds": 10,
    "craft_inputs": {
-    "lead_lb": 0.6,
-    "black_powder_lb": 0.25,
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
     "primers": 1,
     "brass_cases": 1
    },
@@ -1354,41 +1859,6 @@
    "unlock": {
     "type": "shop",
     "min_gunsmith_tier": 2
-   }
-  },
-  {
-   "id": "c38_rimfire_hardened",
-   "caliber_id": "c38_rimfire",
-   "variant": "hardened",
-   "name": ".38 Rimfire Long Hardened",
-   "description": "Tin-hardened or jacketed slug that keeps its shape. Punches through cover, ricochets more.",
-   "projectiles_per_shot": 1,
-   "projectile_mass_kg": 0.00842,
-   "projectile_diameter_m": 0.0095,
-   "projectile_bc_g1": 0.105,
-   "velocity_mult": 1.0,
-   "damage_mult": 0.9,
-   "penetration_mult": 1.6,
-   "spread_mult": 1.0,
-   "smoke_mult": 1.0,
-   "wear_mult": 1.2,
-   "ricochet_mult": 1.5,
-   "effects": [],
-   "price_usd_per_box": 1.19,
-   "rounds_per_box": 50,
-   "craftable": true,
-   "craft_yield_rounds": 10,
-   "craft_inputs": {
-    "lead_lb": 0.6,
-    "tin_oz": 0.5,
-    "black_powder_lb": 0.15,
-    "primers": 1,
-    "brass_cases": 1
-   },
-   "craft_requires": "reloading_press",
-   "unlock": {
-    "type": "shop",
-    "min_gunsmith_tier": 3
    }
   },
   {
@@ -1423,6 +1893,45 @@
    "unlock": {
     "type": "shop",
     "min_gunsmith_tier": 1
+   }
+  },
+  {
+   "id": "c41_rimfire_wax",
+   "caliber_id": "c41_rimfire",
+   "variant": "wax",
+   "name": ".41 Short Rimfire Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00295,
+   "projectile_diameter_m": 0.0104,
+   "projectile_bc_g1": 0.049,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ],
+   "price_usd_per_box": 0.48,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
    }
   },
   {
@@ -1528,6 +2037,82 @@
    "unlock": {
     "type": "shop",
     "min_gunsmith_tier": 3
+   }
+  },
+  {
+   "id": "c44_duquesne_smokeless",
+   "caliber_id": "c44_duquesne",
+   "variant": "smokeless",
+   "name": ".44 Duquesne Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.013,
+   "projectile_diameter_m": 0.0111,
+   "projectile_bc_g1": 0.12,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 3.96,
+   "rounds_per_box": 25,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
+   "id": "c44_duquesne_wax",
+   "caliber_id": "c44_duquesne",
+   "variant": "wax",
+   "name": ".44 Duquesne Wax",
+   "description": "Wax-and-chalk parlour round. Knocks the wind out, rarely the life.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00455,
+   "projectile_diameter_m": 0.0111,
+   "projectile_bc_g1": 0.084,
+   "velocity_mult": 0.7,
+   "damage_mult": 0.5,
+   "penetration_mult": 0.1,
+   "spread_mult": 1.3,
+   "smoke_mult": 0.8,
+   "wear_mult": 0.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "nonlethal",
+    "stagger_add:0.5",
+    "morale_hit_add:10"
+   ],
+   "price_usd_per_box": 1.44,
+   "rounds_per_box": 25,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "paraffin_wax": 1,
+    "chalk": 1,
+    "black_powder_lb": 0.05,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
    }
   },
   {
@@ -1711,6 +2296,43 @@
    }
   },
   {
+   "id": "c56_50_smokeless",
+   "caliber_id": "c56_50",
+   "variant": "smokeless",
+   "name": ".56-50 Rimfire Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.02268,
+   "projectile_diameter_m": 0.013,
+   "projectile_bc_g1": 0.15,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 3.08,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
    "id": "c45_70_standard",
    "caliber_id": "c45_70",
    "variant": "standard",
@@ -1816,6 +2438,43 @@
    }
   },
   {
+   "id": "c45_70_smokeless",
+   "caliber_id": "c45_70",
+   "variant": "smokeless",
+   "name": ".45 Service (.45-70) Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.02624,
+   "projectile_diameter_m": 0.01163,
+   "projectile_bc_g1": 0.23,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 3.3,
+   "rounds_per_box": 20,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
    "id": "c50_70_standard",
    "caliber_id": "c50_70",
    "variant": "standard",
@@ -1918,6 +2577,43 @@
    "unlock": {
     "type": "shop",
     "min_gunsmith_tier": 3
+   }
+  },
+  {
+   "id": "c50_70_smokeless",
+   "caliber_id": "c50_70",
+   "variant": "smokeless",
+   "name": ".50 Service (.50-70) Smokeless",
+   "description": "Guncotton in place of black powder. Barely a wisp of smoke, a sharper crack.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.02916,
+   "projectile_diameter_m": 0.013,
+   "projectile_bc_g1": 0.18,
+   "velocity_mult": 1.05,
+   "damage_mult": 0.95,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 0.2,
+   "wear_mult": 0.6,
+   "ricochet_mult": 1.0,
+   "effects": [
+    "no_smoke_trail"
+   ],
+   "price_usd_per_box": 3.08,
+   "rounds_per_box": 20,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "guncotton_oz": 0.5,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 4
    }
   },
   {
@@ -2341,6 +3037,109 @@
    }
   },
   {
+   "id": "c577_bpe_standard",
+   "caliber_id": "c577_bpe",
+   "variant": "standard",
+   "name": ".577 Express",
+   "description": "Factory lead load.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.04212,
+   "projectile_diameter_m": 0.01488,
+   "projectile_bc_g1": 0.25,
+   "velocity_mult": 1.0,
+   "damage_mult": 1.0,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 1.0,
+   "wear_mult": 1.0,
+   "ricochet_mult": 1.0,
+   "effects": [],
+   "price_usd_per_box": 6.0,
+   "rounds_per_box": 10,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "black_powder_lb": 0.15,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   }
+  },
+  {
+   "id": "c577_bpe_hardened",
+   "caliber_id": "c577_bpe",
+   "variant": "hardened",
+   "name": ".577 Express Hardened",
+   "description": "Tin-hardened or jacketed slug that keeps its shape. Punches through cover, ricochets more.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.04212,
+   "projectile_diameter_m": 0.01488,
+   "projectile_bc_g1": 0.263,
+   "velocity_mult": 1.0,
+   "damage_mult": 0.9,
+   "penetration_mult": 1.6,
+   "spread_mult": 1.0,
+   "smoke_mult": 1.0,
+   "wear_mult": 1.2,
+   "ricochet_mult": 1.5,
+   "effects": [],
+   "price_usd_per_box": 10.2,
+   "rounds_per_box": 10,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "tin_oz": 0.5,
+    "black_powder_lb": 0.15,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3
+   }
+  },
+  {
+   "id": "c22_rimfire_standard",
+   "caliber_id": "c22_rimfire",
+   "variant": "standard",
+   "name": ".22 Rimfire Long",
+   "description": "Factory lead load.",
+   "projectiles_per_shot": 1,
+   "projectile_mass_kg": 0.00259,
+   "projectile_diameter_m": 0.0057,
+   "projectile_bc_g1": 0.12,
+   "velocity_mult": 1.0,
+   "damage_mult": 1.0,
+   "penetration_mult": 1.0,
+   "spread_mult": 1.0,
+   "smoke_mult": 1.0,
+   "wear_mult": 1.0,
+   "ricochet_mult": 1.0,
+   "effects": [],
+   "price_usd_per_box": 0.3,
+   "rounds_per_box": 50,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "lead_lb": 0.6,
+    "black_powder_lb": 0.15,
+    "primers": 1,
+    "brass_cases": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   }
+  },
+  {
    "id": "g12_buckshot",
    "caliber_id": "g12",
    "variant": "buckshot",
@@ -2484,6 +3283,45 @@
    }
   },
   {
+   "id": "g12_phosphorus",
+   "caliber_id": "g12",
+   "variant": "phosphorus",
+   "name": "12 gauge (black powder shell) Phosphorus",
+   "description": "Phosphorus-and-oil shell. Sets hay, wood and cloth alight. Leaves a bright trail back to you.",
+   "projectiles_per_shot": 6,
+   "projectile_mass_kg": 0.003,
+   "projectile_diameter_m": 0.008,
+   "projectile_bc_g1": 0.04,
+   "velocity_mult": 0.95,
+   "damage_mult": 0.8,
+   "penetration_mult": 0.5,
+   "spread_mult": 1.2,
+   "smoke_mult": 1.3,
+   "wear_mult": 1.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "ignite:1.0",
+    "tracer_visible",
+    "crafting_only"
+   ],
+   "price_usd_per_box": 3.2,
+   "rounds_per_box": 25,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "phosphorus": 1,
+    "lamp_oil": 1,
+    "black_powder_lb": 0.15,
+    "primers": 1,
+    "shotshell_hulls": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "craft_only",
+    "min_gunsmith_rep": 4
+   }
+  },
+  {
    "id": "g10_buckshot",
    "caliber_id": "g10",
    "variant": "buckshot",
@@ -2624,6 +3462,45 @@
    "unlock": {
     "type": "shop",
     "min_gunsmith_tier": 2
+   }
+  },
+  {
+   "id": "g10_phosphorus",
+   "caliber_id": "g10",
+   "variant": "phosphorus",
+   "name": "10 gauge (black powder shell) Phosphorus",
+   "description": "Phosphorus-and-oil shell. Sets hay, wood and cloth alight. Leaves a bright trail back to you.",
+   "projectiles_per_shot": 7,
+   "projectile_mass_kg": 0.003,
+   "projectile_diameter_m": 0.008,
+   "projectile_bc_g1": 0.04,
+   "velocity_mult": 0.95,
+   "damage_mult": 0.8,
+   "penetration_mult": 0.5,
+   "spread_mult": 1.2,
+   "smoke_mult": 1.3,
+   "wear_mult": 1.5,
+   "ricochet_mult": 0.2,
+   "effects": [
+    "ignite:1.0",
+    "tracer_visible",
+    "crafting_only"
+   ],
+   "price_usd_per_box": 4.4,
+   "rounds_per_box": 25,
+   "craftable": true,
+   "craft_yield_rounds": 10,
+   "craft_inputs": {
+    "phosphorus": 1,
+    "lamp_oil": 1,
+    "black_powder_lb": 0.15,
+    "primers": 1,
+    "shotshell_hulls": 1
+   },
+   "craft_requires": "reloading_press",
+   "unlock": {
+    "type": "craft_only",
+    "min_gunsmith_rep": 4
    }
   },
   {

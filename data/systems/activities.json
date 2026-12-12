@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "file": "activities.json",
+  "owner": "systems",
+  "doc": "design/systems.md",
+  "activities": [
+    {
+      "id": "poker_draw",
+      "kind": "cards",
+      "rules": "five-card draw; ante, bet, draw up to 3 (4 with an ace), bet, showdown",
+      "ante_c": [
+        10,
+        200
+      ],
+      "bet_mult_ante": 2,
+      "raise_cap": 3,
+      "seats": [
+        2,
+        5
+      ],
+      "ai": [
+        "tight_passive",
+        "loose_aggressive",
+        "rock",
+        "maniac",
+        "gentleman"
+      ],
+      "launder": true
+    },
+    {
+      "id": "poker_stud",
+      "kind": "cards",
+      "rules": "five-card stud; one down four up; betting after each up card from the second",
+      "ante_c": [
+        10,
+        200
+      ],
+      "launder": true
+    },
+    {
+      "id": "faro",
+      "kind": "cards",
+      "rules": "soda dead; each turn banker card then player card; split = bank takes half; hock dead",
+      "call_the_turn_pays": 4,
+      "call_the_turn_cathouse_pays": 5,
+      "launder": true,
+      "dealer_remarks": false
+    },
+    {
+      "id": "dominoes_all_fives",
+      "kind": "tiles",
+      "set": "double_six",
+      "players": [
+        2,
+        4
+      ],
+      "score_multiple": 5,
+      "game_to": 150,
+      "short_game_to": 61
+    },
+    {
+      "id": "checkers",
+      "kind": "board",
+      "board": 8,
+      "forced_capture": true,
+      "ai_depth": [
+        1,
+        6
+      ]
+    },
+    {
+      "id": "horseshoes",
+      "kind": "lawn",
+      "stake_distance_m": 12,
+      "ringer": 3,
+      "close": 1,
+      "game_to": 21,
+      "rough_hunch": -1
+    },
+    {
+      "id": "arm_wrestling",
+      "kind": "strength",
+      "wager_c": [
+        25,
+        500
+      ],
+      "surge_every_s": [
+        2,
+        4
+      ],
+      "rough_hunch": -3
+    },
+    {
+      "id": "fishing",
+      "kind": "skill",
+      "cast_max_m": 25,
+      "strike_window_s": 0.6,
+      "snap_at_max_s": 1.2,
+      "species": 18,
+      "legendary": 6
+    },
+    {
+      "id": "horse_racing",
+      "kind": "race",
+      "types": {
+        "point_to_point_km": [
+          2,
+          5
+        ],
+        "circuit_km": 1.6,
+        "steeplechase": true
+      },
+      "entry_c": [
+        100,
+        2000
+      ],
+      "purse_first_mult": 6,
+      "purse_second_mult": 2,
+      "parimutuel": true
+    },
+    {
+      "id": "cattle_drive",
+      "kind": "job",
+      "herd": [
+        20,
+        80
+      ],
+      "keep_min": 0.85,
+      "pay_per_head_c": 50
+    },
+    {
+      "id": "duel",
+      "kind": "combat",
+      "paces": 15,
+      "signals": [
+        "coin_drop",
+        "church_bell"
+      ],
+      "early_draw_decency": -5,
+      "disarm_decency": 2,
+      "code_duello_slip": "minor"
+    },
+    {
+      "id": "treasure_maps",
+      "kind": "exploration",
+      "maps": 12,
+      "chains": 3,
+      "reward_c": [
+        5000,
+        50000
+      ],
+      "final_prize": "gold_claim_1000c_per_week"
+    },
+    {
+      "id": "campfire_yarns",
+      "kind": "original",
+      "hand": 5,
+      "play": 4,
+      "slots": [
+        "opening",
+        "trouble",
+        "brag",
+        "punchline"
+      ],
+      "real_deed_mult": 1.5,
+      "gossip": [
+        -10,
+        -25
+      ],
+      "listener_hunch": [
+        -3,
+        -8
+      ],
+      "spirits": 5,
+      "per_game_night": 1
+    },
+    {
+      "id": "spittoon_shot",
+      "kind": "original",
+      "distance_m": [
+        1,
+        4
+      ],
+      "wind_outdoor_mps": [
+        0,
+        3
+      ],
+      "shots": 5,
+      "bank_mult": 2,
+      "wager_c": [
+        10,
+        200
+      ],
+      "hunch_per_watcher": -3
+    },
+    {
+      "id": "return_to_sender",
+      "kind": "original",
+      "postage_c": 50,
+      "agent_frees_game_h": 3,
+      "trail": -15,
+      "dossier": 1,
+      "complaint_letters": 10,
+      "feats_at": [
+        1,
+        5,
+        10
+      ]
+    },
+    {
+      "id": "buy_up_the_edition",
+      "kind": "original",
+      "newsboys": [
+        3,
+        5
+      ],
+      "copies_each": [
+        20,
+        60
+      ],
+      "copy_c": 5,
+      "price_hike_mult": 4,
+      "editor_bribe_c": 2500,
+      "timer_game_days": 2
+    },
+    {
+      "id": "pass_for_common",
+      "kind": "original",
+      "courses": 6,
+      "suspicion_start": 70,
+      "tolerance_start": 100,
+      "win_suspicion_max": 20,
+      "thrown_out_suspicion_cut": 30,
+      "trail": -40,
+      "dossier_doubt_game_days": 7
+    },
+    {
+      "id": "ghost_writer",
+      "kind": "original",
+      "phrasings": [
+        "plain",
+        "flowery",
+        "posh"
+      ],
+      "pay_c": [
+        50,
+        300
+      ],
+      "gang_posh_fondness": 5,
+      "gang_posh_slip": "minor"
+    },
+    {
+      "id": "fitting_room_dash",
+      "kind": "original",
+      "unlock": "first_capture",
+      "output_outfit": "ruined_formal"
+    }
+  ]
+}

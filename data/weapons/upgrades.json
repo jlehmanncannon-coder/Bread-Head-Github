@@ -24,9 +24,24 @@
   "thrown": 0,
   "melee": 0.5
  },
+ "tune_budget_per_weapon": 10,
+ "legendary_max_per_weapon": 1,
+ "stat_clamp": {
+  "default_mult_min": 0.6,
+  "default_mult_max": 1.4,
+  "exceptions": {
+   "ads_time_mult_max": 2.5,
+   "draw_time_mult_max": 1.6,
+   "cycle_time_mult_min": 0.8,
+   "kick_mult_min": 0.5,
+   "reload_per_round_floor_s": 0.3,
+   "ads_time_floor_s": 0.08
+  }
+ },
  "tier_cost_note": "Tier bases follow ~1 : 2.4 : 5.5 across tiers within a slot; see doc H.4.",
  "stat_keys": [
   "accidental_fire_on_draw",
+  "ads_move_speed_mult",
   "ads_time_mult",
   "batch_insert",
   "batch_insert_time_s",
@@ -48,16 +63,21 @@
   "handedness_override",
   "hip_spread_mult",
   "intimidation_add",
+  "jam_chance_mult",
   "kick_mult",
   "kick_visual_mult",
   "lowlight_sight_visibility_mult",
+  "mounted_fire_allowed",
   "mounted_spread_mult",
   "muzzle_velocity_mult",
   "no_dual_wield",
+  "noise_jingle_radius_m",
   "noise_mult",
   "pellet_spread_mult",
   "poise_gain_mult",
   "preloaded_tubes_add",
+  "quick_melee_stagger_s",
+  "recertify_every_days",
   "recovery_time_mult",
   "reload_start_time_mult",
   "reload_time_mult",
@@ -65,6 +85,7 @@
   "scope_magnification",
   "scope_pullback_s",
   "set_trigger_time_s",
+  "show_target_health_quarters",
   "slot_override",
   "spare_cylinders",
   "spare_magazines_add",
@@ -109,10 +130,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "handling_over_range",
-   "blurb": "Shorter, quicker, louder, less accurate. Like a weekend."
+   "blurb": "Shorter, quicker, louder, less accurate. Like a weekend.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "barrel_long",
@@ -144,10 +172,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "range_over_handling",
-   "blurb": "More barrel, more bang for the buck, more buck."
+   "blurb": "More barrel, more bang for the buck, more buck.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "barrel_octagon_heavy",
@@ -180,10 +215,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "precision_over_mobility",
-   "blurb": "Eight flat sides, zero flat days. Sits like an anvil."
+   "blurb": "Eight flat sides, zero flat days. Sits like an anvil.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "barrel_sawn_shotgun",
@@ -216,10 +259,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "handling_over_range",
-   "blurb": "Gunsmith charges two dollars, voids warranty, pleased with himself."
+   "blurb": "Gunsmith charges two dollars, voids warranty, pleased with himself.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "choke_full",
@@ -241,10 +291,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "range_over_handling",
-   "blurb": "Keeps the pattern together like a strict aunt."
+   "blurb": "Keeps the pattern together like a strict aunt.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "choke_cylinder",
@@ -267,10 +325,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "handling_over_range",
-   "blurb": "Opens the pattern for the close and the clumsy."
+   "blurb": "Opens the pattern for the close and the clumsy.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "rifling_lapped_bore",
@@ -293,10 +358,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Polished by a man who whistles while he works."
+   "blurb": "Polished by a man who whistles while he works.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "rifling_gain_twist",
@@ -319,10 +391,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "precision_over_power",
-   "blurb": "The twist tightens as it goes. So does the group."
+   "blurb": "The twist tightens as it goes. So does the group.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "rifling_segmental",
@@ -350,10 +430,18 @@
     "min_gunsmith_tier": 3,
     "shops": [
      "grand_terminus"
-    ]
+    ],
+    "min_gunsmith_rep": 3,
+    "min_mastery": 3
    },
    "tradeoff": "pure_upgrade_large",
-   "blurb": "Shallow, rounded grooves that shrug off fouling. Imported, naturally."
+   "blurb": "Shallow, rounded grooves that shrug off fouling. Imported, naturally.",
+   "tune_cost": 3,
+   "sources": [
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "sight_fine_bead",
@@ -381,10 +469,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "precision_over_speed",
-   "blurb": "A tiny gold dot that catches lamplight and compliments."
+   "blurb": "A tiny gold dot that catches lamplight and compliments.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "sight_express_leaf",
@@ -414,10 +509,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "speed_over_precision",
-   "blurb": "Three flip-up leaves for three distances and one hurry."
+   "blurb": "Three flip-up leaves for three distances and one hurry.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "sight_vernier_tang",
@@ -446,10 +548,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "precision_over_speed",
-   "blurb": "Screw-adjusted peep with a scale finer than your handwriting."
+   "blurb": "Screw-adjusted peep with a scale finer than your handwriting.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "sight_globe_target",
@@ -479,10 +589,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 3
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 3,
+    "min_mastery": 3
    },
    "tradeoff": "precision_over_speed",
-   "blurb": "A bubble level tells you when the rifle is level. It never is."
+   "blurb": "A bubble level tells you when the rifle is level. It never is.",
+   "tune_cost": 3,
+   "sources": [
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "scope_tube_4x",
@@ -518,10 +636,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "precision_over_speed",
-   "blurb": "Brass telescope the length of the barrel. Slides forward on every shot; push it back like a gentleman."
+   "blurb": "Brass telescope the length of the barrel. Slides forward on every shot; push it back like a gentleman.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "scope_tube_8x_fixed",
@@ -556,10 +682,18 @@
    "unlock": {
     "type": "gunsmith",
     "min_gunsmith_tier": 3,
-    "story_flag": "chapter_3_started"
+    "story_flag": "chapter_3_started",
+    "min_gunsmith_rep": 3,
+    "min_mastery": 3
    },
    "tradeoff": "precision_over_speed",
-   "blurb": "Clamped down tight. You will see the hatband stitching at 600 metres."
+   "blurb": "Clamped down tight. You will see the hatband stitching at 600 metres.",
+   "tune_cost": 4,
+   "sources": [
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "sight_bow_pin",
@@ -582,10 +716,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "precision_over_speed",
-   "blurb": "A brass pin taped to the riser. Purists sniff."
+   "blurb": "A brass pin taped to the riser. Purists sniff.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "stock_shoulder_pistol",
@@ -613,10 +754,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "precision_over_mobility",
-   "blurb": "Turns your pistol into a very short rifle and you into a very serious man."
+   "blurb": "Turns your pistol into a very short rifle and you into a very serious man.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "stock_cheekpiece",
@@ -639,10 +788,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Puts your eye on the sights and your cheek on walnut."
+   "blurb": "Puts your eye on the sights and your cheek on walnut.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "stock_recoil_pad",
@@ -665,10 +821,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "A rubber cushion for the shoulder. Nobody need know."
+   "blurb": "A rubber cushion for the shoulder. Nobody need know.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "stock_saddle_cut",
@@ -699,10 +862,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "handling_over_range",
-   "blurb": "Half the stock, twice the swagger, a bruise to match."
+   "blurb": "Half the stock, twice the swagger, a bruise to match.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "stock_shell_cuff",
@@ -729,10 +900,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Five loops of leather where your hand already is."
+   "blurb": "Five loops of leather where your hand already is.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "grip_hard_rubber",
@@ -758,10 +936,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Grippy, sensible, entirely unromantic."
+   "blurb": "Grippy, sensible, entirely unromantic.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "grip_birdshead",
@@ -784,10 +969,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "speed_over_control",
-   "blurb": "Rounded butt for the pocket draw. Kicks like a rooster."
+   "blurb": "Rounded butt for the pocket draw. Kicks like a rooster.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "grip_stag",
@@ -812,10 +1004,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Natural texture that stays put when palms sweat."
+   "blurb": "Natural texture that stays put when palms sweat.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "grip_ivory",
@@ -841,10 +1041,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "style_over_function",
-   "blurb": "Looks magnificent. Slippery as a bishop."
+   "blurb": "Looks magnificent. Slippery as a bishop.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "grip_mother_of_pearl",
@@ -870,10 +1078,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 3
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 3,
+    "min_mastery": 3
    },
    "tradeoff": "style_over_function",
-   "blurb": "Shimmers like a ballroom. People will ask questions."
+   "blurb": "Shimmers like a ballroom. People will ask questions.",
+   "tune_cost": 3,
+   "sources": [
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "grip_checkered_walnut",
@@ -896,10 +1112,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Diamond checkering cut by hand, by someone patient."
+   "blurb": "Diamond checkering cut by hand, by someone patient.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "grip_bow_leather",
@@ -921,10 +1144,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Soft suede so the bow sits in the hand and not the other way round."
+   "blurb": "Soft suede so the bow sits in the hand and not the other way round.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "action_smoothed",
@@ -948,10 +1178,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Stoned, polished, re-sprung. Slick as a land agent."
+   "blurb": "Stoned, polished, re-sprung. Slick as a land agent.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "action_light_trigger",
@@ -981,10 +1218,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Breaks like a dry twig."
+   "blurb": "Breaks like a dry twig.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "action_short_stroke",
@@ -1008,10 +1252,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "speed_over_reliability",
-   "blurb": "Cuts the lever throw by a third. Fouls a third quicker."
+   "blurb": "Cuts the lever throw by a third. Fouls a third quicker.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "action_fan_hammer",
@@ -1035,10 +1287,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "speed_over_reliability",
-   "blurb": "Wide, serrated spur built for the flat of the palm."
+   "blurb": "Wide, serrated spur built for the flat of the palm.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "action_ejectors",
@@ -1063,10 +1323,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "pure_upgrade_large",
-   "blurb": "Spent shells leap out on their own, like eager footmen."
+   "blurb": "Spent shells leap out on their own, like eager footmen.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "action_set_trigger",
@@ -1091,10 +1359,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "precision_over_speed",
-   "blurb": "Pull the rear trigger to set the front to a hair. Then breathe."
+   "blurb": "Pull the rear trigger to set the front to a hair. Then breathe.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "action_quick_bolt",
@@ -1116,10 +1392,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "pure_upgrade_large",
-   "blurb": "A bolt that glides. Imported grease included."
+   "blurb": "A bolt that glides. Imported grease included.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "bow_waxed_string",
@@ -1142,10 +1426,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Beeswaxed linen. Twangs in a confident key."
+   "blurb": "Beeswaxed linen. Twangs in a confident key.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "mag_extended_tube",
@@ -1171,10 +1462,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "capacity_over_handling",
-   "blurb": "Three more rounds hanging off the front."
+   "blurb": "Three more rounds hanging off the front.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "mag_loading_block",
@@ -1198,10 +1496,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "pure_upgrade_large",
-   "blurb": "A drilled walnut block that holds six cartridges in the right order. Must be refilled between fights."
+   "blurb": "A drilled walnut block that holds six cartridges in the right order. Must be refilled between fights.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "mag_spare_cylinder",
@@ -1225,10 +1531,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "pure_upgrade_large",
-   "blurb": "Pull the pin, drop one cylinder, drop in another. Try not to drop the pin."
+   "blurb": "Pull the pin, drop one cylinder, drop in another. Try not to drop the pin.",
+   "tune_cost": 3,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "mag_blakeslee_box",
@@ -1250,10 +1564,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_large",
-   "blurb": "A leather box of ready-loaded tubes. Each one is a reload."
+   "blurb": "A leather box of ready-loaded tubes. Each one is a reload.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "mag_spare_magazine_pouch",
@@ -1276,10 +1597,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Two loaded spares where your hand can find them."
+   "blurb": "Two loaded spares where your hand can find them.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "finish_blued",
@@ -1297,10 +1626,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "neutral",
-   "blurb": "Deep blue-black. The sensible choice."
+   "blurb": "Deep blue-black. The sensible choice.",
+   "tune_cost": 0,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "finish_nickel",
@@ -1322,10 +1658,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "durability_over_stealth",
-   "blurb": "Shines like a promise. Rusts like a promise kept."
+   "blurb": "Shines like a promise. Rusts like a promise kept.",
+   "tune_cost": 0,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "finish_case_hardened",
@@ -1345,10 +1688,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Mottled blues and straw yellows, like a sunset in a forge."
+   "blurb": "Mottled blues and straw yellows, like a sunset in a forge.",
+   "tune_cost": 0,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "finish_browned",
@@ -1369,10 +1719,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "stealth",
-   "blurb": "Controlled rust. Does not sparkle, does not shout."
+   "blurb": "Controlled rust. Does not sparkle, does not shout.",
+   "tune_cost": 0,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "finish_gold_wash",
@@ -1394,10 +1751,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 3
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 3,
+    "min_mastery": 3
    },
    "tradeoff": "style_over_function",
-   "blurb": "The fastest way to be robbed in the Territory, other than owning a railroad."
+   "blurb": "The fastest way to be robbed in the Territory, other than owning a railroad.",
+   "tune_cost": 0,
+   "sources": [
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "engrave_scroll",
@@ -1418,10 +1783,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "style",
-   "blurb": "Vines, leaves and a confident curlicue."
+   "blurb": "Vines, leaves and a confident curlicue.",
+   "tune_cost": 0,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "engrave_frontier_scene",
@@ -1442,10 +1814,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "style",
-   "blurb": "A buffalo, a mountain and a man who looks a lot like you."
+   "blurb": "A buffalo, a mountain and a man who looks a lot like you.",
+   "tune_cost": 0,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "engrave_gold_inlay",
@@ -1467,10 +1847,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 3
+    "min_gunsmith_tier": 3,
+    "min_gunsmith_rep": 3,
+    "min_mastery": 3
    },
    "tradeoff": "style_over_function",
-   "blurb": "Gold wire hammered into steel. Subtle as a brass band."
+   "blurb": "Gold wire hammered into steel. Subtle as a brass band.",
+   "tune_cost": 0,
+   "sources": [
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "engrave_family_crest",
@@ -1496,7 +1884,13 @@
     "min_gunsmith_tier": 3
    },
    "tradeoff": "power_at_a_price",
-   "blurb": "Free of charge. The engraver bows. That is the problem."
+   "blurb": "Free of charge. The engraver bows. That is the problem.",
+   "tune_cost": 0,
+   "sources": [
+    "story",
+    "shop"
+   ],
+   "legendary": false
   },
   {
    "id": "engrave_nickname",
@@ -1515,11 +1909,16 @@
     "action_types": []
    },
    "unlock": {
-    "type": "familiarity",
-    "familiarity_level": 3
+    "type": "mastery",
+    "mastery_level": 5
    },
    "tradeoff": "neutral",
-   "blurb": "Your gun has earned a name. Try to pick a better one than your horse."
+   "blurb": "Your gun has earned a name. Try to pick a better one than your horse.",
+   "tune_cost": 0,
+   "sources": [
+    "mastery"
+   ],
+   "legendary": false
   },
   {
    "id": "wrap_rawhide",
@@ -1540,10 +1939,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Shrinks tight in the sun. Stays put in the rain."
+   "blurb": "Shrinks tight in the sun. Stays put in the rain.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "wrap_leather_lace",
@@ -1563,10 +1969,17 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 1
+    "min_gunsmith_tier": 1,
+    "min_gunsmith_rep": 1
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "Soft leather laced snug where the hand lands."
+   "blurb": "Soft leather laced snug where the hand lands.",
+   "tune_cost": 1,
+   "sources": [
+    "shop",
+    "loot"
+   ],
+   "legendary": false
   },
   {
    "id": "wrap_silk_ribbon",
@@ -1587,10 +2000,18 @@
    },
    "unlock": {
     "type": "gunsmith",
-    "min_gunsmith_tier": 2
+    "min_gunsmith_tier": 2,
+    "min_gunsmith_rep": 2
    },
    "tradeoff": "style",
-   "blurb": "From a debutante, or from a shop that sells to debutantes."
+   "blurb": "From a debutante, or from a shop that sells to debutantes.",
+   "tune_cost": 2,
+   "sources": [
+    "shop",
+    "commission",
+    "bounty"
+   ],
+   "legendary": false
   },
   {
    "id": "wrap_lucky_bandana",
@@ -1613,7 +2034,213 @@
     "story_flag": "gang_gift_bandana"
    },
    "tradeoff": "pure_upgrade_small",
-   "blurb": "A gift from the gang. Smells of campfire and loyalty."
+   "blurb": "A gift from the gang. Smells of campfire and loyalty.",
+   "tune_cost": 1,
+   "sources": [
+    "story"
+   ],
+   "legendary": false
+  },
+  {
+   "id": "legend_seventh_chamber",
+   "slot": "magazine",
+   "name": "The Seventh Chamber",
+   "tier": 3,
+   "cost_usd_base": 0,
+   "effects": {
+    "capacity_add": 1,
+    "cover_risk_add": 0.3,
+    "glint_mult": 1.5
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "revolver",
+     "cylinder_removable",
+     "single_action"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "legendary",
+    "story_flag": "harrowgate_hall_armory_opened"
+   },
+   "tradeoff": "legendary",
+   "blurb": "A seven-shot cylinder made to order for a boy who could not count to six. Gleams like a dinner service.",
+   "tune_cost": 4,
+   "sources": [
+    "legendary"
+   ],
+   "legendary": true
+  },
+  {
+   "id": "legend_tambourine_hammer",
+   "slot": "action",
+   "name": "Tambourine Hammer",
+   "tier": 3,
+   "cost_usd_base": 0,
+   "effects": {
+    "fan_interval_mult": 0.7,
+    "fan_spread_mult": 0.75,
+    "noise_jingle_radius_m": 25
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "single_action",
+     "revolver"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "legendary",
+    "note": "Won from a show-off gunslinger boss"
+   },
+   "tradeoff": "legendary",
+   "blurb": "Hammer spur hung with tiny bells. Fans like lightning. Jingles like Christmas.",
+   "tune_cost": 4,
+   "sources": [
+    "legendary"
+   ],
+   "legendary": true
+  },
+  {
+   "id": "legend_star_iron_toggle",
+   "slot": "action",
+   "name": "Star-Iron Toggle",
+   "tier": 3,
+   "cost_usd_base": 0,
+   "effects": {
+    "jam_chance_mult": 0.0,
+    "condition_wear_mult": 0.5,
+    "kick_mult": 1.2
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "semi_auto"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "legendary",
+    "note": "Forged from a meteorite in the Hollerhorn Mountains"
+   },
+   "tradeoff": "legendary",
+   "blurb": "Fell from the sky. Never jams. Kicks like it is still falling.",
+   "tune_cost": 4,
+   "sources": [
+    "legendary"
+   ],
+   "legendary": true
+  },
+  {
+   "id": "legend_convention_gavel",
+   "slot": "stock",
+   "name": "The Convention Gavel Butt-Plate",
+   "tier": 3,
+   "cost_usd_base": 0,
+   "effects": {
+    "quick_melee_stagger_s": 1.5,
+    "kick_mult": 1.15,
+    "ads_move_speed_mult": 0.95
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "smoothbore",
+     "has_stock"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "legendary",
+    "story_flag": "grand_terminus_convention_hall_visited"
+   },
+   "tradeoff": "legendary",
+   "blurb": "Pried off the podium of the Grand Continental Railway Convention. He swears he has never been there.",
+   "tune_cost": 4,
+   "sources": [
+    "legendary"
+   ],
+   "legendary": true
+  },
+  {
+   "id": "legend_plunkett_form_7b",
+   "slot": "sights",
+   "name": "Plunkett Regulation Sight, Form 7-B",
+   "tier": 3,
+   "cost_usd_base": 0,
+   "effects": {
+    "show_target_health_quarters": true,
+    "ads_time_mult": 1.15,
+    "recertify_every_days": 7
+   },
+   "compat": {
+    "requires_any_tag": [
+     "rifle_length",
+     "carbine_length"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "legendary",
+    "note": "Taken from a Plunkett supervisor"
+   },
+   "tradeoff": "legendary",
+   "blurb": "Shows how much fight is left in a man, in quarters. Must be re-certified weekly. Nobody has read the manual.",
+   "tune_cost": 4,
+   "sources": [
+    "legendary"
+   ],
+   "legendary": true
+  },
+  {
+   "id": "legend_hide_hunter_barrel",
+   "slot": "barrel",
+   "name": "Thirty-Six Inch Hide-Hunter Barrel",
+   "tier": 3,
+   "cost_usd_base": 0,
+   "effects": {
+    "muzzle_velocity_mult": 1.08,
+    "spread_ads_mult": 0.8,
+    "ads_time_mult": 1.4,
+    "mounted_fire_allowed": false
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "long_rifle",
+     "single_shot"
+    ],
+    "excludes_tags": [
+     "muzzle_loader"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "legendary",
+    "note": "Treasure: a retired hide hunter's cabin in Big Lonesome"
+   },
+   "tradeoff": "legendary",
+   "blurb": "From a buffalo hunter who retired to write angry letters to newspapers.",
+   "tune_cost": 4,
+   "sources": [
+    "legendary"
+   ],
+   "legendary": true
   }
  ]
 }

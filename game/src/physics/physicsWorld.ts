@@ -122,6 +122,13 @@ export class PhysicsWorld {
       const t = c.translation();
       c.setTranslation({ x: t.x - dx, y: t.y, z: t.z - dz });
     });
+    this.refresh();
+  }
+
+  /** Push body moves to colliders and the query structures (after teleports/rebases). */
+  refresh(): void {
+    this.world.propagateModifiedBodyPositionsToColliders();
+    this.world.step();
   }
 
   step(): void { this.world.step(); }

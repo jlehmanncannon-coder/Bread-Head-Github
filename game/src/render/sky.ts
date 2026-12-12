@@ -9,11 +9,11 @@ import { clamp, smoothstep } from '../sim/math';
 const C = (hex: number) => new THREE.Color(hex);
 /** Keyframes by sun elevation (sin of altitude). */
 const KEYS = [
-  { e: -0.35, zenith: C(0x050a1c), horizon: C(0x111a33), sun: C(0x6677aa), sunI: 0.0, hemiSky: C(0x22305a), hemiGround: C(0x0c0d14), hemiI: 0.35 },
-  { e: -0.08, zenith: C(0x1a2450), horizon: C(0x6b4a6a), sun: C(0xff7744), sunI: 0.0, hemiSky: C(0x4a4a80), hemiGround: C(0x2a1e1e), hemiI: 0.45 },
-  { e: 0.06, zenith: C(0x4a6fb0), horizon: C(0xf0a070), sun: C(0xffa060), sunI: 1.2, hemiSky: C(0x9fb0d8), hemiGround: C(0x6a4a30), hemiI: 0.7 },
-  { e: 0.3, zenith: C(0x4a8ad8), horizon: C(0xbcd6ea), sun: C(0xfff0d8), sunI: 2.4, hemiSky: C(0xc8dcf0), hemiGround: C(0x8a7050), hemiI: 1.0 },
-  { e: 1.0, zenith: C(0x3f7fd6), horizon: C(0xc4dcec), sun: C(0xfff8ec), sunI: 2.8, hemiSky: C(0xd4e4f4), hemiGround: C(0x907860), hemiI: 1.1 },
+  { e: -0.35, zenith: C(0x07102a), horizon: C(0x1a2a4a), sun: C(0x6677aa), sunI: 0.0, hemiSky: C(0x3a4c80), hemiGround: C(0x1a1c26), hemiI: 0.75 },
+  { e: -0.08, zenith: C(0x1e2a5a), horizon: C(0x7a5470), sun: C(0xff7744), sunI: 0.0, hemiSky: C(0x6060a0), hemiGround: C(0x3a2a26), hemiI: 0.8 },
+  { e: 0.06, zenith: C(0x4a6fb0), horizon: C(0xf0a070), sun: C(0xffa060), sunI: 1.2, hemiSky: C(0xa8b4d8), hemiGround: C(0x7a5a40), hemiI: 1.1 },
+  { e: 0.3, zenith: C(0x4a8ad8), horizon: C(0xbcd6ea), sun: C(0xfff0d8), sunI: 2.4, hemiSky: C(0xc8dcf0), hemiGround: C(0x9a8060), hemiI: 1.45 },
+  { e: 1.0, zenith: C(0x3f7fd6), horizon: C(0xc4dcec), sun: C(0xfff8ec), sunI: 2.8, hemiSky: C(0xd4e4f4), hemiGround: C(0xa08868), hemiI: 1.55 },
 ];
 
 function sampleKeys(e: number) {
@@ -131,7 +131,7 @@ export class Sky {
       this.sun.position.copy(focus).addScaledVector(this.sunDir, 150);
     } else {
       this.sun.color.setRGB(0.55, 0.65, 0.95);
-      this.sun.intensity = 0.45 * smoothstep(0.0, 0.25, moonUp);
+      this.sun.intensity = 0.9 * smoothstep(0.0, 0.25, moonUp);
       this.sun.position.copy(focus).addScaledVector(this.sunDir, -150);
     }
     this.sun.target.position.copy(focus);
