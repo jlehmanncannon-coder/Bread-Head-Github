@@ -445,7 +445,7 @@ export class Gunplay {
         // third person (and NPCs) shoot from the E.6 eye-line origin: no sight-height offset there
         ...(!rec.isPlayer || g.cameraRig.mode === 'tp' ? { applySightOffset: false } : {}),
         ...(w && this.zeros.has(w) ? { zeroRangeM: this.zeros.get(w)! } : {}),
-        ...(this.boreLevel && rec.isPlayer ? { zeroRangeM: 0, applySightOffset: false } : {}),
+        ...(this.boreLevel && rec.isPlayer ? { zeroRangeM: 0, applySightOffset: false, spreadDeg: 0 } : {}),
       }, { bus: this.bus, playerId: g.player.id });
       if (rec.isPlayer) this.pendingShots.set(res.shotId, shot.id);
       speedMps = res.speedMps; theta = res.zeroElevationRad; shotId = res.shotId;
