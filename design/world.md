@@ -662,3 +662,206 @@ land with no gaps or overlaps; settlements on land, slope under 8%, inside their
 at least 150 buildings and 30 landmarks; POIs on land at a sane slope; at least 250 POIs; at least 8 wild
 horse ranges; at least 6 ownable ranches; gang camps in at least 6 regions; no dead km2; highest peak
 between 1,300 and 1,450 m; all coordinates inside the box.
+
+---
+
+## 15. Story locations
+
+Source: `story/plot.md` and `story/missions/ch1/` (2026-12-12). The same table is in `world.json` under
+`story.locations` (with region), and the chapter hubs and camps under `story.chapters`. Script against the
+**world id**. Where the story named a place we already had, the story's name is now the display name, the
+id is unchanged and the old name is in `aliases`.
+
+### Matched, renamed or added
+
+- **Matched to existing sites (16):** Coyote Elbow (`thumb_shadow_camp`), Coffin Bend (`stagecoach_bend`),
+  Dry Creek Trestle (`rattletrap_trestle`, moved onto the new trestle), Sawdust Hollow (`loggers_rest`),
+  Glory Hole Mine (`mother_lode_mine`), the Hollow Jug still (`the_still`), Union Terminal, Palace of
+  Progress (the Convention Hall), Imperial Opera House, the Railway Club and Territory Courthouse (city
+  landmarks), the ridge above Harrowgate Hall (`harrowgate_knoll_folly`), the flooded cemetery
+  (`floating_cemetery`), the sunken paddle steamer (`the_sunk_showboat`), the hilltop above Second Thoughts
+  (`tanbark_knob`), and the river town for fencing (Churnwood). The hubs, Harrowgate Hall, Mild Peril,
+  Middling Ford and Cathedral Grove (the old-growth forest) were already there.
+- **Added (22 POIs plus 4 automatic rail-structure POIs, 3 rivers, 3 rail lines, 2 roads, 4 landmarks, 2 cave levels, 8 interiors):** Coyote Creek,
+  Coyote Bridge, Dry Creek, Dry Wash, The Soddy, Mile 40 Siding and Track Camp, Halfway Tank, Thorne's
+  Crossing and Jacob Thorne's Grave, Applejack Orchard, Sweetbriar Stud, Pennywhistle Place, Buttermilk
+  Covered Bridge, Splinter Great Sawmill, the High Flume, Lumber Days Fairground, Widowmaker Creek and
+  Trestle, Sawdust Hollow Logging Spur and yard, Old Ore Road, Frostbite Ridge, Glory Hole Lower Adit and
+  cave system, The High Pass, Fort Contrition, Red Shelf Quarry, the Last Resort steam tunnels, Stiltwater,
+  Wren's Houseboat, the Bottomfeeders' Flatboat Camp, Marshal Bligh's Bayou Camp, the Prosperity's route,
+  Sloane & Sons, Fennimore & Vasey (master gunsmith), Terminus Park, the Iron Sovereign, the Exposition Line
+  into the Palace of Progress, the Grand Boulevard and its tramway.
+- **Named buildings** in Adequate (Crump's Livery, Haverty's General Store, The Reasonable Saloon, Brandt's
+  Gunsmithing, Sheriff's Office & Jail, Bathhouse, Barber, H.T. Land Office), Humble Pie (H.T. District
+  Office, Bakery), Splinter (H.T. Company Store, Boarding House, Dispatcher's Office, Splinter Depot),
+  Pickaxe (Glory Hole Mining Co. Office, Assay Office, Chapel), Last Resort (Grand Thermal Spa, Harrowgate
+  Savings & Trust, The Grand Hotel, Telegraph Office) and Crawdad Landing (Skiff Docks, Crawfish Buyer).
+- **Stiltwater is a new place**, not Ninety-Nine Stilts: Ninety-Nine Stilts is a public S.S.&P. station
+  village, while Stiltwater is a hidden, boat-only gang hideout in the Cypress Maze, 1.3 km from Crawdad
+  Landing.
+
+### Chapter 1 layout (Big Lonesome)
+
+Adequate sits on the H.T. main line. Going east: Dry Creek Trestle (0.6 km, 90 m long, 12 m high, Dry Wash
+just north of it), Coyote Bridge (2.0 km, 120 m steel truss, deck 7 m over a deep pool), the Mile 40 Siding
+and Track Camp (2.5 km), then Halfway Tank (3.1 km; the line runs straight east from here). Coyote Elbow is
+on Coyote Creek 2.0 km east-north-east of Adequate. The Soddy is 1.2 km north-east of camp across Middling
+Ford. Coffin Bend is where the Pike drops into a gully 2 km east-south-east of town. The robbery train waters
+at Halfway Tank, pulls out west, and reaches Dry Creek Trestle after 2.46 km, with no station in between.
+
+### The two whole-level interiors
+
+- **Glory Hole Mine** (`cave_systems.glory_hole_mine`), on the mountainside 500 m north of Pickaxe. 13
+  chambers and 2,865 m of passage, about twice Bellyrumble's 1,450 m. Route: head-frame, then a 120 m cage
+  shaft, then the 1 km main haulage loop to the vault gallery. From there, the five battle stages: vault
+  gallery, main haulage with ore carts, crystal caves (with the echo), the underground lake (140 x 70 m,
+  6 m deep, crossed by cable barge), and the flooded lower workings, which split into two rescue branches. A
+  drainage adit leads out to the lower portal above Pickaxe Creek, beside the P.&P. ore siding. Each node
+  has an offset, size and depth, and the file includes the edge graph and stage flow. Bellyrumble Caverns
+  stays in the Scorch as Mild Peril's hideout vault for Chapter 5, so neither cave moves.
+- **Last Resort steam tunnels** (`cave_systems.last_resort_steam_tunnels`). 12 nodes and 574 m of passage,
+  running from the Grand Thermal Spa's boiler room under Main Street to the floor of the Harrowgate Savings &
+  Trust vault and the trust room. Branches go to the hotel laundry and stairs (Nanny) and to the hot-spring
+  cave. The five stages are: casing, in from below, bank shootout, steam baths, empty hotel.
+
+### Where the story's geography does not fit this map (and the fix)
+
+1. **Distances in Chapter 1 are about 2.5 times too long.** The scripts say the camp is 5 km north-east of
+   Adequate, the ride to Halfway Tank is 6 km and the horses are herded back 3 km. On a 14 x 12 km map those
+   rides would cross a third of the Territory. The map gives 2.0 km, 1.5 km and 1.2 km. Fix: scale the
+   distances in the scripts. At a canter, every Chapter 1 ride is 2 to 4 minutes.
+2. **Bearings in ch1_overdressed and ch1_rude_awakening.** Adequate is 2.0 km west-north-west of Coyote
+   Bridge, not 2.4 km south-west. The Courtesy leaves the Adequate siding 2 km before the bridge, not 3 km.
+   Fix: change "south-west" to "west" and start the train just east of Adequate. The 90 s bridge timer still
+   works at 14 m/s.
+3. **"Big Lonesome Branch."** There is no such line. The main line through Big Lonesome is the line the
+   scripts mean, and it carries that name as an alias.
+4. **ch4_down_the_mountain** says the ore train descends "the far side of the Hollerhorns toward the Scorch".
+   The Hollerhorns are the north edge of the map and do not touch the Scorch. Fix: the ore train runs down
+   the P.&P. switchbacks to Humble Pie, a real 4% descent. Make the last line "snow turns to mud". The ride
+   on to the Scorch is a travel cut of about 15 minutes in game.
+5. **The Gilded Comet on Widowmaker Trestle.** The trestle is on the Whisperpine Branch, which reaches the
+   main line only at Yonder Gap. The Comet has to be on a deliberate detour up the branch (a directors'
+   scenic run, for example). One line of dialogue covers it.
+6. **"A kilometre underground"** is read as a kilometre in along the haulage. The vault is 140 m below the
+   head-frame collar.
+
+### Location table
+| Mission ids | Place (story wording) | Kind | World id | X, Z (m) |
+|---|---|---|---|---|
+| ch1_rude_awakening | The Courtesy on the H.T. 9:40 Express (Big Lonesome mainline) | rail_line | `ht_main_line` | 6044, 6544 |
+| ch1_rude_awakening, ch1_overdressed | Coyote Bridge | rail_structure | `ht_main_line/coyote_bridge` | 7520, 6930 |
+| ch1_rude_awakening, ch1_overdressed, ch1_cordially_invited, ch1_horse_sense | Coyote Creek | river | `coyote_creek` | 7655, 7170 |
+| ch1_overdressed, ch1_fine_craftsmanship, ch1_cordially_invited | Adequate | settlement | `adequate` | 5600, 6400 |
+| ch1_overdressed | Crump's Livery | building | `adequate_crumps_livery` | 5607, 6289 |
+| ch1_overdressed | Haverty's General Store | building | `adequate_havertys_general_store` | 5607, 6420 |
+| ch1_overdressed, ch1_the_mail_must_go | Sheriff's office (Sheriff Fitch) | building | `adequate_adequate_sheriffs_office_and_jail` | 5651, 6426 |
+| ch1_cordially_invited, ch1_fine_craftsmanship | The Reasonable Saloon | building | `adequate_the_reasonable_saloon` | 5592, 6378 |
+| ch1_fine_craftsmanship | Brandt's Gunsmithing | building | `adequate_brandts_gunsmithing` | 5613, 6385 |
+| ch1_fine_craftsmanship | Adequate barber | building | `adequate_adequate_barber_shop` | 5554, 6452 |
+| backstory | Adequate bathhouse | building | `adequate_adequate_bathhouse` | 5545, 6502 |
+| ch1_rude_awakening, ch1_cordially_invited | Adequate siding | siding | `ht_main_line/adequate_passing_siding` | 5588, 6447 |
+| ch1_where_have_you_been, ch1_bottles_and_manners, ch1_horse_sense, ch1_penny_ante, ch1_the_mail_must_go, ch2_greener_pastures | Coyote Elbow camp | poi | `thumb_shadow_camp` | 7560, 6180 |
+| ch1_bottles_and_manners | Dry Wash | poi | `dry_wash` | 6347, 6217 |
+| ch1_horse_sense | The Soddy | poi | `the_soddy` | 8550, 5550 |
+| ch1_horse_sense | Middling Ford (the chase crosses the Dawdle) | poi | `middling_ford` | 8150, 6150 |
+| ch1_wages_of_sin, ch1_fine_craftsmanship | Coffin Bend | poi | `stagecoach_bend` | 7400, 7300 |
+| ch1_wages_of_sin | Mile 40 track camp | poi | `mile_40_track_camp` | 7978, 7096 |
+| ch1_wages_of_sin | Mile 40 Siding | rail_halt | `ht_main_line/mile_40_siding` | 8008, 7051 |
+| ch1_the_mail_must_go | Halfway Tank | rail_halt | `ht_main_line/halfway_tank` | 8635, 7177 |
+| ch1_the_mail_must_go | Dry Creek Trestle | rail_structure | `ht_main_line/dry_creek_trestle` | 6213, 6580 |
+| ch1_penny_ante, ch3_receipts | Thorne's Crossing | poi | `thornes_crossing` | 6150, 5230 |
+| ch1_penny_ante | the family grave under the track | poi | `jacob_thornes_grave` | 6010, 5330 |
+| ch2_greener_pastures | covered bridge on the road into Buttermilk Valley | road_crossing | `buttermilk_road/shavings_river` | 6188, 5037 |
+| ch2_greener_pastures | the Pennywhistle place | poi | `pennywhistle_place` | 5950, 5150 |
+| ch2_humble_pie | Humble Pie town green (Harvest Fair) | settlement | `humble_pie` | 6600, 3950 |
+| ch2_humble_pie | Harvest Fair bake-off | building | `humble_pie_humble_pie_bakery_harvest_fair_bake_off` | 6636, 4010 |
+| ch2_humble_pie, ch2_clementine, ch2_orchard_fire | Applejack Orchard camp | poi | `applejack_orchard` | 5750, 4350 |
+| ch2_the_stud_book | Sweetbriar Stud | poi | `sweetbriar_stud` | 6350, 4520 |
+| ch2_casing_the_hall | ridge above Harrowgate Hall | poi | `harrowgate_knoll_folly` | 7950, 3150 |
+| ch2_below_stairs, ch2_harvest_ball | Harrowgate Hall | settlement | `harrowgate_hall` | 8300, 3450 |
+| ch2_below_stairs, ch2_harvest_ball | Harrowgate Hall interior | interior | `harrowgate_hall_house` | 8300, 3450 |
+| ch2_below_stairs | Harrowgate Hall kitchen garden | interior_room | `harrowgate_hall_house/kitchen_garden` | 8300, 3450 |
+| ch2_harvest_ball | Harvest Ball grounds and fireworks lawn | interior_room | `harrowgate_hall_house/fireworks_lawn` | 8300, 3450 |
+| ch2_harvest_ball | the poplar avenue (getaway) | interior_room | `harrowgate_hall_house/poplar_avenue` | 8300, 3450 |
+| ch2_a_civic_donation | H.T. office in Humble Pie | building | `humble_pie_h_t_district_office` | 6636, 3890 |
+| ch2_a_civic_donation | the river town where the silver is fenced | settlement | `churnwood` | 6950, 4750 |
+| ch3_splinter | Lumber Days fair | poi | `lumber_days_fairground` | 2450, 3250 |
+| ch3_company_town | H.T. company store | building | `splinter_h_t_company_store` | 2789, 3097 |
+| ch3_flume_ride | the high flume | poi | `splinter_flume_head` | 1350, 3700 |
+| ch3_the_timetable | Splinter depot and dispatcher's office | building | `splinter_dispatchers_office` | 2633, 2975 |
+| ch3_footplate, ch3_corny_on_watch, ch3_receipts | Sawdust Hollow camp and logging yard | poi | `loggers_rest` | 2700, 4640 |
+| ch3_footplate, ch3_gilded_comet | Sawdust Hollow logging spur | rail_line | `ht_sawdust_hollow_spur` | 2540, 4640 |
+| ch3_the_bear_facts | Splinter boarding house | building | `splinter_splinter_boarding_house` | 2611, 3001 |
+| ch3_the_bear_facts | the old-growth forest | subregion | `cathedral_grove` | 1147, 3304 |
+| ch3_gilded_comet | Widowmaker Trestle | rail_structure | `ht_whisperpine_branch/widowmaker_trestle` | 2464, 4298 |
+| ch3_sawmill | Splinter's great sawmill | poi | `splinter_great_sawmill` | 3060, 2990 |
+| ch3_sawmill | the great sawmill (level) | interior | `splinter_great_sawmill_floor` | 3060, 2990 |
+| ch3_sawmill | the old ore road into the Hollerhorns | road | `old_ore_road` | 5611, 2238 |
+| ch4_pickaxe, ch4_dead_latin | mine office (Penhallow) | building | `pickaxe_glory_hole_mining_co_office` | 8460, 2209 |
+| ch4_dead_latin | the mining company's assay office | building | `pickaxe_glory_hole_assay_office` | 8553, 2219 |
+| ch4_mabels_wedding | Pickaxe chapel | building | `pickaxe_pickaxe_chapel` | 8640, 2202 |
+| ch4_snow_tracks, ch4_avalanche_season | Frostbite Ridge camp | poi | `frostbite_ridge` | 7811, 2215 |
+| ch4_avalanche_season | the high pass | poi | `the_high_pass` | 9968, 929 |
+| ch4_hard_currency, ch4_glory_hole | Glory Hole Mine head-frame | poi | `mother_lode_mine` | 8375, 1700 |
+| ch4_hard_currency, ch4_glory_hole | Glory Hole cave system | cave_system | `glory_hole_mine` | 8375, 1700 |
+| ch4_glory_hole, ch4_down_the_mountain | Glory Hole lower adit | poi | `glory_hole_lower_adit` | 8440, 2460 |
+| ch4_down_the_mountain | ore train down the switchbacks | rail_line | `pp_narrow_gauge` | 8175, 3185 |
+| ch5_mild_peril, ch5_the_long_ride | Mild Peril hideout | settlement | `mild_peril` | 2300, 8200 |
+| ch5_mild_peril | the hideout vault | cave_system | `bellyrumble_caverns` | 1950, 7750 |
+| ch5_fort_contrition | Fort Contrition | poi | `fort_contrition` | 3300, 9150 |
+| ch5_taking_the_waters, ch5_one_last_job | Last Resort Grand Thermal Spa | building | `last_resort_grand_thermal_spa` | 3029, 10161 |
+| ch5_taking_the_waters, ch5_one_last_job | steam tunnels under the bank | cave_system | `last_resort_steam_tunnels` | 3029, 10161 |
+| ch5_mild_peril, ch5_one_last_job | Harrowgate Savings & Trust | building | `last_resort_harrowgate_savings_and_trust` | 3031, 10095 |
+| ch5_nanny, ch5_one_last_job | the empty grand hotel | building | `last_resort_the_grand_hotel` | 3072, 10095 |
+| ch5_nanny, ch5_high_noon_ish | Last Resort main street | settlement | `last_resort` | 3050, 10150 |
+| ch5_dynamite_run | Red Shelf Quarry | poi | `red_shelf_quarry` | 4150, 9250 |
+| ch5_dynamite_run | Last Resort telegraph office | building | `last_resort_last_resort_telegraph_office` | 3035, 10227 |
+| ch6_crawdad_landing | Crawdad Landing skiff docks | building | `crawdad_landing_crawfish_skiff_docks` | 7526, 10450 |
+| ch6_tea_with_wren | Wren's houseboat | poi | `wrens_houseboat` | 7820, 10520 |
+| ch6_bottomfeeders | the Bottomfeeders' flatboat camp | poi | `bottomfeeders_flatboat_camp` | 6766, 10394 |
+| ch6_the_prosperity | the Prosperity (Ironside riverboat) on the bayou channel | riverboat | `prosperity` | 7833, 10200 |
+| ch6_the_prosperity | the Prosperity (decks) | interior | `the_prosperity` | 7833, 10200 |
+| ch6_rain_check | the flooded cemetery | poi | `floating_cemetery` | 8600, 10200 |
+| ch6_bligh | Bligh's camp at the bayou crossing | poi | `marshal_blighs_bayou_camp` | 7889, 10392 |
+| ch6_stiltwater, ch6_the_vote | Stiltwater | poi | `stiltwater` | 8700, 9650 |
+| ch6_settling_accounts | the sunken paddle steamer | poi | `the_sunk_showboat` | 6782, 10817 |
+| ch7_the_big_city, ch7_terminus_by_night | the canal docks | district | `waterfront_docks` | 12396, 9321 |
+| ch7_the_big_city | master gunsmith | landmark | `fennimore_and_vasey_gunmakers_and_engravers` | 12060, 9180 |
+| ch7_the_big_city, ch7_terminus_by_night | the tram routes (loop) | rail_line | `tsr_streetcar_loop` | 11430, 9600 |
+| ch7_the_big_city, ch7_terminus_by_night | the tram routes (Grand Boulevard) | rail_line | `tsr_boulevard_line` | 11660, 9440 |
+| ch7_the_velvet_hand | the Imperial Opera House (Velvet Hand base) | landmark | `terminus_opera_house` | 11700, 9330 |
+| ch7_the_velvet_hand | the Railway Club | landmark | `the_extremely_private_club` | 12150, 9120 |
+| ch7_measured | Sloane & Sons, Tailors | landmark | `sloane_and_sons_tailors` | 11900, 9160 |
+| ch7_mother | the Harrowgate townhouse | landmark | `harrowgate_townhouse` | 11900, 8350 |
+| ch7_mother | the city park | landmark | `terminus_park` | 11320, 8380 |
+| ch7_terminus_by_night | the Grand Boulevard | road | `grand_boulevard` | 11600, 9475 |
+| ch7_terminus_by_night | rooftops of the Merchants' Quarter | district | `haymarket` | 11705, 9080 |
+| ch7_terminus_by_night | Exposition fireworks rehearsal | district | `exposition_grounds` | 11611, 10047 |
+| ch7_the_courthouse | Territory Courthouse | landmark | `courthouse_and_jail` | 11620, 9300 |
+| ch7_the_courthouse | Territory Courthouse (records hall, courtroom) | interior | `territory_courthouse` | 11620, 9300 |
+| ch7_union_terminal | Grand Terminus Union Terminal | landmark | `grand_terminus_union_station` | 11580, 8920 |
+| ch7_union_terminal | Union Terminal (concourse, platforms, roof) | interior | `union_terminal` | 11580, 8920 |
+| ch7_union_terminal, ch7_through_the_wall | the Iron Sovereign | landmark | `iron_sovereign_display_locomotive` | 11520, 8900 |
+| ch7_through_the_wall | the exhibition line | rail_line | `ht_exposition_line` | 11520, 9480 |
+| ch7_through_the_wall, ch7_roll_call | Palace of Progress | landmark | `convention_hall_of_the_grand_continental_railway_convention_and_exposition` | 11650, 10050 |
+| ch7_through_the_wall, ch7_roll_call | Palace of Progress (Convention floor, display spur, turntable) | interior | `palace_of_progress` | 11650, 10050 |
+| ch7_the_ride | the Big Lonesome Branch home | rail_line | `ht_main_line` | 6044, 6544 |
+| ep_second_thoughts | Second Thoughts | settlement | `second_thoughts` | 11400, 4250 |
+| ep_the_jug_line | the Hollow Jug still | poi | `the_still` | 13000, 5000 |
+| ep_the_jug_line | the jug train's line | rail_line | `ht_hollows_coal_branch` | 11025, 5761 |
+| ep_last_invitation | the hilltop above Second Thoughts | poi | `tanbark_knob` | 11000, 3050 |
+
+---
+
+## 16. Notes for the engine adapter (`game/src/sim/territoryAdapter.ts`)
+
+No existing key changed shape. The adapter picks up the following on its own: the three new rivers (in
+`rivers`), the three new rail lines (in `rails.lines`, including a 35 m stretch of the Exposition Line that
+runs inside the Palace of Progress footprint, so the city builder should cut a door in that wall) and the two
+new roads (in `roads`). The base grid now carries the Coyote Creek, Dry Creek and Widowmaker Gorge carving.
+
+New top-level keys: `interiors` and `story`. `region_gates_proposal` keeps its name and ids and gains fields.
+`cave_systems` entries gain `kind`, and story levels also gain `edges`, `stages`, `lake` and chamber `pos`.
+All other additions are optional fields: `owner`, `aliases`, `story_missions`, `chapter_camp`, `breeds`,
+`milepost` and building `id`. There is one new POI type, `story_site`.

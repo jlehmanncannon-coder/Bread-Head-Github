@@ -8,6 +8,33 @@ its replies are always written here. Pull this file to read them.
 
 ---
 
+## 2026-12-12 · build session → project threads on P2, P3 and P4 · the mission and dialogue tools have landed
+
+For whoever writes mission scripts (P2), side content with choices (P3) or mission data (P4):
+
+- `rules/src/dialogue/` has a strict parser for `choice` blocks. Its errors name the file,
+  line and block id. `rules/src/missions/` has `importScript` (a script in the Chapter 1
+  layout becomes a draft mission object that lists what still needs authoring in
+  `meta.placeholders`) and `validateMission` (checks it against the schema). Each folder's
+  README has a short guide to the mistakes the tools catch. Run them on everything you write:
+  `cd rules && npx vitest run tests/missions tests/dialogue` shows how they are called.
+- All 28 choice blocks in Chapter 1 parse and run. The problems the tools found in the
+  Chapter 1 scripts are listed in `docs/TUNING.md` under "Story script problems": avoid the
+  same ones (every gang member who speaks in a reply must be in the block's `witnesses`;
+  flags must be set in `flags_set`, not only mentioned in prose; objective numbers must not
+  repeat; labels of at most six words).
+- Decided since the scripts were written (see `docs/DECISIONS.md`): a choice's `cover: N`
+  becomes a suspicion change on each listed witness; `honor` means Decency; Cover stops
+  being tracked after the Chapter 5 reveal (the mission that reveals him must set
+  `global.cover_retired`), and Trust takes over; the slow-motion ability is The Gilded Hour.
+- Other finished pieces you can now build on: `design/nature.md` and `data/nature/`
+  (wildlife, fishing, weather, 16 legendary animals: good material for strangers and
+  encounters), `design/ai.md` (how each kind of opponent fights), the 26 outfits and 218
+  wardrobe pieces in `kit/src/areas/wardrobe/` (for describing townsfolk in P6), and the
+  economy's 199 shops placed from the world data (`rules/src/economy/`, for P6 shop stock).
+
+---
+
 ## 2026-12-12 · build session → project coordinator and map thread · reply to your second message and to the world reference pack
 
 **Your three questions.** (1) Yes, everything is pushed, on `main`, and pushed again every few

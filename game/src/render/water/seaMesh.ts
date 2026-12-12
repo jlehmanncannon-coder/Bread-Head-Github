@@ -34,10 +34,10 @@ export function buildSeaGrid(rings: number, segments: number, inner = 3, outer =
   return g;
 }
 
-export interface SeaDepthMap { texture: THREE.DataTexture; rect: THREE.Vector4; ms: number }
+export interface SeaDepthData { data: Uint8Array; nx: number; nz: number; rect: [number, number, number, number]; ms: number }
 
 /** Sea depth (sea level - ground) encoded as (depth + 8) / 48 in R8, over the coastal part of the world. */
-export function bakeSeaDepth(terrain: Terrain, cell = 32): SeaDepthMap {
+export function bakeSeaDepth(terrain: Terrain, cell = 32): SeaDepthData {
   const t0 = performance.now();
   const sx = terrain.def.size_m.x, sz = terrain.def.size_m.z;
   // the sea is south and east; skip the northern interior (no sea there)
@@ -57,14 +57,16 @@ export function bakeSeaDepth(terrain: Terrain, cell = 32): SeaDepthMap {
       data[j * nx + i] = Math.round(Math.min(1, Math.max(0, (d + 8) / 48)) * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, nx, nz, THREE.RedFormat, THREE.UnsignedByteType);
+  return { data, nx, nz, rect: [minX - cell / 2, minZ - cell / 2, 1 / (nx * cell), 1 / (nz * cell)], ms: performance.now() - t0 };
+}
+
+export function seaDepthTexture(d: { data: Uint8Array; nx: number; nz: number }): THREE.DataTexture {
+  const tex = new THREE.DataTexture(d.data, d.nx, d.nz, THREE.RedFormat, THREE.UnsignedByteType);
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.generateMipmaps = false;
   tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
-  // texel centres: u = (x - minX) / ((nx - 1) * cell) maps texel 0..nx-1 centres exactly with half-texel care
-  const rect = new THREE.Vector4(minX - cell / 2, minZ - cell / 2, 1 / (nx * cell), 1 / (nz * cell));
-  return { texture: tex, rect, ms: performance.now() - t0 };
+  return tex;
 }

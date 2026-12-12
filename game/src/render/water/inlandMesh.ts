@@ -1,5 +1,5 @@
 /**
- * One merged geometry for every river and lake (one draw call, one material).
+ * One merged mesh for every river and lake (one draw call, one material), as plain typed arrays (built in a worker).
  * Positions are relative to `anchor` (the world centre); float32 precision there is ~1 mm.
  *
  * Per-vertex data the shader uses:
@@ -11,12 +11,15 @@
  *   aMisc2   clarity (m), duckweed, horizon row (lake index, -1 none), still water (1 lakes, 0 rivers)
  *   aShallow sRGB shallow colour, a = unused; aDeep sRGB deep colour, a = local speed / 8
  */
-import * as THREE from 'three';
 import { TerrainSample, type Terrain } from '../../sim/terrain';
 import { polygonSignedDistance, type WaterModel } from '../../sim/waterFlow';
 import { waterLook } from './palette';
 
-export interface InlandBuild { geometry: THREE.BufferGeometry; anchorX: number; anchorZ: number; vertices: number; triangles: number; ms: number }
+export interface InlandArrays {
+  position: Float32Array; uv: Float32Array; scroll: Float32Array; tan: Float32Array; misc: Float32Array; misc2: Float32Array;
+  shallow: Uint8Array; deep: Uint8Array; index: Uint32Array | Uint16Array;
+  anchorX: number; anchorZ: number; vertices: number; triangles: number; ms: number;
+}
 
 class Builder {
   pos: number[] = []; uv: number[] = []; scroll: number[] = []; tan: number[] = [];
@@ -36,7 +39,7 @@ const smoothArr = (v: Float64Array, s: Float64Array, window: number): Float64Arr
   return out;
 };
 
-export function buildInlandWater(model: WaterModel, terrain: Terrain, opts: { lakeCell?: number; riverSpacing?: number } = {}): InlandBuild {
+export function buildInlandArrays(model: WaterModel, terrain: Terrain, opts: { lakeCell?: number; riverSpacing?: number } = {}): InlandArrays {
   const t0 = performance.now();
   const anchorX = Math.round(terrain.def.size_m.x / 2), anchorZ = Math.round(terrain.def.size_m.z / 2);
   const b = new Builder();
@@ -148,20 +151,19 @@ export function buildInlandWater(model: WaterModel, terrain: Terrain, opts: { la
     }
   });
 
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
-  g.setAttribute('aUV', new THREE.Float32BufferAttribute(b.uv, 2));
-  g.setAttribute('aScroll', new THREE.Float32BufferAttribute(b.scroll, 2));
-  g.setAttribute('aTan', new THREE.Float32BufferAttribute(b.tan, 2));
-  g.setAttribute('aMisc', new THREE.Float32BufferAttribute(b.misc, 4));
-  g.setAttribute('aMisc2', new THREE.Float32BufferAttribute(b.misc2, 4));
-  const u8 = (arr: number[]) => new THREE.BufferAttribute(Uint8Array.from(arr, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255)), 4, true);
-  g.setAttribute('aShallow', u8(b.shallow));
-  g.setAttribute('aDeep', u8(b.deep));
+  const u8 = (arr: number[]) => Uint8Array.from(arr, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
   const count = b.count;
-  g.setIndex(count > 65535 ? new THREE.Uint32BufferAttribute(b.idx, 1) : new THREE.Uint16BufferAttribute(b.idx, 1));
-  g.computeBoundingSphere();
-  return { geometry: g, anchorX, anchorZ, vertices: count, triangles: b.idx.length / 3, ms: performance.now() - t0 };
+  return {
+    position: new Float32Array(b.pos), uv: new Float32Array(b.uv), scroll: new Float32Array(b.scroll), tan: new Float32Array(b.tan),
+    misc: new Float32Array(b.misc), misc2: new Float32Array(b.misc2), shallow: u8(b.shallow), deep: u8(b.deep),
+    index: count > 65535 ? new Uint32Array(b.idx) : new Uint16Array(b.idx),
+    anchorX, anchorZ, vertices: count, triangles: b.idx.length / 3, ms: performance.now() - t0,
+  };
+}
+
+/** Transferable buffers of a build (for postMessage). */
+export function inlandTransfer(a: InlandArrays): ArrayBuffer[] {
+  return [a.position, a.uv, a.scroll, a.tan, a.misc, a.misc2, a.shallow, a.deep, a.index].map((x) => x.buffer as ArrayBuffer);
 }
 
 function smoothstepJS(a: number, b: number, v: number): number {

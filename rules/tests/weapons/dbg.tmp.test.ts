@@ -1,0 +1,21 @@
+import { it } from 'vitest';
+import { appendFileSync } from 'node:fs';
+import { catalog } from './helpers';
+import { runScript, createWeapon, defaultReserve } from '../../src/weapons';
+const log = (...a: unknown[]) => appendFileSync('/tmp/claude-0/s/908304630804/scratchpad/dbg.txt', a.join(' ') + '\n');
+const cat = catalog();
+it('dbg', () => {
+  const w = createWeapon(cat, 'bellweather_arbiter', { drawn: true });
+  for (const c of w.chambers) c.r = 'S';
+  const t1 = runScript(cat, w.defId, [{ t: 0, tap: ['reload'] }, { t: 1.4, interrupt: 'sprint' }], 1.5, { state: w });
+  log('A', JSON.stringify(t1.cues.map(c=>c.type+'@'+c.t.toFixed(2))), w.open, w.act, w.hammer, w.idx, JSON.stringify(w.chambers.map(c=>c.r)));
+  const tl = runScript(cat, w.defId, [{ t: 0, tap: ['fire'], fire: true }], 1, { state: w });
+  log('B', JSON.stringify(tl.cues.map(c=>c.type+'@'+c.t.toFixed(2))));
+  const l = createWeapon(cat, 'thackeray_m73_homesteader', { drawn: true }); l.tube = []; l.chambers[0] = { r: 'E', a: null };
+  const t3 = runScript(cat, l.defId, [{ t: 0, tap: ['reload'] }, { t: 0.6, tap: ['fire'], fire: true }], 3, { state: l });
+  log('C', JSON.stringify(t3.cues.map(c=>c.type+'@'+c.t.toFixed(2))), l.act, l.pendingFire, JSON.stringify(l.chambers), l.tube.length);
+  const m = createWeapon(cat, 'bellweather_arbiter', { drawn: true, condition: 10 });
+  const items = Array.from({ length: 20 }, (_, i) => ({ t: i * 0.3, tap: ['fire' as const] }));
+  const t4 = runScript(cat, m.defId, items, 6, { state: m, poses: false, reserve: defaultReserve(cat, m.defId, 9999), seed: 11 });
+  log('D', t4.shots.length, m.condition, JSON.stringify(t4.events.map(e=>e.type)));
+});

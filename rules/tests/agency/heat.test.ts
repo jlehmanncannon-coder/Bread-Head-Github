@@ -170,12 +170,13 @@ describe('Trail over time (9.1, 9.3)', () => {
     h.p.noAgency = true; // keep the Director out of it
     for (const r of ['big_lonesome', 'buttermilk_valley', 'the_whisperpines']) agencyApplyEffect(h.s, h.ctx, { kind: 'trail', region: r, delta: 60 });
     h.run(48 * 60, 10); // one game day
-    expect(trailOf(h.s, 'big_lonesome')).toBeCloseTo(48, 6);
-    expect(trailOf(h.s, 'buttermilk_valley')).toBeCloseTo(48, 6); // other region x2, home turf x0.5
-    expect(trailOf(h.s, 'the_whisperpines')).toBeCloseTo(36, 6);
+    // (the first tick only starts the clock: 10 real s = 300 game s are not counted)
+    expect(trailOf(h.s, 'big_lonesome')).toBeCloseTo(48, 1);
+    expect(trailOf(h.s, 'buttermilk_valley')).toBeCloseTo(48, 1); // other region x2, home turf x0.5
+    expect(Math.abs(trailOf(h.s, 'the_whisperpines') - 36)).toBeLessThan(0.1);
     h.p.pos = v(600, 600); // in camp
     h.run(48 * 60, 10);
-    expect(trailOf(h.s, 'big_lonesome')).toBeCloseTo(24, 6);
+    expect(trailOf(h.s, 'big_lonesome')).toBeCloseTo(24, 1);
   });
 
   it('Grand Terminus +2 per game hour; an upper outfit in public +1 per game hour', () => {
@@ -184,9 +185,9 @@ describe('Trail over time (9.1, 9.3)', () => {
     h.p.pos = v(9000, 2000);
     h.p.inGT = true;
     h.p.upper = true;
-    h.run(120 * 3, 1); // 3 game hours
+    h.run(120 * 3 + 2, 1); // 3 game hours (+1 tick that starts the clock)
     // +9 gained, minus 12 x 0.5 / 8 = 0.75 home-turf decay over 3 h
-    expect(trailOf(h.s, 'the_gilded_delta')).toBeCloseTo(9 - 0.75, 1);
+    expect(Math.abs(trailOf(h.s, 'the_gilded_delta') - (9 - 0.75))).toBeLessThan(0.2);
   });
 
   it('reducers: Decoy Wire moves 30 once per game day ($5); an informant takes 20 over a day ($10); Return to Sender -15 / +1', () => {
@@ -201,7 +202,7 @@ describe('Trail over time (9.1, 9.3)', () => {
     agencyApplyEffect(i.s, i.ctx, { kind: 'trail', region: 'big_lonesome', delta: 80 });
     expect(hireInformant(i.s, i.ctx).ok).toBe(true);
     i.run(48 * 60, 10);
-    expect(trailOf(i.s, 'big_lonesome')).toBeCloseTo(80 - 20 - 12, 4);
+    expect(trailOf(i.s, 'big_lonesome')).toBeCloseTo(80 - 20 - 12, 0);
     const t = aharness();
     expect(returnToSender(t.s, t.ctx)).toEqual({ ok: false, reason: 'no_hogtied_agent' });
     agentHogtied(t.s);

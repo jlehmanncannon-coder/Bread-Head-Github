@@ -6,7 +6,7 @@
  * Nordvik: magazine cut-off toggle; with it on, every shot is single-loaded through the action (0.45 s).
  */
 import type { Family, K } from '../kit';
-import { beginReload, canShoot, commitFrac, consumeFire, consumeReload, cue, cycleS, emptyClick, endS, event, finishReload, fireDuringReload, isIdle, newSpec, openActionReact, perRoundS, progress, pull, rest, startAct, wantFire, wantReload } from '../kit';
+import { fireBuffered, beginReload, canShoot, commitFrac, consumeFire, consumeReload, cue, cycleS, emptyClick, endS, event, finishReload, fireDuringReload, isIdle, newSpec, openActionReact, perRoundS, progress, pull, rest, startAct, wantFire, wantReload } from '../kit';
 import type { WeaponState } from '../state';
 import { capacityOf } from '../state';
 import * as T from '../tuning';
@@ -88,7 +88,7 @@ function finishTubeSwap(w: WeaponState, k: K): void {
 export const repeater: Family = {
   react(w, k) {
     if (w.reloading) {
-      if (wantFire(w) && canShoot(w, k)) {
+      if (fireBuffered(w) && canShoot(w, k)) {
         if (w.act === 'tube_swap') {
           consumeFire(w);
           w.pendingFire = true;
@@ -106,6 +106,7 @@ export const repeater: Family = {
     }
     if (!isIdle(w)) return false;
     if (openActionReact(w, k)) return true;
+    if (w.open) return false; // an open gate or breech waits for reload (resume) or fire (close)
     if (hasCutoff(k) && take(k, 'altReloadPressed')) {
       startAct(w, 'toggle', T.CUTOFF_TOGGLE_S);
       cue(w, k, 'toggle');

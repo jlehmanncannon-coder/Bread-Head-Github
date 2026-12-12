@@ -10,10 +10,11 @@ import type { Terrain } from '../../sim/terrain';
 import type { FloatingOrigin } from '../../sim/origin';
 import { emptyFlow, WaterModel, type FlowSample, fallsFromWorldJson } from '../../sim/waterFlow';
 import { atmosphere, atmosphereUniforms } from '../atmosphere/shared';
-import { buildInlandWater } from './inlandMesh';
-import { buildSeaGrid, bakeSeaDepth } from './seaMesh';
-import { bakeLakeHorizons } from './horizon';
-import { makeWaterPattern } from './pattern';
+import { buildInlandArrays, type InlandArrays } from './inlandMesh';
+import { buildSeaGrid, bakeSeaDepth, seaDepthTexture } from './seaMesh';
+import { bakeLakeHorizons, horizonTexture } from './horizon';
+import { makeWaterPatternData, waterPatternTexture } from './pattern';
+import type { WaterBakeRequest, WaterBakeResponse } from './waterWorker';
 import { waterLook } from './palette';
 import { MAX_RINGS, particleFragment, particleVertex, underFragment, underVertex, waterFragment, waterVertex } from './shaders';
 
@@ -82,7 +83,8 @@ export class WaterSystem {
     this.quality = quality;
     this.group.name = 'water';
     this.model = new WaterModel(terrain, { falls: fallsCache ?? [] });
-    const pattern = makeWaterPattern();
+    const pattern = new THREE.DataTexture(new Uint8Array([128, 128, 0, 128]), 1, 1);
+    pattern.needsUpdate = true;
     const q = quality === 'low' ? 0 : quality === 'medium' ? 1 : 2;
     this.common = {
       uPattern: { value: pattern },
@@ -102,27 +104,26 @@ export class WaterSystem {
     };
     const fogU = THREE.UniformsUtils.clone(THREE.UniformsLib.fog);
 
-    // ---- rivers and lakes
-    const horizon = quality === 'high' ? bakeLakeHorizons(this.model, terrain) : null;
+    // ---- rivers and lakes (geometry arrives from the bake worker)
+    const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    blank.needsUpdate = true;
     this.inlandMat = new THREE.ShaderMaterial({
       vertexShader: waterVertex, fragmentShader: waterFragment,
       uniforms: { ...fogU, ...atmosphereUniforms(), ...this.common, uAnchor: { value: new THREE.Vector2() },
-        uHorizonTex: { value: horizon?.texture ?? null }, uHorizonRows: { value: horizon?.rows ?? 1 } },
-      defines: horizon ? { HORIZON: 1 } : {},
+        uHorizonTex: { value: blank }, uHorizonRows: { value: 1 } },
+      defines: quality === 'high' ? { HORIZON: 1 } : {},
       transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: true,
     });
-    this.buildInland();
-    if (!fallsCache) void fallsReady.then((f) => { if (f.length) { this.model = new WaterModel(terrain, { falls: f }); this.buildInland(); this.buildStaticParticles(); } });
 
-    // ---- sea
-    const depth = bakeSeaDepth(terrain, 40);
-    this.seaDepthMs = depth.ms;
+    // ---- sea (its depth map also arrives from the worker; until then it is deep everywhere)
+    const deep = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat);
+    deep.needsUpdate = true;
     const seaLook = waterLook('sea', 'the_gilded_delta');
     const lin = (c: [number, number, number]) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
     const seaMat = new THREE.ShaderMaterial({
       vertexShader: waterVertex, fragmentShader: waterFragment,
       uniforms: { ...fogU, ...atmosphereUniforms(), ...this.common,
-        uSeaDepth: { value: depth.texture }, uSeaDepthRect: { value: depth.rect }, uOriginXZ: { value: new THREE.Vector2() },
+        uSeaDepth: { value: deep }, uSeaDepthRect: { value: new THREE.Vector4(-1e6, -1e6, 1e-7, 1e-7) }, uOriginXZ: { value: new THREE.Vector2() },
         uSeaShallow: { value: lin(seaLook.shallow) }, uSeaDeep: { value: lin(seaLook.deep) }, uSwell: { value: quality === 'low' ? 0.5 : 0.8 },
         uAnchor: { value: new THREE.Vector2() } },
       defines: { SEA: 1 },
@@ -134,6 +135,7 @@ export class WaterSystem {
     this.sea.frustumCulled = false;
     this.sea.renderOrder = 1;
     this.sea.position.y = terrain.seaLevel;
+    this.sea.visible = false;
     this.group.add(this.sea);
 
     // ---- mist, spray and splashes
@@ -169,14 +171,65 @@ export class WaterSystem {
 
     this.buildMs = performance.now() - t0;
     this.rebase();
+    this.ready = this.bake();
   }
 
-  private buildInland(): void {
+  /** Resolves when the river/lake mesh, sea depth map and pattern are in place. */
+  readonly ready: Promise<void>;
+  /** True once `ready` has resolved. */
+  baked = false;
+  private bakeMs = 0;
+
+  private async bake(): Promise<void> {
+    const falls = await fallsReady;
+    if (falls.length && !this.model.falls.length) { this.model = new WaterModel(this.terrain, { falls }); this.buildStaticParticles(); }
+    const req: WaterBakeRequest = { world: this.terrain.def, falls, quality: this.quality };
+    let res: WaterBakeResponse;
+    if (typeof Worker === 'undefined') {
+      const t0 = performance.now();
+      const inland = buildInlandArrays(this.model, this.terrain, { lakeCell: this.quality === 'low' ? 10 : 8, riverSpacing: this.quality === 'low' ? 10 : 7 });
+      res = { ok: true, inland, sea: bakeSeaDepth(this.terrain, 40), horizon: this.quality === 'high' ? bakeLakeHorizons(this.model, this.terrain) : null, pattern: makeWaterPatternData(), ms: performance.now() - t0 };
+    } else {
+      res = await new Promise<WaterBakeResponse>((resolve) => {
+        const w = new Worker(new URL('./waterWorker.ts', import.meta.url), { type: 'module', name: 'water-bake' });
+        w.onmessage = (ev: MessageEvent<WaterBakeResponse>) => { resolve(ev.data); w.terminate(); };
+        w.onerror = (e) => { resolve({ ok: false, message: e.message }); w.terminate(); };
+        w.postMessage(req);
+      });
+    }
+    if (!res.ok) { console.warn(`[water] bake failed: ${res.message}`); return; }
+    this.bakeMs = res.ms;
+    this.seaDepthMs = res.sea.ms;
+    const old = this.common.uPattern.value as THREE.Texture;
+    this.common.uPattern.value = waterPatternTexture(res.pattern);
+    old.dispose();
+    const su = this.sea.material.uniforms;
+    su.uSeaDepth.value = seaDepthTexture(res.sea);
+    (su.uSeaDepthRect.value as THREE.Vector4).set(...res.sea.rect);
+    this.sea.visible = true;
+    if (res.horizon) {
+      this.inlandMat.uniforms.uHorizonTex.value = horizonTexture(res.horizon);
+      this.inlandMat.uniforms.uHorizonRows.value = res.horizon.rows;
+    }
+    this.setInland(res.inland);
+    this.baked = true;
+  }
+
+  private setInland(built: InlandArrays): void {
     if (this.inland) { this.group.remove(this.inland); this.inland.geometry.dispose(); }
-    const built = buildInlandWater(this.model, this.terrain, { lakeCell: this.quality === 'low' ? 10 : 8, riverSpacing: this.quality === 'low' ? 10 : 7 });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(built.position, 3));
+    g.setAttribute('aUV', new THREE.BufferAttribute(built.uv, 2));
+    g.setAttribute('aScroll', new THREE.BufferAttribute(built.scroll, 2));
+    g.setAttribute('aTan', new THREE.BufferAttribute(built.tan, 2));
+    g.setAttribute('aMisc', new THREE.BufferAttribute(built.misc, 4));
+    g.setAttribute('aMisc2', new THREE.BufferAttribute(built.misc2, 4));
+    g.setAttribute('aShallow', new THREE.BufferAttribute(built.shallow, 4, true));
+    g.setAttribute('aDeep', new THREE.BufferAttribute(built.deep, 4, true));
+    g.setIndex(new THREE.BufferAttribute(built.index, 1));
     this.anchorX = built.anchorX; this.anchorZ = built.anchorZ;
     (this.inlandMat.uniforms.uAnchor.value as THREE.Vector2).set(built.anchorX, built.anchorZ);
-    this.inland = new THREE.Mesh(built.geometry, this.inlandMat);
+    this.inland = new THREE.Mesh(g, this.inlandMat);
     this.inland.name = 'rivers_lakes';
     this.inland.renderOrder = 1;
     this.inland.frustumCulled = false; // one mesh over the whole map; bounding sphere culling would never cull it
@@ -351,6 +404,8 @@ export class WaterSystem {
       particles: this.staticParticles,
       drawCalls: 3 + (this.under.visible ? 1 : 0),
       buildMs: +this.buildMs.toFixed(1),
+      bakeMs: +this.bakeMs.toFixed(1),
+      baked: this.baked,
       seaDepthMs: +this.seaDepthMs.toFixed(1),
       updateMs: +this.updateMs.toFixed(3),
       falls: this.model.falls.map((f) => ({ id: f.id, kind: f.kind, dropAuthored: f.dropAuthored, dropActual: +f.dropActual.toFixed(1) })),

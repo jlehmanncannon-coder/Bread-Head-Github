@@ -2,7 +2,7 @@
  * The client's thin adapter over the damage rules (@rules/damage). Every number comes from there: this file
  * only chooses which rule applies to a contract DamageEvent and reads the outcome back.
  */
-import { EventBus as RulesBus, Rng } from '@rules/core';
+import { EventBus as RulesBus, Rng, type EffectSink } from '@rules/core';
 import {
   applyBlast, applyCrush, applyMeleeHit, applyProjectileHit, canFire, createDamageState, flinchAimErrorDeg, moveSpeedMult, PROFILES, spreadMult,
   stepDamageState, type DamageContext, type DamageDealtEvent, type DamageProfile, type FigureDamageState, type HitOutcome, type ZoneEffectEvent,
@@ -62,10 +62,10 @@ export class DamageModel {
   }
 
   /** Apply one contract event. Returns the rules outcome and everything the rules announced. */
-  apply(s: FigureDamageState, ev: DamageEvent, opts: { difficultyMult: number; npcVsPlayer: boolean }): { out: HitOutcome; got: Collected } {
+  apply(s: FigureDamageState, ev: DamageEvent, opts: { difficultyMult: number; npcVsPlayer: boolean }, effects?: EffectSink): { out: HitOutcome; got: Collected } {
     const got: Collected = { effects: [], dealt: [] };
     this.sink = got;
-    const ctx: DamageContext = { rng: this.rng, bus: this.bus, difficultyMult: opts.difficultyMult, npcVsPlayer: opts.npcVsPlayer };
+    const ctx: DamageContext = { rng: this.rng, bus: this.bus, difficultyMult: opts.difficultyMult, npcVsPlayer: opts.npcVsPlayer, effects };
     const zone = rulesZone(ev.zone);
     const sourceId = ev.sourceId ?? -1;
     let out: HitOutcome;

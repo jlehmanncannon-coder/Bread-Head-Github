@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "vite.config.ts", "vite.lib.config.ts"]
+  "include": ["src", "tests", "music/*.json", "vite.config.ts", "vite.lib.config.ts"]
 }

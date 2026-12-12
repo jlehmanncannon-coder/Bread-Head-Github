@@ -8,7 +8,7 @@
  * The derringer re-cocks its single hammer between barrels (cycle_s), so its interval is max(cycle, min interval).
  */
 import type { Family, K } from '../kit';
-import { beginReload, canShoot, consumeFire, consumeReload, cue, emptyClick, endS, event, fireDuringReload, isIdle, newSpec, openActionReact, perRoundS, perSpentS, progress, pull, rest, startAct, startS, wantFire, wantReload } from '../kit';
+import { fireBuffered, beginReload, canShoot, consumeFire, consumeReload, cue, emptyClick, endS, event, fireDuringReload, isIdle, newSpec, openActionReact, perRoundS, perSpentS, progress, pull, rest, startAct, startS, wantFire, wantReload } from '../kit';
 import type { WeaponState } from '../state';
 import * as T from '../tuning';
 import { interruptBasic, reserve, take } from './common';
@@ -29,7 +29,7 @@ function interval(k: K): number {
 export const breakaction: Family = {
   react(w, k) {
     if (w.reloading) {
-      if (wantFire(w) && canShoot(w, k)) {
+      if (fireBuffered(w) && canShoot(w, k)) {
         if (w.act === 'reload_end') return false;
         fireDuringReload(w, k);
         return true;
@@ -38,6 +38,7 @@ export const breakaction: Family = {
     }
     if (!isIdle(w)) return false;
     if (openActionReact(w, k)) return true;
+    if (w.open) return false; // an open gate or breech waits for reload (resume) or fire (close)
     if (wantReload(w)) {
       consumeReload(w);
       if (this.canReload(w, k)) {

@@ -275,7 +275,8 @@ export function runCourse(c: CourseSpec): CourseResult {
       res.cues.push(cue);
       switch (cue.type) {
         case 'collision':
-          if (cue.kind !== 'soft') res.collisions.push({ t, kind: cue.kind, vN: cue.vN, speed: cue.speed, obstacleId: cue.obstacleId, overridden: cue.overridden, fast: cue.speed >= (d0.trot + d0.canter) / 2 || fast });
+          // one contact episode per obstacle (re-touching the same trunk within 3 s is the same collision)
+          if (cue.kind !== 'soft' && !res.collisions.some((x) => x.obstacleId === cue.obstacleId && t - x.t < 3)) res.collisions.push({ t, kind: cue.kind, vN: cue.vN, speed: cue.speed, obstacleId: cue.obstacleId, overridden: cue.overridden, fast: cue.speed >= (d0.trot + d0.canter) / 2 || fast });
           break;
         case 'rider_thrown': {
           const playerCaused = cue.reason === 'forced_drop' || cue.reason === 'lassoed' || (cue.reason === 'crash' && res.collisions.some((x) => x.t === t && x.overridden));

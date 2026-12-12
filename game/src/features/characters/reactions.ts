@@ -390,17 +390,17 @@ const DP = restPose();
 const qy = new THREE.Quaternion(), qt = new THREE.Quaternion();
 
 /** Advance the topple and pose the body. Returns true while still moving. */
-export function poseDead(f: FigureState, dt: number, ctx: ReactCtx): boolean {
+export function poseDead(f: FigureState, dt: number, ctx: ReactCtx, force = false): boolean {
   const d = f.react.death;
   if (!d) return false;
-  if (d.settled) return false;
+  if (d.settled && !force) return false;
   const r = f.react;
   r.flash = Math.max(0, r.flash - dt * 6);
   if (r.freezeS > 0) { r.freezeS -= dt; return true; }
-  d.t += dt;
+  if (!d.settled) d.t += dt;
   const pre = d.variant === 1 ? 0.28 : d.variant === 3 ? 0.32 : 0;
   const preK = pre > 0 ? smoothstep(0, pre, d.t) : 1;
-  if (d.t >= pre) {
+  if (d.t >= pre && !d.settled) {
     // a rod tipping about its foot: omega' = k sin(theta), a touch floatier than real for readability
     let left = dt;
     while (left > 1e-6) {
@@ -464,7 +464,7 @@ export function poseDead(f: FigureState, dt: number, ctx: ReactCtx): boolean {
     d.pivot.y + 0.15 * Math.sin(Math.min(d.theta, Math.PI / 2)) + (d.variant === 1 ? -0.0 : 0),
     d.pivot.z - ctx.origin.z + d.dir.z * d.slide,
   );
-  if (d.settled) d.settledS = ctx.time;
+  if (d.settled && !d.settledS) d.settledS = ctx.time;
   return !d.settled;
 }
 

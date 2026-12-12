@@ -42,7 +42,8 @@ function valueNoise(u: number, v: number, period: number, seed: number): number 
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
 
-export function makeWaterPattern(): THREE.DataTexture {
+/** The pattern pixels (RGBA8, N x N). */
+export function makeWaterPatternData(): Uint8Array {
   const height = new Float32Array(N * N);
   const crest = new Float32Array(N * N);
   const foam = new Float32Array(N * N);
@@ -75,6 +76,10 @@ export function makeWaterPattern(): THREE.DataTexture {
       data[o + 3] = Math.round(Math.min(1, Math.max(0, foam[y * N + x])) * 255);
     }
   }
+  return data;
+}
+
+export function waterPatternTexture(data: Uint8Array = makeWaterPatternData()): THREE.DataTexture {
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.magFilter = THREE.LinearFilter;

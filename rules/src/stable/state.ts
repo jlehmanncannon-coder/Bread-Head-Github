@@ -441,3 +441,6 @@ export function nameHorse(s: StableState, uid: string, name: string): void {
 
 /** Today's game day number from a GameTime (helper for daily processing). */
 export const dayNumber = (t: GameTime): number => gameDay(t);
+
+/** The current game day from the clock port (stable functions take `nowDay` explicitly so tests can pin time). */
+export const nowDay = (ctx: StableContext): number => dayOf(ctx.ports.clock.now());

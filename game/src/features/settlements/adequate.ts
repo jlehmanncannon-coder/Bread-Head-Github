@@ -28,13 +28,14 @@ export const ADEQUATE: SettlementOverride = {
     { id: 'main', name: 'Main Street', kind: 'main', width: 18, pts: [[-262, -15.2], [-131, -7.6], [4, 0.2]] },
     { id: 'second', name: 'Second Street', kind: 'side', width: 12, pts: [[-258, -60], [-130, -51], [-24, -45]] },
     { id: 'also', name: 'Also Street', kind: 'cross', width: 10, pts: [[-209, -21], [-211, -88]] },
-    { id: 'ordinance', name: 'Ordinance Street', kind: 'cross', width: 10, pts: [[-123, -16], [-125, -88]] },
+    { id: 'ordinance', name: 'Ordinance Street', kind: 'cross', width: 10, pts: [[-134, -17], [-136, -88]] },
     { id: 'pike_east', name: 'Pike Road', kind: 'lane', width: 10, road: 'territorial_pike', from: 26, to: 300 },
     { id: 'middling', name: 'Middling Trail', kind: 'lane', width: 8, road: 'middling_trail', from: 22, to: 300 },
     { id: 'bayou', name: 'Bayou Road', kind: 'lane', width: 8, road: 'bayou_road', from: 70, to: 330 },
   ],
   // the depot sits by the rails straight across Main Street from the saloon
   stationAt: 0,
+  stationRail: 'ht_main_line',
   siding: { rail: 'ht_main_line', from: -150, to: 60, side: -1 },
   slots: [
     // north side, west to east
@@ -58,7 +59,6 @@ export const ADEQUATE: SettlementOverride = {
     { kind: 'church', street: 'second', side: 1, s: 24, w: 11, d: 20 },
     { kind: 'school', street: 'second', side: 1, s: 62, w: 9, d: 15 },
     { kind: 'opera_house', street: 'second', side: 1, s: 150, w: 16, d: 18, storeys: 2, paint: 'plum' },
-    { kind: 'bathhouse', street: 'second', side: -1, s: 96, w: 10, d: 15 },
     { kind: 'stable', street: 'second', side: 1, s: 205, w: 14, d: 20 },
   ],
   fixed: [

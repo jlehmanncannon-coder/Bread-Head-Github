@@ -33,6 +33,18 @@ first playable pieces exist.
 | Nature vs world | The world's snow table has no snow in four regions with freezing winters. Wolves, and grizzlies in the Whisperpines, are in the nature spec but not the world's wildlife tables. Birch sap is harvestable but the world has no birch. Systems' counts of legendary animals and fish differ from the nature spec's. |
 | Nature vs horses | Fear rows wanted for goose charges, thunder, hail and skunk spray; game-rack slots on the saddle. |
 
+## Story script problems found by the mission tools
+
+| Where | Problem |
+|---|---|
+| `ch1_penny_ante` | Uses objective number 3 twice. |
+| Chapter 1 choices | A gang member speaks in a reply without being listed as a witness: Goldie in `excuse_tails` option a and `letters` option d, Deacon in `uncle` option a, Dee in `campfire` option c. Witness lists decide who gains suspicion, so these matter. |
+| `ch1_horse_sense` | Unlocks `side_tallgrass_relocators`, which is not in `plot.md`. |
+| A Chapter 1 choice | `goto: mile_40` leads to a scene with no later choice block. |
+| Story flags | `mile40_friendly`, `knows_thorne_crossing` and `hob_breeding_dream` appear only in prose, never in a `flags_set`. No script sets `global.cover_retired` or `global.on_the_account`. |
+| One option label | "In the name of the Grim Particulars!" is 7 words; labels should be shorter. |
+| Format | The bible's choice format has things the mission schema lacks (a meter-style `cover` effect, tags, option keys a to d, `goto`, conditions on whole blocks, `trust`). Mission ids are `mission_*` in data and `ch1_*` in scripts. The dialogue code accepts the writers' form; the schema should be extended to match. |
+
 ## Gaps (from `docs/DECISIONS.md`)
 
 Minigames the plot uses that no spec defines (Keep It Down, baking, dance, axe throw, log

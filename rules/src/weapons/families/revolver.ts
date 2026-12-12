@@ -5,7 +5,7 @@
  * eject-all (open, eject all, insert × capacity, loading block batch), spare cylinder swap.
  */
 import type { Family, K } from '../kit';
-import { EPS, beginReload, canShoot, commitFrac, consumeFire, consumeReload, cue, cycleS, emptyClick, endS, event, finishReload, fireDuringReload, isIdle, newSpec, openActionReact, perRoundS, perSpentS, progress, pull, rest, startAct, startS, wantFire, wantReload } from '../kit';
+import { EPS, fireBuffered, beginReload, canShoot, commitFrac, consumeFire, consumeReload, cue, cycleS, emptyClick, endS, event, finishReload, fireDuringReload, isIdle, newSpec, openActionReact, perRoundS, perSpentS, progress, pull, rest, startAct, startS, wantFire, wantReload } from '../kit';
 import type { WeaponState } from '../state';
 import { capacityOf } from '../state';
 import { m1 } from '../types';
@@ -110,7 +110,7 @@ export const revolver: Family = {
   react(w, k) {
     // ---- busy states that accept input
     if (w.reloading) {
-      if (wantFire(w) && canShoot(w, k)) {
+      if (fireBuffered(w) && canShoot(w, k)) {
         if (w.act === 'cyl_swap' || w.act === 'sec_reload') {
           consumeFire(w);
           w.pendingFire = true;
@@ -128,6 +128,7 @@ export const revolver: Family = {
     }
     if (!isIdle(w)) return false;
     if (openActionReact(w, k)) return true;
+    if (w.open) return false; // an open gate or breech waits for reload (resume) or fire (close)
     // Grapeshot: alt-reload toggles the shot barrel (0.15 s)
     if (k.def.secondary && w.sec && take(k, 'altReloadPressed')) {
       startAct(w, 'toggle', k.def.secondary.toggle_s);

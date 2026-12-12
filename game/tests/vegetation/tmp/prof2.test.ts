@@ -13,9 +13,13 @@ const plan = buildVegPlan(def, raw);
 const ctx = new VegContext(terrain, plan);
 it('prof2', () => {
   console.log(SPECIES.map((s, i) => `${s.id}:${plan.cell[i].toFixed(1)}`).join(' '));
-  for (let r = 0; r < 3; r++) for (const [x, z] of [[2304, 3584], [7168, 5888], [3584, 7424], [8448, 9984]]) {
-    const t0 = performance.now(); const d = generateVegTile(ctx, 'large', x, z); const t1 = performance.now();
-    const g = generateGrassTile(ctx, x, z); const t2 = performance.now();
-    if (r === 2) console.log(x, z, 'large', (t1 - t0).toFixed(1), 'ms', d.mats.length / 16, 'grass', (t2 - t1).toFixed(1), g.mats.length / 16);
+  for (const [x, z] of [[2304, 3584], [7168, 5888], [3584, 7424], [8448, 9984]]) {
+    let a = 1e9, b = 1e9, c = 1e9, na = 0, nb = 0;
+    for (let r = 0; r < 6; r++) {
+      const t0 = performance.now(); const d = generateVegTile(ctx, 'large', x, z); const t1 = performance.now();
+      const g = generateGrassTile(ctx, x, z); const t2 = performance.now(); generateVegTile(ctx, 'small', x, z); const t3 = performance.now();
+      a = Math.min(a, t1 - t0); b = Math.min(b, t2 - t1); c = Math.min(c, t3 - t2); na = d.mats.length / 16; nb = g.mats.length / 16;
+    }
+    console.log(x, z, 'large', a.toFixed(1), 'ms', na, 'grass', b.toFixed(1), nb, 'small', c.toFixed(1));
   }
 });

@@ -352,12 +352,18 @@ export function autoAvoid(h: HorseState, env: Env, courseYaw: number, pushing: b
   const prefer = Math.abs(h.avoidOffset) > 1 * DEG ? Math.sign(h.avoidOffset) : -blockerSide;
   let bestOff = 0;
   let bestFree = freeDist(courseYaw);
-  for (let deg = a.searchStepDeg; deg <= maxDeg + 1e-9; deg += a.searchStepDeg) {
-    for (const sgn of [prefer, -prefer]) {
+  // search the preferred side fully first so a committed swerve never flips sides mid-manoeuvre
+  for (const sgn of [prefer, -prefer]) {
+    for (let deg = a.searchStepDeg; deg <= maxDeg + 1e-9; deg += a.searchStepDeg) {
       const off = sgn * deg * DEG;
       const fd = freeDist(courseYaw + off);
       if (fd === Infinity) {
         res.offset = off;
+        // having to swap sides mid-swerve means the line is closing: treat as no gap (brake to canter)
+        if (Math.abs(h.avoidOffset) > 3 * DEG && Math.sign(off) !== Math.sign(h.avoidOffset)) {
+          res.blocked = true;
+          res.obstacleDist = freeDist(courseYaw);
+        }
         return res;
       }
       if (fd > bestFree + 0.25) {
@@ -709,8 +715,8 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
     if (av.blocked) {
       h.avoidBlocked = true;
       // brake to canter; if still on collision course within canter stopping distance, balk to a stop
-      const dStopCanter = (d.canter * d.canter) / (2 * tun.decelBrake * G);
-      if (av.obstacleDist < dStopCanter + 1 && h.speed > 0.5) brake = true;
+      const dStopNow = (h.speed * h.speed) / (2 * tun.decelBrake * G);
+      if (av.obstacleDist < dStopNow + 1 && h.speed > 0.5) brake = true;
       else if (h.speed > d.canter) decelOverride = tun.decelBrake * G; // brake down to canter, not a coast
       if (GAIT_RANK[gait] > GAIT_RANK.canter) gait = 'canter';
     }

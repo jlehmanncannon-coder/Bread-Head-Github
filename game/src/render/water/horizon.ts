@@ -10,7 +10,7 @@ import type { WaterModel } from '../../sim/waterFlow';
 
 export const HORIZON_BINS = 64;
 
-export function bakeLakeHorizons(model: WaterModel, terrain: Terrain): { texture: THREE.DataTexture; rows: number; ms: number } {
+export function bakeLakeHorizons(model: WaterModel, terrain: Terrain): { data: Uint8Array; rows: number; ms: number } {
   const t0 = performance.now();
   const rows = Math.max(1, model.lakes.length);
   const data = new Uint8Array(HORIZON_BINS * rows * 4);
@@ -43,7 +43,11 @@ export function bakeLakeHorizons(model: WaterModel, terrain: Terrain): { texture
       data[o + 3] = Math.round(Math.min(1, col[2] * 0.66) * 255);
     }
   });
-  const tex = new THREE.DataTexture(data, HORIZON_BINS, rows, THREE.RGBAFormat, THREE.UnsignedByteType);
+  return { data, rows, ms: performance.now() - t0 };
+}
+
+export function horizonTexture(h: { data: Uint8Array; rows: number }): THREE.DataTexture {
+  const tex = new THREE.DataTexture(h.data, HORIZON_BINS, h.rows, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.magFilter = THREE.LinearFilter;
@@ -51,5 +55,5 @@ export function bakeLakeHorizons(model: WaterModel, terrain: Terrain): { texture
   tex.generateMipmaps = false;
   tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
-  return { texture: tex, rows, ms: performance.now() - t0 };
+  return tex;
 }

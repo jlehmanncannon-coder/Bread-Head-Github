@@ -39,7 +39,7 @@ export interface TamingProfile {
 export function tamingProfile(tier: TamingTier, temperament: Temperament, o: { settleMult?: number; assisted?: boolean; lassoed?: boolean } = {}): TamingProfile {
   const base = TIERS[tier];
   const pace = temperament === 'hot' || temperament === 'wary' ? 0.85 : temperament === 'calm' || temperament === 'gentle' ? 1.15 : 1;
-  let will = base.will + (temperament === 'bold' ? 20 : 0) + (o.lassoed ? 20 : 0);
+  const will = base.will + (temperament === 'bold' ? 20 : 0) + (o.lassoed ? 20 : 0);
   return {
     tier,
     tell_window_ms: base.tell_ms * (o.assisted ? 2 : 1),

@@ -54,10 +54,10 @@ describe('input buffers (D.1)', () => {
     // shot at 0, cycling until 0.32; reload pressed at 0.05 (0.27 s before) is kept
     const tl = runScript(cat, w.defId, [{ t: 0, tap: ['fire'] }, { t: 0.05, tap: ['reload'] }], 1, { state: w });
     expect(tl.events.some((e) => e.type === 'reload_started')).toBe(true);
-    const w2 = createWeapon(cat, 'thackeray_bolt_repeater', { drawn: true });
-    w2.tube = w2.tube.slice(0, 2);
-    // bolt cycles on release only: holding the trigger for 0.5 s keeps it un-cycled, then a 0.6 s cycle
-    const tl2 = runScript(cat, w2.defId, [{ t: 0, tap: ['fire'], fire: true }, { t: 0.05, tap: ['reload'] }, { t: 0.5, fire: false }], 2, { state: w2 });
+    const w2 = createWeapon(cat, 'thackeray_m73_homesteader', { drawn: true });
+    w2.tube = w2.tube.slice(0, 5);
+    // a press 0.31 s before the cycle ends has expired
+    const tl2 = runScript(cat, w2.defId, [{ t: 0, tap: ['fire'] }, { t: 0.01, tap: ['reload'] }], 1, { state: w2 });
     expect(tl2.events.some((e) => e.type === 'reload_started')).toBe(false);
   });
 });
@@ -126,7 +126,7 @@ describe('reload cancelling at each stage (gate revolver, commit rule 0.7)', () 
     it(`fire during ${stage}`, () => {
       const w = setup();
       const reserve = defaultReserve(cat, w.defId, 50);
-      const tl = runScript(cat, w.defId, [{ t: 0, tap: ['reload'] }, { t, tap: ['fire'], fire: true }], 2, { state: w, reserve });
+      const tl = runScript(cat, w.defId, [{ t: 0, tap: ['reload'] }, { t, tap: ['fire'], fire: true }], 1.6, { state: w, reserve, settings: { autoReloadOnEmpty: false } });
       const roundsLoaded = tl.events.filter((e) => e.type === 'round_loaded').length;
       expect(roundsLoaded).toBe(live);
       // rounds taken = rounds loaded (aborted insert went back)
@@ -134,7 +134,7 @@ describe('reload cancelling at each stage (gate revolver, commit rule 0.7)', () 
       expect(tl.events.some((e) => e.type === 'reload_finished')).toBe(true);
       if (live) expect(tl.shots[0]!.t).toBeCloseTo(shotT, 6);
       else {
-        // nothing live: the pending shot is a dry click after the close; auto-reload starts again
+        // nothing live: the pending shot is a dry click after the close
         expect(tl.shots.length).toBe(0);
         expect(tl.events.some((e) => e.type === 'dry_fire')).toBe(true);
       }
@@ -237,14 +237,17 @@ describe('Ostrander jams', () => {
 describe('condition < 30: misfires (half hang-fires 0.25 s late), never at 30 or above', () => {
   it('statistics over many shots', () => {
     const w = createWeapon(cat, 'bellweather_arbiter', { drawn: true, condition: 10 });
-    const items = Array.from({ length: 600 }, (_, i) => ({ t: i * 0.3, tap: ['fire' as const] }));
-    const tl = runScript(cat, w.defId, items, 180, { state: w, poses: false, reserve: defaultReserve(cat, w.defId, 9999), seed: 11 });
+    let n = 0;
+    const items: { t: number; tap: 'fire'[] }[] = [];
+    const tl = runScript(cat, w.defId, items, 180, { state: w, poses: false, reserve: defaultReserve(cat, w.defId, 9999), seed: 11, policy: (s, _t, inp) => { if (!s.reloading && ++n % 18 === 0) inp.firePressed = true; } });
     const mis = tl.events.filter((e) => e.type === 'jam' && e.cause === 'misfire').length;
     const hang = tl.shots.filter((s) => s.flags.hangFire).length;
     expect(mis + hang).toBeGreaterThan(5);
     expect(hang).toBeGreaterThan(0);
     const good = createWeapon(cat, 'bellweather_arbiter', { drawn: true, condition: 30 });
-    const tl2 = runScript(cat, good.defId, items.slice(0, 200), 60, { state: good, poses: false, reserve: defaultReserve(cat, good.defId, 9999) });
+    let m = 0;
+    const tl2 = runScript(cat, good.defId, [], 60, { state: good, poses: false, reserve: defaultReserve(cat, good.defId, 9999), policy: (s, _t, inp) => { if (!s.reloading && ++m % 18 === 0) inp.firePressed = true; } });
+    expect(tl2.shots.length).toBeGreaterThan(100);
     expect(tl2.events.some((e) => e.type === 'jam')).toBe(false);
     expect(tl2.shots.some((s) => s.flags.hangFire)).toBe(false);
   });

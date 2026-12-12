@@ -60,8 +60,10 @@ export interface SettlementOverride {
   graveyard?: Vec2;
   /** Siding to keep clear: metres along the nearest rail from its point nearest the centre, and side (+1 left). */
   siding?: { rail: string; from: number; to: number; side: 1 | -1 };
-  /** Fixed station spot along the rail (metres from the point nearest the centre). */
+  /** Fixed station spot along the rail (metres from the point nearest the anchor). */
   stationAt?: number;
+  /** Rail line the station stands beside. */
+  stationRail?: string;
   /** Extra props in local coordinates. */
   props?: (Omit<PropPlan, 'x' | 'z' | 'seed'> & { x: number; z: number })[];
 }
@@ -120,7 +122,16 @@ class Planner {
   readonly placed: Placed[] = [];
   readonly grid = new Grid2<Placed>(32);
   readonly segs: { c: Corridor; ax: number; az: number; bx: number; bz: number }[] = [];
+  /** Everything lots must keep clear of: road and rail corridors, streets, reserved strips. */
+  readonly segGrid = new Grid2<{ ax: number; az: number; bx: number; bz: number; half: number; what: 'rail' | 'road' | 'street' }>(24);
+  addSegs(pts: readonly Vec2[], half: number, what: 'rail' | 'road' | 'street'): void {
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, az] = pts[i - 1]!, [bx, bz] = pts[i]!;
+      this.segGrid.insert({ ax, az, bx, bz, half, what }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+    }
+  }
   readonly cursors: Cursor[] = [];
+  reserve(r: ReservedPlan): void { this.reserved.push(r); this.addSegs(r.pts, r.width / 2, 'street'); }
   readonly kindCount = new Map<string, number>();
   anchor: Vec2;
   enterable: Set<string>;
@@ -137,7 +148,10 @@ class Planner {
     for (const c of ctx.corridorsNear(this.cx, this.cz, this.R + 80)) {
       for (let i = 1; i < c.pts.length; i++) {
         const [ax, az] = c.pts[i - 1]!, [bx, bz] = c.pts[i]!;
-        if (segDist(this.cx, this.cz, ax, az, bx, bz).d < this.R + 80) this.segs.push({ c, ax, az, bx, bz });
+        if (segDist(this.cx, this.cz, ax, az, bx, bz).d < this.R + 80) {
+          this.segs.push({ c, ax, az, bx, bz });
+          if (c.kind !== 'river' && c.kind !== 'canal') this.addSegs([[ax, az], [bx, bz]], c.width / 2, c.kind === 'road' ? 'road' : 'rail');
+        }
       }
     }
   }
@@ -155,24 +169,13 @@ class Planner {
       for (const [x, z] of cs) if (this.ctx.isWater(x, z)) return false;
     }
     const railM = o.railMargin ?? 3.5, roadM = o.roadMargin ?? 0.6;
-    for (const sg of this.segs) {
-      const k = sg.c.kind;
-      if (k === 'river' || k === 'canal') continue;
-      const need = sg.c.width / 2 + (k === 'rail' || k === 'streetcar' ? railM : roadM);
-      if (Math.min(Math.abs(sg.ax - b.x), Math.abs(sg.bx - b.x)) > need + reach + 200) continue;
+    const [bx0, bz0, bx1, bz1] = obbBounds(b);
+    for (const sg of this.segGrid.query(bx0 - 16, bz0 - 16, bx1 + 16, bz1 + 16)) {
+      let need: number;
+      if (sg.what === 'rail') need = sg.half + railM;
+      else if (sg.what === 'road') need = sg.half + roadM;
+      else need = sg.half - 0.05;
       if (segObbDist(sg.ax, sg.az, sg.bx, sg.bz, b) < need) return false;
-    }
-    for (const st of this.streets) {
-      for (let i = 1; i < st.pts.length; i++) {
-        const [ax, az] = st.pts[i - 1]!, [bx, bz] = st.pts[i]!;
-        if (segObbDist(ax, az, bx, bz, b) < st.width / 2 - 0.05) return false;
-      }
-    }
-    for (const r of this.reserved) {
-      for (let i = 1; i < r.pts.length; i++) {
-        const [ax, az] = r.pts[i - 1]!, [bx, bz] = r.pts[i]!;
-        if (segObbDist(ax, az, bx, bz, b) < r.width / 2) return false;
-      }
     }
     const gap = o.gap ?? 0.6;
     const [x0, z0, x1, z1] = obbBounds(b);
@@ -207,6 +210,7 @@ class Planner {
   addStreet(st: StreetPlan, weight: number, from?: number): void {
     if (st.pts.length < 2) return;
     this.streets.push(st);
+    this.addSegs(st.pts, st.width / 2, 'street');
     const arc = arcLengths(st.pts);
     const total = arc[arc.length - 1]!;
     // cursors start at the point nearest the anchor and walk outward both ways on both sides
@@ -326,7 +330,7 @@ class Planner {
         ['square_w', P(-hw - sw / 2, -hd - sw / 2), P(-hw - sw / 2, hd + sw / 2)],
       ];
       for (const [id, a, b] of ring) this.addStreet({ id, name: 'Court Square', kind: 'square', pts: [a, b], width: sw, surface: 'dirt' }, 0.8);
-      this.reserved.push({ kind: 'square', pts: [P(-hw, 0), P(hw, 0)], width: hd * 2, note: 'the town green' });
+      this.reserve({ kind: 'square', pts: [P(-hw, 0), P(hw, 0)], width: hd * 2, note: 'the town green' });
       this.squareGreen = { x: c[0], z: c[1], hw, hd, yaw: Math.atan2(t[0], t[1]) - Math.PI / 2 };
       // grid: parallel streets and cross streets by the data's block size
       const block = (layout.block_m as number[] | undefined) ?? [80, 60];
@@ -443,8 +447,14 @@ class Planner {
     if (!s.has_station && !raw) return;
     const rails = this.ctx.corridorsNear(this.cx, this.cz, this.R + 60).filter((c) => c.kind === 'rail' && c.cls !== 'incline');
     if (!rails.length) { this.warnings.push('has_station but no rail within the settlement radius'); return; }
-    rails.sort((a, b) => closestOnPolyline(a.pts, this.cx, this.cz).d - closestOnPolyline(b.pts, this.cx, this.cz).d);
-    const rail = rails[0]!;
+    rails.sort((a, b) => closestOnPolyline(a.pts, this.anchor[0], this.anchor[1]).d - closestOnPolyline(b.pts, this.anchor[0], this.anchor[1]).d);
+    if (this.ov?.stationRail) rails.sort((a, b) => (a.id === this.ov!.stationRail ? -1 : 0) - (b.id === this.ov!.stationRail ? -1 : 0));
+    for (const rail of rails) if (this.tryStation(rail, raw)) return;
+    this.warnings.push(`no room for the station beside ${rails.map((r) => r.id).join(', ')}`);
+  }
+
+  tryStation(rail: Corridor, raw: RawBuilding | undefined): boolean {
+    const { s } = this;
     const arc = arcLengths(rail.pts);
     const cp = closestOnPolyline(rail.pts, this.anchor[0], this.anchor[1]);
     const kd = kindDef(raw?.kind ?? 'train_station');
@@ -482,10 +492,10 @@ class Planner {
           }
         }
         this.stationRail = { rail, s: cp.s + off, side };
-        return;
+        return true;
       }
     }
-    this.warnings.push(`no room for the station beside ${rail.id}`);
+    return false;
   }
   stationRail: { rail: Corridor; s: number; side: number } | null = null;
 
@@ -503,7 +513,7 @@ class Planner {
       const t = pointAt(base, arc, arc[i]!).t;
       pts.push([base[i]![0] + t[1] * off * sd.side, base[i]![1] - t[0] * off * sd.side]);
     }
-    this.reserved.push({ kind: 'siding', pts, width: 5, note: `siding beside ${rail.id}: keep clear for the track (the Courtesy parks here)` });
+    this.reserve({ kind: 'siding', pts, width: 5, note: `siding beside ${rail.id}: keep clear for the track (the Courtesy parks here)` });
   }
 
   // ------------------------------------------------------------------ buildings
@@ -1061,7 +1071,7 @@ class Planner {
       const obb: OBB = { x: sp[0], z: sp[1], hw: W / 2 + 1, hd: D / 2 + 1, yaw };
       if (!this.fits(obb, { outside: true, gap: 2, slope: 2.5, roadMargin: 4 })) continue;
       this.occupy(obb, `${this.s.id}_graveyard`, 'graveyard');
-      this.reserved.push({ kind: 'graveyard', pts: [toWorld(obb.x, obb.z, yaw, -W / 2, 0), toWorld(obb.x, obb.z, yaw, W / 2, 0)], width: D, note: 'graveyard' });
+      this.reserve({ kind: 'graveyard', pts: [toWorld(obb.x, obb.z, yaw, -W / 2, 0), toWorld(obb.x, obb.z, yaw, W / 2, 0)], width: D, note: 'graveyard' });
       // iron fence on four sides, gate on the front
       const seg = 3;
       const edges: [number, number, number, number][] = [[-W / 2, -D / 2, W / 2, -D / 2], [W / 2, -D / 2, W / 2, D / 2], [W / 2, D / 2, -W / 2, D / 2], [-W / 2, D / 2, -W / 2, -D / 2]];

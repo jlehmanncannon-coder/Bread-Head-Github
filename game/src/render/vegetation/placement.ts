@@ -278,13 +278,15 @@ export function generateVegTile(ctx: VegContext, layer: VegLayer, x0: number, z0
   const sea = terrain.seaLevel;
 
   // which species could appear here at all
+  let hasFields = false;
+  for (const r of grid.regionsPresent) if (ctx.plan.regions[r].fields) hasFields = true;
   const candidates: number[] = [];
   for (let s = 0; s < SPECIES.length; s++) {
     if (SPECIES_LAYER[s] !== layer) continue;
     let any = false;
     for (const r of grid.regionsPresent) if (ctx.plan.regions[r].dens[s] > 0) any = true;
     for (const si of grid.subsPresent) if (ctx.subRecipe(si).dens[s] > 0) any = true;
-    if (any || SPECIES[s].id === 'hedgerow' || SPECIES[s].id === 'corn' || SPECIES[s].id === 'orchard_tree') candidates.push(s);
+    if (any || (hasFields && (SPECIES[s].id === 'hedgerow' || SPECIES[s].id === 'corn' || SPECIES[s].id === 'orchard_tree'))) candidates.push(s);
   }
   // biggest first so they claim space
   candidates.sort((a, b) => SPECIES[b].radius - SPECIES[a].radius);

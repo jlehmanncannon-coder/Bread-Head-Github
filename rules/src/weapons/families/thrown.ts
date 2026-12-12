@@ -48,6 +48,7 @@ export const thrown: Family = {
         th.f = 0;
         th.t = 0;
         startAct(w, 'cancel', T.THROW_CANCEL_S);
+        w.heldSinceShot = true; // no new windup until fire is pressed again
         cue(w, k, th.fuse ? 'fuse_pinched' : 'let_down');
         return true;
       }

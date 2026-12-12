@@ -37,6 +37,22 @@ class Grow {
   view(): Float32Array { return this.a.subarray(0, this.n); }
 }
 
+type TA = Uint8Array | Int8Array | Uint16Array;
+class GrowT<T extends TA> {
+  a: T;
+  n = 0;
+  constructor(private readonly make: (n: number) => T, cap: number) { this.a = make(cap); }
+  push4(x: number, y: number, z: number, w: number): void {
+    if (this.n + 4 > this.a.length) { const b = this.make(this.a.length * 2); b.set(this.a as never); this.a = b; }
+    this.a[this.n++] = x; this.a[this.n++] = y; this.a[this.n++] = z; this.a[this.n++] = w;
+  }
+  view(): T { return this.a.subarray(0, this.n) as T; }
+}
+
+/** Surface class resolver (the kit's surfaceOf), installed once the kit core has loaded. */
+let surfaceOf: ((hex: number) => number) | null = null;
+export function setSurfaceResolver(fn: ((hex: number) => number) | null): void { surfaceOf = fn; }
+
 const _m = new THREE.Matrix4();
 const _n3 = new THREE.Matrix3();
 const _v = new THREE.Vector3();
@@ -49,8 +65,36 @@ export class Sink {
   /** Current per-vertex tag (tile index) written when tagging is on. */
   tagValue = 0;
 
-  constructor(readonly ox: number, readonly oz: number, tagged = false) {
+  private surf: GrowT<Uint8Array> | null = null;
+  private frame: GrowT<Int8Array> | null = null;
+  private edge: GrowT<Uint16Array> | null = null;
+  /** Long axis of the current shape (for the kit pattern frame) and a per-shape seed. */
+  private ax = 0; private ay = 0; private az = 0;
+  private shapeSeed = 0;
+
+  constructor(readonly ox: number, readonly oz: number, tagged = false, surfaces = false) {
     this.tag = tagged ? new Grow(3 * 512) : null;
+    if (surfaces && surfaceOf) {
+      this.surf = new GrowT((n) => new Uint8Array(n), 4 * 3 * 512);
+      this.frame = new GrowT((n) => new Int8Array(n), 4 * 3 * 512);
+      this.edge = new GrowT((n) => new Uint16Array(n), 4 * 3 * 512);
+    }
+  }
+
+  private surfPush(hex: number): void {
+    if (!this.surf) return;
+    const cls = surfaceOf ? surfaceOf(hex) : 0;
+    for (let k = 0; k < 3; k++) {
+      this.surf.push4(cls, 0, this.shapeSeed, 38);
+      this.frame!.push4(this.ax, this.ay, this.az, 0);
+      this.edge!.push4(0, 0, 0, 0);
+    }
+  }
+
+  private setAxis(x: number, y: number, z: number): void {
+    const l = Math.hypot(x, y, z) || 1;
+    this.ax = Math.round((x / l) * 127); this.ay = Math.round((y / l) * 127); this.az = Math.round((z / l) * 127);
+    this.shapeSeed = (this.shapeSeed * 1103515245 + 12345) & 255;
   }
 
   get triangles(): number { return this.pos.n / 9; }
@@ -67,6 +111,7 @@ export class Sink {
     this.pos.push3(ax, ay, az); this.pos.push3(bx, by, bz); this.pos.push3(cx, cy, cz);
     for (let k = 0; k < 3; k++) { this.nor.push3(nx, ny, nz); this.col.push3(r, g, b); }
     if (this.tag) for (let k = 0; k < 3; k++) this.tag.push1(this.tagValue);
+    this.surfPush(hex);
   }
 
   quad(a: V3, b: V3, c: V3, d: V3, hex: number): void {
@@ -79,6 +124,8 @@ export class Sink {
    * `skip` bit mask: 1 +x, 2 -x, 4 +y, 8 -y, 16 +z, 32 -z. `side` colours the four vertical faces.
    */
   obox(c: V3, u: V3, v: V3, w: V3, hex: number, skip = 8, top?: number, side?: number): void {
+    const lu = u[0] * u[0] + u[1] * u[1] + u[2] * u[2], lv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2], lw = w[0] * w[0] + w[1] * w[1] + w[2] * w[2];
+    if (lw >= lu && lw >= lv) this.setAxis(w[0], w[1], w[2]); else if (lu >= lv) this.setAxis(u[0], u[1], u[2]); else this.setAxis(v[0], v[1], v[2]);
     const P = (sx: number, sy: number, sz: number): V3 => [c[0] + u[0] * sx + v[0] * sy + w[0] * sz, c[1] + u[1] * sx + v[1] * sy + w[1] * sz, c[2] + u[2] * sx + v[2] * sy + w[2] * sz];
     const s1 = side ?? hex, s2 = side !== undefined ? side : shade(hex, -0.1);
     if (!(skip & 1)) this.quad(P(1, -1, 1), P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), s1);
@@ -115,6 +162,7 @@ export class Sink {
 
   /** Upright n-sided prism (cylinder, cone, taper) standing on (x, y, z). */
   prism(x: number, y: number, z: number, r: number, h: number, sides: number, hex: number, rTop = r, phase = Math.PI / sides, cap = true): void {
+    this.setAxis(0, 1, 0);
     for (let i = 0; i < sides; i++) {
       const a0 = phase + (i / sides) * Math.PI * 2, a1 = phase + ((i + 1) / sides) * Math.PI * 2;
       const s0 = Math.sin(a0), c0 = Math.cos(a0), s1 = Math.sin(a1), c1 = Math.cos(a1);
@@ -142,6 +190,9 @@ export class Sink {
       if (!P) return;
       const N = geo.getAttribute('normal') as THREE.BufferAttribute | undefined;
       const C = geo.getAttribute('color') as THREE.BufferAttribute | undefined;
+      const KS = geo.getAttribute('kitSurf') as THREE.BufferAttribute | undefined;
+      const KF = geo.getAttribute('kitFrame') as THREE.BufferAttribute | undefined;
+      const KE = geo.getAttribute('kitEdge') as THREE.BufferAttribute | undefined;
       const idx = geo.getIndex();
       _m.copy(mesh.matrixWorld);
       _n3.getNormalMatrix(_m);
@@ -156,6 +207,18 @@ export class Sink {
         if (N) { _v.fromBufferAttribute(N, i).applyMatrix3(_n3).normalize(); this.nor.push3(_v.x, _v.y, _v.z); } else this.nor.push3(0, 1, 0);
         if (C) this.col.push3(C.getX(i), C.getY(i), C.getZ(i)); else this.col.push3(mr, mg, mb);
         if (this.tag) this.tag.push1(this.tagValue);
+        if (this.surf) {
+          if (KS && KF && KE) {
+            const ks = KS.array as Uint8Array, kf = KF.array as Int8Array, ke = KE.array as Uint16Array;
+            this.surf.push4(ks[i * 4], ks[i * 4 + 1], ks[i * 4 + 2], ks[i * 4 + 3]);
+            // the frame axis is in object space: rotate it by the model's yaw
+            const fx = kf[i * 4], fz = kf[i * 4 + 2], c = Math.cos(yaw), sn = Math.sin(yaw);
+            this.frame!.push4(Math.round(fx * c + fz * sn), kf[i * 4 + 1], Math.round(-fx * sn + fz * c), kf[i * 4 + 3]);
+            this.edge!.push4(ke[i * 4], ke[i * 4 + 1], ke[i * 4 + 2], ke[i * 4 + 3]);
+          } else {
+            this.surf.push4(0, 0, 0, 0); this.frame!.push4(0, 0, 0, 0); this.edge!.push4(0, 0, 0, 0);
+          }
+        }
       }
       tris += count / 3;
     });
@@ -170,6 +233,11 @@ export class Sink {
     g.setAttribute('normal', new THREE.BufferAttribute(this.nor.view().slice(), 3));
     g.setAttribute('color', new THREE.BufferAttribute(this.col.view().slice(), 3));
     if (this.tag) g.setAttribute('dtag', new THREE.BufferAttribute(this.tag.view().slice(), 1));
+    if (this.surf) {
+      g.setAttribute('kitSurf', new THREE.BufferAttribute(this.surf.view().slice(), 4, true));
+      g.setAttribute('kitFrame', new THREE.BufferAttribute(this.frame!.view().slice(), 4, true));
+      g.setAttribute('kitEdge', new THREE.BufferAttribute(this.edge!.view().slice(), 4, true));
+    }
     g.computeBoundingSphere();
     g.computeBoundingBox();
     return g;

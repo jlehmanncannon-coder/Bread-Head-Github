@@ -59,6 +59,11 @@ export const entries: KitArea['entries'] = [
   roundhouse,
   engineShed,
   waterColumn,
+  demoPassengerTrain,
+  demoFreightTrain,
+  demoDepotScene,
+  demoTrestleTrain,
 ];
+import { demoDepotScene, demoFreightTrain, demoPassengerTrain, demoTrestleTrain } from './demos';
 import { debugEntry } from './zz_debug';
 entries.push(debugEntry(entries));

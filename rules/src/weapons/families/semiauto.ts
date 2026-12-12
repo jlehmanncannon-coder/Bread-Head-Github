@@ -5,7 +5,7 @@
  * Jams: 0.4% at condition 100, linear to 4% at 30; clear with a reload tap (0.7 s).
  */
 import type { Family, K } from '../kit';
-import { canShoot, consumeFire, consumeReload, cue, emptyClick, event, finishReload, isIdle, newSpec, progress, pull, rest, startAct, wantFire, wantReload } from '../kit';
+import { fireBuffered, canShoot, consumeFire, consumeReload, cue, emptyClick, event, finishReload, isIdle, newSpec, progress, pull, rest, startAct, wantFire, wantReload } from '../kit';
 import type { WeaponState } from '../state';
 import { capacityOf } from '../state';
 import { clamp, lerp } from '../../core';
@@ -55,7 +55,7 @@ function startMag(w: WeaponState, k: K, auto: boolean): void {
 export const semiauto: Family = {
   react(w, k) {
     if (w.reloading) {
-      if (wantFire(w) && canShoot(w, k) && w.act === 'mag_swap') {
+      if (fireBuffered(w) && canShoot(w, k) && w.act === 'mag_swap') {
         consumeFire(w);
         w.pendingFire = true;
         if (progress(w) < T.SEMI_MAG_COMMIT_FRAC) {
