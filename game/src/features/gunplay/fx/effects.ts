@@ -521,7 +521,7 @@ export class Effects {
       const life = FX.smokeLifeMin + r() * (FX.smokeLifeMax - FX.smokeLifeMin);
       const sh = 0.9 + r() * 0.15;
       this.smoke.spawn(pos.x + dir.x * 0.1 * jet, pos.y + dir.y * 0.1 * jet, pos.z + dir.z * 0.1 * jet, vx, vy, vz,
-        0.25 + 0.2 * r(), 1.0 + 0.6 * r() + 0.08 * chargeG, 0.45 + 0.2 * r(), life, sh, 0.12 + 0.12 * r(), r);
+        0.15 + 0.15 * r(), 1.0 + 0.6 * r() + 0.08 * chargeG, 0.32 + 0.16 * r(), life, sh, 0.12 + 0.12 * r(), r);
     }
   }
 

@@ -64,6 +64,14 @@ function r(rt: ArenaRuntime): number {
   return rngAt(rt.arena.seed, 'bot', 0, b.rngCounter++);
 }
 
+/** Walk the player along the arena's nav (same Navigator port the NPCs use). */
+function goTo(rt: ArenaRuntime, p: ArenaFigure, goal: Vec3, gait: string): void {
+  rt.ports.nav.requestPath(p.id, p.pos, goal, { priority: 0 });
+  const s = rt.ports.nav.steer(p.id, p.pos);
+  p.moveTo = s ? s.point : goal;
+  p.gait = gait;
+}
+
 function setMode(rt: ArenaRuntime, m: string, dur = 0): void {
   const b = rt.arena.bot;
   b.mode = m;
@@ -191,8 +199,7 @@ export function botStep(rt: ArenaRuntime): void {
       return;
     case 'runner':
       b.coverState = 'none';
-      p.moveTo = { x: a.bounds.min.x, y: 0, z: p.pos.z };
-      p.gait = 'sprint';
+      goTo(rt, p, { x: a.bounds.min.x + 1, y: 0, z: p.pos.z }, 'sprint');
       return;
     case 'rusher':
       return rusher(rt, p, vis);
@@ -242,12 +249,10 @@ function rusher(rt: ArenaRuntime, p: ArenaFigure, vis: { e: ArenaFigure; pt: Vec
   if (ks.length) {
     const k = ks[0]![1];
     if (hdist(k.pos, p.pos) > 6) {
-      p.moveTo = k.pos;
-      p.gait = vis.length ? 'walk' : 'run';
+      goTo(rt, p, k.pos, vis.length ? 'walk' : 'run');
     }
   } else {
-    p.moveTo = { x: a.bounds.max.x, y: 0, z: p.pos.z };
-    p.gait = 'walk';
+    goTo(rt, p, { x: a.bounds.max.x - 3, y: 0, z: p.pos.z }, 'walk');
   }
   shootAt(rt, p, vis, 0.6, 0.35);
 }
@@ -258,7 +263,7 @@ function coverPolicy(rt: ArenaRuntime, p: ArenaFigure, vis: { e: ArenaFigure; pt
   const camper = b.policy === 'camper';
   const sniper = b.policy === 'sniper';
   const since = a.t - b.modeAt;
-  const contact = Object.keys(b.known).length > 0 || a.metrics.firstShotAt >= 0;
+  const contact = a.metrics.firstShotAt >= 0 || Object.values(b.known).some((k) => hdist(k.pos, p.pos) < (sniper ? 45 : 32));
   const reloadIfNeeded = () => {
     if (p.weapon.mag < p.weapon.cap * 0.35 && p.weapon.reloadingUntil < a.t) p.weapon.reloadingUntil = a.t + p.weapon.reload_s;
   };
@@ -271,16 +276,14 @@ function coverPolicy(rt: ArenaRuntime, p: ArenaFigure, vis: { e: ArenaFigure; pt
         setMode(rt, b.coverPoint >= 0 ? 'move' : 'stand_fight');
         return;
       }
-      p.moveTo = { x: a.bounds.max.x - 5, y: 0, z: (a.bounds.min.z + a.bounds.max.z) / 2 };
-      p.gait = 'walk';
+      goTo(rt, p, { x: a.bounds.max.x - 5, y: 0, z: (a.bounds.min.z + a.bounds.max.z) / 2 }, 'walk');
       shootAt(rt, p, vis, 0.7, 0.4);
       return;
     }
     case 'evade':
       b.coverState = 'none';
       p.stance = 'stand';
-      if (b.waypoint) p.moveTo = b.waypoint;
-      p.gait = 'sprint';
+      if (b.waypoint) goTo(rt, p, b.waypoint, 'sprint');
       if (since > b.modeFor) {
         b.coverPoint = chooseCover(rt, p, 15, false);
         setMode(rt, b.coverPoint >= 0 ? 'move' : 'stand_fight');
@@ -302,8 +305,7 @@ function coverPolicy(rt: ArenaRuntime, p: ArenaFigure, vis: { e: ArenaFigure; pt
       b.coverState = 'none';
       p.stance = 'stand';
       if (!c) return setMode(rt, 'stand_fight');
-      p.moveTo = c.pos;
-      p.gait = hdist(p.pos, c.pos) > 5 ? 'sprint' : 'run';
+      goTo(rt, p, c.pos, hdist(p.pos, c.pos) > 5 ? 'sprint' : 'run');
       if (hdist(p.pos, c.pos) < 0.4) setMode(rt, 'hide', 0.6 + r(rt) * 0.8);
       if (since > 10) setMode(rt, 'stand_fight');
       return;

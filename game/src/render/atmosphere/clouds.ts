@@ -42,10 +42,10 @@ void main() {
   col += uSunColor * lowSun * sunUp * (max(-n.y, 0.0) * 0.35 + max(ndl, 0.0) * 0.4);
   // night: moonlit, cool and dim
   float mdl = max(dot(n, uKeyDir), 0.0);
-  vec3 night = uHorizon * 1.4 + vec3(0.03, 0.04, 0.07) * (0.6 + mdl);
+  vec3 night = uZenith * 1.3 + uHorizon * 0.35 + vec3(0.05, 0.055, 0.07) * mdl * max(n.y + 0.3, 0.0);
   col = mix(col, night, uNight);
   // bottoms a little darker, per-block value jitter
-  col *= mix(0.84, 1.04, vY) * (0.94 + vSeed * 0.1);
+  col *= mix(0.86, 1.04, vY) * mix(0.95 + vSeed * 0.08, 1.0, step(n.y, -0.5));
   col *= 1.0 - uDark;
   // dissolve into the sky with distance and near the horizon
   float f = 1.0 - exp(-max(dist - 2500.0, 0.0) * uFadeK);

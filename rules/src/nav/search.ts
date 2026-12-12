@@ -71,9 +71,11 @@ export class CellSearch {
     readonly opts: SearchOptions,
   ) {
     const pr = world.profiles[opts.p]!;
-    // Base ground cost (10) per metre, not the road's 8: a tight heuristic keeps a 25 m town move to a few hundred
-    // expansions (d.4); on roads it overestimates by at most 25 %, so a road path may be up to 25 % longer than optimal.
-    this.hScale = SURFACE_COST[0]! * Math.min(pr.roadMult, pr.offRoadMult);
+    // Base ground cost (10) per metre, not the road's 8, times the mean of the profile's road and off-road
+    // multipliers: a tight heuristic keeps a 25 m town move to a few hundred expansions (d.4). It is admissible on
+    // plain ground for people on foot; on roads (and for wagons, whose road and off-road costs differ by 3×) it is a
+    // weighted A*, so a road path may be somewhat longer than the optimum. Tests pin the exact case.
+    this.hScale = SURFACE_COST[0]! * ((pr.roadMult + pr.offRoadMult) / 2);
     this.speed = pr.speed_mps;
     const i = this.add(start, 0, -1, null);
     const h = this.h(start);

@@ -111,7 +111,8 @@ export async function buildLab(game: Game, query: URLSearchParams): Promise<void
     const h = game.terrain.height(O.x + x, O.z + z);
     hi = Math.max(hi, h); lo = Math.min(lo, h);
   }
-  const Y0 = Math.ceil((hi + 0.05) * 10) / 10;
+  // well clear of the heightfield: a floor a few centimetres above terrain triangles can snag the controller
+  const Y0 = Math.ceil((hi + 0.6) * 10) / 10;
   game.physics.updateTiles(O.x, O.z, Infinity);
   const k = new Course(game, O.x, Y0, O.z);
 
@@ -432,4 +433,6 @@ function installHelpers(game: Game, rt: MovementRuntime, info: CourseInfo): void
   };
   lab.world = (x: number, z: number) => ({ x: O.x + x, z: O.z + z });
   lab.rt = rt;
+  /** Fill the stamina bar (rules PlayerState) so long scripted runs are not limited by it. */
+  lab.refill = () => { const st = rt.stamina as unknown as { state?: { stamina: number } }; if (st.state) st.state.stamina = rt.stamina.cap; };
 }

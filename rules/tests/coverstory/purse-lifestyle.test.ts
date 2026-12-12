@@ -195,11 +195,11 @@ describe('statuses, outfits, heirlooms, ostentation', () => {
 });
 
 describe('gang reducers', () => {
-  it('rough acts: -2..-5 per witness, max -10 per member per day', () => {
+  it('rough acts: -2..-5 per witness, capped per member per day (cover.json rough_daily_cap_per_member)', () => {
     const { ctx } = makeWorld();
     addHunch(ctx, 'chr_hob', 40);
     for (let i = 0; i < 5; i++) coverOnDeed(ctx, appendDeed(ctx.log, { type: 'rough_brawl_win', t: ctx.ports.clock.now() }, [gangWitness('chr_hob', 'clear')], cfg.catalog));
-    expect(ctx.state.members.chr_hob!.hunch).toBe(30);
+    expect(ctx.state.members.chr_hob!.hunch).toBe(40 + cfg.data.lower_sources.rough_daily_cap_per_member);
   });
   it('drink under the table: -15 and forgets the last 24 h of first-hand gains; once a week', () => {
     const { ctx } = makeWorld();

@@ -255,7 +255,7 @@ async function pool(items, n, fn) {
     await p.addScriptTag({ path: BUNDLE });
     pages.push(p);
   }
-  const page = pages[0];
+  let page = pages[0];
   let jobs = await page.evaluate(() => window.OTRAudio.renderJobs());
   const weaponTable = await page.evaluate(() => window.OTRAudio.WEAPONS.map((w) => ({ id: w.id, energy: w.muzzle_energy_j, kind: window.OTRAudio.fireKind(w), category: w.category })));
   if (ONLY) jobs = jobs.filter((j) => ONLY.test(j.name));
@@ -269,15 +269,36 @@ async function pool(items, n, fn) {
   const t0 = Date.now();
   let done = 0;
   const raw = {};
-  await pool(jobs, pages.length, async (job, k) => {
-    const pg = pages[k % pages.length];
-    let r;
+  // Pages are recycled every 30 jobs (and on a crash) to keep renderer memory bounded.
+  const used = pages.map(() => 0);
+  const freshPage = async (slot) => {
     try {
-      r = await pg.evaluate((j) => window.OTRAudio.runJobB64(j), job);
-    } catch (e) {
-      console.error(`FAIL render ${job.name}: ${e.message}`);
-      metrics[job.name] = { family: job.family, error: e.message };
-      return;
+      await pages[slot].close();
+    } catch {}
+    const p = await browser.newPage();
+    p.on('pageerror', (e) => console.error('pageerror', e.message));
+    await p.addScriptTag({ path: BUNDLE });
+    pages[slot] = p;
+    used[slot] = 0;
+  };
+  let slotTurn = 0;
+  await pool(jobs, pages.length, async (job) => {
+    const slot = slotTurn++ % pages.length;
+    let r;
+    for (let attempt = 0; attempt < 2 && !r; attempt++) {
+      if (used[slot] >= 30) await freshPage(slot);
+      used[slot]++;
+      try {
+        r = await pages[slot].evaluate((j) => window.OTRAudio.runJobB64(j), job);
+      } catch (e) {
+        if (attempt === 1 || !/crash|closed/i.test(e.message)) {
+          console.error(`FAIL render ${job.name}: ${e.message.split('\n')[0]}`);
+          metrics[job.name] = { family: job.family, error: e.message };
+          if (/crash|closed/i.test(e.message)) await freshPage(slot);
+          return;
+        }
+        await freshPage(slot);
+      }
     }
     const skip = Math.round(r.startAt * r.sampleRate);
     const chs = r.channels.map((b64) => {
@@ -295,13 +316,15 @@ async function pool(items, n, fn) {
     m.realtime_factor = +((m.file_seconds * 1000) / Math.max(1, r.renderMs)).toFixed(1);
     m.sha = require('crypto').createHash('sha1').update(Buffer.from(chs[0].buffer)).digest('hex').slice(0, 12);
     metrics[job.name] = m;
-    raw[job.name] = { chs, sr: r.sampleRate };
+    raw[job.name] = job.scene || job.name === 'weapon_fire__bellweather_arbiter' ? { chs, sr: r.sampleRate } : { sr: r.sampleRate };
     const wav = path.join(OUT, 'wav', job.family, job.name + '.wav');
     writeWav(wav, chs, r.sampleRate);
     done++;
     if (done % 20 === 0) console.log(`  ${done}/${jobs.length} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   });
 
+  await freshPage(0);
+  const page2 = pages[0];
   // ------------------------------------------------ determinism: render the first job again
   const checks = [];
   const check = (name, pass, detail) => {
@@ -310,7 +333,7 @@ async function pool(items, n, fn) {
   };
   const det = jobs.find((j) => j.event === 'weapon_fire') || jobs[0];
   if (det) {
-    const r = await page.evaluate((j) => window.OTRAudio.runJobB64(j), det);
+    const r = await page2.evaluate((j) => window.OTRAudio.runJobB64(j), det);
     const b = Buffer.from(r.channels[0], 'base64');
     const f = Float32Array.from(new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4).subarray(Math.round(r.startAt * r.sampleRate)));
     // Chromium's DSP is deterministic to float rounding (about 1e-7); compare with a tolerance.
@@ -319,7 +342,7 @@ async function pool(items, n, fn) {
     for (let i = 0; i < Math.min(a.length, f.length); i++) maxDiff = Math.max(maxDiff, Math.abs(a[i] - f[i]));
     check('determinism_same_seed_same_output', a.length === f.length && maxDiff < 1e-4, { job: det.name, max_abs_diff: maxDiff });
     // a different seed must differ
-    const r2 = await page.evaluate((j) => window.OTRAudio.runJobB64({ ...j, opts: { ...(j.opts || {}), seed: 99 } }), det);
+    const r2 = await page2.evaluate((j) => window.OTRAudio.runJobB64({ ...j, opts: { ...(j.opts || {}), seed: 99 } }), det);
     check('variation_different_seed_differs', r2.channels[0] !== r.channels[0], { job: det.name });
   }
 
@@ -383,11 +406,11 @@ async function pool(items, n, fn) {
       if (ds.length === 3) check(`distance_quieter_and_darker:${wid}`, ds[0].loudness_short_dbfs > ds[1].loudness_short_dbfs && ds[1].loudness_short_dbfs > ds[2].loudness_short_dbfs && ds[0].spectral_centroid_hz > ds[2].spectral_centroid_hz, ds.map((m) => [m.loudness_short_dbfs, m.spectral_centroid_hz, m.onset_s]));
     }
     // Scene-provided checks (rhythm, tick) are evaluated in the page from raw data.
-    const extra = await page.evaluate(() => (window.OTRAudio.sceneChecks ? Object.keys(window.OTRAudio.sceneChecks()) : []));
+    const extra = await page2.evaluate(() => (window.OTRAudio.sceneChecks ? Object.keys(window.OTRAudio.sceneChecks()) : []));
     for (const nm of extra) {
       if (!raw[nm]) continue;
       const ch0 = raw[nm].chs[0];
-      const res = await page.evaluate(
+      const res = await page2.evaluate(
         ([n, b64, sr]) => {
           const bin = atob(b64);
           const u8 = new Uint8Array(bin.length);
@@ -453,9 +476,9 @@ async function pool(items, n, fn) {
       const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#111;color:#ddd;font:11px monospace}.g{display:grid;grid-template-columns:repeat(3,440px);gap:6px;padding:6px}.c{background:#1c1c1c}.c img{width:440px;display:block}.t{padding:3px}h1{font-size:14px;margin:6px}</style><h1>${fam} (${items.length})</h1><div class=g>${cards}</div>`;
       const hp = path.join(OUT, 'sheets', `${fam}.html`);
       fs.writeFileSync(hp, html);
-      await page.setViewportSize({ width: 1360, height: 800 });
-      await page.goto('file://' + hp);
-      await page.screenshot({ path: path.join(OUT, 'sheets', `${fam}.png`), fullPage: true });
+      await page2.setViewportSize({ width: 1360, height: 800 });
+      await page2.goto('file://' + hp);
+      await page2.screenshot({ path: path.join(OUT, 'sheets', `${fam}.png`), fullPage: true });
     }
   }
   await browser.close();

@@ -306,7 +306,7 @@ export const RECIPES: Record<string, Recipe> = {
       const r = s.rng;
       s.noise({ at: t, color: 'brown', env: scalePts(env, 1.5), filters: [{ type: 'lowpass', f: 300 }], dest });
       s.noise({ at: t, env: scalePts(env, 0.25), filters: [{ type: 'highpass', f: 6000 }], dest });
-      if (r.chance(0.3)) grains(s, t + r.range(0.5, len - 0.5), 0.3, 8, 1500, 4000, env[2][1] * 2, 0.006, 4, dest); // snow off a branch
+      if (len > 1.2 && r.chance(0.3)) grains(s, t + r.range(0.5, len - 0.5), 0.3, 8, 1500, 4000, env[2][1] * 2, 0.006, 4, dest); // snow off a branch
     },
   },
   dust_storm_bed: {
@@ -315,7 +315,7 @@ export const RECIPES: Record<string, Recipe> = {
       const r = s.rng;
       s.noise({ at: t, color: 'pink', env: scalePts(env, 4), filters: [{ type: 'bandpass', f: 500, q: 0.7 }], dest });
       s.noise({ at: t, env: scalePts(env, 1.6), filters: [{ type: 'highpass', f: 3000 }], dest });
-      grains(s, t + 0.5, len - 1, Math.round(len * 25), 2500, 8000, env[2][1] * 3, 0.004, 3, dest);
+      if (len > 1.2) grains(s, t + 0.5, len - 1, Math.round(len * 25), 2500, 8000, env[2][1] * 3, 0.004, 3, dest);
       if (r.chance(0.4)) woodKnock(s, t + r.range(0.5, len - 0.5), r.range(400, 900), env[2][1] * 2, 0.04, dest);
     },
   },

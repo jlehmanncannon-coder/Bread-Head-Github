@@ -133,4 +133,6 @@ export interface HorseDriver {
   /** Stats used (height, breed). */
   readonly heightM: number;
   serialize?(): unknown;
+  /** Chase-camera values from the rules (§c.1), when the driver provides them. */
+  readonly camera?: { distanceM: number; heightOverSaddleM: number; fovDeg: number; lookAheadM: number; recenterDelayS: number | null; yawLagS: number; shakeM: number; fpStabilise: number } | null;
 }

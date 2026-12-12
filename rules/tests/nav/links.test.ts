@@ -38,10 +38,15 @@ describe('links (ai.md d.5, d.6)', () => {
     const r3 = pathNow(nav, P(10, 5, 10), P(30, 5, 10));
     expect(r3.status.state).toBe('partial');
     expect(r3.status.reason).toBe('unreachable');
-    expect(failed.length).toBe(1);
+    // the earlier paths through the door were replanned and failed too; this one reported once
+    expect(failed.filter((e: any) => e.id === r3.id).length).toBe(1);
+    expect(failed.length).toBe(3);
     const end = r3.corridor[r3.corridor.length - 1]!;
+    // d.10 rule 1: the closest cell of our own side to the target
     expect(end.x).toBeLessThan(20);
-    expect(Math.hypot(end.x - 20, end.z - 30)).toBeLessThan(2);
+    expect(end.x).toBeGreaterThan(19);
+    expect(Math.abs(end.z - 10)).toBeLessThan(0.6);
+    expect(r3.status.expansions).toBeLessThan(400);
   });
 
   it('a two-storey building: the stairs join the storeys, the path climbs them', () => {
@@ -169,9 +174,11 @@ describe('links (ai.md d.5, d.6)', () => {
         }
       }
     }
-    const flee = pathNow(nav, P(5, 20, 5), P(60, 20, 5), 'foot', { allowSwim: true });
+    // no ford: only a flee path (allowSwim) crosses
+    const deep = navWith(river(32, 20, 2, -100, 0.8), [{ tx: 0, tz: 0 }]);
+    expect(pathNow(deep, P(5, 20, 5), P(60, 20, 5)).status.state).toBe('partial');
+    const flee = pathNow(deep, P(5, 20, 5), P(60, 20, 5), 'foot', { allowSwim: true });
     expect(flee.status.state).toBe('ready');
-    expect(flee.status.length_m).toBeLessThan(pathNow(nav, P(5, 20, 5), P(60, 20, 5)).status.length_m);
   });
 
   it('a bridge: a deck collider over the river; wagons cross on it; the link marks a chokepoint', () => {

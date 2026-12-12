@@ -17,7 +17,6 @@ import { HorseRig, STARTER_TACK, NO_TACK, type TackSpec } from './rig';
 import { breedLook } from './breeds';
 import { HorseTerrainProbe } from './probe';
 import { emptyRideInput, type DriverContext, type HorseDriver, type HorseFrame, type RideInput, type Stimulus } from './driver';
-import { PlaceholderDriver } from './placeholderDriver';
 import { RideControls, emptyReadings, type ControlReadings } from './controls';
 import { cameraRow, CAMERA_ROWS, mountPath, riderPose } from './riding';
 import type { HorseApi, HorseHudState, SpawnHorseOptions } from './api';
@@ -78,7 +77,10 @@ const tmpM = new THREE.Matrix4();
 const tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
 
 /** Factory for the per-horse driver; the rules adapter replaces the placeholder here. */
-export type DriverFactory = (opts: { pos: Vec3; heading: number; heightM: number; breedId: string; seed: number; owned: boolean; wild: boolean; id: string }) => HorseDriver;
+export type DriverFactory = (opts: { pos: Vec3; heading: number; heightM: number; breedId: string; seed: number; owned: boolean; wild: boolean; id: string; tack: TackSpec; look: GeneratedLook }) => HorseDriver;
+
+/** What the coat and stats source returns for a new horse. `stats` is opaque here (the driver reads it). */
+export interface GeneratedLook { coatKey: string; heightM: number; legScale?: number; name?: string; breedId?: string; stats?: unknown }
 
 export interface HorseLook { coatKey?: string; tack?: TackSpec; heightM?: number; legScale?: number }
 
@@ -88,7 +90,7 @@ export class HorseWorld implements HorseApi {
   readonly readings: ControlReadings = emptyReadings();
   driverFactory: DriverFactory;
   /** Coat and stats source (genetics when it lands); returns the coat key and height for a (breed, seed). */
-  lookFactory: (breedId: string, seed: number) => { coatKey: string; heightM: number; legScale?: number; name?: string };
+  lookFactory: (breedId: string, seed: number, opts: { template?: string; wild?: boolean }) => GeneratedLook;
   readonly horses = new Map<number, Entity>();
   /** The player's own (or last ridden) horse. */
   playerHorse: number | null = null;
@@ -116,7 +118,7 @@ export class HorseWorld implements HorseApi {
 
   constructor(readonly game: Game) {
     this.probe = new HorseTerrainProbe(game);
-    this.driverFactory = (o) => new PlaceholderDriver(o.pos, o.heading, o.heightM);
+    this.driverFactory = () => { throw new Error('horse driver not installed (rulesBridge)'); };
     this.lookFactory = (breedId, seed) => {
       const keys = Object.values(SAMPLE_COATS);
       return { coatKey: keys[seed % keys.length]!, heightM: breedLook(breedId).heightM };
@@ -126,10 +128,10 @@ export class HorseWorld implements HorseApi {
   // ------------------------------------------------------------------------------------------- API
   spawn(o: SpawnHorseOptions, look: HorseLook = {}): number {
     const g = this.game;
-    const breedId = o.breedId ?? 'mustang';
     const seed = (o.seed ?? this.seq * 7919) >>> 0;
+    const gen = this.lookFactory(o.breedId ?? 'mustang', seed, { template: o.template, wild: o.wild });
+    const breedId = gen.breedId ?? o.breedId ?? 'mustang';
     const bl = breedLook(breedId);
-    const gen = this.lookFactory(breedId, seed);
     const heightM = look.heightM ?? gen.heightM ?? bl.heightM;
     const coatKey = look.coatKey ?? gen.coatKey;
     const y = o.at.y ?? g.terrain.height(o.at.x, o.at.z);
@@ -142,7 +144,7 @@ export class HorseWorld implements HorseApi {
     g.worldRoot.add(rig.root);
     const heading = o.yaw ?? 0;
     e.transform.yaw = e.transform.prevYaw = heading;
-    const driver = this.driverFactory({ pos, heading, heightM, breedId, seed, owned: !!o.owned, wild: !!o.wild, id: e.name });
+    const driver = this.driverFactory({ pos, heading, heightM, breedId, seed, owned: !!o.owned, wild: !!o.wild, id: e.name, tack, look: { ...gen, coatKey } });
     const name = o.name ?? gen.name ?? `${coat.displayName} ${bl.name}`;
     e.components.horse = {
       entityId: e.id, name, breedId, owned: !!o.owned, wild: !!o.wild, seed, coatKey, driver, rig,
@@ -367,7 +369,7 @@ export class HorseWorld implements HorseApi {
       switch (c.type) {
         case 'hoofbeat':
           g.events.emit('horse:hoofbeat', { horseId: he.id, point: c.pos, surface: c.surface, intensity: c.intensity });
-          if (h.riderId === g.player.id) this.shakeY = Math.max(this.shakeY, CAMERA_ROWS.shake[f.gait] ?? 0) * 1;
+          if (h.riderId === g.player.id) this.shakeY = Math.max(this.shakeY, (h.driver.camera?.shakeM ?? CAMERA_ROWS.shake[f.gait] ?? 0) * Math.max(0.5, c.intensity));
           break;
         case 'gait_changed': g.events.emit('horse:gait', { horseId: he.id, gait: c.to }); break;
         case 'spooked': g.events.emit('horse:spooked', { horseId: he.id, level: c.fear }); break;
@@ -629,7 +631,9 @@ export class HorseWorld implements HorseApi {
     if (!he) return;
     const f = he.components.horse!.driver.frame;
     const c = g.cameraRig;
-    const row = cameraRow(f.speed);
+    const rc = he.components.horse!.driver.camera;
+    const row = rc ? { distance: rc.distanceM, height: rc.heightOverSaddleM, fov: rc.fovDeg, lookAhead: rc.lookAheadM, recenter: rc.recenterDelayS } : cameraRow(f.speed);
+    const yawLag = rc?.yawLagS ?? 0.25;
     const seated = ride.phase === 'mounted' ? 1 : clamp(ride.t / Math.max(ride.dur, 1e-3), 0, 1) * (ride.phase === 'mounting' ? 1 : 0);
     // distance, height over the saddle (the rider's feet are 0.86 m below the seat), speed-reactive FOV
     c.settings.tpPivotHeight = lerp(this.savedCam.pivot, 0.86 + row.height, seated);
@@ -645,7 +649,7 @@ export class HorseWorld implements HorseApi {
     const sideways = Math.abs(this.readings.moveX) > 0.2 || Math.abs(this.readings.stickX) > 0.3;
     if (!looking && sideways) this.pendingYaw += dHead;
     else this.pendingYaw = 0;
-    const k = 1 - Math.exp(-dt / 0.25);
+    const k = 1 - Math.exp(-dt / yawLag);
     if (!looking && sideways) { const step = this.pendingYaw * k; c.yaw = wrapAngle(c.yaw + step); this.pendingYaw -= step; }
     else if (!looking && row.recenter !== null && this.time - this.lastLookT > row.recenter && Math.abs(f.speed) > 1 && !this.readings.aiming) {
       c.yaw = wrapAngle(c.yaw + wrapAngle(f.heading - c.yaw) * k);

@@ -58,6 +58,8 @@ export function placeholderGun(info: { category: string; handedness: string; bar
   return { root, anchors, parts: {}, meta: { placeholder: true }, placeholder: true, setPart: () => undefined };
 }
 
+const warned = new Set<string>();
+
 /** Kit models where a builder exists; the placeholder otherwise. */
 export const kitModels: ModelPort = {
   build(weaponId, info, seed = 1) {
@@ -67,7 +69,8 @@ export const kitModels: ModelPort = {
         root: m.root, anchors: m.anchors, parts: m.parts, meta: m.meta, placeholder: false,
         setPart: (name, t) => applyPartMotion(m, name, t),
       };
-    } catch {
+    } catch (e) {
+      if (!warned.has(weaponId)) { warned.add(weaponId); console.warn(`[gunplay] kit has no model for ${weaponId} yet (${e instanceof Error ? e.message : String(e)}); using the grey placeholder`); }
       return placeholderGun(info);
     }
   },

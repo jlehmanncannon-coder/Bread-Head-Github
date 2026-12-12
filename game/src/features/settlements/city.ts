@@ -71,6 +71,16 @@ const SIZE_KNOWN: Record<string, [number, number]> = {
   town_livery: [13, 18.5], town_church: [10, 18], city_expo_pavilion_villa: [30, 24], city_expo_bandstand: [12, 12], prop_street_market_stall: [3, 2],
 };
 
+/** Footprints of the kit's landmark models (measured), so a landmark's lot holds its model. */
+const KIT_FP: Record<string, [number, number]> = {
+  city_city_hall: [60, 26], city_opera_house: [34, 36], city_bank_hq: [22, 24], city_grand_hotel: [26, 20], city_customs_house: [24, 18],
+  city_newspaper_tower: [14, 16], city_department_store: [28, 22], city_police_hq: [20, 18], city_gentlemens_club: [16, 18], city_lighthouse: [8.4, 13.2],
+  city_expo_hall: [110, 49], city_expo_wheel: [32, 21.4], city_expo_gate: [52, 4], city_expo_pavilion_tiered: [14, 15.4], city_mansion_absurd: [41, 27],
+  city_factory: [37, 45], city_gasworks_tank: [39, 33],
+};
+/** The kit's observation wheel is 52.6 m; the world data says 70 m. Scale it up rather than rebuild it. */
+const KIT_SCALE: Record<string, number> = { city_expo_wheel: 70 / 52.6 };
+
 interface LandmarkKind { entry: string; roof: BuildingPlan['roof']; color: number; height: number; options?: Record<string, unknown> }
 const LANDMARK: Record<string, (l: RawLandmark) => LandmarkKind> = {
   station: (l) => ({ entry: l.id.includes('spite') ? 'standin:depot_city' : 'standin:union_station', roof: 'gable', color: 0xb79a6a, height: l.id.includes('spite') ? 49 : 48 }),
@@ -232,7 +242,9 @@ class CityPlanner {
         if (rail) { const cp = closestOnPolyline(rail.pts, l.pos[0], l.pos[1]); yaw = Math.atan2(-cp.t[1], cp.t[0]); }
       }
       if (l.kind === 'wharf') water = true;
-      if (l.kind === 'attraction') { [w, d] = [74, 16]; }
+      if (l.kind === 'attraction') { [w, d] = lk.entry === 'city_expo_wheel' ? [34, 22] : [74, 16]; }
+      const kfp = KIT_FP[lk.entry];
+      if (kfp) { w = Math.max(w, kfp[0] + 1); d = Math.max(d, kfp[1] + 1); }
       let obb: OBB = { x: l.pos[0], z: l.pos[1], hw: w / 2, hd: d / 2, yaw };
       const terminus = l.kind === 'station';
       if (!water && !terminus && !this.fits(obb, { railMargin: 0.5, roadMargin: 0, streets: false })) {
@@ -249,7 +261,7 @@ class CityPlanner {
       const services = LANDMARK_SERVICES[l.id] ?? [];
       const b = this.record(l.id, l.kind, lk.entry, obb, {
         name: l.name, signText: l.name.toUpperCase().replace(/[^A-Z0-9 .,'&!?:\-()]/g, '').slice(0, 40), height: lk.height, storeys: l.storeys, roof: lk.roof, color: lk.color,
-        options: { ...(lk.options ?? {}), w, d, height: lk.height, storeys: Math.min(6, Math.max(2, l.storeys)), width: w, depth: d }, landmark: l.id, district: district?.id, services, y,
+        options: { ...(lk.options ?? {}), w, d, height: lk.height, storeys: Math.min(6, Math.max(2, l.storeys)), width: w, depth: d, ...(KIT_SCALE[lk.entry] ? { _scale: KIT_SCALE[lk.entry] } : {}) }, landmark: l.id, district: district?.id, services, y,
       });
       if (l.id === 'plunkett_national_detective_agency_field_office') { b.signText = 'PLUNKETT NATIONAL DETECTIVE AGENCY'; b.signSub = 'WE NEVER NAP'; b.options.signText = b.signText; b.nightLit = 0.99; }
       if (l.kind === 'bridge') { b.role = 'civic'; b.door = { x: l.pos[0], y: b.y, z: l.pos[1], yaw, street: null }; }

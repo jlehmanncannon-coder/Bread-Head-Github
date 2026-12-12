@@ -179,9 +179,21 @@ and use the same file names so sets compare side by side.
 
 ## 7. Shared hooks (for terrain, vegetation, water, dressing, settlements, materials)
 
-`game/src/render/atmosphere/shared.ts` publishes the live sun, light, fog, haze, cloud and time
-values every frame. Built-in three.js materials (Lambert, Phong, Standard, Basic...) get aerial
-perspective, height fog, cloud shadows and rim light automatically through patched shader chunks.
-For your own `ShaderMaterial`, spread `atmosphereUniforms()` into your uniforms, set `fog: true`,
-and `#include <fog_pars_vertex>` / `<fog_vertex>` / `<fog_pars_fragment>` / `<fog_fragment>`; use
-`atmoCloudShadow(worldPos)` and `atmoSunDir()` from the fragment if you need them.
+`game/src/render/atmosphere/shared.ts` (import it; it has no side effects beyond installing chunks):
+- **Built-in three.js materials** (Lambert, Phong, Standard, Physical, Toon) with `fog: true` get
+  aerial perspective, valley fog, moving cloud shadows on the sun and the rim light automatically,
+  through patched `fog_*` and `lights_*` chunks. Do not replace those chunks; do not add your own fog.
+- **Your own ShaderMaterial**: `uniforms: { ...atmosphereUniforms(), ...yours }`, `fog: true`, and
+  include `<fog_pars_vertex>`, `<fog_vertex>` (needs `mvPosition`), `<fog_pars_fragment>`,
+  `<fog_fragment>`. Then in the fragment: `atmoCloudShadow(atmoWorldPos())`, `atmoSunDir()`,
+  `atmoApply(colour, vAtmoRel)`; raw slots `atmo[i]` (layout in shared.ts, stable: slots are only
+  ever added). Useful: `atmo[3].w` time (s), `atmo[8].w` wetness 0..1, `atmo[8].z` night 0..1,
+  `atmo[1].rgb` haze colour, `atmo[7].rgb` rim/key colour, `atmo[6].xy` wind drift (m).
+- **JS**: `atmosphere` object (sun direction and colour, ambient, haze colour, wind m/s, night,
+  hours, cloud cover, precipitation, wetness, weather id, region id and blend weights, quality).
+  Use `atmosphere.windX/windZ` for grass sway, smoke and flags so everything blows the same way.
+- **Weather**: `game.sky.setWeather(id, transition_s)` with ids from `data/nature/weather.json`;
+  `game.sky.setMoonPhase(0..1)`. URL: `weather=storm`, `cover=0.6`, `moon=0.5`.
+- Emissive things that should bloom (lamps, windows at night, fire, the sun on brass) need
+  linear colour above 1.0 (e.g. `emissive` x `emissiveIntensity` 2-4); nothing else will bloom.
+- Water: reflect `atmosphere.zenithColor` / `hazeColor` with a fresnel, not a fixed blue.

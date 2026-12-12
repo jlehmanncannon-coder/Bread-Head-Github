@@ -6,9 +6,10 @@ import { SPECIES } from '../../src/render/vegetation/species';
 
 /** Size class -> triangle budget per variant [near, mid, far]. */
 function budget(id: string, kind: string, height: number): readonly number[] {
+  if (id === 'corn') return MODEL_BUDGET.crop;
   if (kind === 'tree') return height > 40 ? MODEL_BUDGET.giantTree : height > 8 ? MODEL_BUDGET.tree : MODEL_BUDGET.smallTree;
   if (kind === 'rock') return id === 'outcrop' || id === 'hoodoo' ? MODEL_BUDGET.tree : MODEL_BUDGET.rock;
-  if (kind === 'cactus') return height > 3 ? MODEL_BUDGET.smallTree : MODEL_BUDGET.plant;
+  if (kind === 'cactus') return height > 3 ? MODEL_BUDGET.tree : MODEL_BUDGET.plant;
   if (kind === 'shrub') return MODEL_BUDGET.shrub;
   if (kind === 'wood') return MODEL_BUDGET.rock;
   return MODEL_BUDGET.plant;

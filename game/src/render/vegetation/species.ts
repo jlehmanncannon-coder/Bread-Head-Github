@@ -123,7 +123,7 @@ export const SPECIES: SpeciesDef[] = [
     habitat: { patch: 22, cover: 0.55, hollow: 0.8, wet: 1, slope: [0, 0.9] } },
   { id: 'huckleberry', kind: 'shrub', variants: 2, near: 45, mid: 140, far: 0, height: 0.9, radius: 0.7, scale: [0.6, 1.3], sway: 0.06, stiff: 0.1,
     habitat: { patch: 35, cover: 0.35, clear: -1, slope: [0, 0.7] } },
-  { id: 'fallen_log', kind: 'wood', variants: 2, near: 70, mid: 220, far: 0, height: 1, radius: 6, scale: [0.6, 1.2], follow: 1, sink: 0.25, sway: 0, shadow: true,
+  { id: 'fallen_log', kind: 'wood', variants: 2, near: 70, mid: 220, far: 0, height: 1.3, radius: 6, scale: [0.6, 1.2], follow: 1, sink: 0.25, sway: 0, shadow: true,
     solid: { kind: 'log', w: 12, d: 1.1, h: 1.1, minScale: 0.5 }, habitat: { slope: [0, 0.45], patch: 80, cover: 0.6 } },
   { id: 'stump', kind: 'wood', variants: 3, near: 60, mid: 220, far: 0, height: 1, radius: 1.2, scale: [0.6, 1.5], follow: 0.3, sink: 0.1, sway: 0, shadow: true,
     solid: { kind: 'log', w: 1.6, d: 1.6, h: 1.0, minScale: 0.7 }, habitat: { slope: [0, 0.6] } },

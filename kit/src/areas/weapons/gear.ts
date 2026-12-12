@@ -178,7 +178,7 @@ export const gearEntries: KitEntry<GearOptions>[] = [
     b.box([n * pitch + 0.02, 0.03, 0.004], [0, -0.002, -0.0045], PAL.leatherDark);
     for (let i = 0; i < n; i++) {
       const x = (i - (n - 1) / 2) * pitch;
-      b.box([0.013, 0.07, 0.012], [x, 0.012, -0.007], PAL.brass, { faceColors: [undefined, undefined, PAL.stoneGrey] });
+      b.box([0.013, 0.052, 0.012], [x, 0.008, -0.007], PAL.brass, { faceColors: [undefined, undefined, PAL.stoneGrey] });
     }
     m.anchor('loop_0', [-(n - 1) / 2 * pitch, 0.05, -0.007]);
     return { loops: n };
@@ -197,9 +197,9 @@ export const gearEntries: KitEntry<GearOptions>[] = [
     const lid = new PartBuilder();
     lid.box([W, 0.012, D], [0, 0.006, -D / 2], PAL.woodWarm);
     const part = m.part('lid', lid.build('lid'), lp);
-    part.rotation.x = -(o.open ?? 1) * 1.9;
+    part.rotation.x = (o.open ?? 1) * 1.9;
     m.anchor('rod', [0, 0.02, -0.03]);
-    return { part_motion: { lid: { type: 'rotate', axis: 'x', rest: 0, limit: -1.9, at_limit: 'open', pivot: lp } } };
+    return { part_motion: { lid: { type: 'rotate', axis: 'x', rest: 0, limit: 1.9, at_limit: 'open', pivot: lp } } };
   }),
 
   gear('oil_bottle', 'Gun oil', (_o, _r, m, b) => {
@@ -314,8 +314,11 @@ export const gearEntries: KitEntry<GearOptions>[] = [
     b.box([0.11, 0.004, 0.26], [0, -0.003, 0.0], PAL.leather);
     for (let i = 0; i < 3; i++) {
       const x = (i - 1) * 0.034;
-      slab(b, [[0, -0.02], [0.01, -0.04], [0.009, -0.12], [0, -0.15], [-0.009, -0.12], [-0.01, -0.04]].map(([y, z]) => [z!, y!] as YZ), 0.0016, shade(PAL.steel, 0.15), { x });
-      b.box([0.012, 0.006, 0.1], [x, 0.002, 0.05], PAL.rope);
+      // lying flat on the strap: profile drawn upright, then rolled onto its side
+      b.push([x, 0.003, 0], [0, 0, Math.PI / 2]);
+      slab(b, [[0, -0.02], [0.01, -0.04], [0.009, -0.12], [0, -0.15], [-0.009, -0.12], [-0.01, -0.04]], 0.0016, shade(PAL.steel, 0.15));
+      b.pop();
+      b.box([0.012, 0.006, 0.1], [x, 0.004, 0.03], PAL.rope);
     }
     m.anchor('knife_0', [-0.034, 0.003, 0.0]);
     return { knives: 3 };

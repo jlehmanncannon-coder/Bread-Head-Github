@@ -27,10 +27,12 @@ export type ModelSet = Record<string, ModelSpec>;
 
 /** Triangle budgets per variant: [near, mid, far] by size class. */
 export const MODEL_BUDGET = {
-  giantTree: [900, 160, 36],
-  tree: [500, 110, 30],
-  smallTree: [300, 80, 24],
-  shrub: [160, 40, 12],
-  plant: [120, 30, 12],
-  rock: [120, 40, 12],
+  giantTree: [900, 220, 60],
+  tree: [520, 160, 48],
+  smallTree: [340, 110, 40],
+  shrub: [220, 64, 24],
+  plant: [240, 64, 24],
+  rock: [130, 48, 24],
+  /** Crops and other things placed in their thousands. */
+  crop: [110, 24, 0],
 } as const;

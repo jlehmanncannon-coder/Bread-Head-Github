@@ -191,7 +191,10 @@ export class SurfacePainter {
       const sand = (bare - gravel) * sandShare, earth = bare - gravel - sand;
       const scree = talus + gravel;
       // colours
-      const grassCol = mix3(P.grass, P.grassAlt, smoothstep(-0.35, 0.35, nMacro * 0.6 + nPatch * 0.5));
+      let grassCol = mix3(P.grass, P.grassAlt, smoothstep(-0.35, 0.35, nMacro * 0.6 + nPatch * 0.5));
+      // tufts of greener / bleached grass in ~25 m patches (lengths and colours vary)
+      const tuft = n.noise(x * 0.04 + 11.1, z * 0.04 - 3.3);
+      grassCol = tuft > 0 ? mix3(grassCol, P.grassAlt, tuft * 0.5) : mix3(grassCol, mix3(P.grass, P.ground, 0.35), -tuft * 0.45);
       const cr = grass * grassCol[0] + earth * P.ground[0] + sand * P.sand[0] + rock * P.rock[0] + scree * P.scree[0];
       const cg = grass * grassCol[1] + earth * P.ground[1] + sand * P.sand[1] + rock * P.rock[1] + scree * P.scree[1];
       const cb = grass * grassCol[2] + earth * P.ground[2] + sand * P.sand[2] + rock * P.rock[2] + scree * P.scree[2];
@@ -218,8 +221,10 @@ export class SurfacePainter {
     }
     // river beds: pebbly gravel bars, wet banks
     if (s.river > 0) {
-      over(s.river * 0.85, this.riverBed, 'scree');
-      wet = Math.max(wet, s.river);
+      // banks: wet mud and sand along the edge, pebbly bars toward the channel
+      over(smoothstep(0, 0.35, s.river) * 0.8, this.mud, 'earth');
+      over(smoothstep(0.3, 0.8, s.river) * 0.85, this.riverBed, 'scree');
+      wet = Math.max(wet, smoothstep(0, 0.4, s.river));
     }
     // lakes: wet sandy shores; dry playa: salt crust with polygon cracks
     if (s.lake > 0) {

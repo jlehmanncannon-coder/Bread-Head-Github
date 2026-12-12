@@ -4,7 +4,6 @@ import type { Rng } from '@kit/core/random';
 import { broadleaf, bush, leafBox, limb, shade, trunk, vary } from './kit';
 import type { ModelSet } from './types';
 
-const FOLIAGE = '#6f8c3a';
 const PAINTBRUSH = '#d9573a';
 
 /** Wildflower drift: a loose cluster of stems with coloured heads. Variants are colours. */

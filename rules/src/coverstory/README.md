@@ -65,7 +65,10 @@ The deed consumer (`coverOnDeed`) sends its rare foreign Effects (Trail for murd
 ## HUD
 
 - **Habit Check card** (`state.reflex`): urge text `cfg.slipById[slipId].urge_text`, gauge `card.gauge.marker`
-  (0..100) against line 75, `witnessDots(card)` (`filled`/`half`), `canStifle(ctx)`.
+  (0..100) drawn against the composure band `gaugeBand(cfg.data.reflex)` = `{ stiff: 42, breeding: 75, floorFail: 0 }`
+  (two-sided since D54: holding the whole window over-stifles at 0% and fails), `card.gauge.timeInBandS` for a
+  fill bar, `gaugeFailure(gauge)` (`urge` / `over_stifled` / `unsteady`) for the bark, `witnessDots(card)`
+  (`filled`/`half`), `canStifle(ctx)`. A stifle still costs each witness `stifled_hunch_frac` of the slip (no Fib).
 - **Fib** (`state.fib`): `offered` (3 excuse ids; text in `cfg.excuseById`), `remainingS`.
 - **Tintype row**: `coverView().members[].eye`; ribbon for `inTheKnow`. Collar icon: `polishBenefits.collar`.
 
@@ -101,8 +104,15 @@ H.T. robberies (`owner: 'ht'`) lower Hunch -3 for gang witnesses. Gang witnesses
 `cover_unmasked {chapter, deferred}`, `trial_started {content}`, `trial_resolved`, `legend_advanced` +
 `legend_proved`, `cover_retired {trust}`, and (from recordDeed) `deed_recorded` / `deed`.
 
-## Tunables not in cover.json yet (`DEFAULT_EXTRAS`)
+## Tunables
 
-Difficulty Gossip multipliers (doc 21.2), gang witness weights 1.0 / 0.7, Scrubbed duration and size (2 per
-witness), ostentation rate (0.05 Hunch per real s per unit of `cover_risk_add`, tack leak 0.1, cap 6/day),
-horse shine threshold 0.6, Bought grace 1 day, watch glance Nerve 15 / 120 s, Yarn cooldown 12 game h.
+All in cover.json since D54: the former code defaults (difficulty Gossip multipliers, witness weights, Scrubbed,
+ostentation, shine threshold, Bought grace, watch glance, Yarn cooldown) are under `tunables`; `DEFAULT_EXTRAS`
+remains only as a fallback for older data. Slip weight: `reflex.slip_gain_mult`, `reflex.stifled_hunch_frac`.
+Trial: `unmasking.post_trial_grace_game_days` (D55); `trialReady` needs the trial pending, Cover still Unmasked and
+no grace; `inTrialGrace(ctx)`; `slipIneligibleReason` may return `post_trial_grace`.
+
+## Balance tooling
+
+`playGaugeAsHuman(tier, reflex, { reactS, delayS, noisePct }, rand)` plays a card like a person (for simulations);
+`tests/coverstory/campaign.ts` runs careful / average / careless 40-hour campaigns and writes `campaign-40h.txt`.

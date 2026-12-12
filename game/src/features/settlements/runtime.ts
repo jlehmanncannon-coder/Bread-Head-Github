@@ -19,6 +19,7 @@ import { FarLod } from './far';
 import { collectMeshes, disposeTree, mergeItems, type MergeItem } from './merge';
 import { buildStreetMesh, railStrips } from './streets';
 import { toWorld } from './geom';
+import { furnish } from './furnish';
 import type { BuildingPlan, PropPlan, SettlementPlan } from './types';
 
 export interface StreamConfig { cell: number; near: number; mid: number; cityNear: number; cityMid: number; budgetMs: number; streets: number }
@@ -59,7 +60,7 @@ export class SettlementsRuntime {
   private jobs: Job[] = [];
   private nextIndex = 0;
   private night = 0;
-  stats = { buildMsLastFrame: 0, jobsDone: 0, kitBuilds: 0, shellTris: 0, detailTris: 0, cellsMid: 0, cellsNear: 0, colliders: 0, maxFrameMs: 0 };
+  stats = { furniture: 0, buildMsLastFrame: 0, jobsDone: 0, kitBuilds: 0, shellTris: 0, detailTris: 0, cellsMid: 0, cellsNear: 0, colliders: 0, maxFrameMs: 0 };
 
   constructor(readonly game: Game, cfg: Partial<StreamConfig> = {}) {
     this.cfg = { ...DEFAULT_CONFIG, ...cfg };
@@ -180,12 +181,29 @@ export class SettlementsRuntime {
   private buildBuilding(job: Job, b: BuildingPlan): void {
     const c = job.cell;
     const model = this.catalog.building(b, { interior: b.interior, lit: job.lit });
-    if (b.interior) openDoors(model);
+    if (b.interior) {
+      openDoors(model);
+      // the trade's furniture from the interior kit
+      const f = furnish(model, b.kind, b.seed, this.catalog);
+      this.stats.furniture += f.placed;
+      for (const fm of f.models) {
+        model.root.add(fm.root);
+        const fy = fm.root.rotation.y, c = Math.cos(fy), s = Math.sin(fy);
+        for (const col of fm.colliders) {
+          const [cx, cy, cz] = col.center;
+          const local: KitCollider = { ...col, center: [fm.root.position.x + cx * c + cz * s, fm.root.position.y + cy, fm.root.position.z - cx * s + cz * c], rotY: fy + (col.rotY ?? 0) };
+          job.colliders.push(placeCollider(local, b.x, b.y, b.z, b.yaw, fm, b.id));
+        }
+      }
+    }
     this.place(model, b.x, b.y, b.z, b.yaw, c);
+    const sc = typeof b.options._scale === 'number' ? b.options._scale : 1;
+    if (sc !== 1) model.root.scale.setScalar(sc);
     collectMeshes(model.root, job.items);
     for (const col of model.colliders) {
       if (b.interior && col.tag === 'door') continue;
-      job.colliders.push(placeCollider(col, b.x, b.y, b.z, b.yaw, model, b.id));
+      const scaled: KitCollider = sc === 1 ? col : { ...col, center: [col.center[0] * sc, col.center[1] * sc, col.center[2] * sc], size: [col.size[0] * sc, col.size[1] * sc, col.size[2] * sc] };
+      job.colliders.push(placeCollider(scaled, b.x, b.y, b.z, b.yaw, model, b.id));
     }
     // real chimney anchors for the ambient programmer
     for (const [name, a] of Object.entries(model.anchors)) {
@@ -354,7 +372,7 @@ export class SettlementsRuntime {
       streetMeshes: this.streets.size, shellTris: this.stats.shellTris, detailTris: this.stats.detailTris, farTris: this.far.triangles,
       farWindowQuads: this.far.windowQuads, lamps: this.far.lampCount, colliders: this.stats.colliders, pendingJobs: this.jobs.length,
       kitBuilds: this.catalog.builds, kitBuildMs: Math.round(this.catalog.buildMs), avgKitBuildMs: +(this.catalog.buildMs / Math.max(1, this.catalog.builds)).toFixed(2),
-      maxFrameMs: +this.stats.maxFrameMs.toFixed(1), night: +this.night.toFixed(2),
+      maxFrameMs: +this.stats.maxFrameMs.toFixed(1), night: +this.night.toFixed(2), furniture: this.stats.furniture,
       missing: [...this.catalog.missing], broken: [...this.catalog.broken.entries()], failedAreas: this.catalog.failedAreas,
     };
   }

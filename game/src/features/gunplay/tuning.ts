@@ -50,8 +50,8 @@ export const THIRD_PERSON = {
   hip: { right: 0.45, up: 0.25, back: 1.6 },
   ads: { right: 0.55, up: 0.2, back: 0.9 },
   /** The engine rig's closest orbit distance is 1.4 m; aiming pulls in to it and widens the shoulder. */
-  adsZoomM: 1.4,
-  adsShoulderM: 0.62,
+  adsZoomM: 1.9,
+  adsShoulderM: 0.75,
   /** Eye-line origin: 0.15 m toward the weapon side of the eyes (E.6). */
   eyeSide: 0.15,
   /** Blocked-shot test length (m). */

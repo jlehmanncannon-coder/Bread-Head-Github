@@ -105,7 +105,7 @@ describe('Hunch gain (doc 6.2)', () => {
     expect(ctx.state.members.chr_hob!.hunch).toBeGreaterThan(0);
     expect(ctx.state.members.chr_pip!.hunch).toBeGreaterThan(0);
     expect(ctx.state.members.chr_dee!.hunch).toBe(0);
-    expect(ctx.state.gossip).toBeCloseTo(0.25 * 4 * 1.0, 9);
+    expect(ctx.state.gossip).toBeCloseTo(0.25 * 4 * (cfg.data.reflex.slip_gain_mult ?? 1) * 1.0, 9); // slips carry slip_gain_mult (D54)
   });
   it('baron cruelty only reaches members with class resentment >= 1.0 (doc 5.1)', () => {
     const { ctx } = makeWorld();
@@ -166,8 +166,8 @@ describe('residue floors and decay (doc 6.2)', () => {
     expect(m.hunch).toBe(15);
     addHunch(ctx, 'chr_hob', 70);
     expect(m.floor).toBe(15);
-    // 60 days of decay: never below 15.
-    for (let d = 0; d < 60; d++) {
+    // Enough days of decay to reach the floor: never below 15.
+    for (let d = 0; d < Math.ceil(80 / cfg.data.hunch.daily_decay) + 5; d++) {
       env.t += DAY;
       advanceCover(ctx);
       expect(m.hunch).toBeGreaterThanOrEqual(m.floor);
@@ -184,18 +184,19 @@ describe('residue floors and decay (doc 6.2)', () => {
     addFloor(m, 10, cfg.data);
     expect(m.floor).toBe(35);
   });
-  it('daily decay is -2 at 04:00, skipped for members involved in a Cover deed that day', () => {
+  it('daily decay (cover.json hunch.daily_decay) at 04:00, skipped for members involved in a Cover deed that day', () => {
     const { ctx, env } = makeWorld({ t: 5 * 3600 });
     addHunch(ctx, 'chr_hob', 10);
     addHunch(ctx, 'chr_dee', 10);
     ctx.state.members.chr_hob!.lastInvolvedT = env.t - 2 * DAY;
     env.t = 1 * DAY + 4 * 3600; // next 04:00
     advanceCover(ctx);
-    expect(ctx.state.members.chr_hob!.hunch).toBe(8);
+    const dd = cfg.data.hunch.daily_decay;
+    expect(ctx.state.members.chr_hob!.hunch).toBe(10 - dd);
     expect(ctx.state.members.chr_dee!.hunch).toBe(10); // involved within the day
     env.t += DAY;
     advanceCover(ctx);
-    expect(ctx.state.members.chr_dee!.hunch).toBe(8);
+    expect(ctx.state.members.chr_dee!.hunch).toBe(10 - dd);
   });
   it('a story `cover` delta moves displayed Cover by exactly that much', () => {
     const { ctx } = makeWorld();
@@ -236,7 +237,7 @@ describe('Camp Gossip diffusion (doc 6.2)', () => {
         }
       }
       if ((t - 4 * 3600) % DAY === 0) {
-        for (const id of ids) if (lastInv[id]! <= t - DAY) ref[id] = Math.max(floor[id]!, ref[id]! - 2);
+        for (const id of ids) if (lastInv[id]! <= t - DAY) ref[id] = Math.max(floor[id]!, ref[id]! - cfg.data.hunch.daily_decay);
         G = Math.max(0, G - 5);
       }
     }

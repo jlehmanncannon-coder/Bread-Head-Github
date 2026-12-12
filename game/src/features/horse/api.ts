@@ -14,6 +14,8 @@ export interface SpawnHorseOptions {
   /** True for the player's own horse (answers the whistle, bonded). */
   owned?: boolean;
   wild?: boolean;
+  /** Story horse template from the genetics rules (e.g. 'horse_biscuit'); overrides breed and seed. */
+  template?: string;
 }
 
 export interface HorseHudState {

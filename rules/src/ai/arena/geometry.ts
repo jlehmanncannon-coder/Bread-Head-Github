@@ -151,6 +151,7 @@ export function findPath(g: NavGraph, boxes: readonly ABox[], a: Vec3, b: Vec3):
     done[u] = true;
     const nbrs = u === S ? startEdges : g.adj[u]!;
     for (const v of nbrs) {
+      if (done[v]) continue;
       const nd = dist[u]! + d2(pos(u), pos(v));
       if (nd < dist[v]!) {
         dist[v] = nd;
@@ -168,7 +169,8 @@ export function findPath(g: NavGraph, boxes: readonly ABox[], a: Vec3, b: Vec3):
   if (dist[T] === Infinity) return null;
   const out: Vec3[] = [];
   let c = T;
-  while (c !== S && c >= 0) {
+  let guard = 0;
+  while (c !== S && c >= 0 && guard++ < n + 4) {
     out.push(pos(c));
     c = prev[c]!;
   }

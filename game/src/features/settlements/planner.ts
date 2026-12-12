@@ -944,7 +944,7 @@ class Planner {
       }
       if (b.kind === 'sheriff') {
         const [x, z] = L(b.w / 2 + 0.9, -b.d / 2 + 1.0);
-        this.prop('prop_street_wanted_board', x, z, yaw, 'board', { check: 0.6, options: { full: true } });
+        this.prop('prop_street_wanted_board', x, z, yaw, 'board', { check: 0.6, options: { posters: 4 } });
       }
       if (b.kind === 'saloon' || b.kind === 'hotel') {
         const [x, z] = L(-b.w / 2 - 1.2, -b.d / 2 + 0.8);

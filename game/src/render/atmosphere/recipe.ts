@@ -39,17 +39,17 @@ export interface LightKey {
 }
 
 export const LIGHT_KEYS: LightKey[] = [
-  { name: 'night', elev: -0.35, sun: 0x9ab0ff, sunI: 0.62, skyAmb: 0x3a5490, groundAmb: 0x1a2234, ambI: 1.0, shadow: 0x24305a,
-    haze: 0x1c2a4c, hazeKm: 0.18, heightFog: 0.25, zenith: 0x08122e, exposure: 1.35,
-    sat: 0.78, contrast: 1.0, gradeShadow: 0x4a5aa8, gradeShadowAmt: 0.22, gradeHigh: 0xc8d8ff, gradeHighAmt: 0.1 },
+  { name: 'night', elev: -0.35, sun: 0xbccaf0, sunI: 0.7, skyAmb: 0x3e4c74, groundAmb: 0x22242e, ambI: 1.0, shadow: 0x24305a,
+    haze: 0x222c44, hazeKm: 0.18, heightFog: 0.25, zenith: 0x08122e, exposure: 1.35,
+    sat: 0.85, contrast: 1.04, gradeShadow: 0x4a5aa8, gradeShadowAmt: 0.08, gradeHigh: 0xfff0d8, gradeHighAmt: 0.06 },
   { name: 'blue_hour', elev: -0.12, sun: 0x8ea0e8, sunI: 0.3, skyAmb: 0x6474b8, groundAmb: 0x3a3448, ambI: 1.15, shadow: 0x3a3a78,
     haze: 0x4a5c94, hazeDawn: 0x52609a, hazeKm: 0.2, heightFog: 0.4, zenith: 0x1a2662, exposure: 1.25,
     sat: 0.95, contrast: 1.02, gradeShadow: 0x4a4ab0, gradeShadowAmt: 0.1, gradeHigh: 0xffc0a0, gradeHighAmt: 0.06 },
   { name: 'dusk', elev: -0.03, sun: 0xff6a3c, sunDawn: 0xff8a8a, sunI: 0.7, skyAmb: 0x9a8cbc, groundAmb: 0x8c5a48, ambI: 1.3, shadow: 0x5a3a7a,
     haze: 0xec9878, hazeDawn: 0xdca0b4, hazeKm: 0.24, heightFog: 0.6, zenith: 0x34468e, zenithDawn: 0x3a4c94, exposure: 1.22,
     sat: 1.1, contrast: 1.05, gradeShadow: 0x5a4a88, gradeShadowAmt: 0.06, gradeHigh: 0xffb080, gradeHighAmt: 0.1 },
-  { name: 'golden', elev: 0.1, sun: 0xffa858, sunDawn: 0xffc0a0, sunI: 2.6, skyAmb: 0xb4b4d0, groundAmb: 0xc08a58, ambI: 1.22, shadow: 0x5c5a9a,
-    haze: 0xf2c49c, hazeDawn: 0xe8c8c8, hazeKm: 0.22, heightFog: 0.35, zenith: 0x4a78c8, exposure: 1.1,
+  { name: 'golden', elev: 0.1, sun: 0xffa858, sunDawn: 0xffc0a0, sunI: 3.3, skyAmb: 0xb4b4d0, groundAmb: 0xc08a58, ambI: 1.0, shadow: 0x5c5a9a,
+    haze: 0xf2c49c, hazeDawn: 0xe8c8c8, hazeKm: 0.22, heightFog: 0.35, zenith: 0x4a78c8, exposure: 1.14,
     sat: 1.14, contrast: 1.06, gradeShadow: 0x6070a8, gradeShadowAmt: 0.05, gradeHigh: 0xffd0a0, gradeHighAmt: 0.12 },
   { name: 'morning', elev: 0.42, sun: 0xffe8c8, sunI: 2.85, skyAmb: 0xb4ccf0, groundAmb: 0xa88c68, ambI: 1.18, shadow: 0x5c6aa4,
     haze: 0xd2dcec, hazeKm: 0.2, heightFog: 0.08, zenith: 0x3c7ed8, exposure: 1.0,

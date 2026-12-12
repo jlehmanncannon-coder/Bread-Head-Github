@@ -15,6 +15,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 export async function installLab(game: Game, gp: Gunplay, query: URLSearchParams): Promise<void> {
   const layout = buildRange(game, gp.fx);
   gp.targets = layout.targets;
+  layout.targets.onReact = (kind, p) => gp.sound.play(`target_${kind}`, {}, p);
   // range steel rings; tin cans are sheet iron; bottles shatter
   gp.worldQuery.resolveMaterial = (c: RAPIER.Collider, kit, data) => {
     const part = data?.part as string | undefined;

@@ -98,6 +98,10 @@ interface PathRec {
   pendingCorridor: CorridorPoint[];
   pendingLeg: number[];
   cacheKey: string | null;
+  /** The goal is in another component: the search runs to the closest reachable cell instead (d.10). */
+  unreachableKnown: boolean;
+  /** The search targets the edge of the loaded window on the way to the real target. */
+  edgeTarget: boolean;
 }
 
 interface CacheEntry {
@@ -331,6 +335,8 @@ export class Navigator {
       pendingCorridor: [],
       pendingLeg: [],
       cacheKey: null,
+      unreachableKnown: false,
+      edgeTarget: false,
     };
     this.paths.set(id, r);
     return id;
@@ -474,6 +480,11 @@ export class Navigator {
     r.reason = reason;
     r.wants = false;
     r.search = null;
+    // keep coarse waypoints only when the world simply is not loaded yet (they show where to head)
+    if (reason !== 'unloaded') {
+      r.coarse = [];
+      r.leg = r.legs.length - 1;
+    }
     this.commitReplan(r);
     this.bus?.emit('nav:path_failed', { id: r.id, slot: r.slot, reason, partial });
   }
@@ -524,13 +535,45 @@ export class Navigator {
     while (k + 1 < r.coarse.length && inWin(r.coarse[k + 1]!)) k++;
     const tp = r.coarse[k]!;
     let goalNode = -1;
+    let goalPos: P3 = tp;
+    r.edgeTarget = false;
     if (inWin(tp)) {
       const gh = nearestNavigable(this.world, tp, p, k === r.coarse.length - 1 ? 3 : 6, r.allowSwim);
       if (gh) goalNode = gh.node;
+    } else {
+      // the target lies beyond the window or the loaded tiles: aim for the last walkable point on the way there
+      const dx = tp.x - startHit.x;
+      const dz = tp.z - startHit.z;
+      const L = hyp(dx, dz);
+      let lastIn = -1;
+      for (let d = 2; d < L; d += 2) {
+        const q = { x: startHit.x + (dx / L) * d, y: startHit.y, z: startHit.z + (dz / L) * d };
+        if (!inWin(q)) break;
+        lastIn = d;
+      }
+      for (let d = lastIn; d > 2 && goalNode < 0; d -= 4) {
+        const gh = nearestNavigable(this.world, { x: startHit.x + (dx / L) * d, y: startHit.y, z: startHit.z + (dz / L) * d }, p, 6, r.allowSwim);
+        if (gh && this.world.component(gh.node, p) === this.world.component(startHit.node, p)) {
+          goalNode = gh.node;
+          goalPos = gh;
+        }
+      }
+      if (goalNode >= 0) r.edgeTarget = true;
+    }
+    // d.10 rule 1: a goal in another component -> path to the closest cell of our own component to the goal
+    r.unreachableKnown = false;
+    if (goalNode >= 0 && k === r.coarse.length - 1 && r.leg === r.legs.length - 1 && !r.allowSwim) {
+      const cs = this.world.component(startHit.node, p);
+      const cg = this.world.component(goalNode, p);
+      if (cs >= 0 && cg >= 0 && cs !== cg && !this.world.hasOneWayExit(cs, p)) {
+        const sub = this.closestInComponent(tp, cs, p, r.allowSwim, startHit.node);
+        r.unreachableKnown = true;
+        goalNode = sub;
+      }
     }
     // cache: single-leg direct requests between the same nodes
     const cacheKey = `${p}|${r.allowSwim ? 1 : 0}|${startHit.node}|${goalNode}`;
-    if (r.legs.length === 1 && !target.length && r.coarse.length === 1 && goalNode >= 0 && !r.sharedTail) {
+    if (r.legs.length === 1 && !target.length && r.coarse.length === 1 && goalNode >= 0 && !r.sharedTail && !r.unreachableKnown) {
       const c = this.cache.get(cacheKey);
       if (c && this.tickNo - c.tick <= this.cfg.cacheTicks && [...c.tilesUsed].every(([s, v]) => this.world.tiles[s]?.version === v)) {
         this.pushPoints(r, c.corridor.map((q) => ({ ...q })), r.leg);
@@ -546,15 +589,40 @@ export class Navigator {
       }
     }
     const win = { tx0: st.tx - R, tz0: st.tz - R, tx1: st.tx + R, tz1: st.tz + R };
-    r.search = new CellSearch(this.world, startHit.node, goalNode, tp, {
+    r.search = new CellSearch(this.world, startHit.node, goalNode, r.unreachableKnown ? this.world.pos(goalNode) : goalPos, {
       p,
       allowSwim: r.allowSwim,
       cap: (r.input.cap ?? this.cfg.requestCap) - 0,
       window: win,
     });
     r.searchTarget = k;
-    r.cacheKey = r.legs.length === 1 && !target.length && r.coarse.length === 1 && goalNode >= 0 ? cacheKey : null;
+    r.cacheKey = r.legs.length === 1 && !target.length && r.coarse.length === 1 && goalNode >= 0 && !r.unreachableKnown ? cacheKey : null;
     if (r.state === 'queued') r.state = 'searching';
+  }
+
+  /** The node of component `comp` closest to `goal` (rings of cells out to 48 m), else the start node. */
+  private closestInComponent(goal: P3, comp: number, p: number, allowSwim: boolean, fallback: number): number {
+    const rec = this.world.tileAtPoint(goal.x, goal.z);
+    const c = rec ? rec.data.cell_m : 1;
+    const maxR = Math.ceil(48 / c);
+    for (let r = 0; r <= maxR; r++) {
+      let best = -1;
+      let bestD = Infinity;
+      for (let dj = -r; dj <= r; dj++)
+        for (let di = -r; di <= r; di++) {
+          if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+          const n = this.world.nodeAt(goal.x + di * c, goal.y, goal.z + dj * c, p, allowSwim);
+          if (n < 0 || this.world.component(n, p) !== comp) continue;
+          const q = this.world.pos(n);
+          const d = (q.x - goal.x) ** 2 + (q.z - goal.z) ** 2 + (q.y - goal.y) ** 2;
+          if (d < bestD - 1e-9 || (Math.abs(d - bestD) <= 1e-9 && n < best)) {
+            bestD = d;
+            best = n;
+          }
+        }
+      if (best >= 0) return best;
+    }
+    return fallback;
   }
 
   private planCoarse(r: PathRec, leg: Leg, start: NodeHit): void {
@@ -662,6 +730,21 @@ export class Navigator {
     r.cost += res.cost;
     this.pushPoints(r, pts, r.leg);
     const k = r.searchTarget;
+    if (res.reachedGoal && r.unreachableKnown) {
+      this.fail(r, 'unreachable', true);
+      return;
+    }
+    if (res.reachedGoal && r.edgeTarget) {
+      // at the edge of what is loaded: wait for the agent (and the tiles) to get closer
+      const tp = r.coarse[k]!;
+      if (!this.world.tileAtPoint(tp.x, tp.z)) r.reason = 'unloaded';
+      if (res.nodes.length <= 1) {
+        this.fail(r, 'unloaded', true);
+        return;
+      }
+      this.maybePause(r);
+      return;
+    }
     if (res.reachedGoal) {
       r.coarse.splice(0, k + 1);
       if (r.sharedTail) {

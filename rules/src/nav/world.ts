@@ -497,7 +497,30 @@ export class NavWorld {
         }
       }
     }
+    // components with a one-way exit (jump-downs): reachability from them is not symmetric
+    this.oneWayFrom = new Set();
+    for (let slot = 0; slot < this.tiles.length; slot++) {
+      const rec = this.tiles[slot];
+      if (!rec) continue;
+      for (const l of rec.data.links) {
+        if (!l.explicit || !l.oneWay || l.spanA < 0) continue;
+        for (let p = 0; p < this.profiles.length; p++) {
+          const q = rec.pmap[p]!;
+          if (q < 0 || !(l.profileMask & (1 << q))) continue;
+          const ra = this.region(slot * NODE_SHIFT + l.spanA, p);
+          if (ra) this.oneWayFrom.add(p * 1e9 + this.find(this.ufOffset[slot]![p]! + ra));
+        }
+      }
+    }
     this.ufDirty = false;
+  }
+
+  private oneWayFrom = new Set<number>();
+
+  /** True if the component (of profile p) has a one-way link leaving it, so it may reach more than its own label. */
+  hasOneWayExit(comp: number, p: number): boolean {
+    if (this.ufDirty) this.rebuildUF();
+    return this.oneWayFrom.has(p * 1e9 + comp);
   }
 
   /** Global component id of a node for profile p, or -1. */

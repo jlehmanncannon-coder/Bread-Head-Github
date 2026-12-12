@@ -66,7 +66,7 @@ export function buildPatternData(size = PATTERN_SIZE, seed = 1893): Uint8Array {
   }
 
   // --- G: Worley cracks + pebbles ----------------------------------------------------------
-  const cells = 9; // feature points on a 9x9 jittered grid (tileable)
+  const cells = 12; // feature points on a 9x9 jittered grid (tileable)
   const fp: number[] = [];
   for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) fp.push((i + 0.15 + rnd() * 0.7) / cells, (j + 0.15 + rnd() * 0.7) / cells);
   const pebbles: [number, number, number, number][] = [];
@@ -99,7 +99,7 @@ export function buildPatternData(size = PATTERN_SIZE, seed = 1893): Uint8Array {
       const edge = (f2 - f1) * cells; // 0 at a crack
       const crack = Math.min(1, edge / 0.09);
       let g = 0.5 + (fbm(u * 2 % 1, v * 2 % 1) - 0.5) * 0.35; // mottling
-      g = g * (0.35 + 0.65 * crack);
+      g = g * (0.62 + 0.38 * crack);
       if (peb[i] > 0) g = Math.max(g, peb[i]);
       // B: ripples, crest lines meandering
       const ph = (v * 14 + (warp(u, v) - 0.5) * 3.2 + (fbm(u, v) - 0.5) * 0.8) * Math.PI * 2;

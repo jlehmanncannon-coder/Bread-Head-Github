@@ -640,7 +640,13 @@ export class Characters implements CharactersApi {
     this.fixedMs = performance.now() - t0;
   }
 
+  private filtered = new Map<number, [number, number, boolean]>();
+
   private filterInput(f: FigureState, inp: MotorInput, crouching: boolean): void {
+    // input we already scaled last step and nobody rewrote: leave it (scaling again would compound)
+    const last = this.filtered.get(f.id);
+    if (last && last[0] === inp.moveX && last[1] === inp.moveY && last[2] === inp.walk) return;
+    this.filtered.delete(f.id);
     const d = f.dmg;
     let mult = d.status === 'dead' ? 0 : d.stunS > 0 || d.knockdownS > 0 || d.kneelS > 0 || f.timers.lock > 0 ? 0 : d.status === 'downed' || d.crawlOnly ? 0.2 : d.limpS > 0 ? 0.6 : 1;
     if (f.timers.trousers > 0) mult = Math.min(mult, 0.25);
@@ -648,6 +654,7 @@ export class Characters implements CharactersApi {
     const want = targetSpeed(inp, crouching);
     if (want < 0.01 || mult <= 0) { inp.moveX = 0; inp.moveY = 0; inp.jump = false; return; }
     setInputSpeed(inp, want * mult, crouching);
+    this.filtered.set(f.id, [inp.moveX, inp.moveY, inp.walk]);
   }
 
   /** Far figures: motor plus terrain height, no capsule (systems.md 3.1 L1). */

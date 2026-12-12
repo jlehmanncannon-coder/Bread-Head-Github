@@ -4,12 +4,13 @@ import { fiveOutlaws, runArena, fightReport } from '../../src/ai/arena';
 
 it('smoke', () => {
   const data = aiData();
-  for (const seed of [1, 2, 3]) {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
     const rt = fiveOutlaws(data, { seed });
     const t0 = performance.now();
     runArena(rt, 300);
     const r = fightReport(rt, data);
-    console.log(seed, (performance.now() - t0).toFixed(0), 'ms', JSON.stringify(r));
-    console.log(rt.arena.log.slice(0, 10).join('\n'));
+    const { timeToFirstCover_s, ...rest } = r;
+    console.log(seed, (performance.now() - t0).toFixed(0), 'ms', JSON.stringify({ ttfc: timeToFirstCover_s.map((x) => +x.toFixed(2)), ...rest }));
+    console.log(rt.arena.log.join('\n'));
   }
-}, 120000);
+}, 300000);

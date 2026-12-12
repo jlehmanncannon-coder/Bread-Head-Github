@@ -7,16 +7,28 @@ first playable pieces exist.
 
 ## Balance findings
 
-| Area | Finding | Suggested fix |
-|---|---|---|
-| Cover (slips) | Holding Stifle for the whole window wins every difficulty tier, and a 0.68 s reaction wins even the hardest. Skilled players will almost never gain Hunch from slips. | Make the gauge punish over-holding (a second failure zone), or shorten the window by tier. |
-| Cover (pacing) | A careful player's mean Hunch sits far below the design's target band of 30 to 55 (simulated Cover 70 to 97, mean 90.5 over 40 hours). The secret is never under real threat. | Raise slip frequency or Hunch per slip once the Stifle fix is in; re-run the 40-hour simulation. |
-| Cover (trial loop) | A careless player is put on trial about every 2 hours, because acquittal resets Hunch to 55 and it climbs straight back. | Lower the post-trial reset or add a grace period. |
-| Economy (income) | From Chapter 2 on, a typical player earns less than the design's wallet targets (for example $176 against $290 at the end of Chapter 2, $919 against $1,720 at the end of Chapter 7). The hourly activity rates only reach the targets if more than half of play time is spent outside missions. | Raise mission and gang-job payouts, or lower the targets. |
-| Economy (Chapter 1) | Income is volatile: one stagecoach strongbox can be half the chapter's earnings, and 2 of 12 simulated runs miss the band. | Cap early strongbox payouts or add a steadier early earner. |
-| Economy (exploit, open) | Handing bounty hunters to a sheriff is an uncapped income loop while the player carries a bounty of $100 or more. | Diminishing returns per region per day. |
-| Economy (exploit, open) | Store robberies reset every 7 days per store, so a circuit of stores out-earns the whole of Chapter 1. | Shared regional cooldown, or rising heat per repeat. |
-| Gunplay (head shots) | The spec says a head shot kills with any firearm. Against a 100 HP outlaw it does not for the Navy Conversion, Pocket Persuader, Sparrow .22 and the signal pistol. | Raise the head multiplier for sub-calibre rounds or soften the claim in the spec. |
+| Area | Finding | Suggested fix | Status |
+|---|---|---|---|
+| Cover (slips) | Holding Stifle for the whole window wins every difficulty tier, and a 0.68 s reaction wins even the hardest. Skilled players will almost never gain Hunch from slips. | Make the gauge punish over-holding (a second failure zone), or shorten the window by tier. | **Resolved (D54).** Two-sided gauge: composure band 42-75%, holding through over-stifles at 0%; a stifle still leaks half the slip to witnesses. Simulated win rates by tier (quick / average / slow hands): 100/96/60, 100/57/17, 87/29/3%. `cover.json reflex`, systems.md 6.5.2, coverstory reflex.ts. |
+| Cover (pacing) | A careful player's mean Hunch sits far below the design's target band of 30 to 55 (simulated Cover 70 to 97, mean 90.5 over 40 hours). The secret is never under real threat. | Raise slip frequency or Hunch per slip once the Stifle fix is in; re-run the 40-hour simulation. | **Resolved (D54, D56).** Slip weight ×2.5, chapter_mult 0.8-1.5, decay -1/day, rough cap -4/day, targets 28-42. Before/after below and in `rules/tests/coverstory/campaign-40h.txt`. |
+| Cover (trial loop) | A careless player is put on trial about every 2 hours, because acquittal resets Hunch to 55 and it climbs straight back. | Lower the post-trial reset or add a grace period. | **Resolved (D55).** Verdicts only lower Hunch (40 / 45), 7 game days of grace, trial needs Cover still Unmasked. Careless trials 19 → 7 in 40 h (1/1/1/1/3 by chapter). |
+| Economy (income) | From Chapter 2 on, a typical player earns less than the design's wallet targets (for example $176 against $290 at the end of Chapter 2, $919 against $1,720 at the end of Chapter 7). The hourly activity rates only reach the targets if more than half of play time is spent outside missions. | Raise mission and gang-job payouts, or lower the targets. | open |
+| Economy (Chapter 1) | Income is volatile: one stagecoach strongbox can be half the chapter's earnings, and 2 of 12 simulated runs miss the band. | Cap early strongbox payouts or add a steadier early earner. | open |
+| Economy (exploit, open) | Handing bounty hunters to a sheriff is an uncapped income loop while the player carries a bounty of $100 or more. | Diminishing returns per region per day. | open |
+| Economy (exploit, open) | Store robberies reset every 7 days per store, so a circuit of stores out-earns the whole of Chapter 1. | Shared regional cooldown, or rising heat per repeat. | open |
+| Gunplay (head shots) | The spec says a head shot kills with any firearm. Against a 100 HP outlaw it does not for the Navy Conversion, Pocket Persuader, Sparrow .22 and the signal pistol. | Raise the head multiplier for sub-calibre rounds or soften the claim in the spec. | open |
+
+### Cover: 40-hour simulation, before and after (seed 7; seeds 11, 23, 42 agree within a few points)
+
+| Player | Before: mean / min Cover, Hard Questions, trials | After: mean / min Cover | Mean Hunch Ch1-5 (target 28/30/33/37/42) | Hard Questions by chapter | Trials by chapter |
+|---|---|---|---|---|---|
+| Careful | 90.5 / 70.0, 0, 0 (mean Hunch 1-5 from Ch2) | 55.3 / 39.7, close calls (someone at Hunch 70+) for 726 real minutes | 28/23/20/22/27 | 0/0/0/0/0 | 0 |
+| Average (new) | not simulated | 34.8 / 20.7 | 33/45/33/40/40 | 0/2/0/0/1 (other seeds 1/0/1/1/0, 0/1/2/1/0) | 0 |
+| Careless | 21.6 / 15.4, 5, 19 | 18.7 / 13.0 | 50/56/59/60/60 | 6/0/0/0/0 | 1/1/1/1/3 |
+
+Taste call for the owner: the average player lives in Threadbare (Cover ~35) because Cover weights the most
+suspicious member; if that feels too grim, lower `reflex.slip_gain_mult` (2.5) toward 2.0, which lifts average
+play to Cover ~40 but leaves careful play with almost no close calls.
 
 ## Doc and data mismatches to settle
 

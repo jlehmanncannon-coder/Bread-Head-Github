@@ -131,7 +131,7 @@ void kitVertex() {
 	bool smallFace = fwh.x > 0.0 && fwh.y > 0.0 && max( fwh.x, fwh.y ) < 0.4 * sc;
 	bool endOn = dot( ta, ta ) < 0.04;
 	bool grainEnd = endOn && smallFace;
-	bool boards = cls == 2.0 && ! ( fwh.x > 0.0 && min( fwh.x, fwh.y ) < 0.32 * sc );
+	bool boards = cls == 2.0 && ! ( fwh.x > 0.0 && min( fwh.x, fwh.y ) < 0.5 * sc );
 	vec3 t;
 	if ( ( courses || boards ) && ! level ) t = normalize( hz );
 	else if ( ! endOn ) t = normalize( ta );
@@ -239,7 +239,7 @@ vec3 kitSurface( vec3 base ) {
 		// ---------------- timber, painted boards, fine wood ----------------
 		bool painted = c == 2;
 		float pw = 0.2;
-		bool single = c == 29 || ( hasFace && min( Ws, Hs ) < pw * 1.6 );
+		bool single = c == 29 || ( hasFace && min( Ws, Hs ) < ( painted ? 0.5 : pw * 1.6 ) );
 		if ( vKitW.z > 0.5 && ! painted ) {
 			// end grain: darker, soft rings
 			float r = length( fract( P / 0.35 ) - 0.5 );
@@ -276,9 +276,9 @@ vec3 kitSurface( vec3 base ) {
 			// chipped paint: pale bare wood shows through, more near edges, more with wear
 			float chipN = kNoise( P / 0.045 + seed * 17.0 );
 			float edgeP = 1.0 - smoothstep( 0.0, 0.035 * s, eMin );
-			float chip = smoothstep( 0.0, 0.06, chipN - ( 1.0 - wear * 0.22 - edgeP * wear * 1.1 ) );
+			float chip = smoothstep( 0.0, 0.06, chipN - ( 1.0 - wear * 0.08 - edgeP * wear * 0.8 ) );
 			tint = vec3( 0.42, 0.36, 0.28 );
-			tintAmt = 0.6 * chip * kFade( 0.05, px );
+			tintAmt = 0.45 * chip * kFade( 0.05, px );
 		}
 	} else if ( c == 3 ) {
 		// ---------------- brick: 7.5 cm courses, light mortar ----------------

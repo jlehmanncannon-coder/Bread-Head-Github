@@ -127,14 +127,14 @@ vec3 terrainSurface(vec3 base) {
 #endif
 
   // ---- rock on steep facets (crisp: decided per facet, so the low-poly planes read as stone) ----
-  float rockFacet = smoothstep(0.40, 0.55, fslope + (dM.a - 0.5) * 0.08) * (1.0 - step(0.5, vSkirt));
+  float rockFacet = smoothstep(0.50, 0.64, fslope + (dM.a - 0.5) * 0.08) * (1.0 - step(0.5, vSkirt));
   float rockAmt = max(wr, rockFacet * (1.0 - rm));
   vec3 rockCol = uRegionRock[region];
   vec3 col = mix(base, mix(base, rockCol, 0.75), rockFacet * (1.0 - wr) * (1.0 - rm));
 
   // ---- painted detail (luminance), per layer ----
   float dGrass = (dN.r - 0.5) * 0.26 * fNear + (dM.r - 0.5) * 0.12 * fMid + (dM.a - 0.5) * 0.10 * fMid;
-  float dEarth = (dN.g - 0.5) * 0.34 * fNear + (dM.g - 0.5) * 0.14 * fMid + (dM.a - 0.5) * 0.06 * fMid;
+  float dEarth = (dN.g - 0.5) * 0.24 * fNear + (dM.g - 0.5) * 0.14 * fMid + (dM.a - 0.5) * 0.06 * fMid;
   float dSand = (dN.b - 0.5) * 0.14 * fNear + (dM.b - 0.5) * 0.20 * fMid;
   float dScree = (dN.g - 0.5) * 0.40 * fNear + (dM.g - 0.5) * 0.22 * fMid;
   // strata: horizontal bands with a value step per band, lighter ledge tops, wobbling a little

@@ -21,6 +21,7 @@ import {
   gaugeBand,
   gaugeFailure,
   playGaugeAsHuman,
+  hunchGain,
   triggerSlip,
   advanceCover,
 } from '../../src/coverstory';
@@ -43,20 +44,23 @@ describe('Slip Director (doc 6.5.1)', () => {
   it('rate = base x (0.5 + Polish/50) x chapter x difficulty x bias', () => {
     const { ctx, env } = makeWorld({ startingHunch: 30 });
     ctx.state.polish = 35;
-    expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * (0.5 + 35 / 50) * 0.7, 12);
+    const sd = cfg.data.slip_director;
+    expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * (0.5 + 35 / 50) * sd.chapter_mult[0]!, 12);
     env.chapter = 4;
-    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 48; // on target (D22): bias 1
-    expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * 1.2 * 1.1, 12);
+    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = sd.target_mean_hunch_by_chapter[3]!; // on target: bias 1
+    expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * 1.2 * sd.chapter_mult[3]!, 12);
     env.difficulty = 'old_hand';
-    expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * 1.2 * 1.1 * 1.4, 12);
+    expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * 1.2 * sd.chapter_mult[3]! * 1.4, 12);
   });
-  it('director bias: 1.3 and a tier up when 15+ below target; 0.6 and a strong excuse when 15+ above', () => {
+  it('director bias: bias_high and a tier up when 15+ below target; bias_low and a strong excuse when 15+ above', () => {
     const { ctx, env } = makeWorld();
-    env.chapter = 3; // target 42 (D22)
-    expect(directorBias(ctx)).toMatchObject({ bias: 1.3, tierUp: 1, target: 42 });
-    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 57;
-    expect(directorBias(ctx)).toMatchObject({ bias: 0.6, strongExcuse: true });
-    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 40;
+    const sd = cfg.data.slip_director;
+    const target = sd.target_mean_hunch_by_chapter[2]!;
+    env.chapter = 3;
+    expect(directorBias(ctx)).toMatchObject({ bias: sd.bias_high, tierUp: 1, target });
+    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = target + sd.bias_band;
+    expect(directorBias(ctx)).toMatchObject({ bias: sd.bias_low, strongExcuse: true });
+    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = target - 2;
     expect(directorBias(ctx).bias).toBe(1);
   });
   it('eligibility: audience, no action, cooldown, daily max, objective change', () => {
@@ -99,16 +103,17 @@ describe('Slip Director (doc 6.5.1)', () => {
       env.reflexMode = 'auto_stifle';
       env.view = clear('chr_hob');
       env.chapter = 3;
-      for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 42; // on target: bias 1
+      const target = cfg.data.slip_director.target_mean_hunch_by_chapter[2]!;
       let n = 0;
       const hours = 100;
       for (let s = 0; s < hours * 3600; s++) {
         env.t += 30;
         ctx.state.polish = polish;
+        for (const id of ctx.state.order) ctx.state.members[id]!.hunch = target; // on target: bias 1 (stifle leaks reset)
         if (slipDirectorTick(ctx, 1)) n++;
       }
       // Expected with the 8-minute cooldown: 1 / (1/rate + 8) per real minute.
-      const rate = 0.04 * (0.5 + polish / 50) * 1.0;
+      const rate = 0.04 * (0.5 + polish / 50) * cfg.data.slip_director.chapter_mult[2]!;
       const expected = (hours * 60) / (1 / rate + 8);
       return { n, expected };
     };
@@ -155,9 +160,8 @@ describe('the stifle gauge (doc 6.5.2, two-sided since D54)', () => {
     const a = simulateGauge(3, r, hold, 1 / 60);
     const b = simulateGauge(3, r, hold, 1 / 60);
     expect(a).toEqual(b);
-    const c = simulateGauge(2, r, (t) => t < 0.4, 1 / 30);
-    const d = simulateGauge(2, r, (t) => t < 0.4, 1 / 120);
-    expect(c.base).toBeCloseTo(d.base, 6);
+    const run = (dt: number) => { let g = createGauge(2, r); for (let i = 0; i < Math.round(1 / dt); i++) g = stepGauge(g, dt, g.t < 0.4 - 1e-9, r); return g; };
+    expect(run(1 / 30).base).toBeCloseTo(run(1 / 120).base, 6);
   });
   it('holding the whole window over-stifles and fails every tier; doing nothing fails every tier', () => {
     for (const tier of [1, 2, 3]) {
@@ -206,17 +210,27 @@ describe('the stifle gauge (doc 6.5.2, two-sided since D54)', () => {
 });
 
 describe('the Reflex card', () => {
-  it('stifle: Nerve -10, Polish +1, no deed', () => {
+  it('stifle: Nerve -10, Polish +1, no deed, witnesses gain only the stifle leak (D54)', () => {
     const { ctx, env } = makeWorld();
     env.view = clear('chr_hob');
     const p0 = ctx.state.polish;
     triggerSlip(ctx, 'pinky_cup');
+    const mid = (gaugeBand(cfg.data.reflex).stiff + gaugeBand(cfg.data.reflex).breeding) / 2;
     let res = null;
-    for (let i = 0; i < 400 && !res; i++) res = reflexStep(ctx, 1 / 60, true);
+    for (let i = 0; i < 400 && !res; i++) res = reflexStep(ctx, 1 / 60, ctx.state.reflex!.gauge.marker > mid);
     expect(res!.effects).toEqual([{ kind: 'nerve', delta: -10 }]);
     expect(ctx.state.polish).toBe(p0 + 1);
     expect(ctx.log.entries).toHaveLength(0);
-    expect(ctx.state.members.chr_hob!.hunch).toBe(0);
+    const leak = cfg.data.reflex.stifled_hunch_frac ?? 0;
+    const full = hunchGain(ctx, 'chr_hob', { category: 'table', base: 3 * (cfg.data.reflex.slip_gain_mult ?? 1), severity: 'minor', weight: 1 });
+    expect(ctx.state.members.chr_hob!.hunch).toBeCloseTo(full * leak, 9);
+  });
+  it('holding Stifle through the whole card over-stifles: the slip happens', () => {
+    const { ctx, env } = makeWorld();
+    env.view = clear('chr_hob');
+    triggerSlip(ctx, 'pinky_cup');
+    for (let i = 0; i < 400 && ctx.state.reflex; i++) reflexStep(ctx, 1 / 60, true);
+    expect(ctx.log.entries).toHaveLength(1);
   });
   it('cannot stifle without 10 Nerve', () => {
     const { ctx, env } = makeWorld();

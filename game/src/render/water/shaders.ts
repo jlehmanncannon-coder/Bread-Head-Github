@@ -136,7 +136,7 @@ float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.y
 
 vec3 skyColour(vec3 R, vec3 L) {
   float h = max(R.y, 0.0);
-  vec3 c = mix(uHorizon, uZenith, pow(h, 0.4));
+  vec3 c = mix(mix(uHorizon, uZenith, 0.3), uZenith, pow(h, 0.5));
   // the glow around a low sun: the warm path across the water at dawn and dusk
   vec3 glowCol = uSunColor / max(1.0, max(uSunColor.r, max(uSunColor.g, uSunColor.b)));
 #ifdef USE_FOG
@@ -172,6 +172,8 @@ void main() {
 #ifdef SEA
   rough *= 0.75;
 #endif
+  // wind patches: calm glassy areas between ruffled ones, so the ripple shapes never read as an even net
+  rough *= mix(0.35, 1.35, smoothstep(0.3, 0.7, t2.a));
   nT *= rough;
   vec2 along = vTan, across = vec2(-vTan.y, vTan.x);
   vec2 nW = across * nT.x + along * nT.y;
@@ -222,13 +224,13 @@ void main() {
   // ---- body colour by depth
   float dk = smoothstep(0.0, clarity, depth);
   vec3 body = mix(vShallow, vDeep.rgb, pow(dk, 0.75));
-  vec3 light = uAmbient * 0.42 + uSunColor * (0.18 + 0.32 * max(L.y, 0.0)) * shadow * sunUp;
+  vec3 light = uAmbient * 0.36 + uSunColor * (0.08 + 0.17 * max(L.y, 0.0)) * shadow * sunUp;
   vec3 col = body * light;
 
   // ---- reflection: sky sheen by fresnel, painted rather than mirrored
   bool below = !gl_FrontFacing;
   float ndv = clamp(dot(N, V), 0.0, 1.0);
-  float fres = 0.05 + 0.6 * pow(1.0 - ndv, 5.0);
+  float fres = 0.04 + 0.52 * pow(1.0 - ndv, 5.0);
   vec3 R = reflect(-V, N);
   R.y = abs(R.y);
   vec3 refl = skyColour(R, L);

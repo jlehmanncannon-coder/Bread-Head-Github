@@ -44,7 +44,7 @@ export interface CheckResult {
 
 /** Compare detected onsets with the gait's beat grid at a stride frequency. */
 export function checkGait(x: Float32Array, sr: number, gait: Gait, strideHz: number): CheckResult[] {
-  const on = detectOnsets(x, sr, 0.035, 0.05);
+  const on = detectOnsets(x, sr, 0.045, 0.05);
   if (!on.length) return [{ name: `gait_rhythm:${gait}`, pass: false, detail: 'no onsets' }];
   const t0 = on[0];
   const phases = beatPhases(gait);

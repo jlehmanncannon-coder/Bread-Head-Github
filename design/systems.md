@@ -668,7 +668,7 @@ G decays −5 per game day; −10 more per Campfire Yarn told (section 16.2)
 ```
 Gossip can only lift a member *up to* G, never past it. Only first-hand witnessing pushes Hunch high.
 
-**Natural decay (daily at 04:00):** if no Cover deed involved `m` that day, `Hunch_m −= 2`, not below `floor_m`.
+**Natural decay (daily at 04:00):** if no Cover deed involved `m` that day, `Hunch_m −= 1`, not below `floor_m` (was 2; D56: at 2 a careful player's suspicion drained to zero between chapters).
 
 **Residue floor:** each time `m` crosses 25, 50, 75 for the first time, `floor_m += 5` (max 20 before any Hard Questions; +10 after Hard Questions is survived; hard max 35). Once someone has wondered, they never fully forget. This is the key to 40-hour tension: early carelessness echoes.
 
@@ -710,7 +710,7 @@ Washing money (section 7.3) converts unknown money into Known Take, so the arith
 | Source | Effect | Limits |
 |---|---|---|
 | **Fib** (cover a slip, 6.5) | cancels `plausibility × (1 − fatigue)` of that slip's gain per witness | excuse fatigue (6.5.3) |
-| **Rough acts** in view: spit, belch, eat with hands, win a brawl, chew tobacco, drink rotgut neat, Spittoon Shot win | −2..−5 per witness | per member max −10 per game day from rough acts |
+| **Rough acts** in view: spit, belch, eat with hands, win a brawl, chew tobacco, drink rotgut neat, Spittoon Shot win | −2..−5 per witness | per member max −4 per game day from rough acts (D56; you cannot belch your way out) |
 | **Grime** ≥ 50 while in camp | −1 per member per game day | |
 | **Campfire Yarn** (section 16.2) | G −10..−25; each listening member −3..−8 | once per game night |
 | **Drink them under the table** (members with `vice: drink`) | that member −15, and they forget the last 24 h of first-hand gains | once per member per 7 days; you must win the drinking game |
@@ -719,7 +719,7 @@ Washing money (section 7.3) converts unknown money into Known Take, so the arith
 | **Buy up the edition** (section 16.2) | cancels a newspaper G gain | per newspaper story |
 | **Quash a rumour**: Palaver HARD/ASK bribe on the townsperson who started a posh Town Talk entry | removes that entry's gossip feed | no murder: killing the source *raises* G +5 ("folks are saying the fancy fella shot a man who knew him") |
 | **Legend** proof events (6.8) | −10 to everyone present | once per Legend |
-| **Time** | daily decay −2 | never below floor |
+| **Time** | daily decay −1 | never below floor |
 
 **Silencing without murder is the only kind that works.** Any `murder` deed whose victim recognised him in the last 10 game minutes adds G +5 and Trail +20. It is mechanically worse than a bribe, by design.
 
@@ -746,12 +746,12 @@ P(slip this second) = rate_per_real_min / 60
 | `base_rate` | 1 / 25 real min |
 | `cooldown` | 8 real min (after Hard Questions: 1 game day) |
 | `max_per_day` | 4 per game day |
-| `chapter_mult` | 0.7, 0.9, 1.0, 1.1, 1.2, 1.2, 1.2 (seven chapters; the director is suspended from the end of Chapter 5 while `global.cover_retired` is set) |
+| `chapter_mult` | 0.8, 1.0, 1.15, 1.3, 1.5, 1.5, 1.5 (seven chapters; D56; the director is suspended from the end of Chapter 5 while `global.cover_retired` is set, and for 7 game days after a trial, D55) |
 | `difficulty_mult` | Gossip slider (21.2): Greenhorn 0.5, Hand 1.0, Old Hand and Purist 1.4 |
 
 Expected: ~1.5 to 2.5 slips per real hour of gang-adjacent play at average Polish. Rough-living players see fewer; dandies see more. That is a player-owned dial, not a nag.
 
-**Director bias (gentle rubber band).** Target mean Hunch per chapter: 30, 36, 42, 48, 55, then 55, 55 held for Chapters 6 and 7 (unused: Cover is retired after the Chapter 5 reveal). Chapter 1 starts at 30 because the story starts Cover at 70. If actual mean is 15+ below target, bias 1.3 and severity up one tier; if 15+ above, bias 0.6 and the next slip always offers a strong excuse. Never pushes anyone into Hard Questions: no director-driven slip can take a member from below 90 to 100.
+**Director bias (gentle rubber band).** Target mean Hunch per chapter: 28, 30, 33, 37, 42, then 42, 42 held for Chapters 6 and 7 (unused: Cover is retired after the Chapter 5 reveal). D56 lowered these from 30..55: suspicion is never spread evenly, the sharpest member runs about 25 above the mean, and Cover weights the maximum, so a mean of 55 meant Cover in the 30s for a player doing everything right. Chapter 1 starts near 30 because the story starts Cover at 70. If actual mean is 15+ below target, bias 2.0 and severity up one tier; if 15+ above, bias 0.6 and the next slip always offers a strong excuse. Never pushes anyone into Hard Questions: no director-driven slip can take a member from below 90 to 100.
 
 **Content**: slips are drawn from the `slips` table (cover.json, 31 entries) filtered by context tags (`camp`, `saloon`, `dinner`, `mission_social`, `store`, `ride`) with a no-repeat window of the last 12 slips. Story missions may inject authored slips.
 
@@ -774,10 +774,14 @@ When a slip fires, the camera does not cut. A **Habit Check card** slides down f
 | Phase | Rule |
 |---|---|
 | Window | 3.0 s total (×1.5 with "Relaxed Habit Check" accessibility) |
-| Urge marker | starts at 40% height, rises at `v = 18 + 10 × tier` %/s, plus sinusoidal wobble amplitude `6 × tier` % at 1.3 Hz |
-| Stifle | holding pushes the marker down at 45 %/s. Releasing lets it rise. |
-| Success | marker spends ≥ 1.8 s of the 3.0 s window below the breeding line (75%) and never touches 100%. Cost: Nerve −10. No deed. |
-| Fail | marker hits 100% or not enough time under the line → slip happens automatically (animation + bark), then the **Fib** window opens. |
+| Urge marker | starts at 50% height, rises at `v = 36 + 12 × tier` %/s, plus a slow sinusoidal wobble of amplitude `5 × tier` % at 0.6 Hz with a random phase per card |
+| Stifle | holding pushes the marker down at `72 + 24 × tier` %/s, so a held marker falls as fast as a released one rises. Releasing lets it rise. |
+| Composure band | between the **stiff line** (42%) and the **breeding line** (75%). Below the stiff line he is visibly rigid; at 0% he has **over-stifled** (chokes it down so hard it comes out anyway). |
+| Success | marker spends ≥ 2.0 s of the 3.0 s window inside the band and never touches 100% or 0%. Holding for the whole window over-stifles; doing nothing lets the urge win; the skill is a rhythm of short holds, and higher tiers swing faster and wider. Cost: Nerve −10. No deed, no Fib, but every witness still gains half of what the slip would have cost (the strangled pause is seen; `stifled_hunch_frac` 0.5). |
+| Fail | marker hits 100%, hits 0%, or not enough time in the band → slip happens automatically (animation + bark: urge, over-stifled or unsteady), then the **Fib** window opens. |
+| Weight | slip deeds (director, bait, Habit Checks) count `slip_gain_mult` × 2.5 their category base (D54), so a slip is the main way suspicion grows. |
+
+Rule history (D54): the original gauge (rise 18 + 10 × tier, push 45, success = 1.8 s below the line) was won by holding Stifle from the start at every tier, so a careful player never gained Hunch from slips. Simulated win rates of the new gauge for a quick player (reaction delay 0.12 to 0.25 s), an average one (0.18 to 0.35 s) and a slow one (0.25 to 0.5 s) by tier 1/2/3: about 100/96/60%, 100/57/17% and 87/29/3%.
 | Indulge | tap F: do it on purpose. The slip happens with its **reward** (each slip has one: a discount, a tip, a laugh, information, a won bet, Nerve +20). Then the Fib window opens. |
 | Witness dots | one dot per gang member who will perceive it (filled = clear sight, half = peripheral). Zero dots: indulging is free. Players learn to look. |
 
@@ -881,15 +885,16 @@ Displayed **Cover** = `100 − (0.6 × max Hunch + 0.4 × mean Hunch)` over acti
 | 0, or ≥ 50% of active members at 100 | **Unmasked** |
 
 **The Kangaroo Court** (Unmasking). A systemic mission (`mission_kangaroo_court`; story may override with authored content per chapter): the gang holds a trial at the campfire. Structure: 3 "witnesses" (the members with highest Hunch) present evidence drawn from the Deed log (the actual slips he committed, quoted back: a strong comedy payoff), player answers with Fibs and Legends. Verdict:
-- **Acquitted** (≥ 2 of 3 rebutted): all Hunch set to 55, floors +10.
-- **Probation** (else): exiled from camp 3 game days; Kitty fine $100 × chapter; return via a "prove yourself" job (rob an H.T. train solo: the ultimate rough deed); then all Hunch set to 65.
+- **Acquitted** (≥ 2 of 3 rebutted): every member above 40 comes down to 40 (never raised; not below their floor), floors +10.
+- **Probation** (else): exiled from camp 3 game days; Kitty fine $100 × chapter; return via a "prove yourself" job (rob an H.T. train solo: the ultimate rough deed); then every member above 45 comes down to 45.
+- **Grace** (D55): for 7 game days after a verdict (and after the probation job) the Slip Director is suspended and no new trial convenes; after it, the court sits again only if he is still Unmasked. (Before D55 the verdict *set* everyone to 55 or 65, raising the unsuspicious, so a careless player was back in the dock about every 2 real hours.)
 - The story agent may declare a chapter-specific **true unmasking** ending branch: hook `cover_unmasked(chapter)` fires; if the story handles it, systems defers.
 
 **After the reveal: Trust.** At the end of Chapter 5 the story sets `global.cover_retired`. From then Cover, Hunch, slips' Hunch effects and Hard Questions are off, and **Trust** (0–100, data `cover.json` `trust`) is live. Start value: 20 + 5 per member In the Know + 10 if average displayed Cover over Chapters 1–5 was above 60, − 10 if below 40 (`story/bible.md` 6.1). Effect kind `trust` changes it. Trust gates the Chapter 6 reconciliation and the endings (story).
 
 **Story `cover` deltas.** Writers label events with Cover sizes (bible 6.1: −2, −5, −10, −20, +5). A choice block's `cover: N` with `witnesses` becomes Hunch −N on each witness (as `hunch` Effects); with no witnesses it does nothing. A bare `{kind: 'cover', delta}` Effect applies Hunch −delta to every active member. Writers' `loyalty` is this doc's `fondness` (Effect kind `loyalty`).
 
-Story hooks (systems → story): `cover_band_changed(member, band)`, `squint_ready(member)`, `confidant_added(member)`, `cover_unmasked(chapter)`, `legend_proved(legend)`, `slip_indulged(slip_id, witnesses)`. Ending matrix input: `{ decency_band, cover_band, confidants[], captures_count, fortune_drawn_usd }`.
+Story hooks (systems → story): `cover_band_changed(member, band)`, `squint_ready(member)`, `confidant_added(member)`, `cover_unmasked(chapter)`, `legend_proved(legend)`, `slip_indulged(slip_id, witnesses)`. Ending matrix input: `{ decency_band, cover_band, confidants[], captures_count, fortune_drawn_c }` (integer cents, as in `cover.json` `ending_inputs`).
 
 ### 6.11 Why it stays fun for 40 hours
 

@@ -62,6 +62,7 @@ export function bakeSeaDepth(terrain: Terrain, cell = 32): SeaDepthData {
 
 export function seaDepthTexture(d: { data: Uint8Array; nx: number; nz: number }): THREE.DataTexture {
   const tex = new THREE.DataTexture(d.data, d.nx, d.nz, THREE.RedFormat, THREE.UnsignedByteType);
+  tex.unpackAlignment = 1; // rows are not a multiple of 4 bytes
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;

@@ -62,6 +62,8 @@ interface MesaRuntime { def: PlateauDef; cx: number; cz: number; outer: number }
 interface BluffRuntime { ax: number; az: number; bx: number; bz: number; minX: number; maxX: number; minZ: number; maxZ: number }
 
 const BLUFF_REACH = 260;
+/** How far beyond a mesa's edge the generator's soft cone is cut back to the plain, metres. */
+const FOOT_REACH = 130;
 const BLUFF_TOP = 22;
 
 export class TerrainRelief {
@@ -71,10 +73,14 @@ export class TerrainRelief {
   private readonly bluffs: BluffRuntime[];
   readonly any: boolean;
 
-  constructor(seed: number, regions: RegionDef[], plateaus: PlateauDef[], coast: CoastSegmentDef[]) {
+  /**
+   * `ground(x, z)` gives the smooth ground height at a mesa's foot (the base grid): the world generator already
+   * raised a soft cone under each mesa, which is cut back so the wall stands up from the plain.
+   */
+  constructor(seed: number, regions: RegionDef[], plateaus: PlateauDef[], coast: CoastSegmentDef[], private readonly ground: (x: number, z: number) => number = () => -Infinity) {
     this.noise = new Simplex2((seed * 31 + 7) >>> 0);
     this.regions = regions.map((r) => RELIEF[r.id] ?? null);
-    this.mesas = plateaus.filter((p) => p.mode === 'mesa').map((p) => ({ def: p, cx: p.centre_m[0], cz: p.centre_m[1], outer: p.radius_m * 1.2 + p.edge_m + 30 }));
+    this.mesas = plateaus.filter((p) => p.mode === 'mesa').map((p) => ({ def: p, cx: p.centre_m[0], cz: p.centre_m[1], outer: p.radius_m * 1.2 + p.edge_m + FOOT_REACH }));
     this.bluffs = coast.filter((c) => c.shore === 'bluff').map((c) => ({
       ax: c.from_m[0], az: c.from_m[1], bx: c.to_m[0], bz: c.to_m[1],
       minX: Math.min(c.from_m[0], c.to_m[0]) - BLUFF_REACH, maxX: Math.max(c.from_m[0], c.to_m[0]) + BLUFF_REACH,
@@ -133,25 +139,35 @@ export class TerrainRelief {
     return h;
   }
 
-  /** Mesa walls: returns the new height (raise only), or `h` if outside every mesa. */
+  /** Mesa walls: cuts the generator's soft cone back to the plain and stands a wall on it; `h` if outside every mesa. */
   mesas_(h: number, x: number, z: number): number {
     const n = this.noise;
+    let out: number | null = null;
     for (const p of this.mesas) {
       const dx = x - p.cx, dz = z - p.cz;
       if (Math.abs(dx) > p.outer || Math.abs(dz) > p.outer) continue;
       const R = p.def.radius_m, E = p.def.edge_m;
+      const r0 = Math.sqrt(dx * dx + dz * dz);
       // plan shape: lobes, buttresses and alcoves
-      const d = Math.sqrt(dx * dx + dz * dz)
+      const d = r0
         + n.noise(x * 0.007 + 5.5, z * 0.007 - 2.5) * R * 0.14
         + n.noise(x * 0.028 - 1.1, z * 0.028 + 3.7) * Math.min(14, E * 0.12);
       const t = (d - R) / E;
-      if (t >= 1) continue;
-      const top = p.def.elevation_m + n.noise(x * 0.02, z * 0.02) * 1.2;
-      if (top <= h) continue;
-      const f = mesaProfile(t);
-      const v = h + (top - h) * f;
-      if (v > h) h = v;
+      const tEnd = 1 + FOOT_REACH / E;
+      if (t >= tEnd) continue;
+      // the plain at the foot in this direction, sampled beyond the generator's cone
+      const inv = 1 / Math.max(1e-6, r0);
+      const fr = R + E + FOOT_REACH;
+      const foot = this.ground(p.cx + dx * inv * fr, p.cz + dz * inv * fr) + n.noise(x * 0.011, z * 0.011) * 2.5;
+      const cut = smoothstep(tEnd, 1, t);
+      let r = h > foot ? h + (foot - h) * cut : h;
+      if (t < 1) {
+        const top = p.def.elevation_m + n.noise(x * 0.02, z * 0.02) * 1.2;
+        if (top > r) r = r + (top - r) * mesaProfile(t);
+      }
+      // overlapping mesas: walls win over a neighbour's cut-back (max of continuous parts stays continuous)
+      out = out === null ? r : Math.max(out, r);
     }
-    return h;
+    return out === null ? h : out;
   }
 }

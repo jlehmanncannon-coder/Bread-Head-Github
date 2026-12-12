@@ -13,16 +13,14 @@ export async function buildPaddock(game: Game, w: HorseWorld, query: URLSearchPa
   game.cameraRig.yaw = 0;
   game.cameraRig.pitch = -0.12;
   // the player's saddled horse, right beside the spawn point, facing north
-  const mine = w.spawn({ at: { x: base.x + 1.6, z: base.z - 0.4 }, yaw: 0, breedId: query.get('breed') ?? 'quarter_horse', seed: 11, owned: true, name: 'Biscuit' }, { coatKey: query.get('coat') ?? SAMPLE_COATS.bay_blaze });
-  const others: [string, string, number, number][] = [
-    ['thoroughbred', SAMPLE_COATS.chestnut_star!, -4, -6],
-    ['paint_horse', SAMPLE_COATS.bay_tobiano!, -7, -2],
-    ['appaloosa', SAMPLE_COATS.blanket!, 5, -7],
-    ['percheron', SAMPLE_COATS.dapple_grey!, 8, -2],
-    ['shetland_pony', SAMPLE_COATS.palomino!, -3, 3],
-    ['mustang', SAMPLE_COATS.grullo!, 6, 4],
+  const breedQ = query.get('breed');
+  const mine = w.spawn(breedQ ? { at: { x: base.x + 1.6, z: base.z - 0.4 }, yaw: 0, breedId: breedQ, seed: 11, owned: true }
+    : { at: { x: base.x + 1.6, z: base.z - 0.4 }, yaw: 0, template: 'horse_biscuit', owned: true }, query.get('coat') ? { coatKey: query.get('coat')! } : {});
+  const others: [string, number, number][] = [
+    ['thoroughbred', -4, -6], ['paint_horse', -7, -2], ['appaloosa', 5, -7], ['percheron', 8, -2], ['shetland_pony', -3, 3], ['mustang', 6, 4],
   ];
-  others.forEach(([breed, coat, dx, dz], i) => w.spawn({ at: { x: base.x + dx, z: base.z + dz }, yaw: i * 1.1, breedId: breed, seed: 100 + i }, { coatKey: coat }));
+  others.forEach(([breed, dx, dz], i) => w.spawn({ at: { x: base.x + dx, z: base.z + dz }, yaw: i * 1.1, breedId: breed, seed: 100 + i }));
+  void SAMPLE_COATS;
   const lab = window.__lab!;
   lab.horse = mine;
   lab.world = w;

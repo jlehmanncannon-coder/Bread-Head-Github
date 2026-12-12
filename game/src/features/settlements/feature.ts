@@ -159,7 +159,10 @@ export const feature: GameFeature = {
     const worldText = await rawWorld[key]!();
     const raw = JSON.parse(worldText) as RawWorld;
     const num = (k: string) => (q.get(k) !== null && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : undefined);
+    // headless captures (labs, view.cjs) build faster than a player's frame budget allows
+    const headless = typeof navigator !== 'undefined' && navigator.webdriver;
     const rt = new SettlementsRuntime(game, {
+      ...(headless ? { budgetMs: 60 } : {}),
       ...(num('settlements_budget') !== undefined ? { budgetMs: num('settlements_budget') } : {}),
       ...(num('settlements_mid') !== undefined ? { mid: num('settlements_mid'), cityMid: num('settlements_mid')! * 0.55 } : {}),
       ...(num('settlements_near') !== undefined ? { near: num('settlements_near'), cityNear: num('settlements_near')! * 0.75 } : {}),
@@ -202,7 +205,7 @@ export const feature: GameFeature = {
       if (!plan) throw new Error(`no settlement ${id}`);
       const view = opts.view ?? 'street';
       if (view === 'street') {
-        const b = api.nearest(opts.kind ?? 'saloon', plan.centre[0], plan.centre[1], id) ?? api.buildings(id).find((x) => x.kind !== 'house') ?? api.buildings(id)[0];
+        const b = (opts.kind ? null : api.building(`${id}_saloon`)) ?? api.nearest(opts.kind ?? 'saloon', plan.centre[0], plan.centre[1], id) ?? api.buildings(id).find((x) => x.kind !== 'house') ?? api.buildings(id)[0];
         if (game.cameraRig.mode === 'fly') game.setCameraMode('tp');
         if (b) front(b); else game.teleport(plan.centre[0], plan.centre[1]);
       } else if (view === 'rooftop') {

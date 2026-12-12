@@ -26,9 +26,11 @@ import {
   proveLegend,
   contradictLegend,
   reflexStep,
+  inTrialGrace,
+  slipIneligibleReason,
   type CoverCtx,
 } from '../../src/coverstory';
-import { clear, makeWorld, roundTrip, type Env } from './world';
+import { cfg, clear, makeWorld, roundTrip, type Env } from './world';
 
 /** Commit a few real slips in front of members so the log has evidence. */
 function commitSlips(ctx: CoverCtx, env: Env, slips: [string, string[]][]) {
@@ -184,7 +186,7 @@ describe('the campfire trial (Kangaroo Court, doc 6.10)', () => {
     expect(c.slipsCommitted).toBe(5);
     expect(roundTrip(c)).toEqual(c);
   });
-  it('acquitted with 2 of 3 rebuttals: all Hunch 55, floors +10', () => {
+  it('acquitted with 2 of 3 rebuttals: Hunch down to acquit_hunch (never raised), floors +10, then grace (D55)', () => {
     const { ctx, env } = unmask();
     const c = startTrial(ctx)!;
     env.chapter = 3;
@@ -193,14 +195,20 @@ describe('the campfire trial (Kangaroo Court, doc 6.10)', () => {
     c.witnesses[0]!.rebuttal = { excuse: 'x', value: 0.6, ok: true };
     c.witnesses[1]!.rebuttal = { excuse: 'x', value: 0.6, ok: true };
     const floors = ctx.state.order.map((id) => ctx.state.members[id]!.floor);
+    const before = ctx.state.order.map((id) => ctx.state.members[id]!.hunch);
     const r = resolveTrial(ctx);
     expect(r.verdict).toBe('acquitted');
+    const u = cfg.data.unmasking;
+    expect(inTrialGrace(ctx)).toBe(true);
+    expect(slipIneligibleReason(ctx)).toBe('post_trial_grace');
+    env.t += (u.post_trial_grace_game_days ?? 0) * 86400 + 1;
+    expect(inTrialGrace(ctx)).toBe(false);
     ctx.state.order.forEach((id, i) => {
-      expect(ctx.state.members[id]!.hunch).toBe(55);
+      expect(ctx.state.members[id]!.hunch).toBe(Math.min(before[i]!, Math.max(u.acquit_hunch, floors[i]!)));
       expect(ctx.state.members[id]!.floor).toBe(Math.min(35, floors[i]! + 10));
     });
   });
-  it('probation: exile, Kitty fine $100 x chapter, return job -> Hunch 65', () => {
+  it('probation: exile, Kitty fine $100 x chapter, return job -> Hunch down to probation_return_hunch', () => {
     const { ctx, env } = unmask();
     env.chapter = 2;
     startTrial(ctx);
@@ -210,7 +218,7 @@ describe('the campfire trial (Kangaroo Court, doc 6.10)', () => {
     expect(coverView(ctx).exiled).toBe(true);
     expect(ctx.state.probationJob).toBe('solo_ht_train_robbery');
     completeProbationJob(ctx);
-    for (const id of ctx.state.order) expect(ctx.state.members[id]!.hunch).toBe(65);
+    for (const id of ctx.state.order) expect(ctx.state.members[id]!.hunch).toBe(Math.max(cfg.data.unmasking.probation_return_hunch, ctx.state.members[id]!.floor));
   });
   it('defers when the story handles the unmasking', () => {
     const w = makeWorld();

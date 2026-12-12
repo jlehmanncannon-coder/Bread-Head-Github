@@ -8,7 +8,7 @@ const inputs = {
   walk: { moveY: 1, walk: true }, jog: { moveY: 0.7 }, run: { moveY: 1 }, sprint: { moveY: 1, sprint: true },
   crouch: { moveY: 1, crouch: true }, aim: { moveY: 1, aim: true },
 };
-const lane = () => lab.place(C.sprint.x, C.sprint.z0 + 4, 0);
+const lane = () => { lab.place(C.sprint.x, C.sprint.z0 + 4, 0); lab.refill(); };
 
 for (const [k, inp] of Object.entries(inputs)) {
   lane();

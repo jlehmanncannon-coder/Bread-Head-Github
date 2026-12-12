@@ -1,22 +1,16 @@
 import { it } from 'vitest';
-import { buildTrainNav, trainPath } from '../../src/nav/train';
-import { dumpTileAscii } from '../../src/nav/debug';
-import { box } from './fixtures';
+import { buildNavTile } from '../../src/nav/tileBuild';
+import { Navigator } from '../../src/nav/navigator';
+import { RoadGraph } from '../../src/nav/roadGraph';
+import { loadData } from '../helpers/data';
+import { P, contents, flat } from './fixtures';
 it('dbg', () => {
-  const car = (type: string) => ({ type, length_m: 14, floorY_m: 1.2, colliders: [
-      box([-1.4, 1.0, -7], [1.4, 1.2, 7], 'floor'),
-      box([-1.4, 1.2, -6], [-1.25, 3.4, 6], 'wall'),
-      box([1.25, 1.2, -6], [1.4, 3.4, 6], 'wall'),
-      box([-1.4, 1.2, -6], [-0.5, 3.4, -5.9], 'wall'),
-      box([0.5, 1.2, -6], [1.4, 3.4, -5.9], 'wall'),
-      box([-1.4, 1.2, 5.9], [-0.5, 3.4, 6], 'wall'),
-      box([0.5, 1.2, 5.9], [1.4, 3.4, 6], 'wall'),
-      box([-1.4, 3.4, -6], [1.4, 3.6, 6], 'roof')] });
-  const train = buildTrainNav([car('coach'), car('coach')]);
-  const pitch = train.pitch_m;
-  console.log(pitch, train.world.loaded().map(r => [r.data.tx, r.data.tz, r.data.originX, r.data.originZ, r.data.n, r.data.cell_m]));
-  const t = train.world.loaded()[0]!.data;
-  console.log(dumpTileAscii(t, { layer: 1, x0: 4, x1: 12 }));
-  const p = trainPath(train, { x: 0, y: 1.2, z: pitch / 2 - 4 }, { x: 0, y: 1.2, z: pitch + pitch / 2 + 4 });
-  console.log(JSON.stringify(p));
+  const roads = RoadGraph.build(loadData('world/world.json'));
+  const start = P(5600, 100, 6400); const goal = P(6600, 100, 3950);
+  const nav = new Navigator({ roads });
+  nav.addTile(buildNavTile({ tx: Math.floor(start.x / 64), tz: Math.floor(start.z / 64), contents: contents([]) }, flat(100)));
+  const id = nav.requestPath({ start, goal, profile: 'rider' });
+  nav.runUntilIdle();
+  console.log(nav.status(id), nav.corridor(id).length, JSON.stringify(nav.corridor(id).slice(0, 6)));
+  console.log(roads.route(start, goal, nav.profiles[1]!)?.points.length);
 });

@@ -16,6 +16,7 @@ export const feature: GameFeature = {
   name: 'horse',
   // after movement, characters and gunplay so the rider override runs after their frame systems
   order: 300,
+  requires: ['rules'],
   async install(game: Game) {
     const w = new HorseWorld(game);
     horseWorld = w;

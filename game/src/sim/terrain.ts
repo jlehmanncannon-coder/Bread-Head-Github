@@ -114,7 +114,7 @@ export class Terrain {
       rail: hexToRgb(def.colors.rail_bed), riverBed: hexToRgb(def.colors.river_bed),
     };
     this.tmp = new TerrainSample(this.regions.length);
-    this.relief = new TerrainRelief(def.seed, def.regions, def.plateaus ?? [], def.coast ?? []);
+    this.relief = new TerrainRelief(def.seed, def.regions, def.plateaus ?? [], def.coast ?? [], (x, z) => this.baseHeight(x, z));
     this.plateaus = (def.plateaus ?? []).map((p) => ({ def: p, cx: p.centre_m[0], cz: p.centre_m[1], outer: p.radius_m * 1.15 + p.edge_m }));
     this.lakes = (def.lakes ?? []).map((l) => ({ def: l, ...makePoly(l.polygon_m) }));
 

@@ -1,31 +1,4228 @@
 {
  "summary": {
-  "rendered": 51,
-  "audio_seconds": 188.4,
-  "render_seconds": 18.4,
-  "overall_realtime_factor": 10.3,
-  "stress_forty_voices": {
-   "render_ms": 1446,
-   "realtime_factor": 2.4
-  }
+  "rendered": 247,
+  "audio_seconds": 1022.2,
+  "render_seconds": 319.3,
+  "overall_realtime_factor": 3.2,
+  "stress_forty_voices": {}
  },
- "passed": 12,
- "failed": 0,
+ "passed": 1244,
+ "failed": 84,
  "checks": [
   {
    "name": "determinism_same_seed_same_output",
    "pass": true,
    "detail": {
-    "job": "horse_gait__gallop_dirt",
-    "max_abs_diff": 0.000037088990211486816
+    "job": "weapon_fire__bellweather_arbiter",
+    "max_abs_diff": 0.000022895634174346924
    }
   },
   {
    "name": "variation_different_seed_differs",
    "pass": true,
    "detail": {
-    "job": "horse_gait__gallop_dirt"
+    "job": "weapon_fire__bellweather_arbiter"
    }
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -1.33
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -1.33
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -1.43
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -1.43
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -1.73
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -1.73
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": 1.274
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -198.3
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -2.52
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -2.52
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -197.5
+  },
+  {
+   "name": "non_silent:weapon_fire__gristmill_breaktop_no3",
+   "pass": true,
+   "detail": -1.8
+  },
+  {
+   "name": "unclipped:weapon_fire__gristmill_breaktop_no3",
+   "pass": true,
+   "detail": -1.8
+  },
+  {
+   "name": "sane_duration:weapon_fire__gristmill_breaktop_no3",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:weapon_fire__gristmill_breaktop_no3",
+   "pass": true,
+   "detail": -0.000004
+  },
+  {
+   "name": "clean_end:weapon_fire__gristmill_breaktop_no3",
+   "pass": true,
+   "detail": -198.2
+  },
+  {
+   "name": "non_silent:weapon_fire__sawtell_frontier_1875",
+   "pass": true,
+   "detail": -1.42
+  },
+  {
+   "name": "unclipped:weapon_fire__sawtell_frontier_1875",
+   "pass": true,
+   "detail": -1.42
+  },
+  {
+   "name": "sane_duration:weapon_fire__sawtell_frontier_1875",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:weapon_fire__sawtell_frontier_1875",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__sawtell_frontier_1875",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "non_silent:weapon_fire__ironbark_navy_conversion",
+   "pass": true,
+   "detail": -3.43
+  },
+  {
+   "name": "unclipped:weapon_fire__ironbark_navy_conversion",
+   "pass": true,
+   "detail": -3.43
+  },
+  {
+   "name": "sane_duration:weapon_fire__ironbark_navy_conversion",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:weapon_fire__ironbark_navy_conversion",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:weapon_fire__ironbark_navy_conversion",
+   "pass": true,
+   "detail": -196.6
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -4.11
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -4.11
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": 1.264
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -195.9
+  },
+  {
+   "name": "non_silent:weapon_fire__duquesne_grapeshot",
+   "pass": true,
+   "detail": -1.71
+  },
+  {
+   "name": "unclipped:weapon_fire__duquesne_grapeshot",
+   "pass": true,
+   "detail": -1.71
+  },
+  {
+   "name": "sane_duration:weapon_fire__duquesne_grapeshot",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:weapon_fire__duquesne_grapeshot",
+   "pass": true,
+   "detail": -0.000004
+  },
+  {
+   "name": "clean_end:weapon_fire__duquesne_grapeshot",
+   "pass": true,
+   "detail": -198.3
+  },
+  {
+   "name": "non_silent:weapon_fire__ostrander_m93",
+   "pass": true,
+   "detail": -1.21
+  },
+  {
+   "name": "unclipped:weapon_fire__ostrander_m93",
+   "pass": true,
+   "detail": -1.21
+  },
+  {
+   "name": "sane_duration:weapon_fire__ostrander_m93",
+   "pass": true,
+   "detail": 1.332
+  },
+  {
+   "name": "no_dc:weapon_fire__ostrander_m93",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:weapon_fire__ostrander_m93",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:weapon_fire__ht_presentation_arbiter",
+   "pass": true,
+   "detail": -1.35
+  },
+  {
+   "name": "unclipped:weapon_fire__ht_presentation_arbiter",
+   "pass": true,
+   "detail": -1.35
+  },
+  {
+   "name": "sane_duration:weapon_fire__ht_presentation_arbiter",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:weapon_fire__ht_presentation_arbiter",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__ht_presentation_arbiter",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m66_brassback",
+   "pass": true,
+   "detail": -1.66
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m66_brassback",
+   "pass": true,
+   "detail": -1.66
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m66_brassback",
+   "pass": true,
+   "detail": 1.354
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m66_brassback",
+   "pass": true,
+   "detail": -0.000004
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m66_brassback",
+   "pass": true,
+   "detail": -198.3
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": -1.22
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": -1.22
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": 1.414
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": -0.000004
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m73_saddle_carbine",
+   "pass": true,
+   "detail": -1.59
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m73_saddle_carbine",
+   "pass": true,
+   "detail": -1.59
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m73_saddle_carbine",
+   "pass": true,
+   "detail": 1.354
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m73_saddle_carbine",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m73_saddle_carbine",
+   "pass": true,
+   "detail": -198.4
+  },
+  {
+   "name": "non_silent:weapon_fire__lockley_front_loader",
+   "pass": true,
+   "detail": -1.67
+  },
+  {
+   "name": "unclipped:weapon_fire__lockley_front_loader",
+   "pass": true,
+   "detail": -1.67
+  },
+  {
+   "name": "sane_duration:weapon_fire__lockley_front_loader",
+   "pass": true,
+   "detail": 1.354
+  },
+  {
+   "name": "no_dc:weapon_fire__lockley_front_loader",
+   "pass": true,
+   "detail": -0.000004
+  },
+  {
+   "name": "clean_end:weapon_fire__lockley_front_loader",
+   "pass": true,
+   "detail": -198.3
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -0.88
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -0.88
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -199.1
+  },
+  {
+   "name": "non_silent:weapon_fire__gristmill_buttstock_repeater",
+   "pass": true,
+   "detail": -1.41
+  },
+  {
+   "name": "unclipped:weapon_fire__gristmill_buttstock_repeater",
+   "pass": true,
+   "detail": -1.41
+  },
+  {
+   "name": "sane_duration:weapon_fire__gristmill_buttstock_repeater",
+   "pass": true,
+   "detail": 1.434
+  },
+  {
+   "name": "no_dc:weapon_fire__gristmill_buttstock_repeater",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:weapon_fire__gristmill_buttstock_repeater",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m92_quickhand",
+   "pass": true,
+   "detail": -1.18
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m92_quickhand",
+   "pass": true,
+   "detail": -1.18
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m92_quickhand",
+   "pass": true,
+   "detail": 1.414
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m92_quickhand",
+   "pass": true,
+   "detail": -0.000004
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m92_quickhand",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:weapon_fire__gristmill_trapdoor",
+   "pass": true,
+   "detail": -0.87
+  },
+  {
+   "name": "unclipped:weapon_fire__gristmill_trapdoor",
+   "pass": true,
+   "detail": -0.87
+  },
+  {
+   "name": "sane_duration:weapon_fire__gristmill_trapdoor",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__gristmill_trapdoor",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__gristmill_trapdoor",
+   "pass": true,
+   "detail": -199.1
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_bolt_repeater",
+   "pass": true,
+   "detail": -1.2
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_bolt_repeater",
+   "pass": true,
+   "detail": -1.2
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_bolt_repeater",
+   "pass": true,
+   "detail": 1.462
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_bolt_repeater",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_bolt_repeater",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:weapon_fire__sawtell_rolling_block",
+   "pass": true,
+   "detail": -0.9
+  },
+  {
+   "name": "unclipped:weapon_fire__sawtell_rolling_block",
+   "pass": true,
+   "detail": -0.9
+  },
+  {
+   "name": "sane_duration:weapon_fire__sawtell_rolling_block",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__sawtell_rolling_block",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:weapon_fire__sawtell_rolling_block",
+   "pass": true,
+   "detail": -199.1
+  },
+  {
+   "name": "non_silent:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "unclipped:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "sane_duration:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": 1.472
+  },
+  {
+   "name": "no_dc:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__vandermeer_hide_rifle",
+   "pass": true,
+   "detail": -0.77
+  },
+  {
+   "name": "unclipped:weapon_fire__vandermeer_hide_rifle",
+   "pass": true,
+   "detail": -0.77
+  },
+  {
+   "name": "sane_duration:weapon_fire__vandermeer_hide_rifle",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__vandermeer_hide_rifle",
+   "pass": true,
+   "detail": -0.000009
+  },
+  {
+   "name": "clean_end:weapon_fire__vandermeer_hide_rifle",
+   "pass": true,
+   "detail": -199.2
+  },
+  {
+   "name": "non_silent:weapon_fire__gristmill_creedmoor_match",
+   "pass": true,
+   "detail": -0.82
+  },
+  {
+   "name": "unclipped:weapon_fire__gristmill_creedmoor_match",
+   "pass": true,
+   "detail": -0.82
+  },
+  {
+   "name": "sane_duration:weapon_fire__gristmill_creedmoor_match",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__gristmill_creedmoor_match",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:weapon_fire__gristmill_creedmoor_match",
+   "pass": true,
+   "detail": -199.2
+  },
+  {
+   "name": "non_silent:weapon_fire__pomfrey_hexbore",
+   "pass": true,
+   "detail": -1.49
+  },
+  {
+   "name": "unclipped:weapon_fire__pomfrey_hexbore",
+   "pass": true,
+   "detail": -1.49
+  },
+  {
+   "name": "sane_duration:weapon_fire__pomfrey_hexbore",
+   "pass": true,
+   "detail": 1.424
+  },
+  {
+   "name": "no_dc:weapon_fire__pomfrey_hexbore",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__pomfrey_hexbore",
+   "pass": true,
+   "detail": -198.5
+  },
+  {
+   "name": "non_silent:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -0.71
+  },
+  {
+   "name": "unclipped:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -0.71
+  },
+  {
+   "name": "sane_duration:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": 1.494
+  },
+  {
+   "name": "no_dc:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -0.00001
+  },
+  {
+   "name": "clean_end:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -199.3
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -4.71
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -4.71
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -195.3
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": 1.454
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -0.000012
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__pomfrey_best_grade",
+   "pass": true,
+   "detail": -1.15
+  },
+  {
+   "name": "unclipped:weapon_fire__pomfrey_best_grade",
+   "pass": true,
+   "detail": -1.15
+  },
+  {
+   "name": "sane_duration:weapon_fire__pomfrey_best_grade",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__pomfrey_best_grade",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__pomfrey_best_grade",
+   "pass": true,
+   "detail": -198.9
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m93_slide_scattergun",
+   "pass": true,
+   "detail": -1.32
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m93_slide_scattergun",
+   "pass": true,
+   "detail": -1.32
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m93_slide_scattergun",
+   "pass": true,
+   "detail": 1.454
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m93_slide_scattergun",
+   "pass": true,
+   "detail": -0.000011
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m93_slide_scattergun",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m87_lever_scattergun",
+   "pass": true,
+   "detail": -1.31
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m87_lever_scattergun",
+   "pass": true,
+   "detail": -1.31
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m87_lever_scattergun",
+   "pass": true,
+   "detail": 1.454
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m87_lever_scattergun",
+   "pass": true,
+   "detail": -0.000011
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m87_lever_scattergun",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__whisperpine_self_bow",
+   "pass": true,
+   "detail": -8.91
+  },
+  {
+   "name": "unclipped:weapon_fire__whisperpine_self_bow",
+   "pass": true,
+   "detail": -8.91
+  },
+  {
+   "name": "sane_duration:weapon_fire__whisperpine_self_bow",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:weapon_fire__whisperpine_self_bow",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:weapon_fire__whisperpine_self_bow",
+   "pass": true,
+   "detail": -191.1
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -1.24
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -1.24
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:weapon_fire__pomfrey_archery_longbow",
+   "pass": true,
+   "detail": -8.07
+  },
+  {
+   "name": "unclipped:weapon_fire__pomfrey_archery_longbow",
+   "pass": true,
+   "detail": -8.07
+  },
+  {
+   "name": "sane_duration:weapon_fire__pomfrey_archery_longbow",
+   "pass": true,
+   "detail": 1.284
+  },
+  {
+   "name": "no_dc:weapon_fire__pomfrey_archery_longbow",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:weapon_fire__pomfrey_archery_longbow",
+   "pass": true,
+   "detail": -191.9
+  },
+  {
+   "name": "non_silent:weapon_fire__muleskinner_throwing_knife",
+   "pass": true,
+   "detail": -29.49
+  },
+  {
+   "name": "unclipped:weapon_fire__muleskinner_throwing_knife",
+   "pass": true,
+   "detail": -29.49
+  },
+  {
+   "name": "sane_duration:weapon_fire__muleskinner_throwing_knife",
+   "pass": true,
+   "detail": 1.781
+  },
+  {
+   "name": "no_dc:weapon_fire__muleskinner_throwing_knife",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__muleskinner_throwing_knife",
+   "pass": true,
+   "detail": -170.5
+  },
+  {
+   "name": "non_silent:weapon_fire__muleskinner_trade_hatchet",
+   "pass": true,
+   "detail": -29.12
+  },
+  {
+   "name": "unclipped:weapon_fire__muleskinner_trade_hatchet",
+   "pass": true,
+   "detail": -29.12
+  },
+  {
+   "name": "sane_duration:weapon_fire__muleskinner_trade_hatchet",
+   "pass": true,
+   "detail": 1.901
+  },
+  {
+   "name": "no_dc:weapon_fire__muleskinner_trade_hatchet",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__muleskinner_trade_hatchet",
+   "pass": true,
+   "detail": -170.9
+  },
+  {
+   "name": "non_silent:weapon_fire__territory_blasting_stick",
+   "pass": true,
+   "detail": -9.92
+  },
+  {
+   "name": "unclipped:weapon_fire__territory_blasting_stick",
+   "pass": true,
+   "detail": -9.92
+  },
+  {
+   "name": "sane_duration:weapon_fire__territory_blasting_stick",
+   "pass": true,
+   "detail": 2.087
+  },
+  {
+   "name": "no_dc:weapon_fire__territory_blasting_stick",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__territory_blasting_stick",
+   "pass": true,
+   "detail": -190.1
+  },
+  {
+   "name": "non_silent:weapon_fire__hollows_moonshine_firebomb",
+   "pass": true,
+   "detail": -12.01
+  },
+  {
+   "name": "unclipped:weapon_fire__hollows_moonshine_firebomb",
+   "pass": true,
+   "detail": -12.01
+  },
+  {
+   "name": "sane_duration:weapon_fire__hollows_moonshine_firebomb",
+   "pass": true,
+   "detail": 1.799
+  },
+  {
+   "name": "no_dc:weapon_fire__hollows_moonshine_firebomb",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__hollows_moonshine_firebomb",
+   "pass": true,
+   "detail": -188
+  },
+  {
+   "name": "non_silent:weapon_fire__muleskinner_hollows_knife",
+   "pass": true,
+   "detail": -28.91
+  },
+  {
+   "name": "unclipped:weapon_fire__muleskinner_hollows_knife",
+   "pass": true,
+   "detail": -28.91
+  },
+  {
+   "name": "sane_duration:weapon_fire__muleskinner_hollows_knife",
+   "pass": true,
+   "detail": 1.374
+  },
+  {
+   "name": "no_dc:weapon_fire__muleskinner_hollows_knife",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__muleskinner_hollows_knife",
+   "pass": true,
+   "detail": -171.1
+  },
+  {
+   "name": "non_silent:weapon_fire__pomfrey_silver_cane",
+   "pass": true,
+   "detail": -27.38
+  },
+  {
+   "name": "unclipped:weapon_fire__pomfrey_silver_cane",
+   "pass": true,
+   "detail": -27.38
+  },
+  {
+   "name": "sane_duration:weapon_fire__pomfrey_silver_cane",
+   "pass": true,
+   "detail": 1.453
+  },
+  {
+   "name": "no_dc:weapon_fire__pomfrey_silver_cane",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__pomfrey_silver_cane",
+   "pass": true,
+   "detail": -172.6
+  },
+  {
+   "name": "non_silent:weapon_fire__homemade_camp_skillet",
+   "pass": true,
+   "detail": -23.92
+  },
+  {
+   "name": "unclipped:weapon_fire__homemade_camp_skillet",
+   "pass": true,
+   "detail": -23.92
+  },
+  {
+   "name": "sane_duration:weapon_fire__homemade_camp_skillet",
+   "pass": true,
+   "detail": 1.552
+  },
+  {
+   "name": "no_dc:weapon_fire__homemade_camp_skillet",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__homemade_camp_skillet",
+   "pass": true,
+   "detail": -176.1
+  },
+  {
+   "name": "non_silent:weapon_fire__crankworth_battery_gun",
+   "pass": true,
+   "detail": -1.01
+  },
+  {
+   "name": "unclipped:weapon_fire__crankworth_battery_gun",
+   "pass": true,
+   "detail": -1.01
+  },
+  {
+   "name": "sane_duration:weapon_fire__crankworth_battery_gun",
+   "pass": true,
+   "detail": 1.458
+  },
+  {
+   "name": "no_dc:weapon_fire__crankworth_battery_gun",
+   "pass": true,
+   "detail": -0.000013
+  },
+  {
+   "name": "clean_end:weapon_fire__crankworth_battery_gun",
+   "pass": true,
+   "detail": -199
+  },
+  {
+   "name": "non_silent:weapon_fire__big_lonesome_lariat",
+   "pass": true,
+   "detail": -26.8
+  },
+  {
+   "name": "unclipped:weapon_fire__big_lonesome_lariat",
+   "pass": true,
+   "detail": -26.8
+  },
+  {
+   "name": "sane_duration:weapon_fire__big_lonesome_lariat",
+   "pass": true,
+   "detail": 2.855
+  },
+  {
+   "name": "no_dc:weapon_fire__big_lonesome_lariat",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__big_lonesome_lariat",
+   "pass": true,
+   "detail": -173.2
+  },
+  {
+   "name": "non_silent:weapon_fire__plunkett_parcel_gun",
+   "pass": true,
+   "detail": -1.79
+  },
+  {
+   "name": "unclipped:weapon_fire__plunkett_parcel_gun",
+   "pass": true,
+   "detail": -1.79
+  },
+  {
+   "name": "sane_duration:weapon_fire__plunkett_parcel_gun",
+   "pass": true,
+   "detail": 1.544
+  },
+  {
+   "name": "no_dc:weapon_fire__plunkett_parcel_gun",
+   "pass": true,
+   "detail": 0.000147
+  },
+  {
+   "name": "clean_end:weapon_fire__plunkett_parcel_gun",
+   "pass": true,
+   "detail": -198.2
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": -3.09
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": -3.09
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": 2.524
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": -196.9
+  },
+  {
+   "name": "non_silent:crank_gun_burst",
+   "pass": true,
+   "detail": -0.74
+  },
+  {
+   "name": "unclipped:crank_gun_burst",
+   "pass": true,
+   "detail": -0.74
+  },
+  {
+   "name": "sane_duration:crank_gun_burst",
+   "pass": true,
+   "detail": 2.737
+  },
+  {
+   "name": "no_dc:crank_gun_burst",
+   "pass": true,
+   "detail": 0.000025
+  },
+  {
+   "name": "clean_end:crank_gun_burst",
+   "pass": true,
+   "detail": -199.3
+  },
+  {
+   "name": "non_silent:revolver_fanning",
+   "pass": true,
+   "detail": -1.16
+  },
+  {
+   "name": "unclipped:revolver_fanning",
+   "pass": true,
+   "detail": -1.16
+  },
+  {
+   "name": "sane_duration:revolver_fanning",
+   "pass": true,
+   "detail": 2.013
+  },
+  {
+   "name": "no_dc:revolver_fanning",
+   "pass": true,
+   "detail": 0.000015
+  },
+  {
+   "name": "clean_end:revolver_fanning",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:dry_fire",
+   "pass": true,
+   "detail": -17.97
+  },
+  {
+   "name": "unclipped:dry_fire",
+   "pass": true,
+   "detail": -17.97
+  },
+  {
+   "name": "sane_duration:dry_fire",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:dry_fire",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:dry_fire",
+   "pass": true,
+   "detail": -182
+  },
+  {
+   "name": "non_silent:hammer_cock__single_action",
+   "pass": true,
+   "detail": -26.76
+  },
+  {
+   "name": "unclipped:hammer_cock__single_action",
+   "pass": true,
+   "detail": -26.76
+  },
+  {
+   "name": "sane_duration:hammer_cock__single_action",
+   "pass": true,
+   "detail": 1.292
+  },
+  {
+   "name": "no_dc:hammer_cock__single_action",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:hammer_cock__single_action",
+   "pass": true,
+   "detail": -173.2
+  },
+  {
+   "name": "non_silent:hammer_cock__double_action",
+   "pass": true,
+   "detail": -23.28
+  },
+  {
+   "name": "unclipped:hammer_cock__double_action",
+   "pass": true,
+   "detail": -23.28
+  },
+  {
+   "name": "sane_duration:hammer_cock__double_action",
+   "pass": true,
+   "detail": 1.252
+  },
+  {
+   "name": "no_dc:hammer_cock__double_action",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:hammer_cock__double_action",
+   "pass": true,
+   "detail": -176.7
+  },
+  {
+   "name": "non_silent:cylinder_spin",
+   "pass": true,
+   "detail": -30.49
+  },
+  {
+   "name": "unclipped:cylinder_spin",
+   "pass": true,
+   "detail": -30.49
+  },
+  {
+   "name": "sane_duration:cylinder_spin",
+   "pass": true,
+   "detail": 2.024
+  },
+  {
+   "name": "no_dc:cylinder_spin",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:cylinder_spin",
+   "pass": true,
+   "detail": -169.5
+  },
+  {
+   "name": "non_silent:cylinder_click",
+   "pass": true,
+   "detail": -26.05
+  },
+  {
+   "name": "unclipped:cylinder_click",
+   "pass": true,
+   "detail": -26.05
+  },
+  {
+   "name": "sane_duration:cylinder_click",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:cylinder_click",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:cylinder_click",
+   "pass": true,
+   "detail": -174
+  },
+  {
+   "name": "non_silent:loading_gate__open",
+   "pass": true,
+   "detail": -27.53
+  },
+  {
+   "name": "unclipped:loading_gate__open",
+   "pass": true,
+   "detail": -27.53
+  },
+  {
+   "name": "sane_duration:loading_gate__open",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:loading_gate__open",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:loading_gate__open",
+   "pass": true,
+   "detail": -172.5
+  },
+  {
+   "name": "non_silent:loading_gate__close",
+   "pass": true,
+   "detail": -27.56
+  },
+  {
+   "name": "unclipped:loading_gate__close",
+   "pass": true,
+   "detail": -27.56
+  },
+  {
+   "name": "sane_duration:loading_gate__close",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:loading_gate__close",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:loading_gate__close",
+   "pass": true,
+   "detail": -172.4
+  },
+  {
+   "name": "non_silent:round_insert__cylinder",
+   "pass": true,
+   "detail": -27.91
+  },
+  {
+   "name": "unclipped:round_insert__cylinder",
+   "pass": true,
+   "detail": -27.91
+  },
+  {
+   "name": "sane_duration:round_insert__cylinder",
+   "pass": true,
+   "detail": 0.893
+  },
+  {
+   "name": "no_dc:round_insert__cylinder",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:round_insert__cylinder",
+   "pass": true,
+   "detail": -172.1
+  },
+  {
+   "name": "non_silent:round_insert__chamber",
+   "pass": true,
+   "detail": -34.46
+  },
+  {
+   "name": "unclipped:round_insert__chamber",
+   "pass": true,
+   "detail": -34.46
+  },
+  {
+   "name": "sane_duration:round_insert__chamber",
+   "pass": true,
+   "detail": 1.234
+  },
+  {
+   "name": "no_dc:round_insert__chamber",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:round_insert__chamber",
+   "pass": true,
+   "detail": -165.5
+  },
+  {
+   "name": "non_silent:round_insert__tube",
+   "pass": true,
+   "detail": -30.28
+  },
+  {
+   "name": "unclipped:round_insert__tube",
+   "pass": true,
+   "detail": -30.28
+  },
+  {
+   "name": "sane_duration:round_insert__tube",
+   "pass": true,
+   "detail": 1.282
+  },
+  {
+   "name": "no_dc:round_insert__tube",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:round_insert__tube",
+   "pass": true,
+   "detail": -169.7
+  },
+  {
+   "name": "non_silent:shell_insert",
+   "pass": true,
+   "detail": -24.26
+  },
+  {
+   "name": "unclipped:shell_insert",
+   "pass": true,
+   "detail": -24.26
+  },
+  {
+   "name": "sane_duration:shell_insert",
+   "pass": true,
+   "detail": 1.303
+  },
+  {
+   "name": "no_dc:shell_insert",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:shell_insert",
+   "pass": true,
+   "detail": -175.7
+  },
+  {
+   "name": "non_silent:lever_throw",
+   "pass": true,
+   "detail": -19.34
+  },
+  {
+   "name": "unclipped:lever_throw",
+   "pass": true,
+   "detail": -19.34
+  },
+  {
+   "name": "sane_duration:lever_throw",
+   "pass": true,
+   "detail": 1.414
+  },
+  {
+   "name": "no_dc:lever_throw",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:lever_throw",
+   "pass": true,
+   "detail": -180.7
+  },
+  {
+   "name": "non_silent:pump_cycle",
+   "pass": true,
+   "detail": -19.25
+  },
+  {
+   "name": "unclipped:pump_cycle",
+   "pass": true,
+   "detail": -19.25
+  },
+  {
+   "name": "sane_duration:pump_cycle",
+   "pass": true,
+   "detail": 1.494
+  },
+  {
+   "name": "no_dc:pump_cycle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:pump_cycle",
+   "pass": true,
+   "detail": -180.7
+  },
+  {
+   "name": "non_silent:bolt_open",
+   "pass": true,
+   "detail": -22.37
+  },
+  {
+   "name": "unclipped:bolt_open",
+   "pass": true,
+   "detail": -22.37
+  },
+  {
+   "name": "sane_duration:bolt_open",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:bolt_open",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bolt_open",
+   "pass": true,
+   "detail": -177.6
+  },
+  {
+   "name": "non_silent:bolt_close",
+   "pass": true,
+   "detail": -19.27
+  },
+  {
+   "name": "unclipped:bolt_close",
+   "pass": true,
+   "detail": -19.27
+  },
+  {
+   "name": "sane_duration:bolt_close",
+   "pass": true,
+   "detail": 1.322
+  },
+  {
+   "name": "no_dc:bolt_close",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bolt_close",
+   "pass": true,
+   "detail": -180.7
+  },
+  {
+   "name": "non_silent:break_open",
+   "pass": true,
+   "detail": -20.72
+  },
+  {
+   "name": "unclipped:break_open",
+   "pass": true,
+   "detail": -20.72
+  },
+  {
+   "name": "sane_duration:break_open",
+   "pass": true,
+   "detail": 1.364
+  },
+  {
+   "name": "no_dc:break_open",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:break_open",
+   "pass": true,
+   "detail": -179.3
+  },
+  {
+   "name": "non_silent:snap_shut",
+   "pass": true,
+   "detail": -13.24
+  },
+  {
+   "name": "unclipped:snap_shut",
+   "pass": true,
+   "detail": -13.24
+  },
+  {
+   "name": "sane_duration:snap_shut",
+   "pass": true,
+   "detail": 1.249
+  },
+  {
+   "name": "no_dc:snap_shut",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:snap_shut",
+   "pass": true,
+   "detail": -186.8
+  },
+  {
+   "name": "non_silent:magazine_swap",
+   "pass": true,
+   "detail": -19.03
+  },
+  {
+   "name": "unclipped:magazine_swap",
+   "pass": true,
+   "detail": -19.03
+  },
+  {
+   "name": "sane_duration:magazine_swap",
+   "pass": true,
+   "detail": 1.814
+  },
+  {
+   "name": "no_dc:magazine_swap",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:magazine_swap",
+   "pass": true,
+   "detail": -181
+  },
+  {
+   "name": "non_silent:case_eject_land__brass_wood",
+   "pass": true,
+   "detail": -20.01
+  },
+  {
+   "name": "unclipped:case_eject_land__brass_wood",
+   "pass": true,
+   "detail": -20.01
+  },
+  {
+   "name": "sane_duration:case_eject_land__brass_wood",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:case_eject_land__brass_wood",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:case_eject_land__brass_wood",
+   "pass": true,
+   "detail": -180
+  },
+  {
+   "name": "non_silent:muzzle_load",
+   "pass": true,
+   "detail": -15.06
+  },
+  {
+   "name": "unclipped:muzzle_load",
+   "pass": true,
+   "detail": -15.06
+  },
+  {
+   "name": "sane_duration:muzzle_load",
+   "pass": true,
+   "detail": 2.708
+  },
+  {
+   "name": "no_dc:muzzle_load",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:muzzle_load",
+   "pass": true,
+   "detail": -184.9
+  },
+  {
+   "name": "non_silent:case_eject_land__brass_stone",
+   "pass": true,
+   "detail": -23.07
+  },
+  {
+   "name": "unclipped:case_eject_land__brass_stone",
+   "pass": true,
+   "detail": -23.07
+  },
+  {
+   "name": "sane_duration:case_eject_land__brass_stone",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:case_eject_land__brass_stone",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:case_eject_land__brass_stone",
+   "pass": true,
+   "detail": -176.9
+  },
+  {
+   "name": "non_silent:case_eject_land__brass_dirt",
+   "pass": true,
+   "detail": -26.52
+  },
+  {
+   "name": "unclipped:case_eject_land__brass_dirt",
+   "pass": true,
+   "detail": -26.52
+  },
+  {
+   "name": "sane_duration:case_eject_land__brass_dirt",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:case_eject_land__brass_dirt",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:case_eject_land__brass_dirt",
+   "pass": true,
+   "detail": -173.5
+  },
+  {
+   "name": "non_silent:case_eject_land__shell_wood",
+   "pass": true,
+   "detail": -21.56
+  },
+  {
+   "name": "unclipped:case_eject_land__shell_wood",
+   "pass": true,
+   "detail": -21.56
+  },
+  {
+   "name": "sane_duration:case_eject_land__shell_wood",
+   "pass": true,
+   "detail": 1.304
+  },
+  {
+   "name": "no_dc:case_eject_land__shell_wood",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:case_eject_land__shell_wood",
+   "pass": true,
+   "detail": -178.4
+  },
+  {
+   "name": "non_silent:bow_draw",
+   "pass": true,
+   "detail": -38.09
+  },
+  {
+   "name": "unclipped:bow_draw",
+   "pass": true,
+   "detail": -38.09
+  },
+  {
+   "name": "sane_duration:bow_draw",
+   "pass": true,
+   "detail": 1.914
+  },
+  {
+   "name": "no_dc:bow_draw",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bow_draw",
+   "pass": true,
+   "detail": -161.9
+  },
+  {
+   "name": "non_silent:bow_release",
+   "pass": true,
+   "detail": -8.91
+  },
+  {
+   "name": "unclipped:bow_release",
+   "pass": true,
+   "detail": -8.91
+  },
+  {
+   "name": "sane_duration:bow_release",
+   "pass": true,
+   "detail": 1.244
+  },
+  {
+   "name": "no_dc:bow_release",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bow_release",
+   "pass": true,
+   "detail": -191.1
+  },
+  {
+   "name": "non_silent:arrow_flight",
+   "pass": true,
+   "detail": -21.7
+  },
+  {
+   "name": "unclipped:arrow_flight",
+   "pass": true,
+   "detail": -21.7
+  },
+  {
+   "name": "sane_duration:arrow_flight",
+   "pass": true,
+   "detail": 0.45
+  },
+  {
+   "name": "no_dc:arrow_flight",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:arrow_flight",
+   "pass": true,
+   "detail": -178.3
+  },
+  {
+   "name": "non_silent:arrow_hit__flesh",
+   "pass": true,
+   "detail": -15.81
+  },
+  {
+   "name": "unclipped:arrow_hit__flesh",
+   "pass": true,
+   "detail": -15.81
+  },
+  {
+   "name": "sane_duration:arrow_hit__flesh",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:arrow_hit__flesh",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:arrow_hit__flesh",
+   "pass": true,
+   "detail": -184.2
+  },
+  {
+   "name": "non_silent:arrow_hit__wood",
+   "pass": true,
+   "detail": -8.99
+  },
+  {
+   "name": "unclipped:arrow_hit__wood",
+   "pass": true,
+   "detail": -8.99
+  },
+  {
+   "name": "sane_duration:arrow_hit__wood",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:arrow_hit__wood",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:arrow_hit__wood",
+   "pass": true,
+   "detail": -191
+  },
+  {
+   "name": "non_silent:thrown_whoosh__knife",
+   "pass": true,
+   "detail": -29.5
+  },
+  {
+   "name": "unclipped:thrown_whoosh__knife",
+   "pass": true,
+   "detail": -29.5
+  },
+  {
+   "name": "sane_duration:thrown_whoosh__knife",
+   "pass": true,
+   "detail": 0.621
+  },
+  {
+   "name": "no_dc:thrown_whoosh__knife",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:thrown_whoosh__knife",
+   "pass": true,
+   "detail": -170.5
+  },
+  {
+   "name": "non_silent:arrow_hit__dirt",
+   "pass": true,
+   "detail": -20.3
+  },
+  {
+   "name": "unclipped:arrow_hit__dirt",
+   "pass": true,
+   "detail": -20.3
+  },
+  {
+   "name": "sane_duration:arrow_hit__dirt",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:arrow_hit__dirt",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:arrow_hit__dirt",
+   "pass": true,
+   "detail": -179.7
+  },
+  {
+   "name": "non_silent:thrown_whoosh__hatchet",
+   "pass": true,
+   "detail": -29.09
+  },
+  {
+   "name": "unclipped:thrown_whoosh__hatchet",
+   "pass": true,
+   "detail": -29.09
+  },
+  {
+   "name": "sane_duration:thrown_whoosh__hatchet",
+   "pass": true,
+   "detail": 0.73
+  },
+  {
+   "name": "no_dc:thrown_whoosh__hatchet",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:thrown_whoosh__hatchet",
+   "pass": true,
+   "detail": -170.9
+  },
+  {
+   "name": "non_silent:thrown_whoosh__blasting_stick",
+   "pass": true,
+   "detail": -9.93
+  },
+  {
+   "name": "unclipped:thrown_whoosh__blasting_stick",
+   "pass": true,
+   "detail": -9.93
+  },
+  {
+   "name": "sane_duration:thrown_whoosh__blasting_stick",
+   "pass": true,
+   "detail": 0.907
+  },
+  {
+   "name": "no_dc:thrown_whoosh__blasting_stick",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:thrown_whoosh__blasting_stick",
+   "pass": true,
+   "detail": -190.1
+  },
+  {
+   "name": "non_silent:thrown_whoosh__firebomb",
+   "pass": true,
+   "detail": -12.03
+  },
+  {
+   "name": "unclipped:thrown_whoosh__firebomb",
+   "pass": true,
+   "detail": -12.03
+  },
+  {
+   "name": "sane_duration:thrown_whoosh__firebomb",
+   "pass": true,
+   "detail": 0.729
+  },
+  {
+   "name": "no_dc:thrown_whoosh__firebomb",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:thrown_whoosh__firebomb",
+   "pass": true,
+   "detail": -188
+  },
+  {
+   "name": "non_silent:melee_swing__knife",
+   "pass": true,
+   "detail": -29.42
+  },
+  {
+   "name": "unclipped:melee_swing__knife",
+   "pass": true,
+   "detail": -29.42
+  },
+  {
+   "name": "sane_duration:melee_swing__knife",
+   "pass": true,
+   "detail": 0.214
+  },
+  {
+   "name": "no_dc:melee_swing__knife",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:melee_swing__knife",
+   "pass": true,
+   "detail": -170.6
+  },
+  {
+   "name": "non_silent:melee_swing__fist",
+   "pass": true,
+   "detail": -28.73
+  },
+  {
+   "name": "unclipped:melee_swing__fist",
+   "pass": true,
+   "detail": -28.73
+  },
+  {
+   "name": "sane_duration:melee_swing__fist",
+   "pass": true,
+   "detail": 0.233
+  },
+  {
+   "name": "no_dc:melee_swing__fist",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:melee_swing__fist",
+   "pass": true,
+   "detail": -171.3
+  },
+  {
+   "name": "non_silent:melee_swing__cane",
+   "pass": true,
+   "detail": -27.87
+  },
+  {
+   "name": "unclipped:melee_swing__cane",
+   "pass": true,
+   "detail": -27.87
+  },
+  {
+   "name": "sane_duration:melee_swing__cane",
+   "pass": true,
+   "detail": 0.293
+  },
+  {
+   "name": "no_dc:melee_swing__cane",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:melee_swing__cane",
+   "pass": true,
+   "detail": -172.1
+  },
+  {
+   "name": "non_silent:melee_swing__skillet",
+   "pass": true,
+   "detail": -24.45
+  },
+  {
+   "name": "unclipped:melee_swing__skillet",
+   "pass": true,
+   "detail": -24.45
+  },
+  {
+   "name": "sane_duration:melee_swing__skillet",
+   "pass": true,
+   "detail": 0.392
+  },
+  {
+   "name": "no_dc:melee_swing__skillet",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:melee_swing__skillet",
+   "pass": true,
+   "detail": -175.5
+  },
+  {
+   "name": "non_silent:lasso_throw",
+   "pass": true,
+   "detail": -27.39
+  },
+  {
+   "name": "unclipped:lasso_throw",
+   "pass": true,
+   "detail": -27.39
+  },
+  {
+   "name": "sane_duration:lasso_throw",
+   "pass": true,
+   "detail": 1.695
+  },
+  {
+   "name": "no_dc:lasso_throw",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:lasso_throw",
+   "pass": true,
+   "detail": -172.6
+  },
+  {
+   "name": "non_silent:dynamite_fuse",
+   "pass": true,
+   "detail": -3.97
+  },
+  {
+   "name": "unclipped:dynamite_fuse",
+   "pass": true,
+   "detail": -3.97
+  },
+  {
+   "name": "sane_duration:dynamite_fuse",
+   "pass": true,
+   "detail": 3.513
+  },
+  {
+   "name": "no_dc:dynamite_fuse",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:dynamite_fuse",
+   "pass": true,
+   "detail": -196
+  },
+  {
+   "name": "non_silent:explosion__stick",
+   "pass": true,
+   "detail": -1.22
+  },
+  {
+   "name": "unclipped:explosion__stick",
+   "pass": true,
+   "detail": -1.22
+  },
+  {
+   "name": "sane_duration:explosion__stick",
+   "pass": true,
+   "detail": 2.334
+  },
+  {
+   "name": "no_dc:explosion__stick",
+   "pass": true,
+   "detail": 0.000368
+  },
+  {
+   "name": "clean_end:explosion__stick",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:holster",
+   "pass": true,
+   "detail": -20.34
+  },
+  {
+   "name": "unclipped:holster",
+   "pass": true,
+   "detail": -20.34
+  },
+  {
+   "name": "sane_duration:holster",
+   "pass": true,
+   "detail": 0.259
+  },
+  {
+   "name": "no_dc:holster",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:holster",
+   "pass": true,
+   "detail": -179.7
+  },
+  {
+   "name": "non_silent:explosion__keg",
+   "pass": true,
+   "detail": -0.94
+  },
+  {
+   "name": "unclipped:explosion__keg",
+   "pass": true,
+   "detail": -0.94
+  },
+  {
+   "name": "sane_duration:explosion__keg",
+   "pass": true,
+   "detail": 2.844
+  },
+  {
+   "name": "no_dc:explosion__keg",
+   "pass": true,
+   "detail": 0.000875
+  },
+  {
+   "name": "clean_end:explosion__keg",
+   "pass": true,
+   "detail": -199.1
+  },
+  {
+   "name": "non_silent:draw",
+   "pass": true,
+   "detail": -27.73
+  },
+  {
+   "name": "unclipped:draw",
+   "pass": true,
+   "detail": -27.73
+  },
+  {
+   "name": "sane_duration:draw",
+   "pass": true,
+   "detail": 0.183
+  },
+  {
+   "name": "no_dc:draw",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:draw",
+   "pass": true,
+   "detail": -172.3
+  },
+  {
+   "name": "non_silent:bullet_whizz",
+   "pass": true,
+   "detail": -19.86
+  },
+  {
+   "name": "unclipped:bullet_whizz",
+   "pass": true,
+   "detail": -19.86
+  },
+  {
+   "name": "sane_duration:bullet_whizz",
+   "pass": true,
+   "detail": 0.143
+  },
+  {
+   "name": "no_dc:bullet_whizz",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bullet_whizz",
+   "pass": true,
+   "detail": -180.1
+  },
+  {
+   "name": "non_silent:bullet_crack",
+   "pass": true,
+   "detail": -5.4
+  },
+  {
+   "name": "unclipped:bullet_crack",
+   "pass": true,
+   "detail": -5.4
+  },
+  {
+   "name": "sane_duration:bullet_crack",
+   "pass": true,
+   "detail": 0.094
+  },
+  {
+   "name": "no_dc:bullet_crack",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bullet_crack",
+   "pass": true,
+   "detail": -194.6
+  },
+  {
+   "name": "non_silent:bullet_impact__wood",
+   "pass": true,
+   "detail": -10.91
+  },
+  {
+   "name": "unclipped:bullet_impact__wood",
+   "pass": true,
+   "detail": -10.91
+  },
+  {
+   "name": "sane_duration:bullet_impact__wood",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:bullet_impact__wood",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bullet_impact__wood",
+   "pass": true,
+   "detail": -189.1
+  },
+  {
+   "name": "non_silent:ricochet",
+   "pass": true,
+   "detail": -11.75
+  },
+  {
+   "name": "unclipped:ricochet",
+   "pass": true,
+   "detail": -11.75
+  },
+  {
+   "name": "sane_duration:ricochet",
+   "pass": true,
+   "detail": 1.454
+  },
+  {
+   "name": "no_dc:ricochet",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:ricochet",
+   "pass": true,
+   "detail": -188.2
+  },
+  {
+   "name": "non_silent:bullet_impact__glass",
+   "pass": true,
+   "detail": -12.07
+  },
+  {
+   "name": "unclipped:bullet_impact__glass",
+   "pass": true,
+   "detail": -12.07
+  },
+  {
+   "name": "sane_duration:bullet_impact__glass",
+   "pass": true,
+   "detail": 1.184
+  },
+  {
+   "name": "no_dc:bullet_impact__glass",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bullet_impact__glass",
+   "pass": true,
+   "detail": -187.9
+  },
+  {
+   "name": "non_silent:bullet_impact__metal",
+   "pass": true,
+   "detail": -6.01
+  },
+  {
+   "name": "unclipped:bullet_impact__metal",
+   "pass": true,
+   "detail": -6.01
+  },
+  {
+   "name": "sane_duration:bullet_impact__metal",
+   "pass": true,
+   "detail": 1.474
+  },
+  {
+   "name": "no_dc:bullet_impact__metal",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bullet_impact__metal",
+   "pass": true,
+   "detail": -194
+  },
+  {
+   "name": "non_silent:bullet_impact__stone",
+   "pass": true,
+   "detail": -7.12
+  },
+  {
+   "name": "unclipped:bullet_impact__stone",
+   "pass": true,
+   "detail": -7.12
+  },
+  {
+   "name": "sane_duration:bullet_impact__stone",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:bullet_impact__stone",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bullet_impact__stone",
+   "pass": true,
+   "detail": -192.9
+  },
+  {
+   "name": "non_silent:bullet_impact__dirt",
+   "pass": true,
+   "detail": -16.11
+  },
+  {
+   "name": "unclipped:bullet_impact__dirt",
+   "pass": true,
+   "detail": -16.11
+  },
+  {
+   "name": "sane_duration:bullet_impact__dirt",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:bullet_impact__dirt",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__dirt",
+   "pass": true,
+   "detail": -183.9
+  },
+  {
+   "name": "non_silent:bullet_impact__sand",
+   "pass": true,
+   "detail": -17.39
+  },
+  {
+   "name": "unclipped:bullet_impact__sand",
+   "pass": true,
+   "detail": -17.39
+  },
+  {
+   "name": "sane_duration:bullet_impact__sand",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:bullet_impact__sand",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__sand",
+   "pass": true,
+   "detail": -182.6
+  },
+  {
+   "name": "non_silent:bullet_impact__water",
+   "pass": true,
+   "detail": -12.68
+  },
+  {
+   "name": "unclipped:bullet_impact__water",
+   "pass": true,
+   "detail": -12.68
+  },
+  {
+   "name": "sane_duration:bullet_impact__water",
+   "pass": true,
+   "detail": 1.234
+  },
+  {
+   "name": "no_dc:bullet_impact__water",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__water",
+   "pass": true,
+   "detail": -187.3
+  },
+  {
+   "name": "non_silent:bullet_impact__cloth",
+   "pass": true,
+   "detail": -18.5
+  },
+  {
+   "name": "unclipped:bullet_impact__cloth",
+   "pass": true,
+   "detail": -18.5
+  },
+  {
+   "name": "sane_duration:bullet_impact__cloth",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:bullet_impact__cloth",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__cloth",
+   "pass": true,
+   "detail": -181.5
+  },
+  {
+   "name": "non_silent:bullet_impact__straw",
+   "pass": true,
+   "detail": -18.44
+  },
+  {
+   "name": "unclipped:bullet_impact__straw",
+   "pass": true,
+   "detail": -18.44
+  },
+  {
+   "name": "sane_duration:bullet_impact__straw",
+   "pass": true,
+   "detail": 1.284
+  },
+  {
+   "name": "no_dc:bullet_impact__straw",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__straw",
+   "pass": true,
+   "detail": -181.6
+  },
+  {
+   "name": "non_silent:bullet_impact__snow",
+   "pass": true,
+   "detail": -20.36
+  },
+  {
+   "name": "unclipped:bullet_impact__snow",
+   "pass": true,
+   "detail": -20.36
+  },
+  {
+   "name": "sane_duration:bullet_impact__snow",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:bullet_impact__snow",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__snow",
+   "pass": true,
+   "detail": -179.6
+  },
+  {
+   "name": "non_silent:bullet_impact__flesh",
+   "pass": true,
+   "detail": -11.67
+  },
+  {
+   "name": "unclipped:bullet_impact__flesh",
+   "pass": true,
+   "detail": -11.67
+  },
+  {
+   "name": "sane_duration:bullet_impact__flesh",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:bullet_impact__flesh",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__flesh",
+   "pass": true,
+   "detail": -188.3
+  },
+  {
+   "name": "non_silent:bullet_impact__head",
+   "pass": true,
+   "detail": -8.35
+  },
+  {
+   "name": "unclipped:bullet_impact__head",
+   "pass": true,
+   "detail": -8.35
+  },
+  {
+   "name": "sane_duration:bullet_impact__head",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:bullet_impact__head",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:bullet_impact__head",
+   "pass": true,
+   "detail": -191.6
+  },
+  {
+   "name": "non_silent:bottle_shatter",
+   "pass": true,
+   "detail": -8.89
+  },
+  {
+   "name": "unclipped:bottle_shatter",
+   "pass": true,
+   "detail": -8.89
+  },
+  {
+   "name": "sane_duration:bottle_shatter",
+   "pass": true,
+   "detail": 1.844
+  },
+  {
+   "name": "no_dc:bottle_shatter",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:bottle_shatter",
+   "pass": true,
+   "detail": -191.1
+  },
+  {
+   "name": "non_silent:tin_can_ping",
+   "pass": true,
+   "detail": -8.38
+  },
+  {
+   "name": "unclipped:tin_can_ping",
+   "pass": true,
+   "detail": -8.38
+  },
+  {
+   "name": "sane_duration:tin_can_ping",
+   "pass": true,
+   "detail": 1.794
+  },
+  {
+   "name": "no_dc:tin_can_ping",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:tin_can_ping",
+   "pass": true,
+   "detail": -191.6
+  },
+  {
+   "name": "non_silent:hat_fly_off",
+   "pass": true,
+   "detail": -21.86
+  },
+  {
+   "name": "unclipped:hat_fly_off",
+   "pass": true,
+   "detail": -21.86
+  },
+  {
+   "name": "sane_duration:hat_fly_off",
+   "pass": true,
+   "detail": 1.004
+  },
+  {
+   "name": "no_dc:hat_fly_off",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:hat_fly_off",
+   "pass": true,
+   "detail": -178.1
+  },
+  {
+   "name": "non_silent:target_gong",
+   "pass": true,
+   "detail": -5.53
+  },
+  {
+   "name": "unclipped:target_gong",
+   "pass": true,
+   "detail": -5.53
+  },
+  {
+   "name": "sane_duration:target_gong",
+   "pass": true,
+   "detail": 1.474
+  },
+  {
+   "name": "no_dc:target_gong",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:target_gong",
+   "pass": true,
+   "detail": -194.5
+  },
+  {
+   "name": "non_silent:hit_confirm__body",
+   "pass": true,
+   "detail": -13.38
+  },
+  {
+   "name": "unclipped:hit_confirm__body",
+   "pass": true,
+   "detail": -13.38
+  },
+  {
+   "name": "sane_duration:hit_confirm__body",
+   "pass": true,
+   "detail": 0.064
+  },
+  {
+   "name": "no_dc:hit_confirm__body",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:hit_confirm__body",
+   "pass": true,
+   "detail": -186.6
+  },
+  {
+   "name": "non_silent:hit_confirm__head",
+   "pass": true,
+   "detail": -5.62
+  },
+  {
+   "name": "unclipped:hit_confirm__head",
+   "pass": true,
+   "detail": -5.62
+  },
+  {
+   "name": "sane_duration:hit_confirm__head",
+   "pass": true,
+   "detail": 0.084
+  },
+  {
+   "name": "no_dc:hit_confirm__head",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:hit_confirm__head",
+   "pass": true,
+   "detail": -194.4
+  },
+  {
+   "name": "non_silent:hit_confirm__limb",
+   "pass": true,
+   "detail": -13.45
+  },
+  {
+   "name": "unclipped:hit_confirm__limb",
+   "pass": true,
+   "detail": -13.45
+  },
+  {
+   "name": "sane_duration:hit_confirm__limb",
+   "pass": true,
+   "detail": 0.084
+  },
+  {
+   "name": "no_dc:hit_confirm__limb",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:hit_confirm__limb",
+   "pass": true,
+   "detail": -186.6
+  },
+  {
+   "name": "non_silent:kill_confirm",
+   "pass": true,
+   "detail": -7.84
+  },
+  {
+   "name": "unclipped:kill_confirm",
+   "pass": true,
+   "detail": -7.84
+  },
+  {
+   "name": "sane_duration:kill_confirm",
+   "pass": true,
+   "detail": 0.294
+  },
+  {
+   "name": "no_dc:kill_confirm",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:kill_confirm",
+   "pass": true,
+   "detail": -192.2
+  },
+  {
+   "name": "non_silent:footstep__boardwalk_walk",
+   "pass": true,
+   "detail": -15.48
+  },
+  {
+   "name": "unclipped:footstep__boardwalk_walk",
+   "pass": true,
+   "detail": -15.48
+  },
+  {
+   "name": "sane_duration:footstep__boardwalk_walk",
+   "pass": true,
+   "detail": 1.264
+  },
+  {
+   "name": "no_dc:footstep__boardwalk_walk",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__boardwalk_walk",
+   "pass": true,
+   "detail": -184.5
+  },
+  {
+   "name": "non_silent:footstep__boardwalk_run",
+   "pass": true,
+   "detail": -10.91
+  },
+  {
+   "name": "unclipped:footstep__boardwalk_run",
+   "pass": true,
+   "detail": -10.91
+  },
+  {
+   "name": "sane_duration:footstep__boardwalk_run",
+   "pass": true,
+   "detail": 1.224
+  },
+  {
+   "name": "no_dc:footstep__boardwalk_run",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__boardwalk_run",
+   "pass": true,
+   "detail": -189.1
+  },
+  {
+   "name": "non_silent:footstep__dirt_walk",
+   "pass": true,
+   "detail": -19.31
+  },
+  {
+   "name": "unclipped:footstep__dirt_walk",
+   "pass": true,
+   "detail": -19.31
+  },
+  {
+   "name": "sane_duration:footstep__dirt_walk",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:footstep__dirt_walk",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:footstep__dirt_walk",
+   "pass": true,
+   "detail": -180.7
+  },
+  {
+   "name": "non_silent:footstep__dirt_run",
+   "pass": true,
+   "detail": -14.53
+  },
+  {
+   "name": "unclipped:footstep__dirt_run",
+   "pass": true,
+   "detail": -14.53
+  },
+  {
+   "name": "sane_duration:footstep__dirt_run",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:footstep__dirt_run",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:footstep__dirt_run",
+   "pass": true,
+   "detail": -185.5
+  },
+  {
+   "name": "non_silent:footstep__grass_walk",
+   "pass": true,
+   "detail": -22.2
+  },
+  {
+   "name": "unclipped:footstep__grass_walk",
+   "pass": true,
+   "detail": -22.2
+  },
+  {
+   "name": "sane_duration:footstep__grass_walk",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:footstep__grass_walk",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:footstep__grass_walk",
+   "pass": true,
+   "detail": -177.8
+  },
+  {
+   "name": "non_silent:footstep__grass_run",
+   "pass": true,
+   "detail": -17.59
+  },
+  {
+   "name": "unclipped:footstep__grass_run",
+   "pass": true,
+   "detail": -17.59
+  },
+  {
+   "name": "sane_duration:footstep__grass_run",
+   "pass": true,
+   "detail": 1.224
+  },
+  {
+   "name": "no_dc:footstep__grass_run",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:footstep__grass_run",
+   "pass": true,
+   "detail": -182.4
+  },
+  {
+   "name": "non_silent:footstep__sand_walk",
+   "pass": true,
+   "detail": -24.68
+  },
+  {
+   "name": "unclipped:footstep__sand_walk",
+   "pass": true,
+   "detail": -24.68
+  },
+  {
+   "name": "sane_duration:footstep__sand_walk",
+   "pass": true,
+   "detail": 1.244
+  },
+  {
+   "name": "no_dc:footstep__sand_walk",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__sand_walk",
+   "pass": true,
+   "detail": -175.3
+  },
+  {
+   "name": "non_silent:footstep__sand_run",
+   "pass": true,
+   "detail": -20.07
+  },
+  {
+   "name": "unclipped:footstep__sand_run",
+   "pass": true,
+   "detail": -20.07
+  },
+  {
+   "name": "sane_duration:footstep__sand_run",
+   "pass": true,
+   "detail": 1.224
+  },
+  {
+   "name": "no_dc:footstep__sand_run",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:footstep__sand_run",
+   "pass": true,
+   "detail": -179.9
+  },
+  {
+   "name": "non_silent:footstep__snow_walk",
+   "pass": true,
+   "detail": -26.61
+  },
+  {
+   "name": "unclipped:footstep__snow_walk",
+   "pass": true,
+   "detail": -26.61
+  },
+  {
+   "name": "sane_duration:footstep__snow_walk",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:footstep__snow_walk",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__snow_walk",
+   "pass": true,
+   "detail": -173.4
+  },
+  {
+   "name": "non_silent:footstep__snow_run",
+   "pass": true,
+   "detail": -21.82
+  },
+  {
+   "name": "unclipped:footstep__snow_run",
+   "pass": true,
+   "detail": -21.82
+  },
+  {
+   "name": "sane_duration:footstep__snow_run",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:footstep__snow_run",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:footstep__snow_run",
+   "pass": true,
+   "detail": -178.2
+  },
+  {
+   "name": "non_silent:footstep__mud_walk",
+   "pass": true,
+   "detail": -20.81
+  },
+  {
+   "name": "unclipped:footstep__mud_walk",
+   "pass": true,
+   "detail": -20.81
+  },
+  {
+   "name": "sane_duration:footstep__mud_walk",
+   "pass": true,
+   "detail": 1.454
+  },
+  {
+   "name": "no_dc:footstep__mud_walk",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:footstep__mud_walk",
+   "pass": true,
+   "detail": -179.2
+  },
+  {
+   "name": "non_silent:footstep__mud_run",
+   "pass": true,
+   "detail": -16.2
+  },
+  {
+   "name": "unclipped:footstep__mud_run",
+   "pass": true,
+   "detail": -16.2
+  },
+  {
+   "name": "sane_duration:footstep__mud_run",
+   "pass": true,
+   "detail": 1.374
+  },
+  {
+   "name": "no_dc:footstep__mud_run",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:footstep__mud_run",
+   "pass": true,
+   "detail": -183.8
+  },
+  {
+   "name": "non_silent:footstep__stone_walk",
+   "pass": true,
+   "detail": -25.79
+  },
+  {
+   "name": "unclipped:footstep__stone_walk",
+   "pass": true,
+   "detail": -25.79
+  },
+  {
+   "name": "sane_duration:footstep__stone_walk",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:footstep__stone_walk",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__stone_walk",
+   "pass": true,
+   "detail": -174.2
+  },
+  {
+   "name": "non_silent:footstep__stone_run",
+   "pass": true,
+   "detail": -21.18
+  },
+  {
+   "name": "unclipped:footstep__stone_run",
+   "pass": true,
+   "detail": -21.18
+  },
+  {
+   "name": "sane_duration:footstep__stone_run",
+   "pass": true,
+   "detail": 1.194
+  },
+  {
+   "name": "no_dc:footstep__stone_run",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__stone_run",
+   "pass": true,
+   "detail": -178.8
+  },
+  {
+   "name": "non_silent:footstep__water_walk",
+   "pass": true,
+   "detail": -16.7
+  },
+  {
+   "name": "unclipped:footstep__water_walk",
+   "pass": true,
+   "detail": -16.7
+  },
+  {
+   "name": "sane_duration:footstep__water_walk",
+   "pass": true,
+   "detail": 1.422
+  },
+  {
+   "name": "no_dc:footstep__water_walk",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__water_walk",
+   "pass": true,
+   "detail": -183.3
+  },
+  {
+   "name": "non_silent:footstep__water_run",
+   "pass": true,
+   "detail": -12.09
+  },
+  {
+   "name": "unclipped:footstep__water_run",
+   "pass": true,
+   "detail": -12.09
+  },
+  {
+   "name": "sane_duration:footstep__water_run",
+   "pass": true,
+   "detail": 1.422
+  },
+  {
+   "name": "no_dc:footstep__water_run",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:footstep__water_run",
+   "pass": true,
+   "detail": -187.9
+  },
+  {
+   "name": "non_silent:footstep__gravel_walk",
+   "pass": true,
+   "detail": -21.93
+  },
+  {
+   "name": "unclipped:footstep__gravel_walk",
+   "pass": true,
+   "detail": -21.93
+  },
+  {
+   "name": "sane_duration:footstep__gravel_walk",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:footstep__gravel_walk",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:footstep__gravel_walk",
+   "pass": true,
+   "detail": -178.1
+  },
+  {
+   "name": "non_silent:jump",
+   "pass": true,
+   "detail": -22.23
+  },
+  {
+   "name": "unclipped:jump",
+   "pass": true,
+   "detail": -22.23
+  },
+  {
+   "name": "sane_duration:jump",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:jump",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:jump",
+   "pass": true,
+   "detail": -177.8
+  },
+  {
+   "name": "non_silent:footstep__gravel_run",
+   "pass": true,
+   "detail": -17.36
+  },
+  {
+   "name": "unclipped:footstep__gravel_run",
+   "pass": true,
+   "detail": -17.36
+  },
+  {
+   "name": "sane_duration:footstep__gravel_run",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:footstep__gravel_run",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:footstep__gravel_run",
+   "pass": true,
+   "detail": -182.6
+  },
+  {
+   "name": "non_silent:land__boardwalk_high",
+   "pass": true,
+   "detail": -3.98
+  },
+  {
+   "name": "unclipped:land__boardwalk_high",
+   "pass": true,
+   "detail": -3.98
+  },
+  {
+   "name": "sane_duration:land__boardwalk_high",
+   "pass": true,
+   "detail": 1.234
+  },
+  {
+   "name": "no_dc:land__boardwalk_high",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:land__boardwalk_high",
+   "pass": true,
+   "detail": -196
+  },
+  {
+   "name": "non_silent:land__dirt",
+   "pass": true,
+   "detail": -10.1
+  },
+  {
+   "name": "unclipped:land__dirt",
+   "pass": true,
+   "detail": -10.1
+  },
+  {
+   "name": "sane_duration:land__dirt",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:land__dirt",
+   "pass": true,
+   "detail": 0.000004
+  },
+  {
+   "name": "clean_end:land__dirt",
+   "pass": true,
+   "detail": -189.9
+  },
+  {
+   "name": "non_silent:slide",
+   "pass": true,
+   "detail": -20.11
+  },
+  {
+   "name": "unclipped:slide",
+   "pass": true,
+   "detail": -20.11
+  },
+  {
+   "name": "sane_duration:slide",
+   "pass": true,
+   "detail": 1.994
+  },
+  {
+   "name": "no_dc:slide",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:slide",
+   "pass": true,
+   "detail": -179.9
+  },
+  {
+   "name": "non_silent:mantle",
+   "pass": true,
+   "detail": -13.74
+  },
+  {
+   "name": "unclipped:mantle",
+   "pass": true,
+   "detail": -13.74
+  },
+  {
+   "name": "sane_duration:mantle",
+   "pass": true,
+   "detail": 1.764
+  },
+  {
+   "name": "no_dc:mantle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:mantle",
+   "pass": true,
+   "detail": -186.3
+  },
+  {
+   "name": "non_silent:cloth_rustle",
+   "pass": true,
+   "detail": -30.53
+  },
+  {
+   "name": "unclipped:cloth_rustle",
+   "pass": true,
+   "detail": -30.53
+  },
+  {
+   "name": "sane_duration:cloth_rustle",
+   "pass": true,
+   "detail": 0.297
+  },
+  {
+   "name": "no_dc:cloth_rustle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:cloth_rustle",
+   "pass": true,
+   "detail": -169.5
+  },
+  {
+   "name": "non_silent:spur_jingle",
+   "pass": true,
+   "detail": -27.77
+  },
+  {
+   "name": "unclipped:spur_jingle",
+   "pass": true,
+   "detail": -27.77
+  },
+  {
+   "name": "sane_duration:spur_jingle",
+   "pass": true,
+   "detail": 0.255
+  },
+  {
+   "name": "no_dc:spur_jingle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:spur_jingle",
+   "pass": true,
+   "detail": -172.2
+  },
+  {
+   "name": "non_silent:punch__face",
+   "pass": true,
+   "detail": -8.85
+  },
+  {
+   "name": "unclipped:punch__face",
+   "pass": true,
+   "detail": -8.85
+  },
+  {
+   "name": "sane_duration:punch__face",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:punch__face",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:punch__face",
+   "pass": true,
+   "detail": -191.1
+  },
+  {
+   "name": "non_silent:punch__body",
+   "pass": true,
+   "detail": -10.52
+  },
+  {
+   "name": "unclipped:punch__body",
+   "pass": true,
+   "detail": -10.52
+  },
+  {
+   "name": "sane_duration:punch__body",
+   "pass": true,
+   "detail": 1.224
+  },
+  {
+   "name": "no_dc:punch__body",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:punch__body",
+   "pass": true,
+   "detail": -189.5
+  },
+  {
+   "name": "non_silent:grapple",
+   "pass": true,
+   "detail": -13.1
+  },
+  {
+   "name": "unclipped:grapple",
+   "pass": true,
+   "detail": -13.1
+  },
+  {
+   "name": "sane_duration:grapple",
+   "pass": true,
+   "detail": 1.218
+  },
+  {
+   "name": "no_dc:grapple",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:grapple",
+   "pass": true,
+   "detail": -186.9
+  },
+  {
+   "name": "non_silent:punch__block",
+   "pass": true,
+   "detail": -14.56
+  },
+  {
+   "name": "unclipped:punch__block",
+   "pass": true,
+   "detail": -14.56
+  },
+  {
+   "name": "sane_duration:punch__block",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:punch__block",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:punch__block",
+   "pass": true,
+   "detail": -185.4
+  },
+  {
+   "name": "non_silent:body_fall__dirt",
+   "pass": true,
+   "detail": -5.49
+  },
+  {
+   "name": "unclipped:body_fall__dirt",
+   "pass": true,
+   "detail": -5.49
+  },
+  {
+   "name": "sane_duration:body_fall__dirt",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:body_fall__dirt",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:body_fall__dirt",
+   "pass": true,
+   "detail": -194.5
+  },
+  {
+   "name": "non_silent:body_fall__boardwalk",
+   "pass": true,
+   "detail": -5.36
+  },
+  {
+   "name": "unclipped:body_fall__boardwalk",
+   "pass": true,
+   "detail": -5.36
+  },
+  {
+   "name": "sane_duration:body_fall__boardwalk",
+   "pass": true,
+   "detail": 1.314
+  },
+  {
+   "name": "no_dc:body_fall__boardwalk",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:body_fall__boardwalk",
+   "pass": true,
+   "detail": -194.6
+  },
+  {
+   "name": "non_silent:door__open",
+   "pass": true,
+   "detail": -29.54
+  },
+  {
+   "name": "unclipped:door__open",
+   "pass": true,
+   "detail": -29.54
+  },
+  {
+   "name": "sane_duration:door__open",
+   "pass": true,
+   "detail": 1.684
+  },
+  {
+   "name": "no_dc:door__open",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:door__open",
+   "pass": true,
+   "detail": -170.5
+  },
+  {
+   "name": "non_silent:door__close",
+   "pass": true,
+   "detail": -6.28
+  },
+  {
+   "name": "unclipped:door__close",
+   "pass": true,
+   "detail": -6.28
+  },
+  {
+   "name": "sane_duration:door__close",
+   "pass": true,
+   "detail": 1.224
+  },
+  {
+   "name": "no_dc:door__close",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:door__close",
+   "pass": true,
+   "detail": -193.7
+  },
+  {
+   "name": "non_silent:door__slam",
+   "pass": true,
+   "detail": -4.21
+  },
+  {
+   "name": "unclipped:door__slam",
+   "pass": true,
+   "detail": -4.21
+  },
+  {
+   "name": "sane_duration:door__slam",
+   "pass": true,
+   "detail": 1.264
+  },
+  {
+   "name": "no_dc:door__slam",
+   "pass": true,
+   "detail": -0.000005
+  },
+  {
+   "name": "clean_end:door__slam",
+   "pass": true,
+   "detail": -195.8
+  },
+  {
+   "name": "non_silent:chair_scrape",
+   "pass": true,
+   "detail": -13.04
+  },
+  {
+   "name": "unclipped:chair_scrape",
+   "pass": true,
+   "detail": -13.04
+  },
+  {
+   "name": "sane_duration:chair_scrape",
+   "pass": true,
+   "detail": 1.64
+  },
+  {
+   "name": "no_dc:chair_scrape",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:chair_scrape",
+   "pass": true,
+   "detail": -187
+  },
+  {
+   "name": "non_silent:saloon_doors",
+   "pass": true,
+   "detail": -14.73
+  },
+  {
+   "name": "unclipped:saloon_doors",
+   "pass": true,
+   "detail": -14.73
+  },
+  {
+   "name": "sane_duration:saloon_doors",
+   "pass": true,
+   "detail": 3.65
+  },
+  {
+   "name": "no_dc:saloon_doors",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:saloon_doors",
+   "pass": true,
+   "detail": -185.3
+  },
+  {
+   "name": "non_silent:crate_break",
+   "pass": true,
+   "detail": -4.77
+  },
+  {
+   "name": "unclipped:crate_break",
+   "pass": true,
+   "detail": -4.77
+  },
+  {
+   "name": "sane_duration:crate_break",
+   "pass": true,
+   "detail": 1.676
+  },
+  {
+   "name": "no_dc:crate_break",
+   "pass": true,
+   "detail": 0.000005
+  },
+  {
+   "name": "clean_end:crate_break",
+   "pass": true,
+   "detail": -195.2
+  },
+  {
+   "name": "non_silent:table_flip",
+   "pass": true,
+   "detail": -1.79
+  },
+  {
+   "name": "unclipped:table_flip",
+   "pass": true,
+   "detail": -1.79
+  },
+  {
+   "name": "sane_duration:table_flip",
+   "pass": true,
+   "detail": 1.613
+  },
+  {
+   "name": "no_dc:table_flip",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:table_flip",
+   "pass": true,
+   "detail": -198.2
+  },
+  {
+   "name": "non_silent:coins",
+   "pass": true,
+   "detail": -18.54
+  },
+  {
+   "name": "unclipped:coins",
+   "pass": true,
+   "detail": -18.54
+  },
+  {
+   "name": "sane_duration:coins",
+   "pass": true,
+   "detail": 0.364
+  },
+  {
+   "name": "no_dc:coins",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:coins",
+   "pass": true,
+   "detail": -181.5
+  },
+  {
+   "name": "non_silent:banknotes",
+   "pass": true,
+   "detail": -18.28
+  },
+  {
+   "name": "unclipped:banknotes",
+   "pass": true,
+   "detail": -18.28
+  },
+  {
+   "name": "sane_duration:banknotes",
+   "pass": true,
+   "detail": 0.494
+  },
+  {
+   "name": "no_dc:banknotes",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:banknotes",
+   "pass": true,
+   "detail": -181.7
+  },
+  {
+   "name": "non_silent:shop_bell",
+   "pass": true,
+   "detail": -11.62
+  },
+  {
+   "name": "unclipped:shop_bell",
+   "pass": true,
+   "detail": -11.62
+  },
+  {
+   "name": "sane_duration:shop_bell",
+   "pass": true,
+   "detail": 1.394
+  },
+  {
+   "name": "no_dc:shop_bell",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:shop_bell",
+   "pass": true,
+   "detail": -188.4
+  },
+  {
+   "name": "non_silent:horse_hoof__dirt",
+   "pass": true,
+   "detail": -13.45
+  },
+  {
+   "name": "unclipped:horse_hoof__dirt",
+   "pass": true,
+   "detail": -13.45
+  },
+  {
+   "name": "sane_duration:horse_hoof__dirt",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:horse_hoof__dirt",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:horse_hoof__dirt",
+   "pass": true,
+   "detail": -186.6
+  },
+  {
+   "name": "non_silent:cash_register",
+   "pass": true,
+   "detail": -9.02
+  },
+  {
+   "name": "unclipped:cash_register",
+   "pass": true,
+   "detail": -9.02
+  },
+  {
+   "name": "sane_duration:cash_register",
+   "pass": true,
+   "detail": 2.124
+  },
+  {
+   "name": "no_dc:cash_register",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:cash_register",
+   "pass": true,
+   "detail": -191
+  },
+  {
+   "name": "non_silent:horse_hoof__stone",
+   "pass": true,
+   "detail": -14.57
+  },
+  {
+   "name": "unclipped:horse_hoof__stone",
+   "pass": true,
+   "detail": -14.57
+  },
+  {
+   "name": "sane_duration:horse_hoof__stone",
+   "pass": true,
+   "detail": 1.224
+  },
+  {
+   "name": "no_dc:horse_hoof__stone",
+   "pass": true,
+   "detail": 0.000003
+  },
+  {
+   "name": "clean_end:horse_hoof__stone",
+   "pass": true,
+   "detail": -185.4
+  },
+  {
+   "name": "non_silent:horse_hoof__grass",
+   "pass": true,
+   "detail": -14.54
+  },
+  {
+   "name": "unclipped:horse_hoof__grass",
+   "pass": true,
+   "detail": -14.54
+  },
+  {
+   "name": "sane_duration:horse_hoof__grass",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:horse_hoof__grass",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:horse_hoof__grass",
+   "pass": true,
+   "detail": -185.5
+  },
+  {
+   "name": "non_silent:horse_hoof__planks",
+   "pass": true,
+   "detail": -8.64
+  },
+  {
+   "name": "unclipped:horse_hoof__planks",
+   "pass": true,
+   "detail": -8.64
+  },
+  {
+   "name": "sane_duration:horse_hoof__planks",
+   "pass": true,
+   "detail": 1.244
+  },
+  {
+   "name": "no_dc:horse_hoof__planks",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_hoof__planks",
+   "pass": true,
+   "detail": -191.4
+  },
+  {
+   "name": "non_silent:horse_hoof__sand",
+   "pass": true,
+   "detail": -15.93
+  },
+  {
+   "name": "unclipped:horse_hoof__sand",
+   "pass": true,
+   "detail": -15.93
+  },
+  {
+   "name": "sane_duration:horse_hoof__sand",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:horse_hoof__sand",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:horse_hoof__sand",
+   "pass": true,
+   "detail": -184.1
+  },
+  {
+   "name": "non_silent:horse_hoof__mud",
+   "pass": true,
+   "detail": -15.88
+  },
+  {
+   "name": "unclipped:horse_hoof__mud",
+   "pass": true,
+   "detail": -15.88
+  },
+  {
+   "name": "sane_duration:horse_hoof__mud",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:horse_hoof__mud",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:horse_hoof__mud",
+   "pass": true,
+   "detail": -184.1
+  },
+  {
+   "name": "non_silent:horse_hoof__snow",
+   "pass": true,
+   "detail": -17.87
+  },
+  {
+   "name": "unclipped:horse_hoof__snow",
+   "pass": true,
+   "detail": -17.87
+  },
+  {
+   "name": "sane_duration:horse_hoof__snow",
+   "pass": true,
+   "detail": 1.214
+  },
+  {
+   "name": "no_dc:horse_hoof__snow",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:horse_hoof__snow",
+   "pass": true,
+   "detail": -182.1
+  },
+  {
+   "name": "non_silent:horse_hoof__water",
+   "pass": true,
+   "detail": -11.29
+  },
+  {
+   "name": "unclipped:horse_hoof__water",
+   "pass": true,
+   "detail": -11.29
+  },
+  {
+   "name": "sane_duration:horse_hoof__water",
+   "pass": true,
+   "detail": 1.463
+  },
+  {
+   "name": "no_dc:horse_hoof__water",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_hoof__water",
+   "pass": true,
+   "detail": -188.7
+  },
+  {
+   "name": "non_silent:horse_hoof__gravel",
+   "pass": true,
+   "detail": -14.57
+  },
+  {
+   "name": "unclipped:horse_hoof__gravel",
+   "pass": true,
+   "detail": -14.57
+  },
+  {
+   "name": "sane_duration:horse_hoof__gravel",
+   "pass": true,
+   "detail": 1.224
+  },
+  {
+   "name": "no_dc:horse_hoof__gravel",
+   "pass": true,
+   "detail": 0.000003
+  },
+  {
+   "name": "clean_end:horse_hoof__gravel",
+   "pass": true,
+   "detail": -185.4
+  },
+  {
+   "name": "non_silent:horse_gait__walk_dirt",
+   "pass": true,
+   "detail": -11.28
+  },
+  {
+   "name": "unclipped:horse_gait__walk_dirt",
+   "pass": true,
+   "detail": -11.28
+  },
+  {
+   "name": "sane_duration:horse_gait__walk_dirt",
+   "pass": true,
+   "detail": 5.947
+  },
+  {
+   "name": "no_dc:horse_gait__walk_dirt",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_gait__walk_dirt",
+   "pass": true,
+   "detail": -188.7
+  },
+  {
+   "name": "non_silent:horse_gait__trot_dirt",
+   "pass": true,
+   "detail": -6.29
+  },
+  {
+   "name": "unclipped:horse_gait__trot_dirt",
+   "pass": true,
+   "detail": -6.29
+  },
+  {
+   "name": "sane_duration:horse_gait__trot_dirt",
+   "pass": true,
+   "detail": 6.207
+  },
+  {
+   "name": "no_dc:horse_gait__trot_dirt",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:horse_gait__trot_dirt",
+   "pass": true,
+   "detail": -193.7
+  },
+  {
+   "name": "non_silent:horse_gait__amble_dirt",
+   "pass": true,
+   "detail": -9.7
+  },
+  {
+   "name": "unclipped:horse_gait__amble_dirt",
+   "pass": true,
+   "detail": -9.7
+  },
+  {
+   "name": "sane_duration:horse_gait__amble_dirt",
+   "pass": true,
+   "detail": 6.207
+  },
+  {
+   "name": "no_dc:horse_gait__amble_dirt",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_gait__amble_dirt",
+   "pass": true,
+   "detail": -190.3
+  },
+  {
+   "name": "non_silent:horse_gait__canter_dirt",
+   "pass": true,
+   "detail": -4.39
+  },
+  {
+   "name": "unclipped:horse_gait__canter_dirt",
+   "pass": true,
+   "detail": -4.39
+  },
+  {
+   "name": "sane_duration:horse_gait__canter_dirt",
+   "pass": true,
+   "detail": 6.097
+  },
+  {
+   "name": "no_dc:horse_gait__canter_dirt",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_gait__canter_dirt",
+   "pass": true,
+   "detail": -195.6
   },
   {
    "name": "non_silent:horse_gait__gallop_dirt",
@@ -53,29 +4250,2581 @@
    "detail": -194.2
   },
   {
-   "name": "non_silent:ambience_region__big_lonesome__day",
+   "name": "non_silent:horse_gait__gallop_planks",
    "pass": true,
-   "detail": -8.31
+   "detail": -2.12
   },
   {
-   "name": "unclipped:ambience_region__big_lonesome__day",
+   "name": "unclipped:horse_gait__gallop_planks",
    "pass": true,
-   "detail": -8.31
+   "detail": -2.12
   },
   {
-   "name": "sane_duration:ambience_region__big_lonesome__day",
+   "name": "sane_duration:horse_gait__gallop_planks",
    "pass": true,
-   "detail": 20.853
+   "detail": 6.017
   },
   {
-   "name": "no_dc:ambience_region__big_lonesome__day",
+   "name": "no_dc:horse_gait__gallop_planks",
    "pass": true,
    "detail": 0
   },
   {
-   "name": "clean_end:ambience_region__big_lonesome__day",
+   "name": "clean_end:horse_gait__gallop_planks",
    "pass": true,
-   "detail": -191.7
+   "detail": -197.9
+  },
+  {
+   "name": "non_silent:horse_gait__trot_stone",
+   "pass": true,
+   "detail": -8.4
+  },
+  {
+   "name": "unclipped:horse_gait__trot_stone",
+   "pass": true,
+   "detail": -8.4
+  },
+  {
+   "name": "sane_duration:horse_gait__trot_stone",
+   "pass": true,
+   "detail": 6.203
+  },
+  {
+   "name": "no_dc:horse_gait__trot_stone",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_gait__trot_stone",
+   "pass": true,
+   "detail": -191.6
+  },
+  {
+   "name": "non_silent:horse_whinny",
+   "pass": true,
+   "detail": -17.76
+  },
+  {
+   "name": "unclipped:horse_whinny",
+   "pass": true,
+   "detail": -17.76
+  },
+  {
+   "name": "sane_duration:horse_whinny",
+   "pass": true,
+   "detail": 2.671
+  },
+  {
+   "name": "no_dc:horse_whinny",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_whinny",
+   "pass": true,
+   "detail": -182.2
+  },
+  {
+   "name": "non_silent:horse_gait__canter_snow",
+   "pass": true,
+   "detail": -10.39
+  },
+  {
+   "name": "unclipped:horse_gait__canter_snow",
+   "pass": true,
+   "detail": -10.39
+  },
+  {
+   "name": "sane_duration:horse_gait__canter_snow",
+   "pass": true,
+   "detail": 6.097
+  },
+  {
+   "name": "no_dc:horse_gait__canter_snow",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_gait__canter_snow",
+   "pass": true,
+   "detail": -189.6
+  },
+  {
+   "name": "non_silent:horse_blow",
+   "pass": true,
+   "detail": -4.88
+  },
+  {
+   "name": "unclipped:horse_blow",
+   "pass": true,
+   "detail": -4.88
+  },
+  {
+   "name": "sane_duration:horse_blow",
+   "pass": true,
+   "detail": 0.91
+  },
+  {
+   "name": "no_dc:horse_blow",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:horse_blow",
+   "pass": true,
+   "detail": -195.1
+  },
+  {
+   "name": "non_silent:horse_snort",
+   "pass": true,
+   "detail": -14.61
+  },
+  {
+   "name": "unclipped:horse_snort",
+   "pass": true,
+   "detail": -14.61
+  },
+  {
+   "name": "sane_duration:horse_snort",
+   "pass": true,
+   "detail": 1.424
+  },
+  {
+   "name": "no_dc:horse_snort",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_snort",
+   "pass": true,
+   "detail": -185.4
+  },
+  {
+   "name": "renders:horse_nicker",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "renders:horse_breathing__rest",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:horse_scream",
+   "pass": true,
+   "detail": -13.03
+  },
+  {
+   "name": "unclipped:horse_scream",
+   "pass": true,
+   "detail": -13.03
+  },
+  {
+   "name": "sane_duration:horse_scream",
+   "pass": true,
+   "detail": 2.204
+  },
+  {
+   "name": "no_dc:horse_scream",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_scream",
+   "pass": true,
+   "detail": -187
+  },
+  {
+   "name": "renders:tack_creak",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:horse_breathing__push",
+   "pass": true,
+   "detail": -20.14
+  },
+  {
+   "name": "unclipped:horse_breathing__push",
+   "pass": true,
+   "detail": -20.14
+  },
+  {
+   "name": "sane_duration:horse_breathing__push",
+   "pass": true,
+   "detail": 6.076
+  },
+  {
+   "name": "no_dc:horse_breathing__push",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_breathing__push",
+   "pass": true,
+   "detail": -179.9
+  },
+  {
+   "name": "renders:saddle_dismount",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:saddle_mount",
+   "pass": true,
+   "detail": -9.65
+  },
+  {
+   "name": "unclipped:saddle_mount",
+   "pass": true,
+   "detail": -9.65
+  },
+  {
+   "name": "sane_duration:saddle_mount",
+   "pass": true,
+   "detail": 0.914
+  },
+  {
+   "name": "no_dc:saddle_mount",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:saddle_mount",
+   "pass": true,
+   "detail": -190.4
+  },
+  {
+   "name": "renders:horse_jump",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:horse_skid",
+   "pass": true,
+   "detail": -10.85
+  },
+  {
+   "name": "unclipped:horse_skid",
+   "pass": true,
+   "detail": -10.85
+  },
+  {
+   "name": "sane_duration:horse_skid",
+   "pass": true,
+   "detail": 1.814
+  },
+  {
+   "name": "no_dc:horse_skid",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:horse_skid",
+   "pass": true,
+   "detail": -189.2
+  },
+  {
+   "name": "renders:horse_splash",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:horse_land",
+   "pass": true,
+   "detail": -7.54
+  },
+  {
+   "name": "unclipped:horse_land",
+   "pass": true,
+   "detail": -7.54
+  },
+  {
+   "name": "sane_duration:horse_land",
+   "pass": true,
+   "detail": 1.424
+  },
+  {
+   "name": "no_dc:horse_land",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:horse_land",
+   "pass": true,
+   "detail": -192.5
+  },
+  {
+   "name": "renders:steam_chuff__standing",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:player_whistle",
+   "pass": true,
+   "detail": -11.45
+  },
+  {
+   "name": "unclipped:player_whistle",
+   "pass": true,
+   "detail": -11.45
+  },
+  {
+   "name": "sane_duration:player_whistle",
+   "pass": true,
+   "detail": 1.834
+  },
+  {
+   "name": "no_dc:player_whistle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:player_whistle",
+   "pass": true,
+   "detail": -188.6
+  },
+  {
+   "name": "renders:steam_chuff__fast_20mps",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:train_whistle__long",
+   "pass": true,
+   "detail": -12.18
+  },
+  {
+   "name": "unclipped:train_whistle__long",
+   "pass": true,
+   "detail": -12.18
+  },
+  {
+   "name": "sane_duration:train_whistle__long",
+   "pass": true,
+   "detail": 3.483
+  },
+  {
+   "name": "no_dc:train_whistle__long",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:train_whistle__long",
+   "pass": true,
+   "detail": -187.8
+  },
+  {
+   "name": "renders:train_whistle__two_short",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:steam_chuff__slow_3mps",
+   "pass": true,
+   "detail": -6.6
+  },
+  {
+   "name": "unclipped:steam_chuff__slow_3mps",
+   "pass": true,
+   "detail": -6.6
+  },
+  {
+   "name": "sane_duration:steam_chuff__slow_3mps",
+   "pass": true,
+   "detail": 7.433
+  },
+  {
+   "name": "no_dc:steam_chuff__slow_3mps",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:steam_chuff__slow_3mps",
+   "pass": true,
+   "detail": -193.4
+  },
+  {
+   "name": "renders:train_whistle__crossing",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:train_whistle__three_short",
+   "pass": true,
+   "detail": -12.95
+  },
+  {
+   "name": "unclipped:train_whistle__three_short",
+   "pass": true,
+   "detail": -12.95
+  },
+  {
+   "name": "sane_duration:train_whistle__three_short",
+   "pass": true,
+   "detail": 3.143
+  },
+  {
+   "name": "no_dc:train_whistle__three_short",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:train_whistle__three_short",
+   "pass": true,
+   "detail": -187.1
+  },
+  {
+   "name": "renders:train_whistle__four_short",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:train_whistle__long_short",
+   "pass": true,
+   "detail": -12.26
+  },
+  {
+   "name": "unclipped:train_whistle__long_short",
+   "pass": true,
+   "detail": -12.26
+  },
+  {
+   "name": "sane_duration:train_whistle__long_short",
+   "pass": true,
+   "detail": 3.633
+  },
+  {
+   "name": "no_dc:train_whistle__long_short",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:train_whistle__long_short",
+   "pass": true,
+   "detail": -187.7
+  },
+  {
+   "name": "renders:brake_squeal",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:train_bell",
+   "pass": true,
+   "detail": -5.28
+  },
+  {
+   "name": "unclipped:train_bell",
+   "pass": true,
+   "detail": -5.28
+  },
+  {
+   "name": "sane_duration:train_bell",
+   "pass": true,
+   "detail": 6.364
+  },
+  {
+   "name": "no_dc:train_bell",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:train_bell",
+   "pass": true,
+   "detail": -194.7
+  },
+  {
+   "name": "renders:rail_clatter__fast_22mps",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:rail_clatter__slow_6mps",
+   "pass": true,
+   "detail": -10.83
+  },
+  {
+   "name": "unclipped:rail_clatter__slow_6mps",
+   "pass": true,
+   "detail": -10.83
+  },
+  {
+   "name": "sane_duration:rail_clatter__slow_6mps",
+   "pass": true,
+   "detail": 7.264
+  },
+  {
+   "name": "no_dc:rail_clatter__slow_6mps",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:rail_clatter__slow_6mps",
+   "pass": true,
+   "detail": -189.2
+  },
+  {
+   "name": "renders:wagon_wheels",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:coupling_clank",
+   "pass": true,
+   "detail": -3.74
+  },
+  {
+   "name": "unclipped:coupling_clank",
+   "pass": true,
+   "detail": -3.74
+  },
+  {
+   "name": "sane_duration:coupling_clank",
+   "pass": true,
+   "detail": 1.304
+  },
+  {
+   "name": "no_dc:coupling_clank",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:coupling_clank",
+   "pass": true,
+   "detail": -196.3
+  },
+  {
+   "name": "renders:stagecoach__trot",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:harness_jingle",
+   "pass": true,
+   "detail": -27.73
+  },
+  {
+   "name": "unclipped:harness_jingle",
+   "pass": true,
+   "detail": -27.73
+  },
+  {
+   "name": "sane_duration:harness_jingle",
+   "pass": true,
+   "detail": 0.267
+  },
+  {
+   "name": "no_dc:harness_jingle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:harness_jingle",
+   "pass": true,
+   "detail": -172.3
+  },
+  {
+   "name": "renders:paddle_wheel",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:coyote",
+   "pass": true,
+   "detail": -17.99
+  },
+  {
+   "name": "unclipped:coyote",
+   "pass": true,
+   "detail": -17.99
+  },
+  {
+   "name": "sane_duration:coyote",
+   "pass": true,
+   "detail": 3.773
+  },
+  {
+   "name": "no_dc:coyote",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:coyote",
+   "pass": true,
+   "detail": -182
+  },
+  {
+   "name": "renders:wolf_howl",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:crow",
+   "pass": true,
+   "detail": -20.75
+  },
+  {
+   "name": "unclipped:crow",
+   "pass": true,
+   "detail": -20.75
+  },
+  {
+   "name": "sane_duration:crow",
+   "pass": true,
+   "detail": 2.533
+  },
+  {
+   "name": "no_dc:crow",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:crow",
+   "pass": true,
+   "detail": -179.2
+  },
+  {
+   "name": "renders:hawk",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:owl",
+   "pass": true,
+   "detail": -11.68
+  },
+  {
+   "name": "unclipped:owl",
+   "pass": true,
+   "detail": -11.68
+  },
+  {
+   "name": "sane_duration:owl",
+   "pass": true,
+   "detail": 3.492
+  },
+  {
+   "name": "no_dc:owl",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:owl",
+   "pass": true,
+   "detail": -188.3
+  },
+  {
+   "name": "renders:rattlesnake",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:cattle",
+   "pass": true,
+   "detail": -20
+  },
+  {
+   "name": "unclipped:cattle",
+   "pass": true,
+   "detail": -20
+  },
+  {
+   "name": "sane_duration:cattle",
+   "pass": true,
+   "detail": 2.493
+  },
+  {
+   "name": "no_dc:cattle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:cattle",
+   "pass": true,
+   "detail": -180
+  },
+  {
+   "name": "renders:sheep",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:chicken",
+   "pass": true,
+   "detail": -20.18
+  },
+  {
+   "name": "unclipped:chicken",
+   "pass": true,
+   "detail": -20.18
+  },
+  {
+   "name": "sane_duration:chicken",
+   "pass": true,
+   "detail": 1.313
+  },
+  {
+   "name": "no_dc:chicken",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:chicken",
+   "pass": true,
+   "detail": -179.8
+  },
+  {
+   "name": "renders:dog",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:cat",
+   "pass": true,
+   "detail": -23.46
+  },
+  {
+   "name": "unclipped:cat",
+   "pass": true,
+   "detail": -23.46
+  },
+  {
+   "name": "sane_duration:cat",
+   "pass": true,
+   "detail": 0.801
+  },
+  {
+   "name": "no_dc:cat",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:cat",
+   "pass": true,
+   "detail": -176.5
+  },
+  {
+   "name": "renders:frog__bullfrog",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:frog__tree",
+   "pass": true,
+   "detail": -15.82
+  },
+  {
+   "name": "unclipped:frog__tree",
+   "pass": true,
+   "detail": -15.82
+  },
+  {
+   "name": "sane_duration:frog__tree",
+   "pass": true,
+   "detail": 1.484
+  },
+  {
+   "name": "no_dc:frog__tree",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:frog__tree",
+   "pass": true,
+   "detail": -184.2
+  },
+  {
+   "name": "renders:goose",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:songbird",
+   "pass": true,
+   "detail": -20.23
+  },
+  {
+   "name": "unclipped:songbird",
+   "pass": true,
+   "detail": -20.23
+  },
+  {
+   "name": "sane_duration:songbird",
+   "pass": true,
+   "detail": 0.344
+  },
+  {
+   "name": "no_dc:songbird",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:songbird",
+   "pass": true,
+   "detail": -179.8
+  },
+  {
+   "name": "renders:ambience_region__hollerhorn_mountains__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__hollerhorn_mountains__night",
+   "pass": true,
+   "detail": -3.14
+  },
+  {
+   "name": "unclipped:ambience_region__hollerhorn_mountains__night",
+   "pass": true,
+   "detail": -3.14
+  },
+  {
+   "name": "sane_duration:ambience_region__hollerhorn_mountains__night",
+   "pass": true,
+   "detail": 20.017
+  },
+  {
+   "name": "no_dc:ambience_region__hollerhorn_mountains__night",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:ambience_region__hollerhorn_mountains__night",
+   "pass": true,
+   "detail": -196.9
+  },
+  {
+   "name": "renders:ambience_region__the_whisperpines__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:stagecoach__gallop",
+   "pass": true,
+   "detail": -6.39
+  },
+  {
+   "name": "unclipped:stagecoach__gallop",
+   "pass": true,
+   "detail": -6.39
+  },
+  {
+   "name": "sane_duration:stagecoach__gallop",
+   "pass": true,
+   "detail": 7.334
+  },
+  {
+   "name": "no_dc:stagecoach__gallop",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:stagecoach__gallop",
+   "pass": true,
+   "detail": -193.6
+  },
+  {
+   "name": "renders:ambience_region__buttermilk_valley__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__buttermilk_valley__night",
+   "pass": true,
+   "detail": -1.54
+  },
+  {
+   "name": "unclipped:ambience_region__buttermilk_valley__night",
+   "pass": true,
+   "detail": -1.54
+  },
+  {
+   "name": "sane_duration:ambience_region__buttermilk_valley__night",
+   "pass": true,
+   "detail": 20.066
+  },
+  {
+   "name": "no_dc:ambience_region__buttermilk_valley__night",
+   "pass": true,
+   "detail": -0.000128
+  },
+  {
+   "name": "clean_end:ambience_region__buttermilk_valley__night",
+   "pass": true,
+   "detail": -198.5
+  },
+  {
+   "name": "renders:ambience_region__hickory_hollows__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__the_whisperpines__night",
+   "pass": true,
+   "detail": -4.17
+  },
+  {
+   "name": "unclipped:ambience_region__the_whisperpines__night",
+   "pass": true,
+   "detail": -4.17
+  },
+  {
+   "name": "sane_duration:ambience_region__the_whisperpines__night",
+   "pass": true,
+   "detail": 20.168
+  },
+  {
+   "name": "no_dc:ambience_region__the_whisperpines__night",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:ambience_region__the_whisperpines__night",
+   "pass": true,
+   "detail": -195.8
+  },
+  {
+   "name": "renders:ambience_region__big_lonesome__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__big_lonesome__night",
+   "pass": true,
+   "detail": -5.16
+  },
+  {
+   "name": "unclipped:ambience_region__big_lonesome__night",
+   "pass": true,
+   "detail": -5.16
+  },
+  {
+   "name": "sane_duration:ambience_region__big_lonesome__night",
+   "pass": true,
+   "detail": 20.066
+  },
+  {
+   "name": "no_dc:ambience_region__big_lonesome__night",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:ambience_region__big_lonesome__night",
+   "pass": true,
+   "detail": -194.8
+  },
+  {
+   "name": "renders:ambience_region__the_gilded_delta__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__hickory_hollows__night",
+   "pass": true,
+   "detail": -3.54
+  },
+  {
+   "name": "unclipped:ambience_region__hickory_hollows__night",
+   "pass": true,
+   "detail": -3.54
+  },
+  {
+   "name": "sane_duration:ambience_region__hickory_hollows__night",
+   "pass": true,
+   "detail": 20.021
+  },
+  {
+   "name": "no_dc:ambience_region__hickory_hollows__night",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:ambience_region__hickory_hollows__night",
+   "pass": true,
+   "detail": -196.5
+  },
+  {
+   "name": "renders:ambience_region__mudcat_bayou__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__the_gilded_delta__night",
+   "pass": true,
+   "detail": -1.47
+  },
+  {
+   "name": "unclipped:ambience_region__the_gilded_delta__night",
+   "pass": true,
+   "detail": -1.47
+  },
+  {
+   "name": "sane_duration:ambience_region__the_gilded_delta__night",
+   "pass": true,
+   "detail": 22.439
+  },
+  {
+   "name": "no_dc:ambience_region__the_gilded_delta__night",
+   "pass": true,
+   "detail": -0.000089
+  },
+  {
+   "name": "clean_end:ambience_region__the_gilded_delta__night",
+   "pass": true,
+   "detail": -198.5
+  },
+  {
+   "name": "renders:ambience_region__the_scorch__day",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__mudcat_bayou__night",
+   "pass": true,
+   "detail": -1.56
+  },
+  {
+   "name": "unclipped:ambience_region__mudcat_bayou__night",
+   "pass": true,
+   "detail": -1.56
+  },
+  {
+   "name": "sane_duration:ambience_region__mudcat_bayou__night",
+   "pass": true,
+   "detail": 19.863
+  },
+  {
+   "name": "no_dc:ambience_region__mudcat_bayou__night",
+   "pass": true,
+   "detail": -0.000192
+  },
+  {
+   "name": "clean_end:ambience_region__mudcat_bayou__night",
+   "pass": true,
+   "detail": -198.4
+  },
+  {
+   "name": "renders:ambience_region__big_lonesome__dawn",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__the_scorch__night",
+   "pass": true,
+   "detail": -2.11
+  },
+  {
+   "name": "unclipped:ambience_region__the_scorch__night",
+   "pass": true,
+   "detail": -2.11
+  },
+  {
+   "name": "sane_duration:ambience_region__the_scorch__night",
+   "pass": true,
+   "detail": 20.881
+  },
+  {
+   "name": "no_dc:ambience_region__the_scorch__night",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:ambience_region__the_scorch__night",
+   "pass": true,
+   "detail": -197.9
+  },
+  {
+   "name": "renders:ambience_region__hollerhorn_mountains__day_blizzard",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "renders:ambience_region__the_scorch__day_dust_storm",
+   "pass": false,
+   "detail": "page.evaluate: TypeError: Failed to execute 'linearRampToValueAtTime' on 'AudioParam': The provided float value is non-finite.\n    at Synth.envelope (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:948:10)\n    at Synth.noise (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1026:21)\n    at grains (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1725:26)\n    at Object.fn (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:11257:5)\n    at Object.step (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:12517:11)\n    at Object.tick (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1277:19)\n    at probeLength (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1305:11)\n    at renderEvent (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1319:16)\n    at runJob (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:15922:10)\n    at Module.runJobB64 (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:15936:19)"
+  },
+  {
+   "name": "renders:amb_wind_grass",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:amb_wind_pines",
+   "pass": true,
+   "detail": -9
+  },
+  {
+   "name": "unclipped:amb_wind_pines",
+   "pass": true,
+   "detail": -9
+  },
+  {
+   "name": "sane_duration:amb_wind_pines",
+   "pass": true,
+   "detail": 12.023
+  },
+  {
+   "name": "no_dc:amb_wind_pines",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:amb_wind_pines",
+   "pass": true,
+   "detail": -191
+  },
+  {
+   "name": "renders:amb_desert",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:amb_swamp",
+   "pass": true,
+   "detail": -1.86
+  },
+  {
+   "name": "unclipped:amb_swamp",
+   "pass": true,
+   "detail": -1.86
+  },
+  {
+   "name": "sane_duration:amb_swamp",
+   "pass": true,
+   "detail": 11.925
+  },
+  {
+   "name": "no_dc:amb_swamp",
+   "pass": true,
+   "detail": -0.000025
+  },
+  {
+   "name": "clean_end:amb_swamp",
+   "pass": true,
+   "detail": -198.1
+  },
+  {
+   "name": "renders:amb_mountain_wind",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ambience_region__big_lonesome__day_storm",
+   "pass": true,
+   "detail": -1.15
+  },
+  {
+   "name": "unclipped:ambience_region__big_lonesome__day_storm",
+   "pass": true,
+   "detail": -1.15
+  },
+  {
+   "name": "sane_duration:ambience_region__big_lonesome__day_storm",
+   "pass": true,
+   "detail": 20.019
+  },
+  {
+   "name": "no_dc:ambience_region__big_lonesome__day_storm",
+   "pass": true,
+   "detail": 0.000086
+  },
+  {
+   "name": "clean_end:ambience_region__big_lonesome__day_storm",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "renders:amb_night_crickets",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:amb_city",
+   "pass": true,
+   "detail": -7.71
+  },
+  {
+   "name": "unclipped:amb_city",
+   "pass": true,
+   "detail": -7.71
+  },
+  {
+   "name": "sane_duration:amb_city",
+   "pass": true,
+   "detail": 12.015
+  },
+  {
+   "name": "no_dc:amb_city",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:amb_city",
+   "pass": true,
+   "detail": -192.3
+  },
+  {
+   "name": "renders:amb_snow",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "renders:amb_dust_storm",
+   "pass": false,
+   "detail": "page.evaluate: TypeError: Failed to execute 'linearRampToValueAtTime' on 'AudioParam': The provided float value is non-finite.\n    at Synth.envelope (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:948:10)\n    at Synth.noise (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1026:21)\n    at grains (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1725:26)\n    at Object.fn (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:11257:5)\n    at Object.step (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:12517:11)\n    at Object.tick (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1277:19)\n    at probeLength (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1305:11)\n    at renderEvent (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:1319:16)\n    at runJob (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:15922:10)\n    at Module.runJobB64 (/home/user/off-the-rails/audio/dist/otr-audio.iife.js:15936:19)"
+  },
+  {
+   "name": "renders:amb_river",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:amb_campfire",
+   "pass": true,
+   "detail": -2.33
+  },
+  {
+   "name": "unclipped:amb_campfire",
+   "pass": true,
+   "detail": -2.33
+  },
+  {
+   "name": "sane_duration:amb_campfire",
+   "pass": true,
+   "detail": 12.025
+  },
+  {
+   "name": "no_dc:amb_campfire",
+   "pass": true,
+   "detail": 0.000001
+  },
+  {
+   "name": "clean_end:amb_campfire",
+   "pass": true,
+   "detail": -197.7
+  },
+  {
+   "name": "renders:ambience_layer",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:thunder__near",
+   "pass": true,
+   "detail": -1.18
+  },
+  {
+   "name": "unclipped:thunder__near",
+   "pass": true,
+   "detail": -1.18
+  },
+  {
+   "name": "sane_duration:thunder__near",
+   "pass": true,
+   "detail": 4.954
+  },
+  {
+   "name": "no_dc:thunder__near",
+   "pass": true,
+   "detail": 0.001814
+  },
+  {
+   "name": "clean_end:thunder__near",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "renders:thunder__far",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ui_tick",
+   "pass": true,
+   "detail": -14.3
+  },
+  {
+   "name": "unclipped:ui_tick",
+   "pass": true,
+   "detail": -14.3
+  },
+  {
+   "name": "sane_duration:ui_tick",
+   "pass": true,
+   "detail": 0.084
+  },
+  {
+   "name": "no_dc:ui_tick",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:ui_tick",
+   "pass": true,
+   "detail": -185.7
+  },
+  {
+   "name": "renders:ui_select",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:ui_back",
+   "pass": true,
+   "detail": -12.78
+  },
+  {
+   "name": "unclipped:ui_back",
+   "pass": true,
+   "detail": -12.78
+  },
+  {
+   "name": "sane_duration:ui_back",
+   "pass": true,
+   "detail": 0.134
+  },
+  {
+   "name": "no_dc:ui_back",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:ui_back",
+   "pass": true,
+   "detail": -187.2
+  },
+  {
+   "name": "renders:map_open",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:map_close",
+   "pass": true,
+   "detail": -16.45
+  },
+  {
+   "name": "unclipped:map_close",
+   "pass": true,
+   "detail": -16.45
+  },
+  {
+   "name": "sane_duration:map_close",
+   "pass": true,
+   "detail": 0.514
+  },
+  {
+   "name": "no_dc:map_close",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:map_close",
+   "pass": true,
+   "detail": -183.6
+  },
+  {
+   "name": "renders:journal_write",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:purchase",
+   "pass": true,
+   "detail": -14.46
+  },
+  {
+   "name": "unclipped:purchase",
+   "pass": true,
+   "detail": -14.46
+  },
+  {
+   "name": "sane_duration:purchase",
+   "pass": true,
+   "detail": 0.942
+  },
+  {
+   "name": "no_dc:purchase",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:purchase",
+   "pass": true,
+   "detail": -185.5
+  },
+  {
+   "name": "renders:objective_updated",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:mission_passed",
+   "pass": true,
+   "detail": -7.01
+  },
+  {
+   "name": "unclipped:mission_passed",
+   "pass": true,
+   "detail": -7.01
+  },
+  {
+   "name": "sane_duration:mission_passed",
+   "pass": true,
+   "detail": 3.264
+  },
+  {
+   "name": "no_dc:mission_passed",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:mission_passed",
+   "pass": true,
+   "detail": -193
+  },
+  {
+   "name": "renders:mission_failed",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:amb_rain",
+   "pass": true,
+   "detail": -3.88
+  },
+  {
+   "name": "unclipped:amb_rain",
+   "pass": true,
+   "detail": -3.88
+  },
+  {
+   "name": "sane_duration:amb_rain",
+   "pass": true,
+   "detail": 12.014
+  },
+  {
+   "name": "no_dc:amb_rain",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:amb_rain",
+   "pass": true,
+   "detail": -196.1
+  },
+  {
+   "name": "renders:all_clear",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:wanted",
+   "pass": true,
+   "detail": -3.85
+  },
+  {
+   "name": "unclipped:wanted",
+   "pass": true,
+   "detail": -3.85
+  },
+  {
+   "name": "sane_duration:wanted",
+   "pass": true,
+   "detail": 1.804
+  },
+  {
+   "name": "no_dc:wanted",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:wanted",
+   "pass": true,
+   "detail": -196.1
+  },
+  {
+   "name": "renders:reflex_stifle",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:slip_warning",
+   "pass": true,
+   "detail": -14.43
+  },
+  {
+   "name": "unclipped:slip_warning",
+   "pass": true,
+   "detail": -14.43
+  },
+  {
+   "name": "sane_duration:slip_warning",
+   "pass": true,
+   "detail": 0.514
+  },
+  {
+   "name": "no_dc:slip_warning",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:slip_warning",
+   "pass": true,
+   "detail": -185.6
+  },
+  {
+   "name": "renders:reflex_fail",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:reflex_indulge",
+   "pass": true,
+   "detail": -13.59
+  },
+  {
+   "name": "unclipped:reflex_indulge",
+   "pass": true,
+   "detail": -13.59
+  },
+  {
+   "name": "sane_duration:reflex_indulge",
+   "pass": true,
+   "detail": 0.944
+  },
+  {
+   "name": "no_dc:reflex_indulge",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:reflex_indulge",
+   "pass": true,
+   "detail": -186.4
+  },
+  {
+   "name": "renders:decency_down",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:decency_up",
+   "pass": true,
+   "detail": -14.9
+  },
+  {
+   "name": "unclipped:decency_up",
+   "pass": true,
+   "detail": -14.9
+  },
+  {
+   "name": "sane_duration:decency_up",
+   "pass": true,
+   "detail": 1.204
+  },
+  {
+   "name": "no_dc:decency_up",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:decency_up",
+   "pass": true,
+   "detail": -185.1
+  },
+  {
+   "name": "renders:gilded_hour_exit",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:gilded_hour_enter",
+   "pass": true,
+   "detail": -7.33
+  },
+  {
+   "name": "unclipped:gilded_hour_enter",
+   "pass": true,
+   "detail": -7.33
+  },
+  {
+   "name": "sane_duration:gilded_hour_enter",
+   "pass": true,
+   "detail": 0.456
+  },
+  {
+   "name": "no_dc:gilded_hour_enter",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:gilded_hour_enter",
+   "pass": true,
+   "detail": -192.7
+  },
+  {
+   "name": "renders:gilded_chain__chain_1",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:gilded_tick",
+   "pass": true,
+   "detail": -16.45
+  },
+  {
+   "name": "unclipped:gilded_tick",
+   "pass": true,
+   "detail": -16.45
+  },
+  {
+   "name": "sane_duration:gilded_tick",
+   "pass": true,
+   "detail": 0.074
+  },
+  {
+   "name": "no_dc:gilded_tick",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:gilded_tick",
+   "pass": true,
+   "detail": -183.5
+  },
+  {
+   "name": "renders:gilded_chain__chain_6",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:gilded_chain__chain_3",
+   "pass": true,
+   "detail": -13.55
+  },
+  {
+   "name": "unclipped:gilded_chain__chain_3",
+   "pass": true,
+   "detail": -13.55
+  },
+  {
+   "name": "sane_duration:gilded_chain__chain_3",
+   "pass": true,
+   "detail": 0.084
+  },
+  {
+   "name": "no_dc:gilded_chain__chain_3",
+   "pass": true,
+   "detail": -0.000001
+  },
+  {
+   "name": "clean_end:gilded_chain__chain_3",
+   "pass": true,
+   "detail": -186.4
+  },
+  {
+   "name": "renders:agency_bell",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:capture_whistle",
+   "pass": true,
+   "detail": -11.45
+  },
+  {
+   "name": "unclipped:capture_whistle",
+   "pass": true,
+   "detail": -11.45
+  },
+  {
+   "name": "sane_duration:capture_whistle",
+   "pass": true,
+   "detail": 1.603
+  },
+  {
+   "name": "no_dc:capture_whistle",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:capture_whistle",
+   "pass": true,
+   "detail": -188.6
+  },
+  {
+   "name": "renders:music__prairie_ride__explore",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:gilded_tick_track",
+   "pass": true,
+   "detail": -13.41
+  },
+  {
+   "name": "unclipped:gilded_tick_track",
+   "pass": true,
+   "detail": -13.41
+  },
+  {
+   "name": "sane_duration:gilded_tick_track",
+   "pass": true,
+   "detail": 3.664
+  },
+  {
+   "name": "no_dc:gilded_tick_track",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:gilded_tick_track",
+   "pass": true,
+   "detail": -186.6
+  },
+  {
+   "name": "renders:music__prairie_ride__combat",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:music__prairie_ride__tension",
+   "pass": true,
+   "detail": -15.3
+  },
+  {
+   "name": "unclipped:music__prairie_ride__tension",
+   "pass": true,
+   "detail": -15.3
+  },
+  {
+   "name": "sane_duration:music__prairie_ride__tension",
+   "pass": true,
+   "detail": 20.444
+  },
+  {
+   "name": "no_dc:music__prairie_ride__tension",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:music__prairie_ride__tension",
+   "pass": true,
+   "detail": -184.7
+  },
+  {
+   "name": "renders:music__saloon_rag__explore",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:music__prairie_ride__triumph",
+   "pass": true,
+   "detail": -11.62
+  },
+  {
+   "name": "unclipped:music__prairie_ride__triumph",
+   "pass": true,
+   "detail": -11.62
+  },
+  {
+   "name": "sane_duration:music__prairie_ride__triumph",
+   "pass": true,
+   "detail": 20.564
+  },
+  {
+   "name": "no_dc:music__prairie_ride__triumph",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:music__prairie_ride__triumph",
+   "pass": true,
+   "detail": -188.4
+  },
+  {
+   "name": "renders:music__saloon_rag__combat",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:music__saloon_rag__tension",
+   "pass": true,
+   "detail": -14.75
+  },
+  {
+   "name": "unclipped:music__saloon_rag__tension",
+   "pass": true,
+   "detail": -14.75
+  },
+  {
+   "name": "sane_duration:music__saloon_rag__tension",
+   "pass": true,
+   "detail": 20.084
+  },
+  {
+   "name": "no_dc:music__saloon_rag__tension",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:music__saloon_rag__tension",
+   "pass": true,
+   "detail": -185.3
+  },
+  {
+   "name": "renders:music__gunfight_ostinato__explore",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:music__gunfight_ostinato__tension",
+   "pass": true,
+   "detail": -12.17
+  },
+  {
+   "name": "unclipped:music__gunfight_ostinato__tension",
+   "pass": true,
+   "detail": -12.17
+  },
+  {
+   "name": "sane_duration:music__gunfight_ostinato__tension",
+   "pass": true,
+   "detail": 20.904
+  },
+  {
+   "name": "no_dc:music__gunfight_ostinato__tension",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:music__gunfight_ostinato__tension",
+   "pass": true,
+   "detail": -187.8
+  },
+  {
+   "name": "renders:music__gunfight_ostinato__combat",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:music__saloon_rag__triumph",
+   "pass": true,
+   "detail": -11.95
+  },
+  {
+   "name": "unclipped:music__saloon_rag__triumph",
+   "pass": true,
+   "detail": -11.95
+  },
+  {
+   "name": "sane_duration:music__saloon_rag__triumph",
+   "pass": true,
+   "detail": 20.324
+  },
+  {
+   "name": "no_dc:music__saloon_rag__triumph",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:music__saloon_rag__triumph",
+   "pass": true,
+   "detail": -188.1
+  },
+  {
+   "name": "renders:weapon_fire_distance__bellweather_arbiter__60m",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:weapon_fire_distance__bellweather_arbiter__250m",
+   "pass": true,
+   "detail": -25.7
+  },
+  {
+   "name": "unclipped:weapon_fire_distance__bellweather_arbiter__250m",
+   "pass": true,
+   "detail": -25.7
+  },
+  {
+   "name": "sane_duration:weapon_fire_distance__bellweather_arbiter__250m",
+   "pass": true,
+   "detail": 2.499
+  },
+  {
+   "name": "no_dc:weapon_fire_distance__bellweather_arbiter__250m",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire_distance__bellweather_arbiter__250m",
+   "pass": true,
+   "detail": -174.3
+  },
+  {
+   "name": "renders:weapon_fire_distance__bellweather_arbiter__800m",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:weapon_fire_distance__thackeray_m86_buffalo__60m",
+   "pass": true,
+   "detail": -9.32
+  },
+  {
+   "name": "unclipped:weapon_fire_distance__thackeray_m86_buffalo__60m",
+   "pass": true,
+   "detail": -9.32
+  },
+  {
+   "name": "sane_duration:weapon_fire_distance__thackeray_m86_buffalo__60m",
+   "pass": true,
+   "detail": 2.203
+  },
+  {
+   "name": "no_dc:weapon_fire_distance__thackeray_m86_buffalo__60m",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire_distance__thackeray_m86_buffalo__60m",
+   "pass": true,
+   "detail": -190.7
+  },
+  {
+   "name": "renders:weapon_fire_distance__thackeray_m86_buffalo__250m",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:weapon_fire_distance__thackeray_m86_buffalo__800m",
+   "pass": true,
+   "detail": -32.06
+  },
+  {
+   "name": "unclipped:weapon_fire_distance__thackeray_m86_buffalo__800m",
+   "pass": true,
+   "detail": -32.06
+  },
+  {
+   "name": "sane_duration:weapon_fire_distance__thackeray_m86_buffalo__800m",
+   "pass": true,
+   "detail": 2.626
+  },
+  {
+   "name": "no_dc:weapon_fire_distance__thackeray_m86_buffalo__800m",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire_distance__thackeray_m86_buffalo__800m",
+   "pass": true,
+   "detail": -167.9
+  },
+  {
+   "name": "renders:weapon_fire_env__open_plain",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:weapon_fire_env__canyon",
+   "pass": true,
+   "detail": -1.39
+  },
+  {
+   "name": "unclipped:weapon_fire_env__canyon",
+   "pass": true,
+   "detail": -1.39
+  },
+  {
+   "name": "sane_duration:weapon_fire_env__canyon",
+   "pass": true,
+   "detail": 2.939
+  },
+  {
+   "name": "no_dc:weapon_fire_env__canyon",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire_env__canyon",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "renders:weapon_fire_env__forest",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:weapon_fire_env__street",
+   "pass": true,
+   "detail": -1.39
+  },
+  {
+   "name": "unclipped:weapon_fire_env__street",
+   "pass": true,
+   "detail": -1.39
+  },
+  {
+   "name": "sane_duration:weapon_fire_env__street",
+   "pass": true,
+   "detail": 0.739
+  },
+  {
+   "name": "no_dc:weapon_fire_env__street",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire_env__street",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "renders:weapon_fire_env__interior",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:music__gunfight_ostinato__triumph",
+   "pass": true,
+   "detail": -12.68
+  },
+  {
+   "name": "unclipped:music__gunfight_ostinato__triumph",
+   "pass": true,
+   "detail": -12.68
+  },
+  {
+   "name": "sane_duration:music__gunfight_ostinato__triumph",
+   "pass": true,
+   "detail": 20.554
+  },
+  {
+   "name": "no_dc:music__gunfight_ostinato__triumph",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:music__gunfight_ostinato__triumph",
+   "pass": true,
+   "detail": -187.3
+  },
+  {
+   "name": "renders:slowmo_0p3__weapon_fire_arbiter",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:weapon_fire_env__cave",
+   "pass": true,
+   "detail": -1.39
+  },
+  {
+   "name": "unclipped:weapon_fire_env__cave",
+   "pass": true,
+   "detail": -1.39
+  },
+  {
+   "name": "sane_duration:weapon_fire_env__cave",
+   "pass": true,
+   "detail": 1.769
+  },
+  {
+   "name": "no_dc:weapon_fire_env__cave",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire_env__cave",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "renders:stress_forty_voices",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:slowmo_1p0__weapon_fire_arbiter",
+   "pass": true,
+   "detail": -1.43
+  },
+  {
+   "name": "unclipped:slowmo_1p0__weapon_fire_arbiter",
+   "pass": true,
+   "detail": -1.43
+  },
+  {
+   "name": "sane_duration:slowmo_1p0__weapon_fire_arbiter",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:slowmo_1p0__weapon_fire_arbiter",
+   "pass": true,
+   "detail": -0.000004
+  },
+  {
+   "name": "clean_end:slowmo_1p0__weapon_fire_arbiter",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "renders:six_shots__bellweather_quickstep",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:six_shots__bellweather_arbiter",
+   "pass": true,
+   "detail": -0.95
+  },
+  {
+   "name": "unclipped:six_shots__bellweather_arbiter",
+   "pass": true,
+   "detail": -0.95
+  },
+  {
+   "name": "sane_duration:six_shots__bellweather_arbiter",
+   "pass": true,
+   "detail": 3.654
+  },
+  {
+   "name": "no_dc:six_shots__bellweather_arbiter",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:six_shots__bellweather_arbiter",
+   "pass": true,
+   "detail": -199.1
+  },
+  {
+   "name": "renders:six_shots__thackeray_m93_slide_scattergun",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:six_shots__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": -1.3
+  },
+  {
+   "name": "unclipped:six_shots__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": -1.3
+  },
+  {
+   "name": "sane_duration:six_shots__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": 4.264
+  },
+  {
+   "name": "no_dc:six_shots__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": 0.000009
+  },
+  {
+   "name": "clean_end:six_shots__thackeray_m73_homesteader",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "renders:six_shots__ostrander_m93",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:gait_rhythm__walk",
+   "pass": true,
+   "detail": -15.32
+  },
+  {
+   "name": "unclipped:gait_rhythm__walk",
+   "pass": true,
+   "detail": -15.32
+  },
+  {
+   "name": "sane_duration:gait_rhythm__walk",
+   "pass": true,
+   "detail": 4.826
+  },
+  {
+   "name": "no_dc:gait_rhythm__walk",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:gait_rhythm__walk",
+   "pass": true,
+   "detail": -184.7
+  },
+  {
+   "name": "renders:gait_rhythm__trot",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:gait_rhythm__canter",
+   "pass": true,
+   "detail": -8.49
+  },
+  {
+   "name": "unclipped:gait_rhythm__canter",
+   "pass": true,
+   "detail": -8.49
+  },
+  {
+   "name": "sane_duration:gait_rhythm__canter",
+   "pass": true,
+   "detail": 3.946
+  },
+  {
+   "name": "no_dc:gait_rhythm__canter",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:gait_rhythm__canter",
+   "pass": true,
+   "detail": -191.5
+  },
+  {
+   "name": "renders:gait_rhythm__gallop",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:six_shots__nordvik_side_gate",
+   "pass": true,
+   "detail": -0.67
+  },
+  {
+   "name": "unclipped:six_shots__nordvik_side_gate",
+   "pass": true,
+   "detail": -0.67
+  },
+  {
+   "name": "sane_duration:six_shots__nordvik_side_gate",
+   "pass": true,
+   "detail": 5.178
+  },
+  {
+   "name": "no_dc:six_shots__nordvik_side_gate",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:six_shots__nordvik_side_gate",
+   "pass": true,
+   "detail": -199.3
+  },
+  {
+   "name": "renders:tick_grid__137bpm",
+   "pass": false,
+   "detail": "page.evaluate: Target crashed "
+  },
+  {
+   "name": "non_silent:tick_grid__chain0",
+   "pass": true,
+   "detail": -13.41
+  },
+  {
+   "name": "unclipped:tick_grid__chain0",
+   "pass": true,
+   "detail": -13.41
+  },
+  {
+   "name": "sane_duration:tick_grid__chain0",
+   "pass": true,
+   "detail": 3.664
+  },
+  {
+   "name": "no_dc:tick_grid__chain0",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:tick_grid__chain0",
+   "pass": true,
+   "detail": -186.6
+  },
+  {
+   "name": "non_silent:music_crossfade__prairie_explore_to_combat",
+   "pass": true,
+   "detail": -9.29
+  },
+  {
+   "name": "unclipped:music_crossfade__prairie_explore_to_combat",
+   "pass": true,
+   "detail": -9.29
+  },
+  {
+   "name": "sane_duration:music_crossfade__prairie_explore_to_combat",
+   "pass": true,
+   "detail": 21.114
+  },
+  {
+   "name": "no_dc:music_crossfade__prairie_explore_to_combat",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:music_crossfade__prairie_explore_to_combat",
+   "pass": true,
+   "detail": -190.7
+  },
+  {
+   "name": "weapons_energy_vs_loudness_spearman_gt_0.8",
+   "pass": true,
+   "detail": {
+    "spearman": 0.818,
+    "n": 32
+   }
+  },
+  {
+   "name": "rifle_louder_lower_longer_than_pocket_pistol:thackeray_m86_buffalo",
+   "pass": true,
+   "detail": {
+    "a": "thackeray_m86_buffalo",
+    "b": "kettleby_pocket_persuader",
+    "loud": [
+     -15.95,
+     -20.73
+    ],
+    "centroid": [
+     575,
+     1625
+    ],
+    "low": [
+     0.605,
+     0.25
+    ],
+    "dur": [
+     1.464,
+     1.264
+    ]
+   }
+  },
+  {
+   "name": "rifle_louder_lower_longer_than_pocket_pistol:gristmill_trapdoor",
+   "pass": true,
+   "detail": {
+    "a": "gristmill_trapdoor",
+    "b": "kettleby_pocket_persuader",
+    "loud": [
+     -15.82,
+     -20.73
+    ],
+    "centroid": [
+     557,
+     1625
+    ],
+    "low": [
+     0.612,
+     0.25
+    ],
+    "dur": [
+     1.464,
+     1.264
+    ]
+   }
+  },
+  {
+   "name": "rifle_louder_lower_longer_than_pocket_pistol:thackeray_m73_homesteader",
+   "pass": true,
+   "detail": {
+    "a": "thackeray_m73_homesteader",
+    "b": "kettleby_pocket_persuader",
+    "loud": [
+     -17.32,
+     -20.73
+    ],
+    "centroid": [
+     596,
+     1625
+    ],
+    "low": [
+     0.591,
+     0.25
+    ],
+    "dur": [
+     1.414,
+     1.264
+    ]
+   }
+  },
+  {
+   "name": "express_rifle_louder_than_22",
+   "pass": true,
+   "detail": {
+    "a": "pomfrey_express_double",
+    "b": "kettleby_sparrow_22",
+    "loud": [
+     -14.13,
+     -21.69
+    ],
+    "centroid": [
+     430,
+     886
+    ],
+    "low": [
+     0.7,
+     0.408
+    ],
+    "dur": [
+     1.494,
+     1.334
+    ]
+   }
+  },
+  {
+   "name": "every_weapon_distinct",
+   "pass": true,
+   "detail": {
+    "unique": 32,
+    "n": 32
+   }
+  },
+  {
+   "name": "forty_voices_never_exceed_full_scale",
+   "pass": false,
+   "detail": {}
+  },
+  {
+   "name": "slow_motion_0.3x_stretches_and_darkens",
+   "pass": false,
+   "detail": {
+    "ratio": null,
+    "expected": 1.83,
+    "centroid": [
+     null,
+     1271
+    ]
+   }
+  },
+  {
+   "name": "distance_quieter_and_darker:bellweather_arbiter",
+   "pass": false,
+   "detail": [
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     -34.24,
+     110,
+     0.741
+    ],
+    [
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "distance_quieter_and_darker:thackeray_m86_buffalo",
+   "pass": false,
+   "detail": [
+    [
+     -24.95,
+     421,
+     0.187
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     -40.68,
+     102,
+     2.344
+    ]
+   ]
+  },
+  {
+   "name": "gait_beats_per_stride:walk",
+   "pass": false,
+   "detail": {
+    "measured": 5.25,
+    "expected": 4,
+    "strides": 4
+   }
+  },
+  {
+   "name": "gait_intervals:walk",
+   "pass": false,
+   "detail": {
+    "matched": 16,
+    "expected": 19,
+    "extra": 8,
+    "intervals": [
+     0.252,
+     0.035,
+     0.223,
+     0.035
+    ],
+    "expected_intervals": [
+     0.263,
+     0.263,
+     0.263,
+     0.263
+    ]
+   }
+  },
+  {
+   "name": "gait_beats_per_stride:canter",
+   "pass": false,
+   "detail": {
+    "measured": 3.67,
+    "expected": 3,
+    "strides": 6
+   }
+  },
+  {
+   "name": "gait_intervals:canter",
+   "pass": false,
+   "detail": {
+    "matched": 19,
+    "expected": 21,
+    "extra": 7,
+    "intervals": [
+     0.163,
+     0.035,
+     0.118
+    ],
+    "expected_intervals": [
+     0.176,
+     0.147,
+     0.265
+    ]
+   }
+  },
+  {
+   "name": "tick_within_one_sample:chain0_0.60s",
+   "pass": true,
+   "detail": {
+    "ticks": 7,
+    "interval_samples": 28800,
+    "worst_error_samples": 0,
+    "errors": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   }
  ]
 }

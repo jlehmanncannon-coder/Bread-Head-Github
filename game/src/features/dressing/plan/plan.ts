@@ -72,9 +72,19 @@ export function planWorld(terrain: Terrain, world: Territory): WorldPlan {
     if (top === undefined) continue;
     perches.push({ x: p.x, y: (p.y ?? ground.height(p.x, p.z)) + top, z: p.z });
   }
+  // settlements smoke from several chimneys, more for bigger towns, so they can be found by it
+  const townSmoke: SmokeSource[] = [];
+  for (const st of world.settlements) {
+    const n = Math.max(1, Math.min(8, Math.round(Math.sqrt(st.population ?? 50) / 5)));
+    for (let k = 0; k < n; k++) {
+      const a = ((k * 137.5 + st.centre[0] * 0.01) * Math.PI) / 180;
+      const r = st.pad_radius_m * (0.15 + 0.55 * (((k * 7919) % 100) / 100));
+      townSmoke.push({ x: st.centre[0] + Math.cos(a) * r, z: st.centre[1] + Math.sin(a) * r, strength: k === 0 ? 1 : 0.6, kind: 'settlement' });
+    }
+  }
   const problems = [...rail.problems, ...roads.problems, ...pois.problems];
   return {
-    ground, rail, roads, tiles, pieces, smoke: [...rail.smoke, ...roads.smoke, ...land.smoke, ...pois.smoke], perches, problems,
+    ground, rail, roads, tiles, pieces, smoke: [...rail.smoke, ...roads.smoke, ...land.smoke, ...pois.smoke, ...townSmoke], perches, problems,
     poiPieces: pois.byPoi, ms,
   };
 }

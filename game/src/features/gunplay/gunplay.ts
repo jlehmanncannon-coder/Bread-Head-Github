@@ -23,6 +23,7 @@ import { Viewmodel } from './view/viewmodel';
 import { HeldWeapon } from './view/thirdperson';
 import { kitModels, type GunModel, type ModelPort } from './ports/models';
 import { PlaceholderSound, type SoundPort } from './ports/sound';
+import { PackageAudio } from './ports/audio';
 import { ClientWorldQuery } from './ports/world';
 import type { RangeTargets } from './world/targets';
 import { THIRD_PERSON, FX } from './tuning';
@@ -138,6 +139,12 @@ export class Gunplay {
     this.hud = new ShootingHud(game.hud);
     this.vm = new Viewmodel(game.container.clientWidth / Math.max(1, game.container.clientHeight));
     this.input = new WeaponInputReader(game);
+    // real sound from the audio package; the beep placeholder only if Web Audio is unavailable
+    try {
+      const a = new PackageAudio();
+      a.actionOf = (id) => this.arsenals.catalog.weapons[id]?.action_type ?? '';
+      this.sound = a;
+    } catch { this.sound = new PlaceholderSound(); }
   }
 
   install(): void {
@@ -154,6 +161,7 @@ export class Gunplay {
     this.bus.on('projectile_near_miss', (e) => this.onNearMiss(e));
     this.bus.on('projectile_spawned', (e) => this.onSpawned(e));
     this.bus.on('projectile_penetrated', (e) => this.onPenetrated(e));
+    this.bus.on('gunplay.tick_hit', (e: { chain: number }) => this.sound.play('gilded_chain', { chain: e.chain }, null));
     this.bus.on('projectile_expired', (e) => { if (e.ownerId === this.game.player.id && e.reason !== 'stopped') this.resolveGilded(e.shotId, false, null, false); });
     // the player's shooter, with a starter loadout (holstered)
     this.player = this.addShooter(g.player.id, true);
@@ -465,7 +473,7 @@ export class Gunplay {
     }
     if (rec.isPlayer) {
       this.rumble.shot(shot.impulse_ns);
-      this.sound.play('gun_shot', { weapon: shot.weaponId, energy: speedMps }, null);
+      this.sound.play('gun_shot', { weapon: shot.weaponId }, shot.origin);
       const pressTick = this.latency.pressTick;
       if (pressTick >= 0) { this.latency.samples.push(tick - pressTick); if (this.latency.samples.length > 200) this.latency.samples.shift(); }
       const rep: ShotReport = {
@@ -542,7 +550,7 @@ export class Gunplay {
       if (mine) {
         const kind = status && !status.alive ? 'kill' : e.zone === 'head' ? 'head' : 'body';
         this.hud.hitConfirm(kind);
-        this.sound.play(kind === 'head' ? 'hit_confirm_head' : 'hit_confirm', {}, null);
+        this.sound.play(kind === 'kill' ? 'kill_confirm' : kind === 'head' ? 'hit_confirm_head' : 'hit_confirm', {}, null);
         if (kind === 'kill') this.rumble.kill(); else this.rumble.hit();
       }
     } else {
@@ -572,7 +580,7 @@ export class Gunplay {
       const lineY = o.y + (a.y / al) * along;
       rep.hit = {
         point: { ...e.point }, distanceM: e.distanceM, flightS: e.timeS - rep.spawnTimeS, energyJ: e.energyJ, speedMps: e.speedMps,
-        material: e.material, what, zone, poiM: e.point.y - lineY, dropM: o.y - e.point.y, outcome: e.outcome,
+        material: e.material, what, zone, poiM: e.point.y - lineY, dropM: lineY - e.point.y, outcome: e.outcome,
       };
     }
   }
