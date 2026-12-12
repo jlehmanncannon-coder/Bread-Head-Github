@@ -271,6 +271,11 @@ export interface HorseState {
   /** Rein-mode course (rad) that avoidance offsets from. */
   course: number;
   forwardHoldT: number;
+  /** The player forced a refused drop: the horse walks off the edge and the landing table applies. */
+  forcedDrop: boolean;
+  /** Obstacle cleared by the current/last jump, and when. */
+  jumpedId: string | null;
+  jumpedT: number;
   /** A manual jump press is buffered this long so the player never needs exact timing (§b.6). */
   jumpBufferT: number;
   reverseHeldT: number;

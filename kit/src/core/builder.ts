@@ -1,11 +1,18 @@
 import * as THREE from 'three';
 import type { KitCollider, KitModel, Vec3 } from './types';
+import { SurfaceRecorder, applyModelSurface } from './surfaceBake';
+import type { SurfaceClass } from './surfaces';
 
 export type ColorInput = number | string | THREE.Color;
 
 export interface ShapeOpts {
   /** Euler rotation in radians, applied about the shape's own centre, order XYZ. */
   rot?: Vec3;
+  /**
+   * Optional: what the shape is made of (`SURF.brick`, `SURF.canvas`...), for the kit surface
+   * material. Leave it out and it is worked out from the colour, which is right almost always.
+   */
+  material?: SurfaceClass;
 }
 
 let sharedMaterial: THREE.Material | null = null;
@@ -29,6 +36,18 @@ const _cc = new THREE.Vector3();
 const _n = new THREE.Vector3();
 const _e1 = new THREE.Vector3();
 const _e2 = new THREE.Vector3();
+const _qa = new THREE.Vector3();
+const _qb = new THREE.Vector3();
+const _qd = new THREE.Vector3();
+const _ax = new THREE.Vector3();
+
+/** Unit vector along the longest of the three sizes (ties prefer X, then Z, then Y). */
+function longAxis(size: Vec3): THREE.Vector3 {
+  const [x, y, z] = [Math.abs(size[0]), Math.abs(size[1]), Math.abs(size[2])];
+  if (x >= y * 0.98 && x >= z * 0.98) return _ax.set(1, 0, 0);
+  if (z >= y * 0.98) return _ax.set(0, 0, 1);
+  return _ax.set(0, 1, 0);
+}
 
 /**
  * Accumulates flat-shaded, vertex-coloured triangles into ONE mesh (one draw call).
@@ -39,6 +58,8 @@ export class PartBuilder {
   private nor: number[] = [];
   private col: number[] = [];
   private stack: THREE.Matrix4[] = [new THREE.Matrix4()];
+  /** Surface classes, shape axes and edge data for the kit surface material (no extra geometry). */
+  private surf = new SurfaceRecorder();
 
   get triangleCount(): number {
     return this.pos.length / 9;
@@ -62,6 +83,20 @@ export class PartBuilder {
 
   private top(): THREE.Matrix4 {
     return this.stack[this.stack.length - 1]!;
+  }
+
+  /**
+   * Everything added inside `fn` gets this surface class (`SURF.x`) instead of the one worked out
+   * from its colour. Optional; the automatic choice is right almost always.
+   */
+  withMaterial(material: SurfaceClass, fn: () => void): this {
+    this.surf.pushScope(material);
+    try {
+      fn();
+    } finally {
+      this.surf.popScope();
+    }
+    return this;
   }
 
   private local(center: Vec3, opts?: ShapeOpts): THREE.Matrix4 {
@@ -89,6 +124,7 @@ export class PartBuilder {
     if (_n.lengthSq() < 1e-14) return this; // degenerate
     _n.normalize();
     _c.set(color as THREE.ColorRepresentation);
+    this.surf.tri(p1, p2, p3, _n, color);
     for (const p of [p1, p2, p3]) {
       this.pos.push(p.x, p.y, p.z);
       this.nor.push(_n.x, _n.y, _n.z);
@@ -99,7 +135,11 @@ export class PartBuilder {
 
   /** A flat quad a-b-c-d, counter-clockwise seen from outside. */
   quad(a: Vec3, b: Vec3, c: Vec3, d: Vec3, color: ColorInput, m?: THREE.Matrix4): this {
-    return this.tri(a, b, c, color, m).tri(a, c, d, color, m);
+    const full = m ? this.top().clone().multiply(m) : this.top();
+    this.surf.beginQuad(_qa.set(...a).applyMatrix4(full), _qb.set(...b).applyMatrix4(full), _qd.set(...d).applyMatrix4(full), this.pos.length / 3);
+    this.tri(a, b, c, color, m).tri(a, c, d, color, m);
+    this.surf.endQuad(this.pos.length / 3);
+    return this;
   }
 
   /** Box of full size [x,y,z] centred at `center`. `faceColors` may override: [+x,-x,+y,-y,+z,-z]. */
@@ -108,12 +148,16 @@ export class PartBuilder {
     const m = this.local(center, opts);
     const fc = opts?.faceColors ?? [];
     const v = (x: number, y: number, z: number): Vec3 => [x * hx, y * hy, z * hz];
+    const full = this.top().clone().multiply(m);
+    this.surf.beginShape(opts?.material, longAxis(size).transformDirection(full));
+    this.surf.addSolid(full, [hx, hy, hz]);
     this.quad(v(1, -1, 1), v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), fc[0] ?? color, m); // +x
     this.quad(v(-1, -1, -1), v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1), fc[1] ?? color, m); // -x
     this.quad(v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1), v(-1, 1, -1), fc[2] ?? color, m); // +y
     this.quad(v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1), v(-1, -1, 1), fc[3] ?? color, m); // -y
     this.quad(v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1), fc[4] ?? color, m); // +z
     this.quad(v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1), fc[5] ?? color, m); // -z
+    this.surf.endShape();
     return this;
   }
 
@@ -134,6 +178,10 @@ export class PartBuilder {
     const cap = opts?.capColor ?? color;
     const ph = opts?.phase ?? Math.PI / sides;
     const h = height / 2;
+    const full = this.top().clone().multiply(m);
+    this.surf.beginShape(opts?.material, _ax.set(0, 1, 0).transformDirection(full));
+    const rIn = Math.min(radius, rt) * Math.cos(Math.PI / sides);
+    this.surf.addSolid(full, [rIn * 0.98, h, rIn * 0.98]);
     for (let i = 0; i < sides; i++) {
       const a0 = ph + (i / sides) * Math.PI * 2;
       const a1 = ph + ((i + 1) / sides) * Math.PI * 2;
@@ -141,10 +189,13 @@ export class PartBuilder {
       const b1: Vec3 = [Math.sin(a1) * radius, -h, Math.cos(a1) * radius];
       const t0: Vec3 = [Math.sin(a0) * rt, h, Math.cos(a0) * rt];
       const t1: Vec3 = [Math.sin(a1) * rt, h, Math.cos(a1) * rt];
+      this.surf.edgeMask = 0b0101; // facet sides are soft; only the rims are edges
       this.quad(b0, b1, t1, t0, color, m);
+      this.surf.edgeMask = 15;
       if (rt > 1e-6) this.tri([0, h, 0], t0, t1, cap, m);
       if (radius > 1e-6) this.tri([0, -h, 0], b1, b0, cap, m);
     }
+    this.surf.endShape();
     return this;
   }
 
@@ -157,11 +208,13 @@ export class PartBuilder {
     const m = this.local(center, opts);
     const A: Vec3 = [-hx, -hy, -hz], B: Vec3 = [hx, -hy, -hz], C: Vec3 = [hx, -hy, hz], D: Vec3 = [-hx, -hy, hz];
     const E: Vec3 = [-hx, hy, -hz], F: Vec3 = [hx, hy, -hz];
+    this.surf.beginShape(opts?.material, longAxis([size[0], 0, size[2]]).transformDirection(this.top().clone().multiply(m)));
     this.quad(A, B, C, D, color, m); // bottom
     this.quad(B, A, E, F, color, m); // back (-z)
     this.quad(D, C, F, E, color, m); // slope
     this.tri(A, D, E, color, m); // -x side
     this.tri(C, B, F, color, m); // +x side
+    this.surf.endShape();
     return this;
   }
 
@@ -175,11 +228,13 @@ export class PartBuilder {
     const end = opts?.endColor ?? color;
     const A: Vec3 = [-hx, -hy, -hz], B: Vec3 = [hx, -hy, -hz], C: Vec3 = [hx, -hy, hz], D: Vec3 = [-hx, -hy, hz];
     const R0: Vec3 = [-hx, hy, 0], R1: Vec3 = [hx, hy, 0];
+    this.surf.beginShape(opts?.material, _ax.set(1, 0, 0).transformDirection(this.top().clone().multiply(m)));
     this.quad(A, B, C, D, color, m); // base
     this.quad(D, C, R1, R0, color, m); // +z slope
     this.quad(B, A, R0, R1, color, m); // -z slope
     this.tri(A, D, R0, end, m); // -x end
     this.tri(C, B, R1, end, m); // +x end
+    this.surf.endShape();
     return this;
   }
 
@@ -189,6 +244,7 @@ export class PartBuilder {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    this.surf.bake(g, this.pos);
     g.computeBoundingBox();
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, kitMaterial());
@@ -246,6 +302,7 @@ export class ModelBuilder {
 
   finish(meta: Record<string, unknown> = {}): KitModel {
     Object.assign(this.meta, meta);
+    applyModelSurface(this.root, this.meta);
     return { root: this.root, colliders: this.colliders, anchors: this.anchors, parts: this.parts, meta: this.meta };
   }
 }

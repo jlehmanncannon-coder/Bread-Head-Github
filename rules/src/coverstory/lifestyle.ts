@@ -260,7 +260,7 @@ export function forceHabitCheck(ctx: CoverCtx, opts: { id: string; slipId?: stri
   return triggerSlip(ctx, `habit_${opts.id}`, { witnesses: opts.witnesses, category, deedType: `cover_${category}`, tierBonus: sev - 1 });
 }
 
-/** Resolve the open card as "the refined action happened" (no gauge played, e.g. a cutscene). Opens the Fib window. */
+/** Resolve the open card as "the refined action happened" (no gauge played, e.g. a cutscene). The Fib window opens. */
 export function habitCheckHappened(ctx: CoverCtx): ActionResult {
   return forceSlipHappened(ctx) ?? { ok: true, effects: [] };
 }

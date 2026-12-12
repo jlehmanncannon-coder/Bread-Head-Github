@@ -186,7 +186,7 @@ export class CoatPainter {
     let col: RGB;
     if (p === 'mane' || p === 'forelock') col = this.mane;
     else if (p === 'tail') col = this.tail;
-    else if (p === 'muzzle' || p === 'nostril') col = this.muzzle;
+    else if (p === 'muzzle') col = this.muzzle;
     else if (p === 'lower_leg' || p === 'fetlock' || p === 'feather') col = this.legsC;
     else if (p === 'eyelid') col = darken(this.body, 0.1);
     else col = this.body;
@@ -226,7 +226,7 @@ export class CoatPainter {
       }
     }
     // ----- grey: lerp pigment toward the stage target (white areas stay white) -----
-    if (this.greyMix > 0 && p !== 'eye') {
+    if (this.greyMix > 0) {
       let k = this.greyMix;
       const target = solidMane && this.greyMane ? this.greyMane : this.greyTarget;
       if (this.greyHeadFirst && (p === 'head' || p === 'muzzle' || p === 'ear' || p === 'eyelid')) k = Math.min(1, k * 1.8);
@@ -239,7 +239,7 @@ export class CoatPainter {
       if (this.greyFlecks && hash3(Math.floor(c.x * 40), Math.floor(c.y * 40), Math.floor(c.z * 40), this.seed + 11) < 0.18) col = mix(col, this.body, 0.8);
     }
     // ----- face markings -----
-    if ((p === 'head' || p === 'muzzle' || p === 'nostril') && this.faceBoxes.length) {
+    if ((p === 'head' || p === 'muzzle') && this.faceBoxes.length) {
       if (this.faceWhite(c)) white = Math.max(white, 1);
     }
     // ----- leg markings: white from the coronet up -----

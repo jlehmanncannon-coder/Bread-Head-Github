@@ -23,6 +23,8 @@ export interface TileBuildInput {
   originX?: number;
   originZ?: number;
   size_m?: number;
+  /** Optional phase callback for profiling (called with the name of the phase just finished). */
+  trace?: (phase: string) => void;
 }
 
 /** Collider tag codes. */
@@ -128,11 +130,14 @@ export interface BuildContext {
   spanDoor: Int32Array;
   doorIds: string[];
   doorBoxes: PrepBox[];
+  /** In-tile neighbour span per direction: nb[s * 4 + d], -1 none. */
+  nb: Int32Array;
 }
 
 const MAX_CAND = 16;
 
 export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): NavTileData {
+  const trace = input.trace;
   const cfg = input.config ?? DEFAULT_NAV_CONFIG;
   const profiles = input.profiles ?? DEFAULT_PROFILES;
   const P = profiles.length;
@@ -172,6 +177,7 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
       if (gs.height_m < minY) minY = gs.height_m;
     }
   }
+  trace?.('sample');
   const baseY = Math.floor(minY);
   const terrain = new Float64Array(nn);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) terrain[j * n + i] = th[(j + 1) * m + i + 1]!;
@@ -223,6 +229,7 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
     }
   }
 
+  trace?.('raster');
   // Doors addressed by id.
   const doorIds: string[] = [];
   const doorBoxes: PrepBox[] = [];
@@ -283,7 +290,7 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
         }
       }
       // drop candidates inside a solid or under the terrain, sort ascending, merge near-equal heights
-      nc = sortCandidates(cY, cF, cT, nc, y0, listBox, listInside, boxes, footStep);
+      nc = sortCandidates(cY, cF, cT, nc, y0, listBox, listInside, boxes);
       if (nc === 0) {
         // fully inside a solid: keep an unwalkable terrain span
         cY[0] = y0;
@@ -366,6 +373,7 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
     }
   }
 
+  trace?.('surfaces');
   // 4. Connectivity (E, S, W, N). Terrain-to-terrain moves are limited by slope (pmask), collider surfaces by step.
   const con = new Uint16Array(spanCount);
   const terrainJump = Math.max(maxStep, cell * 1.05);
@@ -397,6 +405,9 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
     con[s] = bits;
   }
 
+  // In-tile neighbour table (span index per direction, -1 none): every later phase walks this.
+  const nb = neighbourTable(con, next, sCell, spanCount, n);
+  trace?.('connect');
   // 5. Assemble the tile so helpers can be shared.
   const tile: NavTileData = {
     format: 1,
@@ -435,8 +446,9 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
   }
 
   // 6. Clearance: chamfer (2 orth, 3 diagonal) distance from obstacles, over the span graph.
-  computeClearance(tile, sCell);
+  computeClearance(tile, nb, sCell);
 
+  trace?.('clearance');
   // 7. Cost and per-profile walkability.
   const slopeTan = profiles.map((p) => p.maxSlope_deg);
   for (let s = 0; s < spanCount; s++) {
@@ -466,6 +478,7 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
     tile.pmask[s] = mask;
   }
 
+  trace?.('cost');
   const ctx: BuildContext = {
     tile,
     cfg,
@@ -481,26 +494,31 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
     spanDoor: sDoor.slice(0, spanCount),
     doorIds,
     doorBoxes,
+    nb,
   };
 
   // cover-adjacent and vault-edge flags
   markCoverFlags(ctx);
 
+  trace?.('cover');
   // 8. Regions per profile.
-  computeRegions(tile, profiles, ctx.spanCellOf);
+  computeRegions(tile, profiles, nb);
 
+  trace?.('regions');
   // 9. Links (doors, stairs, ladders, vaults, jump-downs, windows, fords, bridges).
   tile.links = buildLinks(ctx, contents);
   tile.stats.links = tile.links.length;
 
+  trace?.('links');
   // 10. Macro grid, entrances and intra-tile entrance distances (HPA*-style abstract graph).
   buildAbstract(ctx);
 
+  trace?.('abstract');
   tile.hash = hashTile(tile);
   return tile;
 }
 
-/** Sort and merge surface candidates; returns the new count. */
+/** Drop invalid surface candidates, sort ascending, merge near-equal heights; returns the new count. */
 function sortCandidates(
   cY: Float64Array,
   cF: Uint16Array,
@@ -510,12 +528,8 @@ function sortCandidates(
   listBox: number[],
   listInside: number[],
   boxes: PrepBox[],
-  _step: number,
 ): number {
-  // collect valid candidates
-  const ys: number[] = [];
-  const fs: number[] = [];
-  const ts: number[] = [];
+  let kept = 0;
   for (let q = 0; q < nc; q++) {
     const y = cY[q]!;
     if (y < y0 - 0.05) continue;
@@ -527,132 +541,139 @@ function sortCandidates(
       if (b.bottom < y + 0.05 && b.top > y + 0.05) ok = false;
     }
     if (!ok) continue;
-    ys.push(y);
-    fs.push(cF[q]!);
-    ts.push(cT[q]!);
+    const f = cF[q]!;
+    const tt = cT[q]!;
+    // insertion (stable: equal heights keep input order)
+    let pos = kept;
+    while (pos > 0 && cY[pos - 1]! > y) {
+      cY[pos] = cY[pos - 1]!;
+      cF[pos] = cF[pos - 1]!;
+      cT[pos] = cT[pos - 1]!;
+      pos--;
+    }
+    cY[pos] = y;
+    cF[pos] = f;
+    cT[pos] = tt;
+    kept++;
   }
-  // stable sort by height
-  const idx = ys.map((_, i) => i).sort((a, b) => ys[a]! - ys[b]! || a - b);
+  // merge: the higher surface wins; a terrain under a step-on box becomes the box surface
   let out = 0;
-  for (const q of idx) {
-    const y = ys[q]!;
+  for (let q = 0; q < kept; q++) {
+    const y = cY[q]!;
     if (out > 0 && y - cY[out - 1]! < 0.1) {
-      // merge: the higher surface wins; a terrain under a step-on box becomes the box surface
       cY[out - 1] = y;
-      cF[out - 1] = fs[q]! | (cF[out - 1]! & NavFlag.Stairs);
-      cT[out - 1] = ts[q]!;
+      cF[out - 1] = cF[q]! | (cF[out - 1]! & NavFlag.Stairs);
+      cT[out - 1] = cT[q]!;
       continue;
     }
     cY[out] = y;
-    cF[out] = fs[q]!;
-    cT[out] = ts[q]!;
+    cF[out] = cF[q]!;
+    cT[out] = cT[q]!;
     out++;
   }
   return out;
 }
 
-/** Diagonal neighbour reached by d1 then d2 and by d2 then d1 (same span both ways), or -1. */
-export function diagInTile(t: NavTileData, s: number, d1: number, d2: number, cellOf: Int32Array): number {
-  const n = t.n;
-  const step = (span: number, d: number): number => {
-    const l = (t.con[span]! >> (d * 3)) & 7;
-    if (l === NO_CON) return -1;
-    const c = cellOf[span]!;
-    const i = (c % n) + DIR_X[d]!;
-    const j = ((c / n) | 0) + DIR_Z[d]!;
-    if (i < 0 || j < 0 || i >= n || j >= n) return -1;
-    let k = j * n + i;
-    for (let q = 0; q < l; q++) {
-      k = t.next[k]!;
-      if (!k) return -1;
+/** In-tile neighbour table: nb[s * 4 + d] is the connected span in direction d (E, S, W, N), or -1. */
+export function neighbourTable(con: Uint16Array, next: Uint16Array, cellOf: Int32Array, S: number, n: number): Int32Array {
+  const nb = new Int32Array(S * 4).fill(-1);
+  for (let s = 0; s < S; s++) {
+    const c = cellOf[s]!;
+    const i = c % n;
+    const j = (c / n) | 0;
+    const cs = con[s]!;
+    for (let d = 0; d < 4; d++) {
+      const l = (cs >> (d * 3)) & 7;
+      if (l === NO_CON) continue;
+      const ni = i + DIR_X[d]!;
+      const nj = j + DIR_Z[d]!;
+      if (ni < 0 || nj < 0 || ni >= n || nj >= n) continue;
+      let k = nj * n + ni;
+      for (let q = 0; q < l && k; q++) k = next[k]!;
+      nb[s * 4 + d] = k;
     }
-    return k;
-  };
-  const a = step(s, d1);
-  if (a < 0) return -1;
-  const a2 = step(a, d2);
-  if (a2 < 0) return -1;
-  const b = step(s, d2);
-  if (b < 0) return -1;
-  const b2 = step(b, d1);
-  return a2 === b2 ? a2 : -1;
+  }
+  return nb;
 }
 
-function computeClearance(t: NavTileData, cellOf: Int32Array): void {
+/** Diagonal neighbour reached by d1 then d2 and by d2 then d1 (same span both ways), or -1. */
+export function diagNb(nb: Int32Array, s: number, d1: number, d2: number): number {
+  const a = nb[s * 4 + d1]!;
+  if (a < 0) return -1;
+  const a2 = nb[a * 4 + d2]!;
+  if (a2 < 0) return -1;
+  const b = nb[s * 4 + d2]!;
+  if (b < 0) return -1;
+  return nb[b * 4 + d1] === a2 ? a2 : -1;
+}
+
+function computeClearance(t: NavTileData, nb: Int32Array, cellOf: Int32Array): void {
   const S = t.spanCount;
-  const n = t.n;
   const dist = new Uint16Array(S).fill(65535);
-  // bucket queue
-  const maxD = 255;
-  const buckets: number[][] = [];
-  for (let d = 0; d <= maxD + 3; d++) buckets.push([]);
-  const walk = (s: number) => (t.flags[s]! & NavFlag.Walkable) !== 0;
-  const inTile = (c: number, d: number) => {
-    const i = (c % n) + DIR_X[d]!;
-    const j = ((c / n) | 0) + DIR_Z[d]!;
-    return i >= 0 && j >= 0 && i < n && j < n;
+  const flags = t.flags;
+  const W = NavFlag.Walkable;
+  // Dial's bucket queue (integer chamfer weights 2 and 3). Tile borders are not obstacles: the neighbour is unknown.
+  const bucketHead = new Int32Array(260).fill(-1);
+  const linkNext = new Int32Array(S * 6 + 16);
+  const linkVal = new Int32Array(S * 6 + 16);
+  let links = 0;
+  const pushB = (d: number, s: number) => {
+    linkVal[links] = s;
+    linkNext[links] = bucketHead[d]!;
+    bucketHead[d] = links++;
   };
   for (let s = 0; s < S; s++) {
-    if (!walk(s)) {
+    if (!(flags[s]! & W)) {
       dist[s] = 0;
       continue;
     }
-    const c = cellOf[s]!;
     let edge = false;
     for (let d = 0; d < 4 && !edge; d++) {
-      if (!inTile(c, d)) continue;
-      const l = (t.con[s]! >> (d * 3)) & 7;
-      if (l === NO_CON) edge = true;
-      else {
-        const i = (c % n) + DIR_X[d]!;
-        const j = ((c / n) | 0) + DIR_Z[d]!;
-        let k = j * n + i;
-        for (let q = 0; q < l; q++) k = t.next[k]!;
-        if (!walk(k)) edge = true;
-      }
+      const k = nb[s * 4 + d]!;
+      if (k >= 0) {
+        if (!(flags[k]! & W)) edge = true;
+      } else if (!atBorder(t, cellOf[s]!, d)) edge = true;
     }
     if (edge) {
       dist[s] = 2;
-      buckets[2]!.push(s);
+      pushB(2, s);
     }
   }
-  const DIAG: [number, number][] = [
-    [0, 1],
-    [1, 2],
-    [2, 3],
-    [3, 0],
-  ];
-  for (let d = 2; d <= maxD; d++) {
-    const b = buckets[d]!;
-    for (let q = 0; q < b.length; q++) {
-      const s = b[q]!;
+  const D1 = [0, 1, 2, 3];
+  const D2 = [1, 2, 3, 0];
+  for (let d = 2; d <= 255; d++) {
+    for (let e = bucketHead[d]!; e >= 0; e = linkNext[e]!) {
+      const s = linkVal[e]!;
       if (dist[s] !== d) continue;
-      const c = cellOf[s]!;
       for (let dir = 0; dir < 4; dir++) {
-        const l = (t.con[s]! >> (dir * 3)) & 7;
-        if (l === NO_CON || !inTile(c, dir)) continue;
-        const i = (c % n) + DIR_X[dir]!;
-        const j = ((c / n) | 0) + DIR_Z[dir]!;
-        let k = j * n + i;
-        for (let r = 0; r < l; r++) k = t.next[k]!;
+        const k = nb[s * 4 + dir]!;
+        if (k < 0 || !(flags[k]! & W)) continue;
         const nd = d + 2;
-        if (walk(k) && nd < dist[k]!) {
+        if (nd < dist[k]!) {
           dist[k] = nd;
-          if (nd <= maxD) buckets[nd]!.push(k);
+          if (nd <= 255) pushB(nd, k);
         }
       }
-      for (const [d1, d2] of DIAG) {
-        const k = diagInTile(t, s, d1, d2, cellOf);
-        if (k < 0) continue;
+      for (let q = 0; q < 4; q++) {
+        const k = diagNb(nb, s, D1[q]!, D2[q]!);
+        if (k < 0 || !(flags[k]! & W)) continue;
         const nd = d + 3;
-        if (walk(k) && nd < dist[k]!) {
+        if (nd < dist[k]!) {
           dist[k] = nd;
-          if (nd <= maxD) buckets[nd]!.push(k);
+          if (nd <= 255) pushB(nd, k);
         }
       }
+      if (links > linkVal.length - 16) break;
     }
   }
-  for (let s = 0; s < S; s++) t.clear[s] = Math.min(255, dist[s]!);
+  for (let s = 0; s < S; s++) t.clear[s] = dist[s]! > 255 ? 255 : dist[s]!;
+}
+
+/** True when direction d from cell c leaves the tile. */
+function atBorder(t: NavTileData, c: number, d: number): boolean {
+  const i = (c % t.n) + DIR_X[d]!;
+  const j = ((c / t.n) | 0) + DIR_Z[d]!;
+  return i < 0 || j < 0 || i >= t.n || j >= t.n;
 }
 
 function markCoverFlags(ctx: BuildContext): void {
@@ -687,19 +708,19 @@ function markCoverFlags(ctx: BuildContext): void {
 }
 
 /** Connected components per profile (swim spans excluded: they are for flee paths only). */
-function computeRegions(t: NavTileData, profiles: readonly NavProfile[], cellOf: Int32Array): void {
+function computeRegions(t: NavTileData, profiles: readonly NavProfile[], nb: Int32Array): void {
   const S = t.spanCount;
-  const n = t.n;
   const stack = new Int32Array(S);
   t.regionCount = [];
+  const swim = NavFlag.Swim;
+  const boxF = NavFlag.Box;
   for (let p = 0; p < profiles.length; p++) {
     const bit = 1 << p;
-    const step = profiles[p]!.step_m;
+    const step = profiles[p]!.step_m * 100 + 0.5;
     const base = p * S;
     let label = 0;
-    const ok = (s: number) => (t.pmask[s]! & bit) !== 0 && !(t.flags[s]! & NavFlag.Swim);
     for (let s0 = 0; s0 < S; s0++) {
-      if (!ok(s0) || t.region[base + s0]) continue;
+      if (!(t.pmask[s0]! & bit) || t.flags[s0]! & swim || t.region[base + s0]) continue;
       if (label === 65535) break;
       label++;
       let sp = 0;
@@ -707,17 +728,10 @@ function computeRegions(t: NavTileData, profiles: readonly NavProfile[], cellOf:
       t.region[base + s0] = label;
       while (sp) {
         const s = stack[--sp]!;
-        const c = cellOf[s]!;
         for (let d = 0; d < 4; d++) {
-          const l = (t.con[s]! >> (d * 3)) & 7;
-          if (l === NO_CON) continue;
-          const i = (c % n) + DIR_X[d]!;
-          const j = ((c / n) | 0) + DIR_Z[d]!;
-          if (i < 0 || j < 0 || i >= n || j >= n) continue;
-          let k = j * n + i;
-          for (let r = 0; r < l; r++) k = t.next[k]!;
-          if (!ok(k) || t.region[base + k]) continue;
-          if ((t.flags[k]! | t.flags[s]!) & NavFlag.Box && Math.abs(t.h[k]! - t.h[s]!) > step * 100 + 0.5) continue;
+          const k = nb[s * 4 + d]!;
+          if (k < 0 || !(t.pmask[k]! & bit) || t.flags[k]! & swim || t.region[base + k]) continue;
+          if ((t.flags[k]! | t.flags[s]!) & boxF && Math.abs(t.h[k]! - t.h[s]!) > step) continue;
           t.region[base + k] = label;
           stack[sp++] = k;
         }

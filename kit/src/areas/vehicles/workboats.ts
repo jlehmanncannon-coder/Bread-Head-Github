@@ -187,29 +187,29 @@ const tug: KitEntry<{ name: string }> = {
       for (const z of [-2.5, -1.0, 0.5, 2.0]) face(b, [[s * (dw / 2 + 0.005), dy + 1.0, z - 0.3], [s * (dw / 2 + 0.005), dy + 1.0, z + 0.3], [s * (dw / 2 + 0.005), dy + 1.6, z + 0.3], [s * (dw / 2 + 0.005), dy + 1.6, z - 0.3]], [s, 0, 0], PAL.glassDark);
       b.box([0.02, 0.9, 0.7], [s * (dw / 2 + 0.01), dy + 0.45, 2.3], shade(house, -0.3)); // doors
     }
-    const wy = dy + 2.1, wz0 = -3.4, wz1 = -1.3, ww = 2.4;
-    b.box([ww, 1.8, wz1 - wz0], [0, wy + 0.9, (wz0 + wz1) / 2], house);
-    face(b, [[-ww / 2 + 0.15, wy + 0.9, wz0 - 0.005], [ww / 2 - 0.15, wy + 0.9, wz0 - 0.005], [ww / 2 - 0.15, wy + 1.55, wz0 - 0.005], [-ww / 2 + 0.15, wy + 1.55, wz0 - 0.005]], [0, 0, -1], PAL.glass);
-    for (const s of [-1, 1]) face(b, [[s * (ww / 2 + 0.005), wy + 0.9, wz0 + 0.3], [s * (ww / 2 + 0.005), wy + 0.9, wz1 - 0.3], [s * (ww / 2 + 0.005), wy + 1.55, wz1 - 0.3], [s * (ww / 2 + 0.005), wy + 1.55, wz0 + 0.3]], [s, 0, 0], PAL.glass);
-    b.box([ww + 0.4, 0.12, wz1 - wz0 + 0.4], [0, wy + 1.86, (wz0 + wz1) / 2], shade(house, -0.4));
+    const wy = dy + 2.1, wz0 = -3.4, wz1 = -1.3, ww = 2.4, WH = 2.2;
+    b.box([ww, WH, wz1 - wz0], [0, wy + WH / 2, (wz0 + wz1) / 2], house);
+    face(b, [[-ww / 2 + 0.15, wy + 1.15, wz0 - 0.005], [ww / 2 - 0.15, wy + 1.15, wz0 - 0.005], [ww / 2 - 0.15, wy + 1.95, wz0 - 0.005], [-ww / 2 + 0.15, wy + 1.95, wz0 - 0.005]], [0, 0, -1], PAL.glass);
+    for (const s of [-1, 1]) face(b, [[s * (ww / 2 + 0.005), wy + 1.15, wz0 + 0.3], [s * (ww / 2 + 0.005), wy + 1.15, wz1 - 0.3], [s * (ww / 2 + 0.005), wy + 1.95, wz1 - 0.3], [s * (ww / 2 + 0.005), wy + 1.95, wz0 + 0.3]], [s, 0, 0], PAL.glass);
+    b.box([ww + 0.4, 0.12, wz1 - wz0 + 0.4], [0, wy + WH + 0.06, (wz0 + wz1) / 2], shade(house, -0.4));
     const nm = (options.name ?? rng.pick(['PERSISTENT', 'STUBBORN', 'NUDGE', 'BIG LUNK'])).toUpperCase();
-    b.box([1.6, 0.3, 0.04], [0, wy + 2.1, wz0 + 0.02], PAL.paintCream);
+    b.box([1.6, 0.3, 0.04], [0, wy + WH + 0.3, wz0 + 0.02], PAL.paintCream);
     sideText(b, nm, 1, ww / 2, wy + 0.4, (wz0 + wz1) / 2, 0.2, shade(hullC, 0.1), 1.8);
     sideText(b, nm, -1, ww / 2, wy + 0.4, (wz0 + wz1) / 2, 0.2, shade(hullC, 0.1), 1.8);
     b.prism(0.6, 4.2, 10, [0, dy + 2.0 + 2.1, 0.2], VPAL.black);
     b.prism(0.62, 0.8, 10, [0, dy + 2.0 + 2.4, 0.2], band);
     m.anchor('smoke', [0, dy + 6.3, 0.2]);
-    b.prism(0.08, 0.6, 6, [0.5, wy + 2.1, -0.4], PAL.brass);
-    m.anchor('whistle', [0.5, wy + 2.4, -0.4]);
+    b.prism(0.08, 0.6, 6, [0.5, wy + WH + 0.3, -0.4], PAL.brass);
+    m.anchor('whistle', [0.5, wy + WH + 0.6, -0.4]);
     // lifebuoys, towing bitt, mast with lamp
     for (const s of [-1, 1]) b.prism(0.32, 0.08, 8, [s * (dw / 2 + 0.05), dy + 1.3, 1.25], PAL.paintRed, { rot: [0, 0, Math.PI / 2] });
     b.box([0.8, 0.6, 0.3], [0, 1.75, 5.3], PAL.ironDark);
     b.box([1.2, 0.15, 0.15], [0, 2.0, 5.3], PAL.ironDark);
     m.anchor('tow', [0, 2.0, 5.3]);
-    b.prism(0.07, 3.0, 6, [0, wy + 3.4, -2.6], PAL.woodPale);
-    lanternGeo(b, [0, wy + 3.0, -2.75]);
-    m.anchor('lantern', [0, wy + 3.0, -2.75]);
-    m.anchor('mast', [0, wy + 1.9, -2.6]);
+    b.prism(0.07, 3.0, 6, [0, wy + WH + 1.6, -2.6], PAL.woodPale);
+    lanternGeo(b, [0, wy + WH + 1.2, -2.75]);
+    m.anchor('lantern', [0, wy + WH + 1.2, -2.75]);
+    m.anchor('mast', [0, wy + WH + 0.1, -2.6]);
     // working gear
     propeller(m, [0, -1.25, 7.0], 0.9);
     rudder(m, [0, -0.6, 7.5], 1.3, 0.8, hullC);
@@ -223,8 +223,8 @@ const tug: KitEntry<{ name: string }> = {
     m.anchor('cargo', [0, 1.5, 4.0]);
     boxCol(m, [-2.4, -1.0, -6.4], [2.4, 1.5, 7.5], 'floor');
     boxCol(m, [-dw / 2, dy, dz0], [dw / 2, dy + 2.0, dz1], 'cover_high');
-    boxCol(m, [-ww / 2 - 0.2, wy + 1.8, wz0 - 0.2], [ww / 2 + 0.2, wy + 1.92, wz1 + 0.2], 'roof');
-    boxCol(m, [-ww / 2, wy, wz0], [ww / 2, wy + 1.8, wz1], 'wall');
+    boxCol(m, [-ww / 2 - 0.2, wy + WH, wz0 - 0.2], [ww / 2 + 0.2, wy + WH + 0.12, wz1 + 0.2], 'roof');
+    boxCol(m, [-ww / 2, wy, wz0], [ww / 2, wy + WH, wz1], 'wall');
     for (const s of [-1, 1]) boxCol(m, [s > 0 ? 2.38 : -2.53, 1.45, -6.0], [s > 0 ? 2.53 : -2.38, 1.8, 7.0], 'cover_low');
     m.add(b.build('body'));
     return finishVehicle(m, { kind: 'tugboat', team_size: 0, cargo_capacity_kg: 2000, ...boatMeta(st), freeboard_m: 1.45, propulsion: 'steam, screw', bollard_pull_kg: 9000, crew: 4 });

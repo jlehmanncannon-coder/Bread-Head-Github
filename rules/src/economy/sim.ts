@@ -41,6 +41,7 @@ export const SIM_TIME_SPLIT = { missions: 0.45, bounties: 0.2, hunting: 0.1, gan
 export const SIM_WISHLIST: { chapter: number; item: string; weaponCategory?: string }[] = [
   { chapter: 1, item: 'bellweather_arbiter' },
   { chapter: 1, item: 'outfit_sheepskin_coat' },
+  { chapter: 1, item: 'thackeray_m73_saddle_carbine' },
   { chapter: 2, item: 'thackeray_m73_homesteader' },
   { chapter: 2, item: 'horse_missouri_fox_trotter' },
   { chapter: 2, item: 'saddle_slick_fork_cutter' },

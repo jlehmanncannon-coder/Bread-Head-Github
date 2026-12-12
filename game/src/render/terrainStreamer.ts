@@ -7,6 +7,8 @@ import { DEFAULT_LOD, selectChunks, type ChunkSpec, type LodParams } from '../si
 import type { FloatingOrigin } from '../sim/origin';
 import type { WorkerPool } from './workerPool';
 import type { WorkerResponse } from './terrainWorker';
+import { terrainSettings, type TerrainLookSettings } from './terrain/settings';
+import { TerrainMaterialFx } from './terrain/terrainMaterial';
 
 interface LiveChunk { spec: ChunkSpec; mesh: THREE.Mesh; bytes: number; triangles: number }
 
@@ -21,11 +23,16 @@ export interface TerrainStats {
   /** Average worker build time per LOD level (ms). */
   buildMsByLod: Record<number, { avg: number; n: number }>;
   bytesPerChunk: number;
+  /** Detailed terrain material: on/off, quality, texture lookups per fragment. */
+  fx: { on: boolean; quality: string; lookups: number };
 }
 
 export class TerrainStreamer {
   readonly group = new THREE.Group();
   readonly material: THREE.MeshLambertMaterial;
+  /** The detailed terrain material and its uniforms (weather wetness, snow line...); null with terrainfx=0. */
+  readonly fx: TerrainMaterialFx | null;
+  readonly look: TerrainLookSettings;
   private live = new Map<string, LiveChunk>();
   private wanted = new Map<string, ChunkSpec>();
   private requested = new Set<string>();
@@ -38,6 +45,16 @@ export class TerrainStreamer {
 
   constructor(private pool: WorkerPool, private origin: FloatingOrigin, readonly res = 64, readonly lod: LodParams = DEFAULT_LOD) {
     this.group.name = 'terrain';
+    this.look = terrainSettings();
+    this.fx = this.look.fx ? new TerrainMaterialFx(this.look.quality, { rock: [], ground: [], strata: [], snowLine: [] }, 0) : null;
+    if (this.fx) {
+      const fx = this.fx;
+      this.material = fx.material;
+      this.pool.run<Extract<WorkerResponse, { type: 'surfaceTable' }>>({ type: 'surfaceTable' })
+        .then((r) => fx.setRegionTable(r.table, r.table.seaLevel))
+        .catch((e) => console.error(e));
+      return;
+    }
     this.material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     // Skirts (seam fillers) are vertical; flat shading would draw them as dark lines. Light them
     // as if they faced up so a seam takes the colour and brightness of the ground around it.
@@ -53,6 +70,10 @@ export class TerrainStreamer {
 
   /** Call every frame with the camera's world position and height above ground. */
   update(camX: number, camZ: number, agl: number): void {
+    if (this.fx) {
+      this.fx.uniforms.uOrigin.value.set(this.origin.x, this.origin.z);
+      this.fx.uniforms.uTerrainTime.value = performance.now() / 1000;
+    }
     if (Math.hypot(camX - this.lastSelectX, camZ - this.lastSelectZ) > 8 || Math.abs(agl - this.lastAgl) > Math.max(10, this.lastAgl * 0.25)) {
       this.lastSelectX = camX; this.lastSelectZ = camZ; this.lastAgl = agl;
       this.wanted.clear();
@@ -78,7 +99,7 @@ export class TerrainStreamer {
 
   private request(c: ChunkSpec): void {
     this.requested.add(c.key);
-    this.pool.run<Extract<WorkerResponse, { type: 'chunk' }>>({ type: 'chunk', x0: c.x0, z0: c.z0, size: c.size, res: this.res })
+    this.pool.run<Extract<WorkerResponse, { type: 'chunk' }>>({ type: 'chunk', x0: c.x0, z0: c.z0, size: c.size, res: this.res, fx: !!this.fx })
       .then((r) => {
         this.requested.delete(c.key);
         if (this.disposed) return;
@@ -97,6 +118,12 @@ export class TerrainStreamer {
     geo.setAttribute('position', new THREE.BufferAttribute(r.positions, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(r.colors, 3, true));
     geo.setAttribute('skirt', new THREE.BufferAttribute(r.skirt, 1, true));
+    if (r.surf) {
+      const ib = new THREE.InterleavedBuffer(r.surf, 12);
+      geo.setAttribute('surfA', new THREE.InterleavedBufferAttribute(ib, 4, 0, true));
+      geo.setAttribute('surfB', new THREE.InterleavedBufferAttribute(ib, 4, 4, true));
+      geo.setAttribute('surfC', new THREE.InterleavedBufferAttribute(ib, 4, 8, true));
+    }
     geo.setIndex(new THREE.BufferAttribute(r.indices, 1));
     geo.boundingBox = new THREE.Box3(new THREE.Vector3(0, r.minY, 0), new THREE.Vector3(c.size, r.maxY, c.size));
     geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
@@ -157,6 +184,7 @@ export class TerrainStreamer {
     return {
       loaded: this.live.size, wanted: this.wanted.size, pending, inflight: this.requested.size,
       bytes, triangles, builds: this.builds, buildMsByLod, bytesPerChunk: this.live.size ? Math.round(bytes / this.live.size) : 0,
+      fx: { on: !!this.fx, quality: this.look.quality, lookups: this.fx?.lookups ?? 0 },
     };
   }
 

@@ -5,7 +5,7 @@
  */
 import { Synth, oneShot } from '../engine/synth';
 import type { SoundFn } from '../engine/types';
-import { brassTink, grains, thud, whoosh, woodKnock } from './prims';
+import { grains, thud, whoosh, woodKnock } from './prims';
 
 export const MATERIALS = ['wood', 'metal', 'glass', 'stone', 'dirt', 'sand', 'water', 'cloth', 'straw', 'snow', 'flesh', 'head'] as const;
 export type Material = (typeof MATERIALS)[number];
@@ -186,5 +186,4 @@ export const killConfirm: SoundFn = oneShot((s) => {
   s.tone({ at: 0.07, f: 415, env: { a: 0.0005, d: 0.12 }, gain: 0.45 });
   s.tone({ at: 0.07, f: 830, env: { a: 0.0005, d: 0.06 }, gain: 0.15 });
   s.modal({ at: 0.07, freqs: [2900, 4300], decays: [0.35, 0.25], amps: [0.5, 0.3], gain: 0.05 });
-  brassTink(s, 0.0, 0.0001, 4000, 0.01); // keeps a consistent tiny transient for the meter
 });

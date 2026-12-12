@@ -375,6 +375,24 @@ export interface NpcState {
   home: Vec3;
   stats: NpcStats;
   diedAt: number;
+  /** Squad order for this member (an intent id or '') and when it was given (b.1: ordered_to(intent)). */
+  order: string;
+  orderSince: number;
+  /** Token the NPC is asking for ('' none): advance, melee, throw, capture. */
+  wants: string;
+  /** Reaction gate (h.5): no motor response before this time. */
+  reactUntil: number;
+  /** Lawmen: when the warning bark went out (f.23), -1 never. */
+  warnedAt: number;
+  hatPos: Vec3 | null;
+  weaponPos: Vec3 | null;
+  downedAt: number;
+  /** Accumulated continuous on-screen visible time for the f.1 "seen" rule. */
+  seenTimer: number;
+  /** Last near miss positions (sniper relocation rule). */
+  nearMissCount: number;
+  /** Ambush / scripted opening point (kill zone centre) or null. */
+  post: Vec3 | null;
 }
 
 // ---------------------------------------------------------------------------------------------

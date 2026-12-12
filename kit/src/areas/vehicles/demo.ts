@@ -158,7 +158,7 @@ export function makeDemos(roadEntries: KitEntry<any>[], riverboat: KitEntry<any>
       const boat = riverboat.build({ stageDown: true }, 1);
       place(m, boat, [0, 0, 0], 'riverboat');
       // water
-      face(pb, [[-30, 0.015, -50], [30, 0.015, -50], [30, 0.015, 32], [-30, 0.015, 32]], [0, 1, 0], VPAL.water);
+      face(pb, [[-13, 0.015, -42], [13, 0.015, -42], [13, 0.015, 27], [-13, 0.015, 27]], [0, 1, 0], VPAL.water);
       // the pier: deck level with the stage's end, on piles
       const tip = anchorWorld(boat, 'gangway_end')!;
       const y = tip.y, z0 = tip.z + 0.1, z1 = z0 - 16;

@@ -131,7 +131,7 @@ export class RangeTargets {
    * A projectile struck a target collider. `point` world, `dir` unit travel, energy J.
    * Plays the reaction and returns what was struck.
    */
-  hit(handle: number, point: Vec3, dir: Vec3, normal: Vec3, energyJ: number): TargetHitInfo | null {
+  hit(handle: number, point: Vec3, dir: Vec3, _normal: Vec3, energyJ: number): TargetHitInfo | null {
     const look = this.byCollider.get(handle);
     if (!look) return null;
     const t = this.targets.get(look[0])!;

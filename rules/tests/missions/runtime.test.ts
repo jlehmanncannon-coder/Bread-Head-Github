@@ -155,9 +155,9 @@ describe('mission runtime: the example mission start to finish', () => {
       { kind: 'custom', type: 'unlock', data: { id: 'dime_novel.mission_soup_to_nuts' } },
     ]);
     expect(w.flags['global.camp_buttermilk']).toBe(true);
-    const cmds = log.map((c) => `${c.cmd}(${c.args.map((a) => (typeof a === 'object' ? JSON.stringify(a)?.slice(0, 40) : a)).join(',')})`);
+    const cmds = log.map((c) => `${c.cmd}(${c.args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : a)).join(',')})`);
     for (const want of [
-      'spawn(mission_soup_to_nuts,gang_planner,poi_placeholder_orchard_estate_road,{"bind":"story:gang_planner","essential":tr)',
+      'spawn(mission_soup_to_nuts,gang_planner,poi_placeholder_orchard_estate_road,{"bind":"story:gang_planner","essential":true})',
       'music(cue_garden_party_heist)',
       'slip(correct_fork,moderate,["gang_planner"],mission_soup_to_nuts)',
       'slip(vintage_named,moderate,["gang_planner","head_butler"],mission_soup_to_nuts)',
@@ -165,7 +165,7 @@ describe('mission runtime: the example mission start to finish', () => {
       'setMarker(mission_soup_to_nuts,o_tent,poi_placeholder_orchard_estate_servants_tent)',
       'giveItem(trinket_garden_party_napkin_ring,1)',
       'despawn(mission_soup_to_nuts,head_butler)',
-    ]) expect(cmds).toContain(want);
+    ]) expect([want, cmds.includes(want)]).toEqual([want, true]);
     expect(cmds.filter((c) => c.startsWith('playLine')).length).toBeGreaterThan(8);
     const j = mm.journal();
     expect(j.filter((x) => x.kind === 'choice').map((x) => `${x.choiceId}=${x.optionKey}`)).toEqual(['c_ever_been=opt_snails', 'c_hush_matron=opt_wrong_fella', 'c_explain_matron=opt_rich_face']);
@@ -183,7 +183,7 @@ describe('mission runtime: the example mission start to finish', () => {
       'mission.failed {"mission_id":"mission_soup_to_nuts","fail_id":"f_hostess_down","fail_text_id":"msn.soup_to_nuts.fail_hostess","stage_id":"s3_soup"}',
     ]);
     // The matron's Hunch +1 was undone on restart, then applied again on the second attempt.
-    const matron = e.sink.effects.filter((x) => x.kind === 'hunch' && x.reason !== undefined && x.reason.includes('hush_matron') || (x.kind === 'hunch' && x.reason === 'checkpoint_restart'));
+    const matron = e.sink.effects.filter((x) => x.kind === 'hunch' && (x.reason?.includes('hush_matron') || x.reason === 'checkpoint_restart'));
     expect(matron.map((x) => (x.kind === 'hunch' ? x.delta : 0))).toEqual([1, -1, 1]);
     expect(e.log.filter((c) => c.cmd === 'failCard')).toHaveLength(1);
     expect(e.mm.status(ID)).toBe('completed');
@@ -234,8 +234,6 @@ function playExampleReplay(e: Env) {
   w.setDistance('player', 'poi_placeholder_orchard_estate_lawn', 1000);
   w.setDistance('player', 'matron', 1000);
   w.playerState.outfit = 'work_clothes';
-  const s = playExample;
-  void s;
   choose(e, 'opt_snails');
   w.objectiveResults.o_ride = 'done';
   mm.tick(1);
@@ -365,7 +363,7 @@ describe('mission runtime: timers, activities, objective timers', () => {
     expect(e.sink.effects).toEqual([{ kind: 'decency', delta: 2, reason: 'mission:mission_tiny/delta' }, { kind: 'hunch', member: 'chr_pip', delta: 1, reason: 'mission:mission_tiny/delta' }].reverse());
     e.mm.tick(1);
     expect(run().stageId).toBe('s2');
-    expect(e.log.filter((c) => c.cmd === 'startActivity')).toEqual([{ cmd: 'startActivity', args: [{ activity_id: 'keep_it_down' } && 'keep_it_down', { activity_id: 'keep_it_down' }, 'mission_tiny'] }]);
+    expect(e.log.filter((c) => c.cmd === 'startActivity')).toEqual([{ cmd: 'startActivity', args: ['keep_it_down', { activity_id: 'keep_it_down' }, 'mission_tiny'] }]);
     e.mm.reportActivity('mission_tiny', 'keep_it_down', 'won');
     expect(e.mm.status('mission_tiny')).toBe('completed');
   });

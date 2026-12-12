@@ -1,0 +1,125 @@
+ch1_bottles_and_manners: "Bottles and Bad Manners" (chapter 1)
+  prerequisites: ch1_where_have_you_been; unlocks: ch1_horse_sense, ch1_wages_of_sin
+  objectives: 8 [1. Load your revolver | 2. Shoot the bottles (aim, fire) | 3. Reload under time | 4. Moving targets | 5. Get behind something (sheltering) | 6. Six at once (the Gilded Hour) | 7. Explain yourself | 8. Ride back]
+  choices: 1 blocks, 4 options, 16 option/reply lines [where_learned(abcd, 8s->d)]
+  lines: 46 in 8 scenes (38 spoken: 36 dialogue, 2 bark; 8 directions: 0 cutscene, 8 stage)
+  flags set: none; read: none; in prose only: none
+  habit checks: 1; fail conditions: 2; cover/honor rows: 2; rewards: 3
+  problems: 0 error(s), 0 warning(s), 0 note(s)
+  draft validation: 0 error(s), 1 warning(s)
+
+ch1_cordially_invited: "You Are Cordially Invited" (chapter 1)
+  prerequisites: ch1_fine_craftsmanship; unlocks: ch1_penny_ante
+  objectives: 6 [1. Keep It Down (minigame) | 2. Introduce your friend | 3. Escape (agency evasion) | 4a. If he escapes | 4b. If he's Plunketted (systemic loop, short variant) | 5. Camp: the story gets told]
+  choices: 5 blocks, 14 options, 44 option/reply lines [beat1(abc, 6s->c) beat2(abc, 6s->b) beat3(ab, 6s->a) introduce(abc) campfire(abc)]
+  lines: 35 in 8 scenes (26 spoken: 22 dialogue, 4 bark; 9 directions: 0 cutscene, 9 stage)
+  flags set: kid_volume_down, has_invitation_2, kid_volume_up, kid_extra_time, wren_warned_thaddeus, wren_is_dentist, wren_is_preacher, wren_is_bounty_hunter; read: none; in prose only: none
+  habit checks: 0; fail conditions: 1; cover/honor rows: 5; rewards: 3
+  problems: 0 error(s), 1 warning(s), 0 note(s)
+    warning L267: ch1_cordially_invited.campfire option c: DEE speaks in the reply but is not in witnesses
+  draft validation: 0 error(s), 4 warning(s)
+
+ch1_fine_craftsmanship: "Fine Craftsmanship" (chapter 1)
+  prerequisites: ch1_wages_of_sin; unlocks: ch1_cordially_invited
+  objectives: 5 [1. Go to Brandt's Gunsmithing | 2. The appraisal | 3. Repair and the first upgrade (upgrade tutorial) | 4. Pip wants a gun | 5. Outside: the man in the bowler]
+  choices: 3 blocks, 10 options, 40 option/reply lines [provenance(abc) pip_gun(abc) bowler(abcd, 5s->c)]
+  lines: 35 in 7 scenes (28 spoken: 26 dialogue, 2 bark; 7 directions: 0 cutscene, 7 stage)
+  flags set: told_pip_about_father, pip_slingshot, pip_gentleman_outlaw; read: told_undertaker_story; in prose only: none
+  habit checks: 0; fail conditions: 1; cover/honor rows: 3; rewards: 3
+  problems: 0 error(s), 0 warning(s), 2 note(s)
+    info L50: speaker "OTTILIE" is not in characters.md (bit part?)
+    info L184: ch1_fine_craftsmanship.bowler: condition "flag(told_undertaker_story)" uses unquoted names; mission data needs flag("told_undertaker_story")
+  draft validation: 0 error(s), 2 warning(s)
+
+ch1_horse_sense: "Horse Sense" (chapter 1)
+  prerequisites: ch1_where_have_you_been; unlocks: ch1_bottles_and_manners, ch1_wages_of_sin, side_tallgrass_relocators
+  objectives: 7 [1. Brush Biscuit | 2. Feed her | 3. Calm and bond | 4. Chase the rustlers | 5. Herd the horses home or follow the leader | 6. The Soddy | 7. Ride home]
+  choices: 3 blocks, 8 options, 35 option/reply lines [dentist(abc) orville(abc) mud(ab, 5s->b)]
+  lines: 34 in 8 scenes (29 spoken: 28 dialogue, 1 bark; 5 directions: 0 cutscene, 5 stage)
+  flags set: orville_fan, orville_jailed, biscuit_muddied; read: none; in prose only: hob_breeding_dream
+  habit checks: 0; fail conditions: 3; cover/honor rows: 4; rewards: 4
+  problems: 0 error(s), 0 warning(s), 1 note(s)
+    info: header names "side_tallgrass_relocators", which is not a main mission (side content?)
+  draft validation: 0 error(s), 1 warning(s)
+
+ch1_overdressed: "Overdressed" (chapter 1)
+  prerequisites: ch1_rude_awakening; unlocks: ch1_where_have_you_been
+  objectives: 8 [1. Walk to Adequate | 2. Enter Adequate | 3. Reclaim Biscuit | 4. Check your pockets (looting tutorial) | 5. Sell something | 6. Optional: change clothes | 7. Pay the livery and call Biscuit | 8. Ride out of Adequate (riding tutorial)]
+  choices: 2 blocks, 6 options, 25 option/reply lines [nettles(abc) heirlooms(abc)]
+  lines: 37 in 7 scenes (32 spoken: 32 dialogue, 0 bark; 5 directions: 0 cutscene, 5 stage)
+  flags set: has_nettles_pie, sold_card_case, haverty_curious, kept_card_case, trough_card_case; read: none; in prose only: none
+  habit checks: 1; fail conditions: 3; cover/honor rows: 4; rewards: 4
+  problems: 0 error(s), 0 warning(s), 2 note(s)
+    info L107: speaker "CRUMP" is not in characters.md (bit part?)
+    info L135: speaker "HAVERTY" is not in characters.md (bit part?)
+  draft validation: 0 error(s), 3 warning(s)
+
+ch1_penny_ante: "Penny Ante" (chapter 1)
+  prerequisites: ch1_cordially_invited; unlocks: ch1_the_mail_must_go
+  objectives: 4 [1. Buy in | 2. Play three hands (poker minigame) | 3. The card case (only if kept_card_case and not stashed) | 3. Relieve Corny]
+  choices: 3 blocks, 9 options, 35 option/reply lines [card_case(abc, 4s->a, if) ballad(abc) deacon(abc)]
+  lines: 59 in 7 scenes (51 spoken: 46 dialogue, 5 bark; 8 directions: 0 cutscene, 8 stage)
+  flags set: virgil_has_card_case, corny_covered_card_case; read: kept_card_case; in prose only: knows_thorne_crossing
+  habit checks: 2; fail conditions: 1; cover/honor rows: 7; rewards: 3
+  problems: 0 error(s), 1 warning(s), 3 note(s)
+    info L128: speaker "BOTH" is not in characters.md (bit part?)
+    warning L231: objective number 3 is used twice (also line 72): "Relieve Corny"
+    info L76: ch1_penny_ante.card_case: condition "flag(kept_card_case) && !stashed(card_case)" uses stashed (not in the systems doc's Rail DSL; supported as extensions)
+    info L76: ch1_penny_ante.card_case: condition "flag(kept_card_case) && !stashed(card_case)" uses unquoted names; mission data needs flag("kept_card_case") && !stashed("card_case")
+  draft validation: 0 error(s), 1 warning(s)
+
+ch1_rude_awakening: "A Rude Awakening" (chapter 1)
+  prerequisites: none; unlocks: ch1_overdressed
+  objectives: 7 [1. Get up | 2. Search the car for your things | 3. Get past Pomfrey | 4. Walk through the first-class coaches | 5. Climb to the roof | 6. Recover your effects | 7. Escape the train]
+  choices: 2 blocks, 6 options, 18 option/reply lines [dowager(abc) conductor(abc)]
+  lines: 41 in 6 scenes (25 spoken: 25 dialogue, 0 bark; 16 directions: 0 cutscene, 16 stage)
+  flags set: barty_suspicious_early; read: none; in prose only: none
+  habit checks: 0; fail conditions: 3; cover/honor rows: 2; rewards: 4
+  problems: 0 error(s), 0 warning(s), 2 note(s)
+    info L150: speaker "DOWAGER" is not in characters.md (bit part?)
+    info L268: speaker "AGENT" is not in characters.md (bit part?)
+  draft validation: 0 error(s), 0 warning(s)
+
+ch1_the_mail_must_go: "The Mail Must Go" (chapter 1)
+  prerequisites: ch1_penny_ante; unlocks: ch2_greener_pastures
+  objectives: 9 [1. Ride to Halfway Tank and take position | 2. The train arrives, and leaves | 3. Catch the train (horseback chase, boarding) | 4. Fight through the express car | 5. Get Goldie aboard | 6. The mail car (Cover set piece) | 7. To the rear of the train | 8. The Marshal (pursuit and escape) | 9. Camp: Step Four]
+  choices: 3 blocks, 10 options, 49 option/reply lines [letters(abcd, 5s->d) pomfrey(abc, 5s->c) step_four(abc)]
+  lines: 68 in 9 scenes (49 spoken: 46 dialogue, 3 bark; 19 directions: 0 cutscene, 19 stage)
+  flags set: letters_scattered, letters_to_corny, letters_left, pomfrey_sandwich; read: none; in prose only: none
+  habit checks: 0; fail conditions: 5; cover/honor rows: 4; rewards: 6
+  problems: 0 error(s), 1 warning(s), 3 note(s)
+    info L66: speaker "ENGINEER" is not in characters.md (bit part?)
+    info L268: speaker "EVERYONE" is not in characters.md (bit part?)
+    info L340: speaker "TITLE CARD" is not in characters.md (bit part?)
+    warning L116: ch1_the_mail_must_go.letters option d: GOLDIE speaks in the reply but is not in witnesses
+  draft validation: 0 error(s), 1 warning(s)
+
+ch1_wages_of_sin: "The Wages of Sin" (chapter 1)
+  prerequisites: ch1_bottles_and_manners, ch1_horse_sense; unlocks: ch1_fine_craftsmanship, ch1_penny_ante
+  objectives: 9 [1. Ride to Coffin Bend | 2. Take position | 3. Stop the coach | 4. The gunfight | 5. The coach bolts | 6. Loot (looting tutorial) | 7. The wages (honor choice) | 8a. Mile 40 (only if wages_delivered) | 8b. Return to camp]
+  choices: 3 blocks, 8 options, 31 option/reply lines [stop_the_coach(abc, 4s->c) uncle(ab, 3s->a) wages(abc)]
+  lines: 55 in 10 scenes (49 spoken: 46 dialogue, 3 bark; 6 directions: 0 cutscene, 6 stage)
+  flags set: wages_delivered, wages_depot, wages_kept; read: none; in prose only: mile40_friendly
+  habit checks: 1; fail conditions: 3; cover/honor rows: 4; rewards: 4
+  problems: 0 error(s), 2 warning(s), 4 note(s)
+    warning L70: [ch1_wages_of_sin.stop_the_coach]: option b: label ""In the name of the Grim Particulars!"" is 7 words; the bible asks for about 5
+    info L104: speaker "GUARD CAPTAIN" is not in characters.md (bit part?)
+    info L114: speaker "COMPANY BULL" is not in characters.md (bit part?)
+    info L227: speaker "BRENNAN" is not in characters.md (bit part?)
+    warning L149: ch1_wages_of_sin.uncle option a: DEACON speaks in the reply but is not in witnesses
+    info L188: ch1_wages_of_sin.wages option a: goto "mile_40" jumps to a scene with no later choice block (the flow continues in the script)
+  draft validation: 0 error(s), 1 warning(s)
+
+ch1_where_have_you_been: "Where Have You Been?" (chapter 1)
+  prerequisites: ch1_overdressed; unlocks: ch1_bottles_and_manners, ch1_horse_sense
+  objectives: 5 [1. Ride into camp | 2. Explain yourself (Cover tutorial) | 3. Settle in (camp tour, any order) | 4. Dinner at the fire | 5. Sleep]
+  choices: 3 blocks, 10 options, 41 option/reply lines [excuse_tails(abcd, if) excuse_plain(abc, if) ledger(abc)]
+  lines: 77 in 6 scenes (68 spoken: 58 dialogue, 10 bark; 9 directions: 3 cutscene, 6 stage)
+  flags set: told_undertaker_story, told_jail_story, ledger_contributed; read: none; in prose only: none
+  habit checks: 2; fail conditions: 1; cover/honor rows: 8; rewards: 3
+  problems: 0 error(s), 1 warning(s), 3 note(s)
+    info L59: ch1_where_have_you_been.excuse_tails: condition "outfit == evening_dress" uses outfit (alias of player.outfit) (not in the systems doc's Rail DSL; supported as extensions)
+    info L59: ch1_where_have_you_been.excuse_tails: condition "outfit == evening_dress" uses unquoted names; mission data needs player.outfit == "evening_dress"
+    warning L59: ch1_where_have_you_been.excuse_tails option a: GOLDIE speaks in the reply but is not in witnesses
+    info L111: ch1_where_have_you_been.excuse_plain: condition "outfit != evening_dress" uses outfit (alias of player.outfit) (not in the systems doc's Rail DSL; supported as extensions)
+  draft validation: 0 error(s), 1 warning(s)

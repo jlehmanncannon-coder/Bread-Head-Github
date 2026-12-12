@@ -3,6 +3,8 @@ import { WEAPONS } from './data';
 import type { WeaponOptions } from './look';
 import { buildWeaponModel } from './weapons';
 import { weaponVariants } from './variants';
+import { gearEntries } from './gear';
+import { demoEntries } from './demo';
 
 export { applyPartMotion, poseWeapon, poseBow } from './rig';
 export type { PartMotion } from './rig';
@@ -29,4 +31,5 @@ const weaponEntries: KitEntry<WeaponOptions>[] = WEAPONS.map((w) => ({
   build: (options = {}, seed = 1) => buildWeaponModel(w.id, options, seed),
 }));
 
-export const entries: KitArea['entries'] = [...weaponEntries];
+export const entries: KitArea['entries'] = [...weaponEntries, ...gearEntries, ...demoEntries];
+export { familyOfCaliber } from './gear';

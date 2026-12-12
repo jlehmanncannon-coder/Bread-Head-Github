@@ -126,6 +126,14 @@ export interface FigureState {
   /** In the scene graph (detailed rig, or something is attached to its sockets). */
   inScene: boolean;
   seed: number;
+  /** Seconds left: "my hat!" stop, trousers waddle, trousers shown down, movement lock (stagger). */
+  timers: { hatStun: number; trousers: number; trousersShow: number; lock: number };
+  /** Per-frame palette (looks plus temporary changes such as long johns). */
+  palette: Float32Array;
+  /** Gunplay equipped this figure (its model rides the hand socket; no placeholder prop). */
+  gunplayArmed: boolean;
+  /** Settled body whose matrices are final. */
+  still: boolean;
 }
 
 declare module '../../sim/entities' {
@@ -136,7 +144,7 @@ const v = () => new THREE.Vector3();
 
 export function newReactState(): ReactState {
   return {
-    freezeS: 0, frozen: restPose(), frozenRoot: new THREE.Quaternion(), sv: new Float32Array(16), sx: new Float32Array(16), lastVariant: -1, flash: 0,
+    freezeS: 0, frozen: restPose(), frozenRoot: new THREE.Quaternion(), sv: new Float32Array(17), sx: new Float32Array(17), lastVariant: -1, flash: 0,
     clutchS: 0, clutchZone: null, limpSide: 'r', armWingSide: 'r',
     w: { downed: 0, kneel: 0, knock: 0, surrender: 0, hatStun: 0, trousers: 0, aim: 0, cower: 0, clutch: 0, hands: 0 },
     downS: 0, upS: 0, shove: new Float32Array(4), hatLook: null, death: null,
@@ -161,6 +169,7 @@ export function createFigureState(id: number, a: CreateFigureArgs): FigureState 
     react: newReactState(), pose: { aim: 0, aimPitch: 0, handsUp: 0, cower: 0 },
     hat: null, dropped: null, sim: 'none', diedAtS: -1, lastHitS: -1e9, bodyLifeS: 75, tags: new Set(a.tags), mask: a.looks.mask,
     inScene: false, seed: a.seed,
+    timers: { hatStun: 0, trousers: 0, trousersShow: 0, lock: 0 }, palette: new Float32Array(a.looks.linear), gunplayArmed: false, still: false,
   };
 }
 

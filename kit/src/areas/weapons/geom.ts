@@ -274,3 +274,21 @@ export function ring(pb: PartBuilder, c: Vec3, u: Vec3, v: Vec3, r: number, n: n
   };
   for (let i = 0; i < n; i++) seg3(pb, P(i), P(i + 1), t, t, color);
 }
+
+/** A flat washer (rope coil, hoop) around the Z axis: square rope section t, n sides. 4n quads. */
+export function washerZ(pb: PartBuilder, cx: number, cy: number, cz: number, r: number, t: number, n: number, color: ColorInput): void {
+  const P = (i: number, rr: number, z: number): Vec3 => {
+    const a = (i / n) * Math.PI * 2;
+    return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, z];
+  };
+  const ro = r + t / 2, ri = r - t / 2, z0 = cz - t / 2, z1 = cz + t / 2;
+  for (let i = 0; i < n; i++) {
+    const j = i + 1;
+    const a = ((i + 0.5) / n) * Math.PI * 2;
+    const out: Vec3 = [Math.cos(a), Math.sin(a), 0];
+    face(pb, [P(i, ro, z0), P(j, ro, z0), P(j, ro, z1), P(i, ro, z1)], color, out);
+    face(pb, [P(i, ri, z0), P(j, ri, z0), P(j, ri, z1), P(i, ri, z1)], color, [-out[0], -out[1], 0]);
+    face(pb, [P(i, ri, z1), P(j, ri, z1), P(j, ro, z1), P(i, ro, z1)], color, [0, 0, 1]);
+    face(pb, [P(i, ri, z0), P(j, ri, z0), P(j, ro, z0), P(i, ro, z0)], color, [0, 0, -1]);
+  }
+}

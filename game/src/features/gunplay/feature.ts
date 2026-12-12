@@ -6,15 +6,18 @@ import type { GameFeature } from '../../game/features';
 import { Gunplay } from './gunplay';
 import { installLab } from './lab/lab';
 
+let instance: Gunplay | null = null;
+
 export const feature: GameFeature = {
   name: 'gunplay',
   order: 300,
   requires: ['rules'],
   install(game) {
-    const gp = new Gunplay(game);
-    gp.install();
+    instance = new Gunplay(game);
+    instance.install();
   },
   async lab(game, query) {
-    await installLab(game, query);
+    if (!instance) throw new Error('gunplay is not installed');
+    await installLab(game, instance, query);
   },
 };

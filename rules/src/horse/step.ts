@@ -59,6 +59,9 @@ export function createHorse(o: CreateHorseOptions): HorseState {
     steerRamp: 0,
     course: heading,
     forwardHoldT: 0,
+    forcedDrop: false,
+    jumpedId: null,
+    jumpedT: -99,
     jumpBufferT: 0,
     reverseHeldT: 0,
     ambleEnabled: false,
@@ -449,7 +452,7 @@ function riderTimers(h: HorseState, env: Env, dt: number, tun: HorseTunables): v
   }
 }
 
-function goDown(h: HorseState, env: Env, ctx: HorseContext, cues: HorseCue[]): void {
+function goDown(h: HorseState, env: Env, _ctx: HorseContext, cues: HorseCue[]): void {
   const m = h.brain.mode;
   if (m === 'downed' || m === 'dead' || m === 'carted') return;
   if (h.rider.phase === 'mounted' || h.rider.phase === 'mounting') throwRider(h, env, 'downed');

@@ -1,15 +1,14 @@
 import { PAL, PartBuilder, drawText, shade } from '../../core';
 import type { KitEntry } from '../../core';
 import { win } from './house';
-import { Bld, barrel, beam, crate, deck, door, figure, gableRoof, ladder, shedRoof, shell, steps, stovePipe } from './lib';
+import { Bld, sideQuad, barrel, beam, crate, deck, door, figure, gableRoof, ladder, shedRoof, shell, steps, stovePipe } from './lib';
 import type { Opening } from './lib';
 
 const CAT = 'building/rural/fort';
 
 /** A run of palisade along X from x0 to x1 at z: a solid core plus pointed log tops and log lines. */
-function palisade(B: Bld, x0: number, x1: number, z: number, h: number, color: number, alongZ = false): void {
+function palisade(B: Bld, x0: number, x1: number, z: number, h: number, color: number, alongZ = false, lw = 0.5): void {
   const L = x1 - x0;
-  const lw = 0.5;
   const n = Math.max(1, Math.round(L / lw));
   const step = L / n;
   const t = 0.42;
@@ -24,7 +23,7 @@ function palisade(B: Bld, x0: number, x1: number, z: number, h: number, color: n
     const p: [number, number, number] = alongZ ? [z, h + tipH / 2, u] : [u, h + tipH / 2, z];
     B.b.prism(step * 0.62, tipH, 4, p, lc, { radiusTop: 0, phase: Math.PI / 4 });
     // vertical log line on both faces
-    for (const f of [-1, 1]) {
+    for (const f of [z < 0 ? -1 : 1]) {
       const o = (t / 2 + 0.004) * f;
       const ua = u - step / 2 + 0.02;
       const ub = u + step / 2 - 0.02;
@@ -60,12 +59,13 @@ const stockade: KitEntry<{ size: number; depth: number; gateOpen: number; towers
     const h = 3.6;
     const logC = rng.pick([PAL.woodWarm, PAL.woodWeathered, PAL.woodHoney]);
     const gw = 3.6;
+    const lw = Math.max(0.5, (2 * (W + D)) / 150);
     // walls: front has the gate, the rest are full runs (towers sit over the corners)
-    palisade(B, -W / 2, -gw / 2 - 0.3, -D / 2, h, logC);
-    palisade(B, gw / 2 + 0.3, W / 2, -D / 2, h, logC);
-    palisade(B, -W / 2, W / 2, D / 2, h, logC);
-    palisade(B, -D / 2 + 0.25, D / 2 - 0.25, -W / 2, h, logC, true);
-    palisade(B, -D / 2 + 0.25, D / 2 - 0.25, W / 2, h, logC, true);
+    palisade(B, -W / 2, -gw / 2 - 0.3, -D / 2, h, logC, false, lw);
+    palisade(B, gw / 2 + 0.3, W / 2, -D / 2, h, logC, false, lw);
+    palisade(B, -W / 2, W / 2, D / 2, h, logC, false, lw);
+    palisade(B, -D / 2 + 0.25, D / 2 - 0.25, -W / 2, h, logC, true, lw);
+    palisade(B, -D / 2 + 0.25, D / 2 - 0.25, W / 2, h, logC, true, lw);
     // gate posts, lintel and the two gate leaves (parts)
     for (const s of [-1, 1]) B.post(s * (gw / 2 + 0.15), -D / 2, 0, h + 1.2, 0.45, shade(logC, -0.2), 'wall');
     B.b.box([gw + 1.2, 0.4, 0.5], [0, h + 1.0, -D / 2], shade(logC, -0.25));
@@ -177,9 +177,8 @@ const watchtower: KitEntry<{ doorOpen: number }> = {
     B.box([w2, 0.25, w2], [0, y2 + 0.12, 0], PAL.woodDark, 'floor');
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) beam(B.b, [sx * (w / 2 - 0.1), y2 - 0.9, sz * (w / 2 - 0.1)], [sx * (w2 / 2 - 0.2), y2, sz * (w2 / 2 - 0.2)], 0.14, PAL.woodDark);
     B.b.push([0, y2 + 0.25, 0]);
-    const uo: Opening[] = [];
-    for (const s of ['front', 'back', 'left', 'right'] as const) for (const a of [-1.6, 0, 1.6]) uo.push({ side: s, at: a, w: 0.2, h: 0.4, sill: 1.1, kind: 'window' });
-    shell(B, { w: w2, d: w2, h: 2.2, t: 0.25, color: shade(logC, 0.05), siding: 'logflat', glass: PAL.ink, frame: PAL.woodDark, openings: uo, noCollide: true, logExt: 0.2 });
+    shell(B, { w: w2, d: w2, h: 2.2, t: 0.25, color: shade(logC, 0.05), siding: 'logflat', noCollide: true, logExt: 0.2 });
+    for (const sd of ['front', 'back', 'left', 'right'] as const) for (const a of [-1.6, 0, 1.6]) sideQuad(B.b, sd, w2, w2, a - 0.1, a + 0.1, 1.1, 1.5, 0.008, PAL.ink);
     gableRoof(B, { w: w2, d: w2, y: 2.2, rise: 1.8, color: rng.pick([PAL.shingle, PAL.woodDark, PAL.shingleRed]), gableColor: logC, over: 0.4, noCollide: true });
     B.b.pop();
     for (const [ox, oz, sw, sd] of [

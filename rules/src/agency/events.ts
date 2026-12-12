@@ -17,9 +17,9 @@ declare module '../core/events' {
     'agency.trap_sprung': { id: string; trap: string };
     'agency.snare_changed': { value: number; restraint: string | null; drowsy: boolean; bagged: boolean };
     'agency.plunketted': { region: string };
-    'agency.captured': { capture_number: number; region: string; reason: string };
+    'agency.captured': { region: string; capture_count: number; witnesses: string[]; capture_number: number; reason: string };
     'agency.escape_scenario': { scenario: CourtesyScenario };
-    'agency.escaped': { capture_number: number; route: string; region: string; trunk_recovered: boolean };
+    'agency.escaped': { region: string; capture_count: number; witnesses: string[]; capture_number: number; route: string; trunk_recovered: boolean };
     'agency.accountant_due': { region: string };
     'agency.field_office_dispatched': { request: SpawnRequest; eta_s: number };
     'agency.snatch_team_aboard': { train_id: string; request: SpawnRequest };

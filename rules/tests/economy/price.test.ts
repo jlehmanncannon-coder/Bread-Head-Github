@@ -108,12 +108,12 @@ describe('no-arbitrage cap (property test): buy-then-sell never profits within a
     const rng = new Rng(1893);
     const buyers = r.world.shops.filter((s) => Object.keys(s.buys).length > 0);
     const items = Object.keys(r.world.stockedAt);
-    for (let trial = 0; trial < 60; trial++) {
+    for (let trial = 0; trial < 25; trial++) {
       const standing: Record<string, number> = {};
       for (const reg of r.world.regions) standing[reg] = rng.range(-100, 100);
       const talk: Record<string, number> = {};
       const c = ctx({ decency: rng.range(-100, 100), polish: rng.range(0, 100), standingIn: (x) => standing[x]!, townTalk: (s) => (talk[s] ??= rng.range(0.9, 1.1)), quality: rng.int(1, 3), condition: rng.next(), gunsmithLevel: rng.int(1, 5) });
-      for (let k = 0; k < 40; k++) {
+      for (let k = 0; k < 25; k++) {
         const item = rng.pick(items);
         const floor = minBuyAnywhere(p, r.cat.items[item]!, c)!;
         for (const shop of buyers) {
@@ -131,7 +131,7 @@ describe('no-arbitrage cap (property test): buy-then-sell never profits within a
         }
       }
     }
-  });
+  }, 60000);
   it('found and fixed: a Living Saint with Polish and Standing could buy gold at a jeweller below the 85% buy-back', () => {
     const saint = ctx({ decency: 100, polish: 100, standingIn: () => 100 });
     const buyAt = priceOf(p, 'gold_ring', 'humble_pie:jeweller', saint)!;

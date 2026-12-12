@@ -1391,7 +1391,7 @@
    },
    "fight": {
     "aggression_base": 35,
-    "fight_threshold": 60,
+    "fight_threshold": 75,
     "bluff_chance": 0.6,
     "charge_distance_m": 20,
     "give_up_distance_m": 50
@@ -2889,8 +2889,11 @@
     "pen": 3,
     "dairy": 4,
     "sheep": 8,
+    "goat": 5,
+    "pig": 3,
     "poultry": 2
-   }
+   },
+   "aggressive_rule": "aggressive or ornery livestock (domestic geese, longhorn bulls, goats, mules) attack a non-herding person who enters 0.6 x flight zone from the side or behind, after their species tell; geese within 6 m of the flock"
   },
   {
    "id": "pet",

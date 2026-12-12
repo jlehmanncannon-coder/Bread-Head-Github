@@ -50,10 +50,10 @@ export function lawApplyEffect(s: LawState, ctx: LawContext, e: Effect): LawResu
     const r = region(s, rid);
     if (e.cents >= 0) changeBounty(s, ctx, rid, e.cents, 'effect');
     else changeBounty(s, ctx, rid, Math.max(e.cents, -r.bounty_c), 'agency');
-  } else if (e.kind === 'custom' && e.type === 'law_clear_tier') {
+  } else if (e.kind === 'custom' && e.type === 'law.clear_tier') {
     const rid = String(e.data?.['region'] ?? '');
     if (rid) setTier(s, ctx, rid, 0, 'capture');
-  } else if (e.kind === 'custom' && e.type === 'law_alibi') {
+  } else if (e.kind === 'custom' && e.type === 'law.alibi') {
     if (s.alibis < ctx.data.clearing.alibi.max_held) s.alibis += 1;
   }
   return res;

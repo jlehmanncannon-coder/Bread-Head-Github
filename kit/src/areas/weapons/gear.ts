@@ -2,7 +2,7 @@ import { ModelBuilder, PAL, PartBuilder, Rng, drawText, hashString, shade } from
 import type { KitEntry, KitModel, KitVariant, Vec3 } from '../../core';
 import { AMMO, CALIBERS } from './data';
 import type { CaliberData } from './data';
-import { chain, curve, discZ, ring, seg, seg3, slab, tubeX, tubeY, tubeZ } from './geom';
+import { chain, curve, discZ, ring, seg, seg3, slab, tubeX, tubeY, tubeZ, washerZ } from './geom';
 import type { YZ } from './geom';
 
 /**
@@ -251,9 +251,9 @@ export const gearEntries: KitEntry<GearOptions>[] = [
 
   gear('bow_quiver', 'Bow quiver with arrows', (_o, rng, m, b) => {
     tubeY(b, 0.045, -0.3, 0.25, 0, 0, 8, PAL.leather, { r1: 0.05, cap1: PAL.ink });
-    for (const y of [-0.2, 0.2]) tubeY(b, 0.052, y, y + 0.02, 0, 0, 8, PAL.leatherDark, { cap0: null, cap1: null });
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
+    tubeY(b, 0.052, 0.2, 0.22, 0, 0, 8, PAL.leatherDark, { cap0: null, cap1: null });
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
       const x = Math.cos(a) * 0.022, z = Math.sin(a) * 0.022;
       const top = 0.36 + rng.range(-0.01, 0.01);
       b.box([0.006, top - 0.25, 0.006], [x, (top + 0.25) / 2, z], PAL.woodPale);
@@ -261,7 +261,7 @@ export const gearEntries: KitEntry<GearOptions>[] = [
     }
     m.anchor('strap_top', [0, 0.22, 0.05]);
     m.anchor('arrow_draw', [0, 0.36, 0]);
-    return { arrows: 5 };
+    return { arrows: 4 };
   }),
 
   gear('arrow', 'Arrow', (o, _r, m, b) => {
@@ -339,7 +339,7 @@ export const gearEntries: KitEntry<GearOptions>[] = [
   }),
 
   gear('lasso_coiled', 'Lasso, coiled', (_o, rng, m, b) => {
-    for (let i = 0; i < 4; i++) ring(b, [0, 0, i * 0.012 - 0.018], [1, 0, 0], [0, 1, 0], 0.16 + i * 0.006, 8, 0.013, shade(PAL.rope, rng.range(-0.06, 0.04)));
+    for (let i = 0; i < 2; i++) washerZ(b, 0, 0, i * 0.02 - 0.01, 0.16 + i * 0.01, 0.02, 8, shade(PAL.rope, rng.range(-0.06, 0.04)));
     b.box([0.03, 0.03, 0.06], [0, 0.17, 0], shade(PAL.rope, -0.25));
     m.anchor('hand', [0, 0.16, 0]);
     m.anchor('honda', [0, 0.17, 0]);
@@ -396,9 +396,9 @@ export const gearEntries: KitEntry<GearOptions>[] = [
 
   gear('folded_net', 'Folded net', (_o, _r, m, b) => {
     b.box([0.3, 0.12, 0.22], [0, 0.06, 0], 0xb8a27a);
-    for (let i = -2; i <= 2; i++) {
-      b.box([0.002, 0.122, 0.222], [i * 0.06, 0.06, 0], shade(0xb8a27a, -0.3));
-      b.box([0.302, 0.122, 0.002], [0, 0.06, i * 0.045], shade(0xb8a27a, -0.3));
+    for (let i = -1; i <= 1; i++) {
+      b.box([0.004, 0.122, 0.222], [i * 0.09, 0.06, 0], shade(0xb8a27a, -0.3));
+      b.box([0.302, 0.122, 0.004], [0, 0.06, i * 0.065], shade(0xb8a27a, -0.3));
     }
     for (const x of [-0.14, 0.14]) b.box([0.02, 0.02, 0.02], [x, 0.0, 0.1], PAL.iron);
     m.anchor('grab', [0, 0.12, 0]);
@@ -428,7 +428,7 @@ export const gearEntries: KitEntry<GearOptions>[] = [
 
   gear('butterfly_net', 'Butterfly net (dignified size)', (_o, _r, m, b) => {
     tubeZ(b, 0.014, 0.25, -1.4, 0, 0, 6, PAL.woodPale);
-    ring(b, [0, 0, -1.75], [1, 0, 0], [0, 0.0, 1], 0.35, 10, 0.012, PAL.brass);
+    tubeY(b, 0.355, -0.012, 0.012, 0, -1.75, 10, PAL.brass, { cap0: null, cap1: null });
     tubeY(b, 0.34, -0.55, -0.02, 0, -1.75, 8, PAL.paintWhite, { r1: 0.33, cap0: null, cap1: null });
     tubeY(b, 0.02, -0.75, -0.55, 0, -1.75, 8, PAL.paintWhite, { r1: 0.34, cap1: null });
     b.box([0.03, 0.03, 0.04], [0, 0, -1.4], PAL.brass);

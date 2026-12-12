@@ -17,13 +17,13 @@ export interface Poster {
   claimed: boolean;
 }
 
-/** Tier mix on a board: two petty-or-armed and at most one notorious (assumed; the doc gives only tiers). */
+/** Tier mix on a board (assumed; the doc gives only tiers): notorious 0% in Ch1, 10% in Ch2, 25% after; armed to 55%; rest petty. */
 export function generatePosters(bh: EconomyJson['bounty_hunting'], region: string, week: number, worldSeed: number, chapter = 1): Poster[] {
   const rng = new Rng(seedFrom(worldSeed, 'posters', region, week));
   const out: Poster[] = [];
   for (let i = 0; i < bh.concurrent_per_region; i++) {
     const roll = rng.next();
-    const notoriousChance = chapter >= 3 ? 0.25 : 0.1;
+    const notoriousChance = chapter >= 3 ? 0.25 : chapter === 2 ? 0.1 : 0; // no hideout bosses in Chapter 1 (assumed)
     const tier: PosterTier = roll < notoriousChance ? 'notorious' : roll < 0.55 ? 'armed' : 'petty';
     const [lo, hi] = bh.tiers[tier];
     const reward_c = Math.round(rng.int(lo, hi) / 100) * 100; // whole dollars on a poster

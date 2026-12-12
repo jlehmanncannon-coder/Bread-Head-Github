@@ -192,6 +192,8 @@ def stationary(P, n):
     v = [1.0 / n] * n
     for _ in range(5000):
         v = [sum(v[i] * P[i][j] for i in range(n)) for j in range(n)]
+        t = sum(v) or 1.0
+        v = [x / t for x in v]
     return v
 def irreducible(P, n):
     for start in range(n):

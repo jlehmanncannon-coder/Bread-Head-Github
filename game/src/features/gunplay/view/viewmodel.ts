@@ -105,6 +105,10 @@ export class Viewmodel {
   private aimLocal = new THREE.Vector3(0, 0.07, 0);
   private sightPitch = 0;
   visible = true;
+  /** Muzzle flash drawn in the viewmodel pass so it sits exactly on the gun's muzzle on screen. */
+  private readonly flashGroup = new THREE.Group();
+  private readonly flashLight = new THREE.PointLight(0xffb060, 0, 3, 2);
+  private flashT = 1;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(VIEWMODEL.fov, aspect, 0.01, 10);
@@ -122,6 +126,26 @@ export class Viewmodel {
     this.cuffR = new THREE.Mesh(cuff, mat);
     this.cuffL = new THREE.Mesh(cuff, mat);
     this.rigRoot.add(this.armR.mesh, this.armL.mesh, this.handR, this.handL, this.cuffR, this.cuffL);
+    // flash: three crossed additive quads (two along the bore, one face-on) and a short light on the hands
+    const tex = flashTexture();
+    const geo = new THREE.PlaneGeometry(1, 1);
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: 0xffe0a0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }));
+      if (i === 0) { m.rotation.y = Math.PI / 2; m.scale.set(0.2, 0.08, 1); m.position.z = -0.07; }
+      if (i === 1) { m.rotation.set(0, Math.PI / 2, Math.PI / 2); m.scale.set(0.2, 0.08, 1); m.position.z = -0.07; m.rotation.order = 'YXZ'; }
+      if (i === 2) { m.scale.set(0.09, 0.09, 1); m.position.z = -0.01; }
+      m.renderOrder = 10;
+      this.flashGroup.add(m);
+    }
+    this.flashGroup.visible = false;
+    this.scene.add(this.flashLight);
+  }
+
+  /** Show the muzzle flash for two frames (J.3). */
+  flash(scale: number): void {
+    this.flashT = 0;
+    this.flashGroup.scale.setScalar(scale);
+    this.flashGroup.rotation.z = Math.random() * Math.PI;
   }
 
   setAspect(aspect: number): void { this.camera.aspect = aspect; this.camera.updateProjectionMatrix(); }
@@ -137,6 +161,7 @@ export class Viewmodel {
     gun.root.updateMatrixWorld(true);
     this.gunHolder.add(gun.root);
     gun.root.traverse((o) => { o.frustumCulled = false; });
+    (gun.anchors.muzzle ?? gun.root).add(this.flashGroup);
     // where the sight line is, in gun space: the aim anchor, and the pitch that levels rear-to-front
     const aim = gun.anchors.aim ?? gun.anchors.sight_rear;
     this.aimLocal.set(0, 0.07, 0);
@@ -284,6 +309,11 @@ export class Viewmodel {
       this.sun.color.lerp(GOLD, f.gilded * 0.35);
       this.hemi.color.lerp(GOLD, f.gilded * 0.35);
     }
+    // flash: visible for 1/30 s, the light a little longer
+    this.flashT += f.dt;
+    this.flashGroup.visible = this.flashT < 1 / 30;
+    this.flashLight.intensity = this.flashT < 0.06 ? 6 * (1 - this.flashT / 0.06) : 0;
+    if (this.flashLight.intensity > 0) this.flashGroup.getWorldPosition(this.flashLight.position);
     // a viewmodel FOV that narrows slightly when aimed so the gun reads larger
     const fov = V.fov * (1 - 0.12 * ads);
     if (Math.abs(this.camera.fov - fov) > 1e-3) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
@@ -303,6 +333,21 @@ export class Viewmodel {
 }
 
 const GOLD = new THREE.Color(0xffe2a8);
+
+function flashTexture(): THREE.Texture {
+  const size = 64;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const ctx = cv.getContext('2d')!;
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255,255,240,1)');
+  g.addColorStop(0.3, 'rgba(255,215,110,0.9)');
+  g.addColorStop(0.65, 'rgba(255,130,30,0.3)');
+  g.addColorStop(1, 'rgba(255,80,10,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(cv);
+}
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clampAbs = (v: number, m: number) => (v > m ? m : v < -m ? -m : v);
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t);

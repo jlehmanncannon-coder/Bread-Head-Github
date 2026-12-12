@@ -11,15 +11,21 @@ describe('40-hour campaign (doc 6.5.1, 6.11)', () => {
   it('a careful player stays in the tense-but-safe corridor and is never unmasked', () => {
     expect(careful.trials).toBe(0);
     expect(careful.samples.some((s) => s.unmasked)).toBe(false);
-    expect(careful.minCover).toBeGreaterThanOrEqual(20);
-    expect(careful.meanCover).toBeGreaterThanOrEqual(45);
-    // Not a flat line: the director keeps suspicion alive.
-    expect(careful.samples.some((s) => s.cover < 75)).toBe(true);
+    // Never below Snug (60); mostly Airtight.
+    expect(careful.minCover).toBeGreaterThanOrEqual(60);
+    expect(careful.meanCover).toBeGreaterThanOrEqual(75);
+    // Not a flat line: story Habit Checks and the director keep suspicion alive.
+    expect(careful.samples.some((s) => s.cover < 80)).toBe(true);
+    // Finding (reported): careful play sits far below the director's target mean Hunch (30..55), so the
+    // rubber band (bias 1.3, tier +1) cannot pull it into the corridor when stifles cost no Hunch.
+    const late = careful.samples.filter((x) => x.chapter >= 3);
+    expect(late.every((x) => x.meanHunch < 30)).toBe(true);
   });
 
   it('a careless player collapses: Cover falls to Unmasked and the trial convenes', () => {
     expect(careless.trials).toBeGreaterThan(0);
-    expect(careless.minCover).toBeLessThan(5);
+    expect(careless.minCover).toBeLessThan(20);
+    expect(careless.samples.filter((x) => x.cover < 20).length).toBeGreaterThan(careless.samples.length / 3);
     expect(careless.meanCover).toBeLessThan(careful.meanCover - 25);
   });
 

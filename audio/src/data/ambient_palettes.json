@@ -1,0 +1,1801 @@
+{
+ "generated_from": "data/nature/ambient.json",
+ "game_minutes_per_real_second": 0.5,
+ "recipes": {
+  "wind_bed": {
+   "description": "steady wind",
+   "gain_db": -24,
+   "pattern": "continuous; cutoff 300 + 60 x wind_mps Hz"
+  },
+  "wind_over_rock": {
+   "description": "high moaning wind",
+   "gain_db": -26,
+   "pattern": "continuous above 800 m"
+  },
+  "wind_in_needles": {
+   "description": "conifer hush",
+   "gain_db": -28,
+   "pattern": "continuous in forest"
+  },
+  "wind_in_grass": {
+   "description": "prairie swish",
+   "gain_db": -26,
+   "pattern": "continuous in grassland"
+  },
+  "creek": {
+   "description": "creek babble",
+   "gain_db": -22,
+   "pattern": "loop at water within 60 m"
+  },
+  "creek_roar": {
+   "description": "mountain torrent",
+   "gain_db": -18,
+   "pattern": "loop near pickaxe_creek and upper dawdle"
+  },
+  "rain_bed": {
+   "description": "rain",
+   "gain_db": -20,
+   "pattern": "weather rain/storm"
+  },
+  "thunder": {
+   "description": "thunder",
+   "gain_db": -8,
+   "pattern": "per lightning flash, delay = distance / 343 m/s"
+  },
+  "surf": {
+   "description": "Gulf surf",
+   "gain_db": -20,
+   "pattern": "coastal"
+  },
+  "drip": {
+   "description": "swamp drip",
+   "gain_db": -30,
+   "pattern": "bayou"
+  },
+  "frog_chorus": {
+   "description": "bullfrog and peeper chorus",
+   "gain_db": -22,
+   "pattern": "dusk and night near water, density by bullfrog spawn"
+  },
+  "spadefoot_bleat": {
+   "description": "spadefoot toads",
+   "gain_db": -24,
+   "pattern": "emergence nights"
+  },
+  "cicadas": {
+   "description": "cicada swell",
+   "gain_db": -24,
+   "pattern": "hot afternoons (summer)"
+  },
+  "crickets": {
+   "description": "field crickets",
+   "gain_db": -28,
+   "pattern": "night, warm seasons"
+  },
+  "katydids": {
+   "description": "katydids",
+   "gain_db": -28,
+   "pattern": "summer nights in Hickory and Mudcat"
+  },
+  "insect_drone": {
+   "description": "swamp insect drone",
+   "gain_db": -30,
+   "pattern": "Mudcat day"
+  },
+  "mosquito_whine": {
+   "description": "mosquito",
+   "gain_db": -26,
+   "pattern": "inside a mosquito swarm"
+  },
+  "bee_hum": {
+   "description": "bees",
+   "gain_db": -22,
+   "pattern": "near hives"
+  },
+  "owl_hoot": {
+   "description": "great horned owl",
+   "gain_db": -18,
+   "pattern": "night"
+  },
+  "coyote_yips": {
+   "description": "coyote chorus",
+   "gain_db": -16,
+   "pattern": "dusk and night"
+  },
+  "wolf_howl": {
+   "description": "wolf howl",
+   "gain_db": -14,
+   "pattern": "night; x2 at full moon"
+  },
+  "elk_bugle": {
+   "description": "elk bugle",
+   "gain_db": -14,
+   "pattern": "autumn dawn and dusk"
+  },
+  "meadowlark": {
+   "description": "meadowlark",
+   "gain_db": -22,
+   "pattern": "prairie mornings"
+  },
+  "hawk_scream": {
+   "description": "red-tailed hawk",
+   "gain_db": -18,
+   "pattern": "day, open country"
+  },
+  "eagle_chirp": {
+   "description": "golden eagle",
+   "gain_db": -22,
+   "pattern": "mountains"
+  },
+  "crow_caw": {
+   "description": "crow caw",
+   "gain_db": -20,
+   "pattern": "day"
+  },
+  "turkey_gobble": {
+   "description": "gobble",
+   "gain_db": -16,
+   "pattern": "spring dawn; reply to loud sounds"
+  },
+  "prairie_chicken_boom": {
+   "description": "lek boom",
+   "gain_db": -18,
+   "pattern": "spring dawn at leks"
+  },
+  "grouse_drum": {
+   "description": "grouse drumming",
+   "gain_db": -18,
+   "pattern": "spring dawn in forests"
+  },
+  "woodpecker_drum": {
+   "description": "woodpecker",
+   "gain_db": -22,
+   "pattern": "forest day"
+  },
+  "marmot_whistle": {
+   "description": "marmot whistle",
+   "gain_db": -14,
+   "pattern": "Hollerhorn scree, on alert"
+  },
+  "pika_eep": {
+   "description": "pika",
+   "gain_db": -24,
+   "pattern": "Hollerhorn scree"
+  },
+  "gull_laugh": {
+   "description": "gulls",
+   "gain_db": -20,
+   "pattern": "Delta all day"
+  },
+  "heron_croak": {
+   "description": "heron",
+   "gain_db": -18,
+   "pattern": "bayou dawn and dusk"
+  },
+  "goose_honk": {
+   "description": "geese",
+   "gain_db": -18,
+   "pattern": "Buttermilk; migration overhead"
+  },
+  "gator_bellow": {
+   "description": "alligator bellow",
+   "gain_db": -12,
+   "pattern": "Mudcat spring evenings"
+  },
+  "rattle": {
+   "description": "rattlesnake rattle",
+   "gain_db": -10,
+   "pattern": "on warning"
+  },
+  "dove_coo": {
+   "description": "mourning dove",
+   "gain_db": -24,
+   "pattern": "farm and desert mornings"
+  },
+  "songbird_dawn": {
+   "description": "dawn chorus",
+   "gain_db": -24,
+   "pattern": "dawn in wooded regions"
+  },
+  "squirrel_chatter": {
+   "description": "squirrel scold",
+   "gain_db": -20,
+   "pattern": "Hickory day; on alert"
+  },
+  "cowbell": {
+   "description": "cowbell",
+   "gain_db": -22,
+   "pattern": "near dairy herds"
+  },
+  "cattle_low": {
+   "description": "cattle",
+   "gain_db": -18,
+   "pattern": "near herds"
+  },
+  "goat_bell": {
+   "description": "goat bells",
+   "gain_db": -24,
+   "pattern": "Hollerhorn goats"
+  },
+  "church_bell": {
+   "description": "church bell",
+   "gain_db": -14,
+   "pattern": "Sundays 09:00 to 11:00 and noon (town)"
+  },
+  "windmill_creak": {
+   "description": "windmill",
+   "gain_db": -26,
+   "pattern": "farms"
+  },
+  "distant_dynamite": {
+   "description": "blasting",
+   "gain_db": -14,
+   "pattern": "mining hours 07:00 to 18:00, 1 per 3 to 8 game min"
+  },
+  "stamp_mill": {
+   "description": "stamp mill",
+   "gain_db": -20,
+   "pattern": "near Pickaxe"
+  },
+  "distant_axe": {
+   "description": "axe",
+   "gain_db": -22,
+   "pattern": "logging hours"
+  },
+  "saw_whine": {
+   "description": "sawmill",
+   "gain_db": -22,
+   "pattern": "near Splinter"
+  },
+  "banjo_drift": {
+   "description": "banjo from somewhere",
+   "gain_db": -26,
+   "pattern": "Hickory evenings"
+  },
+  "hound_baying": {
+   "description": "hound",
+   "gain_db": -18,
+   "pattern": "Hickory night"
+  },
+  "accordion_porch": {
+   "description": "accordion",
+   "gain_db": -28,
+   "pattern": "Mudcat evenings"
+  },
+  "train_whistle_far": {
+   "description": "distant train whistle",
+   "gain_db": -16,
+   "pattern": "per train within 5 km"
+  },
+  "steam_whistle": {
+   "description": "steam whistle",
+   "gain_db": -16,
+   "pattern": "Delta docks and yards"
+  },
+  "foghorn": {
+   "description": "foghorn",
+   "gain_db": -12,
+   "pattern": "Delta fog, every 30 s"
+  },
+  "streetcar_bell": {
+   "description": "streetcar",
+   "gain_db": -20,
+   "pattern": "Grand Terminus"
+  },
+  "brass_band": {
+   "description": "brass band",
+   "gain_db": -24,
+   "pattern": "Exposition days; estate Sundays"
+  },
+  "yard_hammering": {
+   "description": "rail yard",
+   "gain_db": -22,
+   "pattern": "Harrowgate Yards day"
+  },
+  "heat_tick": {
+   "description": "heat",
+   "gain_db": -30,
+   "pattern": "Scorch midday"
+  },
+  "canyon_echo_wind": {
+   "description": "canyon wind",
+   "gain_db": -24,
+   "pattern": "slot canyon"
+  }
+ },
+ "regions": [
+  {
+   "id": "hollerhorn_mountains",
+   "layers": [
+    {
+     "recipe": "wind_over_rock",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "creek_roar",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": []
+    },
+    {
+     "recipe": "marmot_whistle",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.6,
+     "distance_m": [
+      30,
+      200
+     ],
+     "seasons": [
+      "spring",
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "pika_eep",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 1,
+     "distance_m": [
+      10,
+      60
+     ],
+     "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "eagle_chirp",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.05,
+     "distance_m": [
+      200,
+      800
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "goat_bell",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      100,
+      600
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "distant_dynamite",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      800,
+      3000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "stamp_mill",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": null,
+     "distance_m": [
+      300,
+      2000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "elk_bugle",
+     "times": [
+      "dawn",
+      "dusk"
+     ],
+     "events_per_game_min": 0.15,
+     "distance_m": [
+      300,
+      1500
+     ],
+     "seasons": [
+      "autumn"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "wolf_howl",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.04,
+     "distance_m": [
+      800,
+      3000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "owl_hoot",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      80,
+      400
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "grouse_drum",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      50,
+      300
+     ],
+     "seasons": [
+      "spring"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_whisperpines",
+   "layers": [
+    {
+     "recipe": "wind_in_needles",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "creek",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": []
+    },
+    {
+     "recipe": "distant_axe",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.5,
+     "distance_m": [
+      300,
+      1500
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "saw_whine",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.1,
+     "distance_m": [
+      800,
+      2500
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "woodpecker_drum",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.4,
+     "distance_m": [
+      40,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "songbird_dawn",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "owl_hoot",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      80,
+      400
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "grouse_drum",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      50,
+      300
+     ],
+     "seasons": [
+      "spring"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "elk_bugle",
+     "times": [
+      "dawn",
+      "dusk"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      300,
+      1500
+     ],
+     "seasons": [
+      "autumn"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "wolf_howl",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.03,
+     "distance_m": [
+      800,
+      3000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "crickets",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "buttermilk_valley",
+   "layers": [
+    {
+     "recipe": "wind_bed",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "church_bell",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "cowbell",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.5,
+     "distance_m": [
+      50,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "cattle_low",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      100,
+      800
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "windmill_creak",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "brass_band",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "goose_honk",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": 0.4,
+     "distance_m": [
+      50,
+      600
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "dove_coo",
+     "times": [
+      "dawn",
+      "day"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      30,
+      200
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "songbird_dawn",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "crickets",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "frog_chorus",
+     "times": [
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "spring",
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "crow_caw",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      40,
+      400
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hickory_hollows",
+   "layers": [
+    {
+     "recipe": "wind_bed",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "creek",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": []
+    },
+    {
+     "recipe": "cicadas",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "katydids",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "banjo_drift",
+     "times": [
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": 0.05,
+     "distance_m": [
+      200,
+      800
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "distant_dynamite",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.1,
+     "distance_m": [
+      800,
+      3000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "hound_baying",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.1,
+     "distance_m": [
+      300,
+      1500
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "squirrel_chatter",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.8,
+     "distance_m": [
+      20,
+      120
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "turkey_gobble",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      200,
+      800
+     ],
+     "seasons": [
+      "spring"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "songbird_dawn",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "owl_hoot",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      80,
+      400
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "woodpecker_drum",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      40,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "big_lonesome",
+   "layers": [
+    {
+     "recipe": "wind_in_grass",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "meadowlark",
+     "times": [
+      "dawn",
+      "day"
+     ],
+     "events_per_game_min": 0.6,
+     "distance_m": [
+      40,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "cattle_low",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      300,
+      2000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "train_whistle_far",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "hawk_scream",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.1,
+     "distance_m": [
+      100,
+      600
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "prairie_chicken_boom",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": 1,
+     "distance_m": [
+      100,
+      1000
+     ],
+     "seasons": [
+      "spring"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "coyote_yips",
+     "times": [
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": 0.15,
+     "distance_m": [
+      300,
+      2000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "crickets",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "summer",
+      "autumn"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "wolf_howl",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.02,
+     "distance_m": [
+      1000,
+      4000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "dove_coo",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      30,
+      200
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_gilded_delta",
+   "layers": [
+    {
+     "recipe": "surf",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": []
+    },
+    {
+     "recipe": "gull_laugh",
+     "times": [
+      "dawn",
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": 1,
+     "distance_m": [
+      20,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "steam_whistle",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      300,
+      2000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "foghorn",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "streetcar_bell",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": 0.5,
+     "distance_m": [
+      30,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "brass_band",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "yard_hammering",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.5,
+     "distance_m": [
+      200,
+      1000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "frog_chorus",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "spring",
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "heron_croak",
+     "times": [
+      "dawn",
+      "dusk"
+     ],
+     "events_per_game_min": 0.1,
+     "distance_m": [
+      50,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mudcat_bayou",
+   "layers": [
+    {
+     "recipe": "insect_drone",
+     "times": [
+      "day",
+      "dusk"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "frog_chorus",
+     "times": [
+      "dusk",
+      "night",
+      "dawn"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "drip",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": []
+    },
+    {
+     "recipe": "accordion_porch",
+     "times": [
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": 0.05,
+     "distance_m": [
+      200,
+      800
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "gator_bellow",
+     "times": [
+      "dusk"
+     ],
+     "events_per_game_min": 0.15,
+     "distance_m": [
+      100,
+      800
+     ],
+     "seasons": [
+      "spring",
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "heron_croak",
+     "times": [
+      "dawn",
+      "dusk"
+     ],
+     "events_per_game_min": 0.2,
+     "distance_m": [
+      50,
+      300
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "katydids",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "owl_hoot",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      80,
+      400
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "mosquito_whine",
+     "times": [
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_scorch",
+   "layers": [
+    {
+     "recipe": "wind_bed",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "heat_tick",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "cicadas",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": [
+      "summer"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "rattle",
+     "times": [
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": 0.05,
+     "distance_m": [
+      5,
+      30
+     ],
+     "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+     ],
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "hawk_scream",
+     "times": [
+      "day"
+     ],
+     "events_per_game_min": 0.1,
+     "distance_m": [
+      100,
+      600
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "train_whistle_far",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "canyon_echo_wind",
+     "times": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "coyote_yips",
+     "times": [
+      "dusk",
+      "night"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      300,
+      2000
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "dove_coo",
+     "times": [
+      "dawn"
+     ],
+     "events_per_game_min": 0.3,
+     "distance_m": [
+      30,
+      200
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "owl_hoot",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": 0.1,
+     "distance_m": [
+      80,
+      400
+     ],
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    },
+    {
+     "recipe": "spadefoot_bleat",
+     "times": [
+      "night"
+     ],
+     "events_per_game_min": null,
+     "distance_m": null,
+     "seasons": null,
+     "weather_mute": [
+      "storm",
+      "blizzard",
+      "dust_storm"
+     ]
+    }
+   ]
+  }
+ ]
+}

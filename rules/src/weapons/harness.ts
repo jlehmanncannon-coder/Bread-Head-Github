@@ -237,8 +237,9 @@ function betweenShots(cat: Catalog, id: string): number | null {
   if (s.length < 2) return null;
   // multi-shot guns: only gaps inside one load (the reserve is empty so the gun runs dry and stops);
   // single-shot guns reload between every shot: that IS their rhythm.
+  const n = single ? s.length : Math.min(s.length, Math.max(2, def.capacity));
   const gaps: number[] = [];
-  for (let i = 1; i < s.length; i++) gaps.push(s[i]! - s[i - 1]!);
+  for (let i = 1; i < n; i++) gaps.push(s[i]! - s[i - 1]!);
   return gaps.reduce((a, b) => a + b, 0) / gaps.length;
 }
 
@@ -248,7 +249,7 @@ export function fullReload(cat: Catalog, id: string): number | null {
   if (def.action_type === 'melee' || def.action_type === 'lasso') return null;
   const reserve = defaultReserve(cat, id, 0);
   const dry = runScript(cat, id, [], 20, { poses: false, policy: mashPolicy(cat), reserve, settings: { autoReloadOnEmpty: false } });
-  const w = runScript(cat, id, [], 1, { state: dry.state, reserve, poses: false }).state; // settle to idle
+  const w = runScript(cat, id, [], 1, { state: dry.state, reserve, poses: false, settings: { autoReloadOnEmpty: false } }).state; // settle to idle
   for (const k of Object.keys(reserve)) reserve[k] = 999;
   let readyAt: number | null = null;
   let started = false;

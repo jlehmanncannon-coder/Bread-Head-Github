@@ -265,10 +265,10 @@ export function wireFamilyLawyers(
   for (const reg of args.regions) result.effects.push({ kind: 'trail', region: canonicalRegion(reg), delta: trail });
   result.effects.push({ kind: 'dossier', delta: args.dossier ?? 12 });
   const pos = ctx.ports.player.pos();
-  result.effects.push({ kind: 'custom', type: 'family_lawyers_wired', data: { telegraph_id: args.telegraph_id, region: ctx.ports.world.regionAt(pos) } });
+  result.effects.push({ kind: 'custom', type: 'agency.family_lawyers_wired', data: { telegraph_id: args.telegraph_id, region: ctx.ports.world.regionAt(pos) } });
   result.effects.push({ kind: 'item', id: 'telegram_bounties_settled', count: 1 });
   const second = used + 1 > 1;
-  if (second) result.effects.push({ kind: 'custom', type: 'society_story', data: { reason: 'family_lawyers_second_use', gossip: 10 } });
+  if (second) result.effects.push({ kind: 'custom', type: 'cover.society_story', data: { reason: 'family_lawyers_second_use', gossip: 10 } });
   return { ok: true, cleared_c: cleared, second_use: second, result };
 }
 

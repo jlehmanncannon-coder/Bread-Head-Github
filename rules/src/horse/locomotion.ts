@@ -13,7 +13,7 @@ import type { TackEffects } from './tack';
 import { shoeGripMult, shoeSpeedMult } from './tack';
 import { gaitSpeed, maxGap, type Derived } from './derive';
 import { GAIT_LADDER, GAIT_RANK, SURFACES, type Gait, type HorseTunables } from './tunables';
-import { approachAngle, depthAlong, fwd, pointToShape, right, segmentToShape, sweepCircle, widthAcross, yawOf } from './geom';
+import { approachAngle, depthAlong, fwd, right, segmentToShape, sweepCircle, widthAcross, yawOf } from './geom';
 
 export interface Env {
   stats: HorseStats;
@@ -300,17 +300,20 @@ export function autoAvoid(h: HorseState, env: Env, courseYaw: number, pushing: b
   if (!first) return res;
   res.obstacleId = first.p.o.id;
   res.obstacleDist = first.d;
-  // corridor test at the gap width
+  // corridor test at the gap width: free distance along a direction, ignoring what is already beside or behind us
   const corridorR = a.minGap / 2 - 1e-3;
-  const clear = (yaw: number): boolean => {
+  const freeDist = (yaw: number): number => {
+    const f = fwd(yaw);
+    let best = Infinity;
     for (const p of cand) {
-      const len = lenFor(p);
-      const d = sweepCircle(ox, oz, yaw, len, corridorR, p.o);
-      if (d !== null) return false;
+      const c = p.o.shape;
+      if ((c.x - ox) * f.x + (c.z - oz) * f.z < 0.3) continue;
+      const d = sweepCircle(ox, oz, yaw, lenFor(p), corridorR, p.o);
+      if (d !== null && d < best) best = d;
     }
-    return true;
+    return best;
   };
-  if (clear(courseYaw)) return res;
+  if (freeDist(courseYaw) === Infinity) return res;
   // Only narrow obstacles on the course line get a correction.
   const blocker = first.p;
   const width = widthAcross(blocker.o, courseYaw);
@@ -320,16 +323,26 @@ export function autoAvoid(h: HorseState, env: Env, courseYaw: number, pushing: b
   }
   const maxDeg = pushing ? a.pushCorrectionDeg : a.correctionDeg;
   const prefer = Math.sign(h.avoidOffset) || 1;
+  let bestOff = 0;
+  let bestFree = freeDist(courseYaw);
   for (let deg = a.searchStepDeg; deg <= maxDeg + 1e-9; deg += a.searchStepDeg) {
     for (const sgn of [prefer, -prefer]) {
       const off = sgn * deg * DEG;
-      if (clear(courseYaw + off)) {
+      const fd = freeDist(courseYaw + off);
+      if (fd === Infinity) {
         res.offset = off;
         return res;
       }
+      if (fd > bestFree + 0.25) {
+        bestFree = fd;
+        bestOff = off;
+      }
     }
   }
+  // no gap inside the probe: take the line with the most room and brake (to canter, or to a stop if needed)
+  res.offset = bestOff;
   res.blocked = true;
+  res.obstacleDist = bestFree;
   return res;
 }
 
@@ -358,7 +371,8 @@ export function probeAhead(h: HorseState, env: Env, look: number): JumpProbe {
     if (p.o.kind === 'soft') continue;
     if (p.height < tun.jump.stepHeight) continue;
     if (!inBand(p, h, 0, env.d.H + 0.3)) continue;
-    const d = sweepCircle(h.pos.x, h.pos.z, yaw, look, tun.body.radius * body, p.o);
+    const chest = (tun.body.length / 2 - tun.body.radius) * body;
+    const d = sweepCircle(h.pos.x + f.x * chest, h.pos.z + f.z * chest, yaw, look, tun.body.radius * body, p.o);
     if (d === null) continue;
     if (d < best.dist) {
       const depth = depthAlong(p.o, yaw);
@@ -634,7 +648,6 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
 
   // ---- probes: auto-avoid, jumps, drops (grounded, not in a set piece that owns the root)
   const airborne = !h.grounded;
-  const v0 = h.speed;
   let brake = (intent.brake || forcedBrake) && act.kind !== 'bolt';
   let decelOverride: number | null = null;
   let vCap = Infinity;
@@ -676,14 +689,14 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
   // Jumps and refusals
   const band = h.anim.gait;
   const vAbs = Math.abs(h.speed);
-  if (!ownsRoot && !swimming && h.speed > 0.3 && act.kind === 'none') {
+  if (!ownsRoot && !swimming && h.speed >= 0 && (act.kind === 'none' || act.kind === 'refuse' || act.kind === 'jolt')) {
     const lame = h.injuries.lame || h.hp / d.hpMax < tun.hp.lameFrac;
     const airT = GAIT_RANK[band] >= GAIT_RANK.canter ? tun.jump.airFast : tun.jump.airTrot;
     const dStop = (vAbs * vAbs) / (2 * tun.decelBrake * G);
     const look = Math.max(dStop + 2, vAbs * airT * 0.5 + 2.5, 4);
     const jp = probeAhead(h, env, look);
     const bodyFront = (tun.body.length / 2) * (d.H / 1.6);
-    const takeoffDist = Math.max(0.3, vAbs * airT * 0.5 - jp.depth / 2 - bodyFront * 0.5);
+    const takeoffDist = Math.max(0.3, vAbs * airT * 0.5 - jp.depth / 2 - (bodyFront - tun.body.radius * (d.H / 1.6)));
     const manual = inp.jump && h.fear.tellT <= 0;
     if (jp.kind !== 'none') {
       const fast = GAIT_RANK[band] >= GAIT_RANK.canter;
@@ -696,20 +709,20 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
       const refuses = tooHigh || slowRefuse || lame;
       if (wantsJump && !refuses && jp.dist <= takeoffDist + vAbs * dt) {
         startJump(h, env, jp.height + tun.jump.clearance, airT, h.jumpBufferT > 0, false);
+        h.jumpedId = jp.id;
+        h.jumpedT = h.t;
         h.jumpBufferT = 0;
-      } else if (refuses && (fast || h.jumpBufferT > 0 || env.ai) && (jp.wide || jp.kind === 'ledge') && jp.dist <= dStop + 1.5) {
-        // refusal: plant and stop at the base (1.0 s), no throw (§b.6)
-        brake = true;
-        if (h.action.kind === 'none' && vAbs < 0.5) {
-          startAction(h, 'refuse', tun.jump.refuseS);
+      } else if (refuses && (jp.wide || jp.kind === 'ledge') && (((fast || h.jumpBufferT > 0 || env.ai) && jp.dist <= dStop + 1.5) || jp.dist <= 1.5)) {
+        // refusal: plant and stop at the base (1.0 s), no throw (§b.6); then it stands there until turned away
+        brake = jp.dist <= dStop + 1.5;
+        if (jp.dist <= 1.5) vCap = 0;
+        if (h.action.kind === 'none' && vAbs > 0.5) {
+          startAction(h, 'refuse', vAbs / (tun.decelBrake * G) + tun.jump.refuseS);
           env.cues.push({ type: 'refuse', reason: lame ? 'lame' : tooHigh ? 'too_high' : 'too_slow' });
           h.runUp = 0;
           h.jumpBufferT = 0;
           const jolt = tun.jump.jolt;
-          if (env.bond <= jolt.maxBond && env.d.courageEff < jolt.maxCourage && env.ridden) {
-            startAction(h, 'jolt', jolt.s);
-            env.cues.push({ type: 'rider_jolt' });
-          }
+          if (env.bond <= jolt.maxBond && env.d.courageEff < jolt.maxCourage && env.ridden) env.cues.push({ type: 'rider_jolt' });
         }
       } else if (!wantsJump && !refuses && fast && jp.wide && jp.dist <= dStop + 1) {
         // a jumpable fence but no valid auto-jump (short run-up or a bad angle): stop at the base rather than hit it
@@ -722,62 +735,57 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
     }
   }
 
-  // Cliff and drop probe
-  if (!ownsRoot && !swimming && h.speed > 0.05 && h.action.kind !== 'jump') {
-    const dp = probeDrop(h, env, h.velYaw, G);
+  // Cliff and drop probe (§b.7.5)
+  if (!ownsRoot && !swimming && (h.speed > 0.05 || h.action.kind === 'cliff_refuse' || h.forcedDrop) && h.action.kind !== 'jump') {
+    const dp = probeDrop(h, env, h.speed >= 0 ? h.velYaw : h.heading, G);
     const c = tun.cliff;
     const refusesAll = env.stats.species_mods?.refuses_unsafe_terrain ?? false;
-    if (dp.found && !dp.water) {
+    let refusing = false;
+    if (dp.found && !dp.water && h.speed >= -0.05) {
       const gapLimit = maxGap(env.stats.agility, vAbs, tun);
       if (dp.gap !== null && dp.gap <= gapLimit && GAIT_RANK[band] >= GAIT_RANK.trot) {
         // a gap the horse can clear: jump it at the edge
         const airT = GAIT_RANK[band] >= GAIT_RANK.canter ? tun.jump.airFast : tun.jump.airTrot;
         if (dp.edgeDist <= vAbs * dt + 0.3 && (GAIT_RANK[band] >= GAIT_RANK.canter || inp.jump)) startJump(h, env, 0.4, Math.max(airT, (dp.gap + 1) / Math.max(vAbs, 1)), inp.jump, false);
-      } else if (dp.drop >= c.jumpDown || (refusesAll && dp.drop >= c.jumpDown)) {
-        // refuse: sliding stop before the edge
+      } else if (dp.drop >= c.jumpDown && !h.forcedDrop) {
+        // refuse with a sliding stop before the edge (rears if at gallop); force only by holding forward 1.0 s
         const always = dp.drop > c.refuse || refusesAll;
-        const dStop = (vAbs * vAbs) / (2 * tun.decelHardPlant * G);
-        if (dp.edgeDist <= dStop + c.margin) {
+        const dStopHp = (vAbs * vAbs) / (2 * tun.decelHardPlant * G);
+        if (dp.edgeDist <= dStopHp + c.margin + 0.5) {
+          refusing = true;
           brake = true;
           decelOverride = tun.decelHardPlant * G;
-          if (h.action.kind === 'none' && vAbs > d.canter * 0.95 + 1) env.cues.push({ type: 'refuse', reason: 'cliff', dropM: dp.drop });
-        }
-        const atEdge = dp.edgeDist <= c.margin + 0.6;
-        if (atEdge) {
-          vCap = 0;
-          if (h.action.kind !== 'cliff_refuse' && vAbs < 0.6) {
-            startAction(h, 'cliff_refuse', 1e9);
+          if (h.action.kind !== 'cliff_refuse') {
+            startAction(h, 'cliff_refuse', 1e9, { hop: GAIT_RANK[band] >= GAIT_RANK.gallop });
             env.cues.push({ type: 'refuse', reason: 'cliff', dropM: dp.drop });
           }
-          if (!always && inp.moveHeld && env.ridden && Math.abs(wrapAngle((intent.targetYaw ?? h.heading) - h.heading)) < 30 * DEG) {
+          if (dp.edgeDist <= c.margin + 0.6) vCap = 0;
+          const pushing = env.ridden && inp.moveHeld && Math.abs(wrapAngle((intent.targetYaw ?? h.heading) - h.heading)) < 30 * DEG && !inp.brake;
+          if (!always && pushing && vAbs < 0.6) {
             h.forwardHoldT += dt;
             if (h.forwardHoldT >= c.forceHoldS) {
-              // forced: step off the edge
+              // forced: the horse steps off the edge at a walk; the landing table applies
               h.forwardHoldT = 0;
+              h.forcedDrop = true;
               h.bond.forcedDropsToday += 1;
-              startAction(h, 'drop', 1e9, { takeoffY: h.pos.y, v0: Math.max(vAbs, 1.5) });
-              h.speed = Math.max(h.speed, 1.5);
-              h.grounded = false;
-              h.vy = 1.0;
+              startAction(h, 'none', 0);
+              refusing = false;
               vCap = Infinity;
+              brake = false;
             }
           } else h.forwardHoldT = 0;
         }
-      } else if (dp.drop >= c.rideDown && dp.edgeDist <= vAbs * dt + 0.3) {
+      } else if (dp.drop >= c.rideDown && dp.drop < c.jumpDown && dp.edgeDist <= vAbs * dt + 0.3 && dp.gap === null) {
         if (GAIT_RANK[band] >= GAIT_RANK.canter) {
           startJump(h, env, 0.3, tun.jump.airFast, false, false);
           h.stamina = Math.max(0, h.stamina - tun.stamina.dropJumpCost);
-        } else {
-          // pick its way down at walk/trot
-          vCap = Math.min(vCap, d.walk);
         }
+      } else if (dp.drop >= c.rideDown && dp.drop < c.jumpDown && GAIT_RANK[band] < GAIT_RANK.canter) {
+        vCap = Math.min(vCap, d.walk); // picks its way down at walk/trot
       }
     }
-  }
-  if (h.action.kind === 'cliff_refuse') {
-    const dp = probeDrop(h, env, h.velYaw, G);
-    if (!dp.found || dp.edgeDist > tun.cliff.margin + 1.5 || h.speed < -0.05) startAction(h, 'none', 0);
-    else if (h.speed >= 0) vCap = 0;
+    if (h.forcedDrop) vCap = Math.min(vCap, d.walk);
+    if (!refusing && h.action.kind === 'cliff_refuse') startAction(h, 'none', 0);
   }
 
   // ---- Whip-Around (bond 3, 180° rollback from canter in 0.8 s)
@@ -1018,12 +1026,12 @@ function verticalStep(h: HorseState, env: Env, dt: number, swimming: boolean): v
       h.pos.y = groundY;
       h.grounded = true;
       h.vy = 0;
-      const forced = act.kind === 'drop';
+      const forced = h.forcedDrop;
+      h.forcedDrop = false;
       const intoWater = g.waterDepth / env.d.H > tun.cliff.swimRatio;
       startAction(h, 'none', 0);
       h.runUp = 0;
       applyDrop(h, env, Math.max(0, drop), forced, intoWater);
-      if (forced && drop >= tun.cliff.jumpDown) h.bond.forcedDropsToday += 0; // counted at force time
       // springy landing
       h.anim.springV -= Math.min(3, Math.sqrt(2 * 9.81 * Math.max(0, drop)) * 0.5);
     }
@@ -1053,6 +1061,8 @@ function collide(h: HorseState, env: Env, prevX: number, prevZ: number, intent: 
     // vertical overlap with the body (hooves at pos.y, back at H)
     if (o.topY <= h.pos.y + 0.02 || o.baseY >= h.pos.y + d.H + 0.3) continue;
     if (h.grounded && height < tun.jump.stepHeight && o.kind !== 'person' && o.kind !== 'horse') continue;
+    // the obstacle the horse is jumping (or just jumped) is cleared: hooves follow the arc, the root does not
+    if (o.id === h.jumpedId && h.t - h.jumpedT < 1.2) continue;
     const seg = segmentToShape(h.pos.x - f.x * half, h.pos.z - f.z * half, h.pos.x + f.x * half, h.pos.z + f.z * half, o);
     const pen = radius - seg.d;
     if (pen <= 0) continue;

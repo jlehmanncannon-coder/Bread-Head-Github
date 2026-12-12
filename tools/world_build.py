@@ -274,9 +274,9 @@ RIVERS = [
      "pts": [(7150, 5800, 89), (7350, 5980, 85), (7600, 6120, 82), (7520, 6330, 79), (7680, 6520, 75), (7560, 6750, 72), (7520, 6930, 66),
              (7700, 7250, 60), (8100, 7450, 54), (8600, 7600, 47), (9320, 7620, None)]},
     {"id": "dry_creek", "name": "Dry Creek", "w": (2, 8), "depth": (0.1, 0.4), "d0": 25, "wall": 0.35, "into": "thistledown_creek", "intermittent": True,
-     "pts": [(6600, 5800, 95), (6400, 6100, 90), (6250, 6350, 85), (6200, 6580, 80), (6200, 6850, 74), (6150, 7300, 66), (6000, 7800, 57),
+     "pts": [(6600, 5800, 95), (6400, 6100, 89), (6250, 6350, 82), (6200, 6580, 75), (6200, 6850, 70), (6150, 7300, 64), (6000, 7800, 57),
              (5750, 8150, 52), (5470, 8330, None)]},
-    {"id": "widowmaker_creek", "name": "Widowmaker Creek", "w": (3, 12), "depth": (0.3, 1.0), "d0": 70, "wall": 0.22, "into": "shavings_river",
+    {"id": "widowmaker_creek", "name": "Widowmaker Creek", "w": (3, 12), "depth": (0.3, 1.0), "d0": 150, "wall": 0.22, "into": "shavings_river",
      "pts": [(1050, 4350, 300), (1550, 4380, 232), (2000, 4380, 195), (2450, 4350, 168), (2950, 4250, 160), (3500, 4120, 153), (4000, 3980, 148), (4420, 3930, None)]},
     {"id": "bayou_lethargic", "name": "Bayou Lethargic", "w": (14, 35), "depth": (1.5, 3.0), "d0": 110, "wall": 0.08, "into": "gulf_of_ennui",
      "pts": [(8800, 9200, 10), (8500, 9800, 4), (7750, 10250, 2), (7900, 10900, 0.8), (8000, 11450, -1.5)]},
@@ -1838,6 +1838,45 @@ def river_width_at(R, frac):
     return R["w"][0] + (R["w"][1] - R["w"][0]) * frac
 
 
+def apply_structure_overrides(Rl, strs, S, s, prof, H):
+    """Rename / reshape the river crossings the story names (STRUCTURE_OVERRIDES)."""
+    for x in list(strs):
+        if x["type"] != "bridge":
+            continue
+        ov = STRUCTURE_OVERRIDES.get((Rl["id"], x["crosses"]))
+        if not ov:
+            continue
+        ch = x["chainage_m"]
+        autos = [y for y in strs if y is not x and y["type"] in ("trestle", "embankment") and "km" in y["name"]
+                 and y["chainage_m"] <= ch + 450 and y["chainage_m"] + y["length_m"] >= ch - 450]
+        if ov.get("merge"):
+            # the whole run where the formation stands > 10 m above the ground, around the crossing
+            gr = sample(H, S[:, 0], S[:, 1])
+            high = (prof - gr) > 10
+            kc = int(np.clip(np.searchsorted(s, ch), 0, len(S) - 1))
+            a_, b_ = kc, kc
+            while a_ > 0 and high[a_ - 1]: a_ -= 1
+            while b_ < len(S) - 1 and high[b_ + 1]: b_ += 1
+            lo = min(s[a_], ch - 30); hi = max(s[b_], ch + 30)
+        else:
+            L_ = ov.get("length_m", x["length_m"])
+            lo, hi = ch - L_ / 2, ch + L_ / 2
+        for y in autos:
+            if y["chainage_m"] <= hi + 50 and y["chainage_m"] + y["length_m"] >= lo - 50:
+                strs.remove(y)
+        k = int(np.clip(np.searchsorted(s, (lo + hi) / 2), 0, len(S) - 1))
+        ka, kb = int(np.searchsorted(s, lo)), int(np.searchsorted(s, hi))
+        ground = sample(H, S[ka:kb + 1, 0], S[ka:kb + 1, 1]) if kb > ka else sample(H, S[k:k + 1, 0], S[k:k + 1, 1])
+        x.update({"type": ov.get("type", "bridge"), "kind": ov.get("kind", x["kind"]), "name": ov["name"],
+                  "chainage_m": r1(lo) if ov.get("type") == "trestle" else x["chainage_m"], "length_m": r1(hi - lo),
+                  "max_height_m": r1(float(np.max(prof[ka:kb + 1] - ground)) if kb > ka else 0.0)})
+        if ov.get("type") == "trestle":
+            x["pos"] = rp([S[k]])[0]
+        for k_ in ("story_missions", "aliases", "switch_to", "note"):
+            if k_ in ov:
+                x[k_] = ov[k_]
+
+
 def build_rails(H, sea, river_geo, log, checks):
     lines, structures = [], []
     tn = iter(TUNNEL_NAMES)
@@ -1901,6 +1940,10 @@ def build_rails(H, sea, river_geo, log, checks):
             if not any(x["type"] in ("bridge", "trestle") and x["chainage_m"] - 150 <= ch <= x["chainage_m"] + x["length_m"] + 150 for x in strs):
                 strs.append({"type": "trestle", "kind": "pile_trestle", "name": "%s Water Trestle km %.1f" % (COMPANIES[Rl["company"]]["short"], ch / 1000),
                              "pos": rp([S[(a + b) // 2]])[0], "chainage_m": r1(ch), "length_m": r1(max(40, s[b] - s[a] + 40)), "max_height_m": 3.0})
+        apply_structure_overrides(Rl, strs, S, s, prof, H)
+        own = COMPANY_OWNER[Rl["company"]]
+        for x in strs:
+            x["owner"] = own
         strs.sort(key=lambda x: x["chainage_m"])
         tun_len = sum(x["length_m"] for x in strs if x["type"] == "tunnel")
         ok = maxg <= g + 1e-6 and (tun_len <= 0.20 * L_m and all(x["length_m"] <= 1500 for x in strs if x["type"] == "tunnel"))
@@ -1917,6 +1960,14 @@ def build_rails(H, sea, river_geo, log, checks):
             d = np.hypot(S[:, 0] - xy[0], S[:, 1] - xy[1]); k = int(d.argmin())
             sts.append({"settlement": None, "name": nm, "pos": rp([S[k]])[0], "chainage_m": r1(cum[k]), "elev_m": r1(prof[k]), "platform_length_m": 40})
         sts.sort(key=lambda x: x["chainage_m"])
+        for st in sts:
+            st["owner"] = own
+            meta = HALT_META.get(st["name"], {})
+            for k_, v_ in meta.items():
+                if k_ not in ("water_tower",):
+                    st[k_] = v_
+            if "milepost_at_chainage_0" in Rl:
+                st["milepost"] = round(Rl["milepost_at_chainage_0"] + st["chainage_m"] / 1609.344, 2)
         # water towers: every station on non-streetcar lines + max spacing 6 km
         towers = []
         if Rl["class"] not in ("streetcar", "incline"):
@@ -1931,9 +1982,17 @@ def build_rails(H, sea, river_geo, log, checks):
                     k = int(np.searchsorted(s, ch))
                     towers.append({"name": "%s Tank km %.1f" % (COMPANIES[Rl["company"]]["short"], ch / 1000), "chainage_m": r1(ch), "pos": rp([S[min(k, len(S) - 1)]])[0]})
                 ch += 3000
+            for st in sts:
+                if HALT_META.get(st["name"], {}).get("water_tower"):
+                    towers.append({"name": st["name"], "chainage_m": st["chainage_m"], "pos": st["pos"], "coal_stage": bool(HALT_META[st["name"]].get("coal_stage"))})
+            for t in towers:
+                t["owner"] = own
             towers.sort(key=lambda t: t["chainage_m"])
-        sidings = [{"name": "%s passing siding" % st["name"], "chainage_m": st["chainage_m"], "length_m": 400 if Rl["class"] == "main" else 250}
+        sidings = [{"name": "%s passing siding" % st["name"], "chainage_m": st["chainage_m"], "length_m": 400 if Rl["class"] == "main" else 250, "owner": own}
                    for st in sts if Rl["class"] in ("main", "branch")]
+        for sd in sidings:
+            if sd["name"] in SIDING_ALIASES:
+                sd["aliases"] = SIDING_ALIASES[sd["name"]]
         verts = densify(pts, 100.0)
         V = np.array(verts)
         vs = chainage(verts)
@@ -1943,7 +2002,8 @@ def build_rails(H, sea, river_geo, log, checks):
                       "max_grade_limit_pct": round(g * 100, 2), "max_grade_actual_pct": round(maxg * 100, 2), "length_m": r1(L_m),
                       "reversing_points": rp(Rl.get("reversing_points", [])),
                       "polyline": [[r1(x), r1(z), r1(e)] for (x, z), e in zip(verts, ve)],
-                      "stations": sts, "structures": strs, "water_towers": towers, "sidings": sidings, "grade_ok": bool(ok)})
+                      "stations": sts, "structures": strs, "water_towers": towers, "sidings": sidings, "grade_ok": bool(ok), "owner": own,
+                      **{k_: Rl[k_] for k_ in ("note", "aliases", "milepost_at_chainage_0") if k_ in Rl}})
         log.append("rail %-24s %6.2f km  max grade %.2f%% (limit %.1f%%)  tunnels %d (%.0f m)  bridges %d  trestles %d  %s" % (
             Rl["id"], L_m / 1000, maxg * 100, g * 100, sum(1 for x in strs if x["type"] == "tunnel"), tun_len,
             sum(1 for x in strs if x["type"] == "bridge"), sum(1 for x in strs if x["type"] == "trestle"), "OK" if ok else "FAIL"))
@@ -1972,6 +2032,9 @@ def build_roads(H, river_geo, log, checks):
                     kind = "ford"
                 crossings.append({"road": rid, "river": rv, "kind": kind, "pos": [r1(pt[0]), r1(pt[1])], "river_width_m": r1(w), "depth_m": r1(dep),
                                   "name": "%s %s" % (name.replace("The ", ""), {"ford": "Ford", "bridge": "Bridge", "ferry": "Ferry"}[kind])})
+                if (rid, rv) in ROAD_CROSSING_NAMES:
+                    nm_, ms_, extra_ = ROAD_CROSSING_NAMES[(rid, rv)]
+                    crossings[-1].update({"aliases": [crossings[-1]["name"]], "name": nm_, "story_missions": ms_, **extra_})
         roads.append({"id": rid, "name": name, "type": typ, "width_m": ROAD_WIDTH[typ], "length_m": r1(L),
                       "max_terrain_grade_pct": round(mg * 100, 1),
                       "connects": [w for w in wps if isinstance(w, str)], "polyline": rp(verts)})
@@ -2069,7 +2132,7 @@ def plan_settlement(sid, S, rails_out, rnd):
         grid = {"path_network": "footpaths joining each building to its nearest two neighbours and the boat dock or main road"}
     if station_off:
         w, d, st = FOOT["train_station"]
-        out.append({"kind": "train_station" if "private_station" not in svc else "private_station", "name": "%s Station" % name,
+        out.append({"kind": "train_station" if "private_station" not in svc else "private_station", "name": STATION_BUILDING_NAMES.get(sid, "%s Station" % name),
                     "footprint_m": [w, d], "storeys": st, "offset_m": [r1(station_off[0]), r1(station_off[1])], "rotation_deg": r1(axis), "aligned_to_rail": True})
     return {"type": plan, "axis_deg": axis, "layout": grid, "buildings": out, "building_count": len(out)}
 
@@ -2223,6 +2286,288 @@ def travel_matrix(roads, rails, majors):
     return horse, train
 
 
+# ============================================================================
+# STORY HELPERS
+# ============================================================================
+RENAMED_TO = {v["name"] for v in STORY_RENAMES.values() if "name" in v}
+
+
+def apply_story_buildings(sid, plan, rails_out):
+    used = set()
+    for kind, nm, ms, owner in STORY_BUILDINGS.get(sid, []):
+        for b in plan["buildings"]:
+            if b["kind"] == kind and id(b) not in used:
+                used.add(id(b))
+                b["aliases"] = [b["name"]] if b["name"] != nm else []
+                b["name"] = nm
+                b["id"] = slug(sid + "_" + nm)
+                if ms:
+                    b["story_missions"] = ms
+                if owner:
+                    b["owner"] = owner
+                break
+    station_owner = {st["settlement"]: L["owner"] for L in rails_out for st in L["stations"] if st["settlement"]}
+    for b in plan["buildings"]:
+        if b["kind"] in ("train_station", "private_station") and sid in station_owner:
+            b["owner"] = station_owner[sid]
+        if sid in OWNER_SETTLEMENTS:
+            b["owner"] = OWNER_SETTLEMENTS[sid]
+
+
+def apply_city_story(districts, landmarks):
+    for lm, (nm, kind, p, f, st, note) in zip(landmarks, GT_LANDMARKS):
+        if nm in LANDMARK_RENAMES:
+            new, ms = LANDMARK_RENAMES[nm]
+            lm["aliases"] = [nm]
+            lm["name"] = new
+            lm["story_missions"] = ms
+        if nm in LANDMARK_STORY:
+            lm["story_missions"] = LANDMARK_STORY[nm]
+        if nm in LANDMARK_OWNER:
+            lm["owner"] = LANDMARK_OWNER[nm]
+    for d in districts:
+        if d["id"] in DISTRICT_ALIASES:
+            d["aliases"] = DISTRICT_ALIASES[d["id"]]
+        if d["id"] in DISTRICT_STORY:
+            d["story_missions"] = DISTRICT_STORY[d["id"]]
+        if d["id"] == "rail_yards":
+            d["owner"] = "ht"
+
+
+def story_positions(rails_out, crossings):
+    out = {}
+    for pid, (src, a, b, (dx, dz)) in STORY_POS_FROM.items():
+        p = None
+        if src == "road_crossing":
+            p = next((c["pos"] for c in crossings if c["road"] == a and c["river"] == b), None)
+        elif src == "halt":
+            p = next((st["pos"] for L in rails_out if L["id"] == a for st in L["stations"] if st["name"] == b), None)
+        if p is not None:
+            out[pid] = (p[0] + dx, p[1] + dz)
+    return out
+
+
+def apply_poi_story(pois, rails_out, H, checks):
+    byid = {p["id"]: p for p in pois}
+    structs = {(L["id"], st["name"]): st for L in rails_out for st in L["structures"]}
+    for pid, ch in STORY_RENAMES.items():
+        p = byid.get(pid)
+        if p is None:
+            checks.append(("story rename target %s exists" % pid, False, "missing"))
+            continue
+        if "name" in ch and ch["name"] != p["name"]:
+            p.setdefault("aliases", []).append(p["name"])
+            p["name"] = ch["name"]
+        if "aliases" in ch:
+            p.setdefault("aliases", []).extend(ch["aliases"])
+        if "desc" in ch:
+            p["description"] = ch["desc"]
+        if "pos" in ch:
+            pos = ch["pos"]
+            if pos[0] == "structure":
+                pos = structs[(pos[1], pos[2])]["pos"]
+            p["pos"] = [r1(pos[0]), r1(pos[1])]
+            p["elev_m"] = r1(sample(H, *pos))
+            p["region"] = region_of(*pos)
+        for t in ch.get("tags", "").split():
+            if t not in p["tags"]:
+                p["tags"].append(t)
+    # wild-horse breed tags -> data/horses/breeds.json ids (pools from design/horses.md d.9)
+    valid = None
+    if os.path.exists(BREEDS_FILE):
+        valid = {b["id"] for b in json.load(open(BREEDS_FILE, encoding="utf-8"))["breeds"]}
+    bad = []
+    for p in pois:
+        if p["id"] in HERD_TAGS:
+            herd, breeds = HERD_TAGS[p["id"]]
+            p["tags"] = [t for t in p["tags"] if not t.startswith(("breed:", "herd:"))] + ["herd:" + herd] + ["breed:" + b for b in breeds]
+            p["breeds"] = breeds
+        for t in p["tags"]:
+            if t.startswith("breed:") and valid is not None and t[6:] not in valid:
+                bad.append("%s:%s" % (p["id"], t[6:]))
+    checks.append(("wild-horse breed tags are data/horses/breeds.json ids", not bad and valid is not None,
+                   "bad: %s" % bad if bad else ("%d ranges checked" % len(HERD_TAGS) if valid is not None else "breeds.json not found")))
+    # owners: tag "owner:x" mirrored into an `owner` field
+    for p in pois:
+        own = [t[6:] for t in p["tags"] if t.startswith("owner:")]
+        if own:
+            p["owner"] = own[0]
+        ms = sorted({t for t in p["tags"] if re.match(r"^(ch\d|ep)_", t)})
+        if ms:
+            p["story_missions"] = ms
+        cam = [t for t in p["tags"] if t.startswith("chapter_") and t.endswith("_camp")]
+        if cam:
+            p["chapter_camp"] = cam[0][len("chapter_"):-len("_camp")]
+
+
+def build_story_caves(pois, settle_out):
+    byid = {p["id"]: p for p in pois}
+    sby = {x["id"]: x for x in settle_out}
+    out = []
+    for c in STORY_CAVES:
+        c = json.loads(json.dumps(c))
+        if "anchor_poi" in c:
+            anchor = byid[c.pop("anchor_poi")]["pos"]
+        else:
+            sid, bname = c.pop("anchor_building")
+            S_ = sby[sid]
+            b = next(b for b in S_["street_plan"]["buildings"] if b["name"] == bname)
+            anchor = [r1(S_["centre"][0] + b["offset_m"][0]), r1(S_["centre"][1] + b["offset_m"][1])]
+        c["anchor"] = anchor
+        c["region"] = region_of(*anchor)
+        c["total_passage_m"] = int(sum(e["length_m"] for e in c["edges"]))
+        c["entrances"] = [list(e) for e in c["entrances"]]
+        for ch_ in c["chambers"]:
+            ch_["pos"] = [r1(anchor[0] + ch_["offset_m"][0]), r1(anchor[1] + ch_["offset_m"][1])]
+        out.append(c)
+    return out
+
+
+def build_gates(roads_out, rails_out):
+    """Final chapter gating (DECISIONS D51) plus every road/rail that enters a gated region from an earlier one."""
+    entries = {}
+    for kind, items in (("road", roads_out), ("rail", rails_out)):
+        for it in items:
+            P = [(q[0], q[1]) for q in it["polyline"]]
+            V = densify(P, 25.0)
+            regs = [region_of(x, z) for x, z in V]
+            for (a, ra), (b, rb) in zip(zip(V[:-1], regs[:-1]), zip(V[1:], regs[1:])):
+                if ra and rb and ra != rb and REGION_OPENS[rb] > REGION_OPENS[ra]:
+                    entries.setdefault(rb, []).append({"via": kind, "id": it["id"], "pos": [r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2)], "from_region": ra})
+    out = []
+    for g in GATES:
+        ch, reg = GATE_CHAPTERS[g["id"]]
+        out.append({**g, "pos": list(g["pos"]), "region": reg, "opens_chapter": ch, "status": "final (DECISIONS D51)",
+                    "blocks": entries.get(reg, [])})
+    return out
+
+
+def chapter_of(mission):
+    m = re.match(r"^ch(\d)_", mission)
+    if m:
+        return int(m.group(1))
+    return 8 if mission.startswith("ep_") else None
+
+
+def build_story_index(world, checks):
+    sby = {x["id"]: x for x in world["settlements"]}
+    pby = {x["id"]: x for x in world["pois"]}
+    lines = {x["id"]: x for x in world["rails"]["lines"]}
+    lms = {x["id"]: x for x in world["grand_terminus"]["landmarks"]}
+    dists = {x["id"]: x for x in world["grand_terminus"]["districts"]}
+    regs = {x["id"]: x for x in world["regions"]}
+    caves = {x["id"]: x for x in world["cave_systems"]}
+    inter = {x["id"]: x for x in world["interiors"]}
+    rivers = {x["id"]: x for x in world["rivers"]}
+    roads = {x["id"]: x for x in world["roads"]}
+    boats = {x["id"]: x for x in world["fast_travel"]["riverboats"]}
+
+    def mid(poly):
+        q = poly[len(poly) // 2]
+        return [q[0], q[1]]
+
+    def centroid(poly):
+        return [r1(sum(q[0] for q in poly) / len(poly)), r1(sum(q[1] for q in poly) / len(poly))]
+
+    def resolve(kind, ref):
+        if kind == "settlement":
+            return ref, sby[ref]["centre"]
+        if kind == "poi":
+            return ref, pby[ref]["pos"]
+        if kind == "building":
+            sid, nm = ref.split("/", 1)
+            S_ = sby[sid]
+            b = next(b for b in S_["street_plan"]["buildings"] if b["name"] == nm)
+            return b["id"], [r1(S_["centre"][0] + b["offset_m"][0]), r1(S_["centre"][1] + b["offset_m"][1])]
+        if kind == "landmark":
+            lid = slug(ref)
+            return lid, lms[lid]["pos"]
+        if kind in ("rail_structure", "rail_halt", "siding"):
+            lid, nm = ref.split("/", 1)
+            L = lines[lid]
+            if kind == "rail_structure":
+                st = next(x for x in L["structures"] if x["name"] == nm)
+                return "%s/%s" % (lid, slug(nm)), st["pos"]
+            if kind == "rail_halt":
+                st = next(x for x in L["stations"] if x["name"] == nm)
+                return "%s/%s" % (lid, slug(nm)), st["pos"]
+            sd = next(x for x in L["sidings"] if x["name"] == nm)
+            st = next(x for x in L["stations"] if abs(x["chainage_m"] - sd["chainage_m"]) < 1)
+            return "%s/%s" % (lid, slug(nm)), st["pos"]
+        if kind == "rail_line":
+            return ref, mid(lines[ref]["polyline"])
+        if kind == "river":
+            return ref, mid(rivers[ref]["polyline"])
+        if kind == "road":
+            return ref, mid(roads[ref]["polyline"])
+        if kind == "road_crossing":
+            rd, rv = ref.split("/")
+            c = next(c for c in world["road_crossings"] if c["road"] == rd and c["river"] == rv)
+            return "%s/%s" % (rd, rv), c["pos"]
+        if kind == "district":
+            return ref, centroid(dists[ref]["polygon"])
+        if kind == "subregion":
+            return ref, centroid(regs[ref]["polygon"])
+        if kind == "cave_system":
+            return ref, caves[ref]["anchor"]
+        if kind in ("interior", "interior_room"):
+            iid = ref.split("/")[0]
+            r = inter[iid]["ref"]
+            wid, pos = resolve(r["kind"], r["id"])
+            return ref, pos
+        if kind == "riverboat":
+            return ref, mid(rivers[boats[ref]["route_river"]]["polyline"])
+        raise KeyError(kind)
+
+    rows, missing, closed = [], [], []
+    for ms, place, kind, ref in STORY_LOCATIONS:
+        try:
+            wid, pos = resolve(kind, ref)
+        except (KeyError, StopIteration) as e:
+            missing.append("%s %s (%s)" % (kind, ref, e))
+            continue
+        reg = region_of(*pos)
+        mlist = ms.split()
+        rows.append({"missions": mlist, "place": place, "kind": kind, "world_id": wid, "pos": [r1(pos[0]), r1(pos[1])], "region": reg})
+        chs = [c for c in (chapter_of(m) for m in mlist) if c]
+        if chs and reg and REGION_OPENS[reg] > min(chs):
+            closed.append("%s '%s' in %s (opens %s) for %s" % (kind, place, reg, REGION_OPENS[reg], min(chs)))
+    checks.append(("story places resolve to world ids", not missing, "%d places; missing: %s" % (len(rows), missing or "none")))
+    allowed = {"road 'the old ore road into the Hollerhorns' in hollerhorn_mountains (opens 4) for 3"}
+    checks.append(("story places inside regions open by their chapter (D51)", set(closed) <= allowed,
+                   "exceptions: %s" % (closed or "none")))
+    chapters, far = [], []
+    for cid, title, reg, hub, (ck, cref) in STORY_CHAPTERS:
+        hubpos = sby[hub]["centre"]
+        cpos = sby[cref]["centre"] if ck == "settlement" else pby[cref]["pos"]
+        d = math.hypot(cpos[0] - hubpos[0], cpos[1] - hubpos[1])
+        if d > 3500:
+            far.append("%s %.0f m" % (cid, d))
+        chapters.append({"id": cid, "title": title, "region": reg, "region_opens_chapter": REGION_OPENS[reg], "hub_settlement": hub,
+                         "hub_region_ok": sby[hub]["region"] == reg,
+                         "camp": {"kind": ck, "id": cref, "name": sby[cref]["name"] if ck == "settlement" else pby[cref]["name"], "pos": cpos, "km_from_hub": round(d / 1000, 2)}})
+    checks.append(("each chapter has a camp candidate within 3.5 km of its hub", not far and all(c["hub_region_ok"] for c in chapters),
+                   "camps: %s" % ", ".join("%s %.1f km" % (c["id"], c["camp"]["km_from_hub"]) for c in chapters)))
+    # Chapter 1 heist geometry and other set-piece measurements
+    L = lines["ht_main_line"]
+    tank = next(x for x in L["stations"] if x["name"] == "Halfway Tank")
+    dct = next(x for x in L["structures"] if x["name"] == "Dry Creek Trestle")
+    cb = next(x for x in L["structures"] if x["name"] == "Coyote Bridge")
+    between = [x["name"] for x in L["stations"] if x["settlement"] and dct["chainage_m"] < x["chainage_m"] < tank["chainage_m"]]
+    run = tank["chainage_m"] - (dct["chainage_m"] + dct["length_m"])
+    wm = next(x for x in lines["ht_whisperpine_branch"]["structures"] if x["name"] == "Widowmaker Trestle")
+    gh = caves["glory_hole_mine"]["total_passage_m"]; br = caves["bellyrumble_caverns"]["total_passage_m"]
+    ok = 2000 <= run <= 3000 and not between and dct["max_height_m"] >= 6 and wm["length_m"] >= 550 and gh >= br
+    checks.append(("story set pieces fit (tank->trestle 2-3 km, Widowmaker >= 550 m, Glory Hole >= Bellyrumble)", ok,
+                   "Halfway Tank to Dry Creek Trestle %.0f m (stations between: %s), trestle %.0f m x %.0f m high, Coyote Bridge %.0f m at km %.1f, "
+                   "Widowmaker Trestle %.0f m x %.0f m high, Glory Hole %d m vs Bellyrumble %d m"
+                   % (run, between or "none", dct["length_m"], dct["max_height_m"], cb["length_m"], cb["chainage_m"] / 1000,
+                      wm["length_m"], wm["max_height_m"], gh, br)))
+    return {"source": "story/plot.md and story/missions/ch1 (2026-12-12)", "chapters": chapters, "locations": rows,
+            "region_opens_chapter": REGION_OPENS,
+            "note": "world_id is the id to script against; place is the story's wording. Renamed sites keep their old id and list the old name in `aliases`."}
+
+
 def main():
     log, checks = [], []
     rnd = random.Random(SEED)
@@ -2294,13 +2639,17 @@ def main():
             plan = {"type": "city", "note": "see grand_terminus block"}
         else:
             plan = plan_settlement(sid, S, rails_out, rnd)
+            apply_story_buildings(sid, plan, rails_out)
         settle_out.append({"id": sid, "name": S[0], "region": reg, "centre": [cx, cz], "elev_m": r1(h), "radius_m": S[2], "pad_radius_m": S[3],
                            "population": S[5], "archetype": S[6], "motto": S[7], "services": sorted(set(S[8].split())),
                            "service_list": S[8].split(), "street_plan": plan, "slope_at_centre": round(sl_, 3),
-                           "has_station": any(st["settlement"] == sid for L in rails_out for st in L["stations"])})
+                           "has_station": any(st["settlement"] == sid for L in rails_out for st in L["stations"]),
+                           **({"story_missions": SETTLEMENT_STORY[sid]} if sid in SETTLEMENT_STORY else {}),
+                           **({"owner": OWNER_SETTLEMENTS[sid]} if sid in OWNER_SETTLEMENTS else {})})
     checks.append(("settlements on land, slope < 8%, in their region", s_ok, "; ".join(s_msgs) or "%d settlements ok" % len(SETTLEMENTS)))
 
     districts, landmarks, gt_n = build_grand_terminus(H, rnd)
+    apply_city_story(districts, landmarks)
     checks.append(("Grand Terminus >= 150 generated buildings and 30 landmarks", gt_n >= 150 and len(landmarks) >= 30, "%d district buildings, %d landmarks" % (gt_n, len(landmarks))))
 
     # ---------------- POIs
@@ -2308,9 +2657,12 @@ def main():
     avoid = [([(p[0], p[1]) for p in R["pts"]], max(15, R["w"][1] / 2 + 10)) for R in RIVERS]
     steep_ok = {"cave", "lookout", "viewpoint", "mine", "hideout", "oddity", "legendary_animal", "treasure", "wreck", "rail_feature", "ambush_site", "bridge", "fishing_spot"}
     pois_out, moved, failed, ids = [], [], [], set()
-    for typ, nm, x, z, desc, tags in POIS:
+    pos_from = story_positions(rails_out, crossings)
+    for typ, nm, x, z, desc, tags in POIS + STORY_POIS:
+        if slug(nm) in pos_from:
+            x, z = pos_from[slug(nm)]
         ms = 0.9 if typ in steep_ok else 0.35
-        av = [] if typ in ("fishing_spot", "bridge") else avoid
+        av = [] if typ in ("fishing_spot", "bridge") or "on_water" in tags.split() else avoid
         px, pz, r = nudge(H, x, z, ms, av, settle_xy)
         if r < 0:
             failed.append(nm)
@@ -2328,19 +2680,20 @@ def main():
             if st["type"] in ("tunnel", "trestle") or (st["type"] == "bridge" and st["length_m"] >= 60):
                 nm = st["name"] if st["type"] != "tunnel" else "%s (%s)" % (st["name"], L["name"])
                 pid = slug(nm)
-                if pid in ids:
+                if pid in ids or nm in RENAMED_TO:
                     continue
                 ids.add(pid)
                 pois_out.append({"id": pid, "name": nm, "type": "rail_feature", "pos": st["pos"], "elev_m": r1(sample(H, *st["pos"])),
                                  "region": region_of(*st["pos"]), "description": "%s %s on the %s, %.0f m long." % (st.get("kind", st["type"]).replace("_", " ").capitalize(), st["type"], L["name"], st["length_m"]),
-                                 "tags": ["rail", "auto", st["type"], "train_robbery" if st["type"] in ("tunnel", "trestle") else "landmark"]})
+                                 "tags": ["rail", "auto", st["type"], "train_robbery" if st["type"] in ("tunnel", "trestle") else "landmark", "owner:" + L["owner"]]
+                                 + (["story"] + st["story_missions"] if st.get("story_missions") else [])})
         for t in L["water_towers"]:
             pid = slug(t["name"])
             if pid in ids or "Tank" not in t["name"]:
                 continue
             ids.add(pid)
             pois_out.append({"id": pid, "name": t["name"], "type": "rail_feature", "pos": t["pos"], "elev_m": r1(sample(H, *t["pos"])), "region": region_of(*t["pos"]),
-                             "description": "Lineside water tank; every train stops 30 s here, which is exactly as long as a robbery takes.", "tags": ["rail", "auto", "water_tower", "train_robbery"]})
+                             "description": "Lineside water tank; every train stops 30 s here, which is exactly as long as a robbery takes.", "tags": ["rail", "auto", "water_tower", "train_robbery", "owner:" + L["owner"]]})
     for nm, pos, desc in [("Adequate Wye", (5600, 6450), "Junction of the H.T. main and the Buttermilk Branch; a wye for turning engines and stock pens for 2,000 head."),
                           ("Holler Junction", (10700, 8620), "Junction where the Hollows Coal Branch leaves the main line; signal tower with a bored signalman."),
                           ("Yonder Gap Junction", (1700, 5900), "Logging branch junction at the gap; log transfer dock."),
@@ -2350,7 +2703,8 @@ def main():
                           ("Humble Pie Engine House", (6700, 4100), "Two-stall P.&P. engine house with a hand-turned turntable.")]:
         pid = slug(nm); ids.add(pid)
         pois_out.append({"id": pid, "name": nm, "type": "rail_feature", "pos": [pos[0], pos[1]], "elev_m": r1(sample(H, *pos)), "region": region_of(*pos),
-                         "description": desc, "tags": ["rail", "landmark"]})
+                         "description": desc, "tags": ["rail", "landmark", "owner:ht"]})
+    apply_poi_story(pois_out, rails_out, H, checks)
     tcount = {}
     for p in pois_out:
         tcount[p["type"]] = tcount.get(p["type"], 0) + 1
@@ -2454,7 +2808,8 @@ def main():
                 ("coal_drag", "Coal Drag & Passenger", ["ht_hollows_coal_branch"], 3, 0.4),
                 ("spite_express", "The Spite Express", ["ssp_spite_line"], 3, 0.2),
                 ("spite_cattle_local", "Spite Cattle Local", ["ssp_tolerable_branch"], 2, 0.3),
-                ("terminus_streetcar", "Terminus Streetcar Loop", ["tsr_streetcar_loop"], 30, 0.0)]
+                ("terminus_streetcar", "Terminus Streetcar Loop", ["tsr_streetcar_loop"], 30, 0.0),
+                ("boulevard_tram", "Grand Boulevard Tram", ["tsr_boulevard_line"], 40, 0.0)]
     byline = {L["id"]: L for L in rails_out}
     SPEED = {"main": 15.0, "branch": 11.0, "narrow": 7.0, "incline": 3.0, "streetcar": 5.0}
     for sid_, nm, lids, per_day, fare in svc_defs:
@@ -2462,7 +2817,7 @@ def main():
         stops = [{"station": st["name"], "settlement": st["settlement"], "chainage_m": st["chainage_m"],
                   "minutes_from_origin": round(st["chainage_m"] / SPEED[L["class"]] / 60 + 0.75 * k, 1)} for k, st in enumerate(L["stations"])]
         services.append({"id": sid_, "name": nm, "line": lids[0], "company": L["company"], "runs_per_game_day_each_way": per_day,
-                         "fare_dollars_per_km": fare, "stops": stops})
+                         "fare_dollars_per_km": fare, "stops": stops, "owner": L["owner"]})
     stage = [("lonesome_stage", "Lonesome Stage", ["adequate", "tolerable", "dustup", "fair_to_middling", "adequate"]),
              ("hollows_stage", "Hollows Stage", ["humble_pie", "harrowgate_hall", "doily", "soot", "second_thoughts", "cousins"]),
              ("pines_stage", "Pines Stage", ["yonder_gap", "splinter", "shush"]),
@@ -2470,7 +2825,7 @@ def main():
              ("terminus_coach", "Terminus Omnibus Coach", ["pinkie_point", "grand_terminus", "pier_pressure"]),
              ("bayou_mail", "Bayou Mail Coach", ["grand_terminus", "ninety_nine_stilts", "crawdad_landing", "damp"])]
     stage_out = [{"id": a, "name": b, "stops": c, "runs_per_game_day_each_way": 2, "robbable": True} for a, b, c in stage]
-    boats = [{"id": "dawdle_packet", "name": "Dawdle Packet (sternwheeler)", "stops": ["grand_terminus", "slagton"], "speed_mps": 5, "note": "Steamboat Landing to Slagton wharf"},
+    boats = RIVERBOATS_STORY + [{"id": "dawdle_packet", "name": "Dawdle Packet (sternwheeler)", "stops": ["grand_terminus", "slagton"], "speed_mps": 5, "note": "Steamboat Landing to Slagton wharf"},
              {"id": "bayou_launch", "name": "Bayou Launch", "stops": ["crawdad_landing", "damp", "ninety_nine_stilts"], "speed_mps": 4, "note": "via Lake Murk and Bayou Lethargic"}]
     ft_rules = ["Fast travel only from a manned station, coach office or landing; never from the wild.",
                 "A destination must have been visited on foot once before a ticket can be bought.",
@@ -2483,7 +2838,7 @@ def main():
     tm = {"settlements": majors, "horse_canter_mps": 9.0,
           "horse_minutes": [[None if horse[a][b] is None else round(horse[a][b] / 60, 1) for b in majors] for a in majors],
           "train_minutes": [[None if train[a][b] is None else round(train[a][b] / 60, 1) for b in majors] for a in majors],
-          "note": "real-time minutes; train excludes waiting for the next departure; Grand Terminus Union Station to Spite Street Depot is a 10 minute streetcar ride (not in the rail graph)"}
+          "note": "real-time minutes; train excludes waiting for the next departure; Grand Terminus Union Terminal to Spite Street Depot is a 10 minute streetcar ride (not in the rail graph)"}
 
     # ---------------- write
     world = {
@@ -2510,12 +2865,16 @@ def main():
         "rails": {"companies": COMPANIES, "grade_limits_pct": {k: v * 100 for k, v in GRADE_LIMIT.items()}, "lines": rails_out,
                   "yards": [{"id": "harrowgate_yards", "name": "Harrowgate Yards", "settlement": "grand_terminus", "polygon": rp(GT_DISTRICTS[0][2]), "tracks": 24, "roundhouse_stalls": 24, "turntable_m": 30},
                             {"id": "adequate_stockyards", "name": "Adequate Stockyards", "settlement": "adequate", "pos": [5700, 6520], "tracks": 6, "pens_head": 2000},
-                            {"id": "spite_street_yard", "name": "Spite Street Yard", "settlement": "grand_terminus", "pos": [11250, 9950], "tracks": 6, "roundhouse_stalls": 6}],
+                            {"id": "spite_street_yard", "name": "Spite Street Yard", "settlement": "grand_terminus", "pos": [11250, 9950], "tracks": 6, "roundhouse_stalls": 6},
+                            {"id": "sawdust_hollow_yard", "name": "Sawdust Hollow Logging Yard", "settlement": None, "pos": [2690, 4600], "tracks": 3, "engine_shed_stalls": 2,
+                             "note": "Shay geared engines; ch3_footplate, ch3_gilded_comet"}],
                   "junctions": [{"name": "Adequate Wye", "pos": [5600, 6450], "lines": ["ht_main_line", "ht_buttermilk_branch"]},
                                 {"name": "Humble Pie Junction", "pos": [6650, 4050], "lines": ["ht_buttermilk_branch", "ht_harrowgate_spur", "pp_narrow_gauge"], "note": "standard/narrow transfer platform"},
                                 {"name": "Yonder Gap Junction", "pos": [1700, 5900], "lines": ["ht_main_line", "ht_whisperpine_branch"]},
                                 {"name": "Holler Junction", "pos": [10700, 8620], "lines": ["ht_main_line", "ht_hollows_coal_branch"]},
-                                {"name": "Damp Junction", "pos": [5450, 9600], "lines": ["ssp_spite_line", "ssp_tolerable_branch"]}],
+                                {"name": "Damp Junction", "pos": [5450, 9600], "lines": ["ssp_spite_line", "ssp_tolerable_branch"]},
+                                {"name": "Widowmaker Switch", "pos": [2445, 4400], "lines": ["ht_whisperpine_branch", "ht_sawdust_hollow_spur"], "note": "switch on the deck of Widowmaker Trestle (ch3_gilded_comet)"},
+                                {"name": "Exposition Line Throat", "pos": [11430, 8880], "lines": ["ht_main_line", "ht_exposition_line"], "note": "from Harrowgate Yards"}],
                   "total_km": round(rail_km, 1)},
         "roads": roads_out, "road_crossings": crossings,
         "settlements": settle_out,
@@ -2533,8 +2892,9 @@ def main():
                                ("Harrowgate Transcontinental Building", (11950, 9080), 40), ("Grain elevator", (11450, 8600), 35), ("Terminus Light", (12820, 8900), 30)]],
                            "skyline_rule": "no two skyline landmarks share a silhouette; read west to east: elevator, clock tower, H.T. Building, spire, dome, wheel, chimneys, light"},
         "pois": pois_out,
-        "cave_systems": [{**c, "anchor": list(c["anchor"]), "region": region_of(*c["anchor"])} for c in CAVE_SYSTEMS],
-        "region_gates_proposal": [{**g, "pos": list(g["pos"])} for g in GATES],
+        "cave_systems": [{**c, "anchor": list(c["anchor"]), "region": region_of(*c["anchor"]), "kind": "natural_cave"} for c in CAVE_SYSTEMS] + build_story_caves(pois_out, settle_out),
+        "interiors": INTERIORS,
+        "region_gates_proposal": build_gates(roads_out, rails_out),
         "fast_travel": {"rules": ft_rules, "train_services": services, "stagecoach_routes": stage_out, "riverboats": boats},
         "travel_matrix": tm,
         "verification": {"checks": [{"check": c, "pass": bool(p), "detail": d} for c, p, d in checks],
@@ -2542,6 +2902,13 @@ def main():
                          "counts": {"regions": 8, "subregions": len(SUBREGIONS), "settlements": len(settle_out), "pois": len(pois_out), "poi_types": tcount,
                                     "rivers": len(rivers_out), "lakes": len(lakes_out), "rail_lines": len(rails_out), "roads": len(roads_out)}},
     }
+    world["story"] = build_story_index(world, checks)
+    for y_ in world["rails"]["yards"]:
+        y_["owner"] = "ssp" if y_["id"] == "spite_street_yard" else "ht"
+    for j_ in world["rails"]["junctions"]:
+        j_["owner"] = "ssp" if j_["name"] == "Damp Junction" else "ht"
+    world["rails"]["owner_codes"] = {"ht": "Harrowgate Transcontinental (and its P.&P. subsidiary)", "ssp": "Southern Spite & Pacific", "tsr": "Terminus Street Railway"}
+    world["verification"]["checks"] = [{"check": c, "pass": bool(p), "detail": d} for c, p, d in checks]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(world, f, separators=(",", ":"), ensure_ascii=False)

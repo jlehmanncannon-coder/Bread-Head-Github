@@ -107,6 +107,20 @@ describe('vehicle meta and rigging', () => {
         }
       });
 
+      it('gives every seat headroom for a seated 1.8 m figure (0.95 m above the hips)', () => {
+        m.root.updateWorldMatrix(true, true);
+        for (const [k, a] of Object.entries(m.anchors)) {
+          if (!k.startsWith('seat_')) continue;
+          const p = a.getWorldPosition(new THREE.Vector3());
+          for (const c of m.colliders) {
+            if (c.tag !== 'roof') continue;
+            const bottom = c.center[1] - c.size[1] / 2;
+            const inside = Math.abs(p.x - c.center[0]) < c.size[0] / 2 && Math.abs(p.z - c.center[2]) < c.size[2] / 2;
+            if (inside && bottom > p.y) expect(bottom - p.y, `${k} under a roof`).toBeGreaterThan(0.93);
+          }
+        }
+      });
+
       it('has a driver seat if it has seats', () => {
         const seats = Object.keys(m.anchors).filter((k) => k.startsWith('seat_'));
         expect(m.meta.seats).toBe(seats.length);

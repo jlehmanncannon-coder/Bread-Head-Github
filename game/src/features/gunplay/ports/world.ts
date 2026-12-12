@@ -27,12 +27,12 @@ export const rulesMaterial = (m: string | undefined): string => MATERIAL_MAP[m ?
 
 /** characters' HitZone -> damage ZoneId. */
 const ZONE_MAP: Record<HitZone, ZoneId> = {
-  head: 'head', hat: 'hat', torso: 'torso', arm_l: 'arm_l', arm_r: 'arm_r', hand_l: 'hand_l', hand_r: 'hand_r', leg_l: 'leg_l', leg_r: 'leg_r', weapon: 'held_weapon',
+  head: 'head', hat: 'hat', torso: 'torso', arm_l: 'arm_l', arm_r: 'arm_r', hand_l: 'hand_l', hand_r: 'hand_r', leg_l: 'leg_l', leg_r: 'leg_r', weapon: 'held_weapon', buckle: 'buckle',
 };
 /** damage ZoneId -> characters' HitZone (for DamageEvent). */
 export const toHitZone = (z: string | null): HitZone => {
   for (const [k, v] of Object.entries(ZONE_MAP)) if (v === z) return k as HitZone;
-  return z === 'buckle' ? 'torso' : 'torso';
+  return 'torso';
 };
 
 /** Per-collider material overrides (range targets: gongs and plates are steel, cans sheet iron). */

@@ -27,6 +27,8 @@ export interface ImportOptions {
   file: string;
   /** Character ids (story/characters.md), for speaker and witness checks. */
   knownCharacters?: readonly string[];
+  /** Mission ids from story/plot.md; the script id and header mission ids must be listed (as in tools/check_consistency.py). */
+  knownMissions?: readonly string[];
   /** Gang member ids: only they count as Cover witnesses. */
   gangMembers?: readonly string[];
   /** Speaker display name -> character id where the name is not the id's suffix (e.g. "GUARD CAPTAIN": null). */
@@ -97,6 +99,8 @@ export interface ImportResult {
   failConditions: string[];
   coverTable: { event: string; cover: string; honor: string }[];
   rewards: string[];
+  /** Story flags: set by choice options, read by conditions, and named in prose ("Sets flag `x`", `global.*`). */
+  flags: { set: { flag: string; where: string }[]; read: { flag: string; where: string }[]; prose: { flag: string; line: number }[] };
   /** Line id -> text, for the story line table. */
   strings: Record<string, { speaker: string | null; text: string | null; direction?: string }>;
   draft: MissionData;
@@ -186,7 +190,16 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
     missionId: scriptId,
     checkCondition: (expr) => writerConditionToStrict(expr).error,
     ...(known ? { knownCharacters: known } : {}),
+    ...(opts.knownMissions ? { knownMissions: opts.knownMissions } : {}),
   });
+  if (opts.knownMissions) {
+    // Same rule as tools/check_consistency.py: main-mission ids (ch1_.. ch7_, ep_) must be in plot.md.
+    for (const id of [...prerequisites, ...unlocks]) {
+      if (opts.knownMissions.includes(id)) continue;
+      if (/^(ch[1-7]|ep)_/.test(id)) problem(null, 'error', `header names unknown mission "${id}" (not in plot.md)`);
+      else problem(null, 'info', `header names "${id}", which is not a main mission (side content?)`);
+    }
+  }
   for (const e of parsed.errors) problem(lineOf(e), 'error', e);
   for (const w of parsed.warnings) problem(lineOf(w), 'warning', w);
   for (const w of parsed.leniencies) problem(lineOf(w), 'info', `leniency: ${w}`);
@@ -240,7 +253,6 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
       if (level === 2) {
         section = text.toLowerCase();
         sectionsSeen.push(section);
-        if (!CONTENT_EXCLUDE.test(section) && !/^objectives$/i.test(text)) objective = objective; // story scene (Opening, Part 1, ...)
       }
       const num = /^(\d+[a-z]?)\.\s+(.+)$/.exec(text);
       const inContent = !CONTENT_EXCLUDE.test(section);
@@ -406,11 +418,34 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
         for (const r of o.reply) {
           const sp = parseScriptLine(r).speaker;
           const id = sp ? speakerId(sp) : null;
-          if (id && opts.gangMembers.includes(id) && !b.witnesses.includes(id)) problem(b.source.line, 'warning', `${b.id} option ${o.key}: ${sp} speaks in the reply but is not in witnesses`);
+          const msg = `${b.id} option ${o.key}: ${sp} speaks in the reply but is not in witnesses`;
+          if (id && opts.gangMembers.includes(id) && !b.witnesses.includes(id) && !problems.some((p) => p.message === msg)) problem(b.source.line, 'warning', `${b.id} option ${o.key}: ${sp} speaks in the reply but is not in witnesses`);
         }
       }
     }
   }
+
+  // Flags.
+  const flags: ImportResult['flags'] = { set: [], read: [], prose: [] };
+  for (const b of parsed.blocks) {
+    for (const o of b.options) for (const f of o.effects.flags_set ?? []) flags.set.push({ flag: f, where: `${b.id}/${o.key}` });
+    const conds: [string, string][] = [];
+    if (b.condition) conds.push([b.condition, b.id]);
+    for (const o of b.options) if (o.condition) conds.push([o.condition, `${b.id}/${o.key}`]);
+    for (const [cond, where] of conds) {
+      try {
+        const c = compile(cond, { mode: 'writer' });
+        for (const a of c.refs.args) if (a.fn === 'flag' && typeof a.values[0] === 'string') flags.read.push({ flag: a.values[0], where });
+      } catch {
+        /* reported above */
+      }
+    }
+  }
+  lines.forEach((l, i) => {
+    if (/^\s*(```|~~~)/.test(l)) return;
+    for (const m of l.matchAll(/global\.[a-z0-9_]+/g)) flags.prose.push({ flag: m[0], line: i + 1 });
+    if (/\bflags?\b/i.test(l)) for (const m of l.matchAll(/`([a-z][a-z0-9_]*)`/g)) if (!/^(ch[1-7]|ep)_/.test(m[1]!) && !flags.prose.some((p) => p.flag === m[1] && p.line === i + 1)) flags.prose.push({ flag: m[1]!, line: i + 1 });
+  });
 
   // Strings table.
   const strings: ImportResult['strings'] = {};
@@ -421,7 +456,7 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
   }
   const draft = buildDraft();
   const validation = opts.schema ? validateMission(draft, opts.schema, opts.lint ?? {}) : null;
-  return { scriptId, title, header, chapter, prerequisites, unlocks, objectives, scenes, lines: out, choices: parsed.blocks, flow, habitChecks, failConditions, coverTable, rewards, strings, draft, validation, problems };
+  return { scriptId, title, header, chapter, prerequisites, unlocks, objectives, scenes, lines: out, choices: parsed.blocks, flow, habitChecks, failConditions, coverTable, rewards, flags, strings, draft, validation, problems };
 
   function buildDraft(): MissionData {
     const mid = `mission_${scriptId}`;
@@ -434,7 +469,6 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
     };
     const dialogues: DialogueTree[] = [];
     parsed.blocks.forEach((b) => {
-      const nodeLines: TreeLine[] = [];
       const promptLine = parseScriptLine(b.prompt);
       const promptSpeaker = promptLine.speaker ? speakerId(promptLine.speaker) : null;
       strings[`${b.id}.prompt`] = { speaker: promptLine.speaker ?? null, text: promptLine.text ?? null, ...(promptLine.direction ? { direction: promptLine.direction } : {}) };
@@ -448,7 +482,7 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
           strings[lineId] = { speaker: p.speaker ?? null, text: p.text ?? null, ...(p.direction ? { direction: p.direction } : {}) };
           reply.push({ speaker_role: role, line_id: lineId });
         };
-        say(o.line.match(/^[A-Z][A-Z .'-]*:/) ? o.line : o.line, `${b.id}.${o.key}.line`);
+        say(o.line, `${b.id}.${o.key}.line`);
         o.reply.forEach((r, i) => say(r, `${b.id}.${o.key}.reply.${i}`));
         strings[`${b.id}.${o.key}.label`] = { speaker: null, text: o.label };
         const deltas: Deltas = {};
@@ -485,12 +519,18 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
       if (promptSpeaker) participants.add(roleOf(promptSpeaker));
       for (const w of b.witnesses) participants.add(roleOf(w));
       for (const o of options) for (const r of o.reply ?? []) participants.add(r.speaker_role);
-      void nodeLines;
       dialogues.push({ id: `d_${b.id.split('.')[1]}`, participants: [...participants], entry: 'n_choice', nodes: [{ id: 'n_choice', choice }] });
     });
 
     // Stages: one per objective; blocks attach to the objective whose section holds them.
     const stageCount = Math.max(1, objectives.length);
+    const usedObj = new Set<string>();
+    const objId = (n: string) => {
+      let id = `o${slug(n)}`;
+      for (let k = 2; usedObj.has(id); k++) id = `o${slug(n)}_${k}`;
+      usedObj.add(id);
+      return id;
+    };
     const stages: StageSpec[] = [];
     for (let i = 0; i < stageCount; i++) {
       const ob = objectives[i];
@@ -500,7 +540,7 @@ export function importScript(markdown: string, opts: ImportOptions): ImportResul
         objectives: [],
         next: null,
       };
-      const o: ObjectiveSpec = { id: ob ? `o${slug(ob.n)}` : 'o1', type: 'custom', params: { event: `${mid}.o${ob ? slug(ob.n) : '1'}` }, hud_text_id: `msn.${scriptId}.o${ob ? slug(ob.n) : '1'}` };
+      const o: ObjectiveSpec = { id: ob ? objId(ob.n) : 'o1', type: 'custom', params: { event: `${mid}.o${ob ? slug(ob.n) : '1'}` }, hud_text_id: `msn.${scriptId}.o${ob ? slug(ob.n) : '1'}` };
       if (ob?.optional) o.optional = true;
       stage.objectives.push(o);
       stages.push(stage);
@@ -587,6 +627,7 @@ export function summarizeImport(r: ImportResult): string {
     `  objectives: ${r.objectives.length} [${r.objectives.map((o) => `${o.n}. ${o.title}`).join(' | ')}]`,
     `  choices: ${r.choices.length} blocks, ${optionCount} options, ${replyLines} option/reply lines [${r.choices.map((b) => `${b.id.split('.')[1]}(${b.options.map((o) => o.key).join('')}${b.timer_s ? `, ${b.timer_s}s->${b.default}` : ''}${b.condition ? ', if' : ''})`).join(' ')}]`,
     `  lines: ${r.lines.length} in ${scenesWithLines} scenes (${spoken} spoken: ${kinds['dialogue'] ?? 0} dialogue, ${kinds['bark'] ?? 0} bark; ${(kinds['cutscene'] ?? 0) + (kinds['direction'] ?? 0)} directions: ${kinds['cutscene'] ?? 0} cutscene, ${kinds['direction'] ?? 0} stage)`,
+    `  flags set: ${[...new Set(r.flags.set.map((f) => f.flag))].join(', ') || 'none'}; read: ${[...new Set(r.flags.read.map((f) => f.flag))].join(', ') || 'none'}; in prose only: ${[...new Set(r.flags.prose.map((f) => f.flag))].filter((f) => !r.flags.set.some((x) => x.flag === f)).join(', ') || 'none'}`,
     `  habit checks: ${r.habitChecks.length}; fail conditions: ${r.failConditions.length}; cover/honor rows: ${r.coverTable.length}; rewards: ${r.rewards.length}`,
     `  problems: ${counts.error} error(s), ${counts.warning} warning(s), ${counts.info} note(s)`,
     ...r.problems.map((p) => `    ${p.severity}${p.line ? ` L${p.line}` : ''}: ${p.message.replace(/^.*?\.md:\d+ /, '')}`),

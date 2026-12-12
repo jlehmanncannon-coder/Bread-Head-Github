@@ -5,10 +5,10 @@
  */
 import { NavFlag, type NavLinkKind } from './config';
 import type { NavAnchor, NavTileContents } from './ports';
-import type { NavLink, NavLinkExec, P3 } from './types';
+import type { NavLink, NavLinkExec, NavTileData, P3 } from './types';
 import { DIR_X, DIR_Z, NO_CON, cellAt, spanY } from './tile';
-import { T_COVER_LOW, T_DOOR, T_LADDER, T_WINDOW, type BuildContext, type PrepBox } from './tileBuild';
-import { datan2 } from './detmath';
+import { T_COVER_LOW, T_LADDER, T_WINDOW, type BuildContext, type PrepBox } from './tileBuild';
+import { datan2, dcos, dsin } from './detmath';
 
 export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLink[] {
   const links: NavLink[] = [];
@@ -114,8 +114,8 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
   for (const a of contents.anchors) {
     if (!/^door(_|$)/.test(a.name) || !inTile(a.x, a.z)) continue;
     if (ctx.doorBoxes.some((b) => Math.hypot(b.cx - a.x, b.cz - a.z) < 1.2)) continue;
-    const fx = -dsinA(a.yaw);
-    const fz = -dcosA(a.yaw);
+    const fx = -dsin(a.yaw);
+    const fz = -dcos(a.yaw);
     const sa = findSpan(a.x + fx * 0.4, a.y, a.z + fz * 0.4, FOOT, 0.7, 0.6);
     const sb = findSpan(a.x - fx * 1.0, a.y, a.z - fz * 1.0, FOOT, 0.7, 0.6);
     if (sa < 0 || sb < 0) continue;
@@ -438,14 +438,6 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
   return links;
 }
 
-function dsinA(a: number): number {
-  return dsinImpl(a);
-}
-function dcosA(a: number): number {
-  return dcosImpl(a);
-}
-import { dcos as dcosImpl, dsin as dsinImpl } from './detmath';
-import type { NavTileData } from './types';
 
 function highestAbove(t: NavTileData, _cellOf: Int32Array, x: number, z: number, minY: number, radius: number): number {
   let best = -1;
@@ -499,4 +491,3 @@ function highestBelow(t: NavTileData, x: number, z: number, maxY: number, radius
   return best;
 }
 
-export { T_DOOR };

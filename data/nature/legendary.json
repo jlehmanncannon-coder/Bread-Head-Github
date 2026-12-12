@@ -242,7 +242,7 @@
    "rewards": {
     "trophy": "hatrack_antlers",
     "trophy_price_c": 3000,
-    "outfit_piece": "None: the trophy is a camp hat rack (camp decoration, Spirits +3)",
+    "outfit_piece": "Camp hat rack instead of an outfit piece (camp decoration, Spirits +3)",
     "extra": "every hat on the rack: return each to its owner in Splinter for $1 to $5 and a story",
     "pelt_price_c": 4000
    },
@@ -728,7 +728,7 @@
    "rewards": {
     "trophy": "mossback_shell",
     "trophy_price_c": 3000,
-    "outfit_piece": "None: the shell becomes a camp washtub (bath at camp, Grime to 0)",
+    "outfit_piece": "Camp washtub instead of an outfit piece (bath at camp: Grime to 0)",
     "extra": "turtle soup: Fed +100 for the whole camp (Spirits +8)",
     "pelt_price_c": 4000
    },

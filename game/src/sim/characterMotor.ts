@@ -22,7 +22,7 @@
  *
  * Everything other figures need is in MotorInput; NPC controllers write it exactly as the player's input does.
  */
-import { approach, clamp, lerp, lerpAngle, wrapAngle, type Vec3 } from './math';
+import { approach, clamp, lerp, wrapAngle, type Vec3 } from './math';
 
 export type SpeedTierId = 'walk' | 'jog' | 'run' | 'sprint' | 'crouch' | 'aim_walk' | 'wade' | 'deep_wade' | 'swim' | 'fast_swim';
 

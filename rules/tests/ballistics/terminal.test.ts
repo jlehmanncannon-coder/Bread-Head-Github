@@ -424,9 +424,7 @@ describe('INTERFACES.md contract events and generic nonlethal tools', () => {
     world.colliders.push({ id: 50, capsule: { p0: { x: 30, y: 0, z: 0 }, p1: { x: 30, y: 3, z: 0 }, r: 0.05 }, material: 'rope', thicknessM: 0 });
     world.wallX(60, 80, 0.025, 'pine', true, 20, 10);
     const evs = run(createBallisticsSim(8), world, [level(t, { x: 0, y: 1, z: 0 })], { steps: 60 });
-    const extra = new EventBus();
-    void extra;
-    // run() records only projectile_* events; re-run with a contract listener.
+    // run() records only projectile_* events; fire again with a contract listener.
     const bus = new EventBus();
     const got: Record<string, any[]> = {};
     for (const k of ['gunplay.near_miss', 'gunplay.block_destroyed', 'gunplay.trick']) bus.on(k, (e: unknown) => (got[k] ??= []).push(e));
@@ -448,7 +446,8 @@ describe('INTERFACES.md contract events and generic nonlethal tools', () => {
     expect(load.nonlethal).toBe(true);
     const world = new TestWorld();
     world.rigs.push(humanRig(5, { x: 6, y: 0, z: 0 }, -Math.PI / 2));
-    const evs = run(createBallisticsSim(8), world, [{ load, origin: { x: 0, y: 1.3, z: 0 }, aim: { x: 1, y: 0.05, z: 0 } }]);
+    const evs = run(createBallisticsSim(8), world, [{ load, origin: { x: 0, y: 1.2, z: 0 }, aim: { x: 1, y: 0, z: 0 } }]);
+    expect(of(evs, 'projectile_hit')[0]?.targetId).toBe(5);
     expect(of(evs, 'projectile_netted')[0]).toMatchObject({ targetId: 5, entangleS: 5, radiusM: 1.2 });
     const phial = { ...thrownNet, id: 'plunkett_phial', thrown: { shatter_on_impact: true } };
     const phialAmmo = { ...netAmmo, effects: ['drowsy_s:20', 'cloud_radius_m:2'] };

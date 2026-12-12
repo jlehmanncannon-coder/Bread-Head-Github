@@ -5,6 +5,8 @@ import { boxcar, caboose, flatCar, gondolaCar, hopperCar, payrollCar, reeferCar,
 import { privatePlunkettCar } from './privatecar';
 import { electricStreetcar, handcar, horseStreetcar, velocipede } from './small';
 import { tenderCoal, tenderWood } from './tenders';
+import { trestle, trussBridge, tunnelPortal, viaduct } from './bridges';
+import { coalingStage, depot, engineShed, mailCrane, platform, roundhouse, sandHouse, sectionHouse, semaphore, telegraphPole, turntable, waterColumn, waterTower } from './buildings';
 import { bufferStop, levelCrossing, trackCurve, trackDiamond, trackStraight, trackTurnout } from './track';
 
 export const entries: KitArea['entries'] = [
@@ -40,6 +42,23 @@ export const entries: KitArea['entries'] = [
   trackDiamond,
   bufferStop,
   levelCrossing,
+  trestle,
+  trussBridge,
+  viaduct,
+  tunnelPortal,
+  waterTower,
+  coalingStage,
+  sandHouse,
+  depot,
+  platform,
+  sectionHouse,
+  semaphore,
+  telegraphPole,
+  mailCrane,
+  turntable,
+  roundhouse,
+  engineShed,
+  waterColumn,
 ];
 import { debugEntry } from './zz_debug';
 entries.push(debugEntry(entries));

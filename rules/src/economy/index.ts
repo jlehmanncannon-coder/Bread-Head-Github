@@ -10,3 +10,4 @@ export * from './bounty';
 export * from './hunting';
 export * from './money';
 export * from './curve';
+export * from './sim';

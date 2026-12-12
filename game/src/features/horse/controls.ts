@@ -73,7 +73,6 @@ export class RideControls {
   readonly input: RideInput = emptyRideInput();
   private sHeldT = 0;
   private spurT = 0;
-  private wDownT = -1;
   private wWasDown = false;
   private lastWTap = -10;
   private t = 0;
@@ -124,7 +123,6 @@ export class RideControls {
       if (wDown && !this.wWasDown) {
         if (this.t - this.lastWTap < DOUBLE_TAP_S) { inp.cruiseToggle = true; this.lastWTap = -10; }
         else this.lastWTap = this.t;
-        this.wDownT = this.t;
       }
       this.wWasDown = wDown;
       if (r.gaitDownPressed) inp.gaitDown = true;

@@ -18,3 +18,4 @@ export * from './events';
 export * from './step';
 export * from './api';
 export * from './course';
+export * from './courses';

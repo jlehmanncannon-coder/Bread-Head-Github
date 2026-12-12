@@ -38,7 +38,7 @@ export const stoneBridge: KitEntry<{ span: number; width: number; lit: boolean }
     const r = aw / 2;
     const archTop = springY + r;
     // the deck runs along Z (traffic goes along Z); the bridge spans a river running along X
-    slabMM(b, [-W / 2, archTop, -L / 2], [W / 2, dy, L / 2], stone, ALL & ~FACE.ny & ~FACE.px & ~FACE.nx, [undefined, undefined, CPAL.road]);
+    slabMM(b, [-W / 2, archTop, -L / 2], [W / 2, dy, L / 2], stone, ALL & ~FACE.ny, [undefined, undefined, CPAL.road]);
     ctx.colMM([-W / 2, dy - 0.4, -L / 2], [W / 2, dy, L / 2], 'floor');
     // abutments, piers (with cutwaters) and the arch barrels
     const piers: number[] = [];
@@ -53,7 +53,7 @@ export const stoneBridge: KitEntry<{ span: number; width: number; lit: boolean }
       const z = piers[i]!;
       slabMM(b, [-W / 2, -2, z], [W / 2, archTop, z + pw], dark, ALL & ~FACE.ny & ~FACE.py);
       for (const s of [-1, 1]) lathe(b, [[pw / 2, -2], [pw / 2, springY], [0, springY + 1]], 4, [s * (W / 2), 0, z + pw / 2], dark, { phase: Math.PI / 4, capTop: false });
-      ctx.colMM([-W / 2 - pw / 2, -2, z], [W / 2 + pw / 2, archTop, z + pw], 'wall');
+      ctx.colMM([-W / 2 - pw * 0.35, -2, z], [W / 2 + pw * 0.35, archTop, z + pw], 'wall');
     }
     const segs = 6;
     for (let i = 0; i < n; i++) {
@@ -69,21 +69,11 @@ export const stoneBridge: KitEntry<{ span: number; width: number; lit: boolean }
       // spandrel faces and voussoir rings on both sides
       for (const s of [-1, 1] as const) {
         ctx.at([(s * W) / 2, 0, zc], (-s * Math.PI) / 2, () => {
-          spandrel(b, 0, springY, r, dy - 0.6, segs, 0, stone);
+          spandrel(b, 0, springY, r, archTop, segs, 0, stone);
           ring(b, 0, springY, r, r + 0.6, segs, -0.03, PAL.stoneGrey);
-          slab(b, [aw + pw, 0.3, 0.2], [0, dy - 0.45, -0.1], PAL.stoneGrey, NO_BACK);
+          slab(b, [aw + pw, 0.3, 0.2], [0, archTop + 0.15, -0.1], PAL.stoneGrey, NO_BACK);
         });
       }
-    }
-    // pier faces between arches up to the deck
-    for (let i = 1; i < n; i++) {
-      const z = piers[i]!;
-      for (const s of [-1, 1]) slabMM(b, s < 0 ? [-W / 2 - 0.01, archTop, z] : [W / 2 - 0.01, archTop, z], s < 0 ? [-W / 2 + 0.01, dy - 0.6, z + pw] : [W / 2 + 0.01, dy - 0.6, z + pw], stone, s < 0 ? FACE.nx : FACE.px);
-    }
-    for (const s of [-1, 1]) {
-      const zA = s < 0 ? -L / 2 : span / 2;
-      const zB = s < 0 ? -span / 2 : L / 2;
-      slabMM(b, [-W / 2, archTop, zA], [W / 2, dy, zB], stone, FACE.px | FACE.nx);
     }
     // parapets with lamp standards on the piers
     for (const s of [-1, 1]) {

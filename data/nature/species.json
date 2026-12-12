@@ -1260,7 +1260,6 @@
    },
    "player_actions": [
     "hunt",
-    "trap",
     "call_lure"
    ],
    "season_mult": [
@@ -1439,8 +1438,7 @@
     "mass_kg": 70
    },
    "player_actions": [
-    "hunt",
-    "trap"
+    "hunt"
    ],
    "season_mult": [
     1.0,
@@ -1586,7 +1584,14 @@
     "size_min": 3,
     "size_max": 14
    },
-   "attack": null,
+   "attack": {
+    "damage": 35,
+    "reach_m": 1.8,
+    "cooldown_s": 2.5,
+    "pin": false,
+    "knockdown": true,
+    "note": "rutting bulls only (autumn) or when cornered"
+   },
    "prey": [],
    "drops": [
     {
@@ -1796,8 +1801,7 @@
     "mass_kg": 50
    },
    "player_actions": [
-    "hunt",
-    "trap"
+    "hunt"
    ],
    "season_mult": [
     1.0,
@@ -1943,7 +1947,13 @@
     "size_min": 6,
     "size_max": 40
    },
-   "attack": null,
+   "attack": {
+    "damage": 60,
+    "reach_m": 2.0,
+    "cooldown_s": 3.0,
+    "pin": false,
+    "knockdown": true
+   },
    "prey": [],
    "drops": [
     {
@@ -2107,7 +2117,14 @@
     "size_min": 3,
     "size_max": 12
    },
-   "attack": null,
+   "attack": {
+    "damage": 20,
+    "reach_m": 1.2,
+    "cooldown_s": 2.5,
+    "pin": false,
+    "knockdown": true,
+    "note": "rams only, when cornered"
+   },
    "prey": [],
    "drops": [
     {
@@ -2141,8 +2158,7 @@
     "mass_kg": 90
    },
    "player_actions": [
-    "hunt",
-    "trap"
+    "hunt"
    ],
    "season_mult": [
     1.0,
@@ -2289,7 +2305,13 @@
     "size_min": 1,
     "size_max": 6
    },
-   "attack": null,
+   "attack": {
+    "damage": 15,
+    "reach_m": 1.0,
+    "cooldown_s": 2.0,
+    "pin": false,
+    "note": "when cornered on a ledge"
+   },
    "prey": [],
    "drops": [
     {
@@ -2323,8 +2345,7 @@
     "mass_kg": 80
    },
    "player_actions": [
-    "hunt",
-    "trap"
+    "hunt"
    ],
    "season_mult": [
     1.0,
@@ -2446,13 +2467,18 @@
     "awareness_fill_mult": 0.9,
     "flight_initiation_m": 40,
     "aggression_base": 55,
-    "fight_threshold": 60
+    "fight_threshold": 75
    },
    "group": {
     "size_min": 4,
     "size_max": 12
    },
-   "attack": null,
+   "attack": {
+    "damage": 10,
+    "reach_m": 0.8,
+    "cooldown_s": 1.0,
+    "pin": false
+   },
    "prey": [],
    "drops": [
     {
@@ -2487,7 +2513,6 @@
    },
    "player_actions": [
     "hunt",
-    "trap",
     "lasso_or_catch_alive"
    ],
    "season_mult": [
@@ -2604,13 +2629,19 @@
     "awareness_fill_mult": 0.9,
     "flight_initiation_m": 40,
     "aggression_base": 55,
-    "fight_threshold": 60
+    "fight_threshold": 75
    },
    "group": {
     "size_min": 2,
     "size_max": 10
    },
-   "attack": null,
+   "attack": {
+    "damage": 30,
+    "reach_m": 1.2,
+    "cooldown_s": 1.5,
+    "pin": false,
+    "knockdown": true
+   },
    "prey": [
     "copperhead",
     "spadefoot_toad"
@@ -2648,7 +2679,6 @@
    },
    "player_actions": [
     "hunt",
-    "trap",
     "lasso_or_catch_alive"
    ],
    "season_mult": [
@@ -2770,7 +2800,7 @@
     "awareness_fill_mult": 0.9,
     "flight_initiation_m": 40,
     "aggression_base": 65,
-    "fight_threshold": 60
+    "fight_threshold": 75
    },
    "group": {
     "size_min": 1,
@@ -2940,7 +2970,7 @@
     "awareness_fill_mult": 1.0,
     "flight_initiation_m": 40,
     "aggression_base": 35,
-    "fight_threshold": 60
+    "fight_threshold": 75
    },
    "group": {
     "size_min": 1,
@@ -3165,8 +3195,7 @@
     "mass_kg": 60
    },
    "player_actions": [
-    "hunt",
-    "trap"
+    "hunt"
    ],
    "season_mult": [
     1.0,
@@ -3340,7 +3369,6 @@
    },
    "player_actions": [
     "hunt",
-    "trap",
     "call_lure"
    ],
    "season_mult": [
@@ -3783,7 +3811,7 @@
     "awareness_fill_mult": 0.9,
     "flight_initiation_m": 40,
     "aggression_base": 65,
-    "fight_threshold": 60
+    "fight_threshold": 75
    },
    "group": {
     "size_min": 1,
@@ -5183,7 +5211,14 @@
     "size_min": 1,
     "size_max": 1
    },
-   "attack": null,
+   "attack": {
+    "damage": 0,
+    "reach_m": 4.0,
+    "cooldown_s": 30.0,
+    "pin": false,
+    "spray": true,
+    "note": "4 m cone: Grime 100, NPCs flee 15 m, horses refuse the rider 2 game h"
+   },
    "prey": [],
    "drops": [
     {
@@ -8949,7 +8984,14 @@
     "size_min": 10,
     "size_max": 60
    },
-   "attack": null,
+   "attack": {
+    "damage": 40,
+    "reach_m": 2.0,
+    "cooldown_s": 3.0,
+    "pin": false,
+    "knockdown": true,
+    "note": "bulls, cornered cows with calves"
+   },
    "prey": [],
    "drops": [
     {
@@ -9588,7 +9630,13 @@
     "size_min": 2,
     "size_max": 12
    },
-   "attack": null,
+   "attack": {
+    "damage": 4,
+    "reach_m": 0.8,
+    "cooldown_s": 3.0,
+    "pin": false,
+    "note": "from behind; maximum indignity"
+   },
    "prey": [],
    "drops": [
     {
@@ -10633,7 +10681,14 @@
     "size_min": 1,
     "size_max": 8
    },
-   "attack": null,
+   "attack": {
+    "damage": 25,
+    "reach_m": 1.5,
+    "cooldown_s": 2.0,
+    "pin": false,
+    "knockdown": true,
+    "note": "rear kick when approached from behind at under 1.5 m"
+   },
    "prey": [],
    "drops": [],
    "carcass": null,

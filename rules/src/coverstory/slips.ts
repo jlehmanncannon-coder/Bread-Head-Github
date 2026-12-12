@@ -56,7 +56,7 @@ export function slipIneligibleReason(ctx: CoverCtx): string | null {
   return null;
 }
 
-/** Slips that fit the scene's context tags and are outside the no-repeat window. */
+/** Slips that fit the scene's context tags and are not among the last 12 slips (no-repeat rule). */
 export function slipCandidates(ctx: CoverCtx, sceneTags: string[]): string[] {
   const recent = new Set(ctx.state.slips.recent);
   return ctx.cfg.data.slips.filter((s) => !recent.has(s.id) && s.contexts.some((c) => sceneTags.includes(c))).map((s) => s.id);
@@ -162,7 +162,7 @@ export function reflexIndulge(ctx: CoverCtx): ActionResult | null {
   return resolveHappened(ctx, 'indulged');
 }
 
-/** Resolve the open card as "it happened" without the gauge (Habit Checks, scripted moments). Opens the Fib window. */
+/** Resolve the open card as "it happened" without the gauge (Habit Checks, scripted moments). The Fib window opens. */
 export function forceSlipHappened(ctx: CoverCtx): ActionResult | null {
   if (!ctx.state.reflex) return null;
   return resolveHappened(ctx, 'failed');

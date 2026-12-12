@@ -148,7 +148,7 @@ export function hunterOutcome(s: LawState, ctx: LawContext, groupId: string, out
     h.skip_next += 1;
     res.deeds.push({ deed_type: 'let_hunter_go', target: groupId, pos, tags: [] });
   } else if (outcome === 'player_captured') {
-    if (g.agency_hired) res.effects.push({ kind: 'custom', type: 'agency_capture', data: { reason: 'hunters_agency_hired', region: g.region } });
+    if (g.agency_hired) res.effects.push({ kind: 'custom', type: 'agency.capture', data: { reason: 'hunters_agency_hired', region: g.region } });
     else h.cart = { group_id: g.id, region: g.region, next_struggle_real_s: nowReal + ctx.data.bounty_hunters.capture.struggle_every_s };
   }
   emit(ctx, 'law.hunters_resolved', { group_id: groupId, outcome });

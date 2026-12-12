@@ -145,10 +145,11 @@ export class SurfacePainter {
     this.pads = (terrain.def.plateaus ?? []).filter((p) => p.mode === 'pad').map((p) => ({ x: p.centre_m[0], z: p.centre_m[1], r: p.radius_m }));
   }
 
-  /** Per-region uniforms for the shader: rock colour (linear), strata strength, snow line. */
-  regionTable(): { rock: RGB[]; strata: number[]; snowLine: number[] } {
+  /** Per-region values for the shader: rock and ground colour (sRGB 0..1), strata strength, snow line. */
+  regionTable(): { rock: RGB[]; ground: RGB[]; strata: number[]; snowLine: number[] } {
     return {
       rock: this.regions.map((r) => r.rock),
+      ground: this.regions.map((r) => r.ground),
       strata: this.regions.map((r) => r.rc.strata),
       snowLine: this.regions.map((r) => r.rc.snowLine ?? 1e5),
     };

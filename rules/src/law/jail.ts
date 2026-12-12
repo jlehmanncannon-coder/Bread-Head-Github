@@ -36,7 +36,7 @@ export function arrest(s: LawState, ctx: LawContext, rid: string, settlement: st
       setTier(s, ctx, r.region, 0, 'capture');
       emit(ctx, 'law.agency_interception', { region: r.region, settlement });
       const result = emptyResult();
-      result.effects.push({ kind: 'custom', type: 'agency_capture', data: { reason: 'jail_interception', region: r.region, settlement } });
+      result.effects.push({ kind: 'custom', type: 'agency.capture', data: { reason: 'jail_interception', region: r.region, settlement } });
       return { kind: 'agency_interception', result };
     }
   }
@@ -55,7 +55,7 @@ export function serveTime(s: LawState, ctx: LawContext, rid: string): LawResult 
   const res = emptyResult();
   const cost = jailCashCostC(ctx);
   if (cost > 0) res.effects.push({ kind: 'money', cents: -cost, reason: 'jail' });
-  res.effects.push({ kind: 'custom', type: 'time_skip', data: { game_days: ctx.data.jail.time_game_days, montage_s: ctx.data.jail.montage_s, reason: 'jail' } });
+  res.effects.push({ kind: 'custom', type: 'clock.time_skip', data: { game_days: ctx.data.jail.time_game_days, montage_s: ctx.data.jail.montage_s, reason: 'jail' } });
   if (r.bounty_c) changeBounty(s, ctx, r.region, -r.bounty_c, 'jail');
   for (const c of r.crimes) if (c.identified || c.linked) c.cleared = true;
   r.poster = null;
@@ -88,7 +88,7 @@ export type DeathOutcome = { kind: 'agency_saves_him'; result: LawResult } | { k
 export function onDeathWhileWanted(s: LawState, ctx: LawContext, rid: string, inAgencyEncounter: boolean): DeathOutcome {
   const res = emptyResult();
   if (inAgencyEncounter) {
-    res.effects.push({ kind: 'custom', type: 'agency_capture', data: { reason: 'knocked_flat', region: canonicalRegion(rid) } });
+    res.effects.push({ kind: 'custom', type: 'agency.capture', data: { reason: 'knocked_flat', region: canonicalRegion(rid) } });
     return { kind: 'agency_saves_him', result: res };
   }
   const r = region(s, rid);
