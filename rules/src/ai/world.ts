@@ -604,6 +604,7 @@ function intakeCombat(ctx: AiContext): void {
         return f ? mayFire(npcRelation(ctx, n, f)) : true;
       })();
       if (hostileToPlayer && (h.shooterId === pl.id || (shooterNpc && arch(ctx, shooterNpc).class === 'companion'))) recordKill(ctx, h.shooterId !== pl.id);
+      if (h.shooterId === pl.id && h.zone === 'head') for (const c of ctx.st.npcs) if (activeNpc(c) && arch(ctx, c).class === 'companion') bark(ctx, c, 'ai.companion.player_kill');
     }
     n.lastHitAt = ctx.t;
     n.hp = Math.max(0, n.hp - h.damage);
@@ -768,6 +769,7 @@ function dropWeapon(ctx: AiContext, n: NpcState): void {
   if (w.hasSecondary) {
     // Draw the secondary first (i.3).
     ctx.out.push({ k: 'switch_weapon', npc: n.id, slot: 'secondary' });
+    bark(ctx, n, 'ai.weapon.empty_switch');
     n.flags.disarmed = false;
     n.noFireUntil = Math.max(n.noFireUntil, ctx.t + 0.3 + 0.3);
   }
@@ -831,6 +833,12 @@ function onEngagements(ctx: AiContext, prev: Record<string, string>): void {
       const sq = ctx.squadById[n.squad];
       if (s && sq && !sq.members.some((id) => id !== n.id && prev[id] === 'engaged')) {
         bark(ctx, n, 'ai.perception.first_contact', { refPos: s.lkp, shareEntity: s.entityId });
+        if (n.faction === 'railroad_guards' || n.faction === 'town_security' || n.faction === 'company_police') bark(ctx, n, 'ai.guard.alarm', { immediate: true });
+        if (sq.opening === 'intro_line' && sq.openingDoneAt < 0) {
+          sq.openingDoneAt = ctx.t;
+          const ld = (sq.leader && ctx.npcById[sq.leader]) || n;
+          bark(ctx, ld, 'ai.hunter.intro', { immediate: true });
+        }
       }
       // Lawmen warn first (f.23).
       if (pl(ctx) && (n.faction === 'lawmen' || n.faction === 'town_security' || n.faction === 'company_police') && n.warnedAt < 0) {
@@ -952,6 +960,10 @@ function housekeeping(ctx: AiContext): void {
   const st = ctx.st;
   // Suppression decays (gunplay K.6 owns the rate; 0.25/s after 1 s without a near miss here).
   for (const n of st.npcs) {
+    if (n.suppression > 0.6 && n.beh.n['suppBark'] !== 1 && activeNpc(n)) {
+      n.beh.n['suppBark'] = 1;
+      bark(ctx, n, 'ai.state.suppressed');
+    } else if (n.suppression < 0.4 && n.beh.n['suppBark'] === 1) n.beh.n['suppBark'] = 0;
     if (n.suppression > 0 && ctx.t - n.lastNearMissAt > 1) n.suppression = Math.max(0, n.suppression - 0.25 * ctx.dt);
     // Open-stand violation (F1): in the open with a known threat > 1.5 s while cover exists within 12 m.
     if (n.lod === 0 && activeNpc(n) && n.awarenessState === 'engaged' && !n.flags.inCover && !TRANSIT.has(n.intent) && !(n.intent === 'take_cover' && (n.beh.state === 'move' || n.beh.state === 'query' || n.beh.state === 'settle'))) {

@@ -228,7 +228,12 @@ export function bTakeCover(ctx: AiContext, n: NpcState): void {
   switch (b.state) {
     case 'start':
       releaseCoverIfLeaving(ctx, n);
-      requestCover(ctx, n, n.role === 'rusher' && arch(ctx, n).cover_profile === 'rusher' ? 'rush' : 'normal', { radius: 12 });
+      if (arch(ctx, n).class === 'companion' && ctx.player) {
+        // Companions shelter within 2.5–12 m of the player, out of his aim cone (k.1).
+        const ce = ctx.data.cover.companion_extra;
+        requestCover(ctx, n, 'companion', { center: ctx.player.pos, radius: ce.max_dist_from_player_m + 4, anchor: { pos: ctx.player.pos, min: ce.min_dist_from_player_m, max: ce.max_dist_from_player_m }, objective: { pos: ctx.player.pos, id: null } });
+        bark(ctx, n, 'ai.companion.move_request');
+      } else requestCover(ctx, n, n.role === 'rusher' && arch(ctx, n).cover_profile === 'rusher' ? 'rush' : 'normal', { radius: 12 });
       go(n, 'query');
       return;
     case 'query': {
@@ -852,7 +857,6 @@ export function bInvestigate(ctx: AiContext, n: NpcState): void {
     case 'start':
       if (!s) return done(ctx, n);
       b.v['goal'] = { ...s.lkp };
-      bark(ctx, n, 'ai.perception.suspicious');
       go(n, 'walk');
       return;
     case 'walk':

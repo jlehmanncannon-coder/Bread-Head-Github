@@ -104,8 +104,12 @@ function expand(e: ParsedEntry): PlannedAction[] | null {
       return [btn('melee_punch', e.kbm.slice(0, 1), e.pad.slice(0, 1)), btn('melee_guard', e.kbm.slice(1, 2), e.pad.slice(1, 2))];
     case 'struggle':
       return [btn('struggle_left', pick(e.kbm, isKey('KeyA')), [stickHalf(0, -1)]), btn('struggle_right', pick(e.kbm, isKey('KeyD')), [stickHalf(0, 1)])];
-    case 'zero_up_down':
-      return [btn('zero_up', [], pick(e.pad, isPadBtn(12))), btn('zero_down', [], pick(e.pad, isPadBtn(13)))];
+    case 'zero_up_down': {
+      const out = [btn('zero_up', [], pick(e.pad, isPadBtn(12))), btn('zero_down', [], pick(e.pad, isPadBtn(13)))];
+      const wheel = e.kbm.find((x) => 'mouseAxis' in x.inputs[0]!);
+      if (wheel) out.push({ ...base, id: 'zero_wheel', type: 'delta', kbm: [g([{ mouseAxis: 'wheel', scale: 1 / 120 }], 'press', { qualifier: wheel.qualifier, text: wheel.text })], pad: [], label: 'Sight up / down (wheel)' });
+      return out;
+    }
     case 'mounted_sidestep':
       return [btn('mounted_sidestep_left', e.kbm.slice(0, 1), e.pad.slice(0, 1)), btn('mounted_sidestep_right', e.kbm.slice(1, 2), e.pad.slice(1, 2))];
     case 'mounted_calm_pat':

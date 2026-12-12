@@ -41,6 +41,7 @@ export function slipIneligibleReason(ctx: CoverCtx): string | null {
   const sd = ctx.cfg.data.slip_director;
   if (s.revealed || s.flags['global.cover_retired']) return 'cover_retired';
   if (s.reflex || s.fib || s.squint || s.trial) return 'busy';
+  if (s.trialGraceUntil != null && now(ctx) < s.trialGraceUntil) return 'post_trial_grace';
   const sit = ctx.ports.situation?.slipSituation();
   if (!sit) return 'no_situation';
   if (sit.noSlips) return 'mission_no_slips';

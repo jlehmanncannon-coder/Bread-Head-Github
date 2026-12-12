@@ -74,3 +74,30 @@ export class PocketMap {
     drawMap(g, this.data, { cx: player.x, cz: player.z, scale: 0.16 * 2, w: this.canvas.width, h: this.canvas.height }, { layers, discovered, markers, waypoint, player, ui: ui * 2, font: fonts, pocket: true });
   }
 }
+
+/** The pad's pocket wheel (control map: LB hold 0.3 s with no weapon drawn): right stick picks, release uses. */
+export class PocketWheel {
+  readonly el: HTMLElement;
+  private items: { action: string; label: string; el: HTMLElement }[];
+  private sel = -1;
+  open = false;
+  constructor() {
+    const list: [string, string][] = [['binoculars', 'Binoculars'], ['bandana', 'Bandana'], ['lantern', 'Lantern'], ['emote_wheel', 'Emotes'], ['quick_item_1', 'Quick item 1'], ['quick_item_2', 'Quick item 2'], ['quick_item_3', 'Quick item 3']];
+    this.items = list.map(([action, label], i) => {
+      const a = (i / list.length) * Math.PI * 2;
+      const el = h('div.pocket-item', { text: label, style: { transform: `translate(${Math.sin(a) * 105}%, ${-Math.cos(a) * 330 - 50}%)` } });
+      return { action, label, el };
+    });
+    this.el = h('div.pocket-wheel', { hidden: true, role: 'menu', 'aria-label': 'Pocket wheel' }, ...this.items.map((i) => i.el));
+  }
+  show(on: boolean): void { if (this.open !== on) { this.open = on; this.el.hidden = !on; if (on) this.sel = -1; } }
+  /** Stick direction in; returns the selected action. */
+  aim(x: number, y: number): string | null {
+    if (Math.hypot(x, y) > 0.5) {
+      const ang = (Math.atan2(x, -y) + Math.PI * 2) % (Math.PI * 2);
+      const i = Math.round(ang / (Math.PI * 2 / this.items.length)) % this.items.length;
+      if (i !== this.sel) { this.sel = i; this.items.forEach((it, j) => it.el.classList.toggle('sel', j === i)); }
+    }
+    return this.sel >= 0 ? this.items[this.sel]!.action : null;
+  }
+}

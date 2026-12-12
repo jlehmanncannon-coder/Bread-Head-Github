@@ -748,7 +748,7 @@ export const semaphore: KitEntry<{ clear: boolean }> = {
     b.box([0.03, H - 1.0, 0.03], [0.14, H / 2, -0.12], PAL.steel);
     m.collider([0, H / 2, 0], [0.4, H, 0.4], 'prop');
     m.add(b.build('semaphore'));
-    return m.finish({ kind: 'semaphore', material: 'metal', arm: { part: 'arm', axis: 'z', stop_rad: 0, clear_rad: -0.75 }, track_x_m: -2.4, rail_head_y_m: TRACK_RAIL_Y, faces: '-Z (trains approach from -Z... facing them)', ladders: [lg] });
+    return m.finish({ kind: 'semaphore', material: 'metal', arm: { part: 'arm', axis: 'z', stop_rad: 0, clear_rad: -0.75 }, track_x_m: -2.4, rail_head_y_m: TRACK_RAIL_Y, faces: 'the arm and lamp face -Z: trains approaching from -Z read it; stand it at x = -2.4 m left of the track', ladders: [lg] });
   },
 };
 

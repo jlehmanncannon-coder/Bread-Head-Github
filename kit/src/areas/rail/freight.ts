@@ -1,6 +1,6 @@
 import { PAL, PartBuilder, Rng, shade } from '../../core';
 import type { KitEntry, KitModel } from '../../core';
-import { LIVERIES, RP, bar, boxF, cylY, cylZ, endText, ladder, panel, railing, ringZ, seatAnchor, sideText } from './common';
+import { LIVERIES, RP, bar, boxF, cylY, cylZ, ladder, panel, ringZ, seatAnchor, sideText } from './common';
 import type { LiveryId } from './common';
 import { carShell, finishCar, lamp, quadSide } from './carshell';
 import type { ShellCtx } from './carshell';
@@ -775,4 +775,3 @@ export const payrollCar: KitEntry<FreightOptions> = {
   },
 };
 
-export const _freightHelpers = { endText, railing };

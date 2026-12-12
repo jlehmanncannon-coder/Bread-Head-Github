@@ -124,6 +124,7 @@ describe('gunplay, camera and controls outputs', () => {
     const r = rig();
     expect(cameraRig(r.h, d)).toMatchObject({ distanceM: 5.0, heightOverSaddleM: 1.1, fovDeg: 70, lookAheadM: 0, recenterDelayS: null });
     ride(r, gallopEast, 8);
+    r.h.speed = 14.25;
     expect(cameraRig(r.h, d)).toMatchObject({ distanceM: 7.2, heightOverSaddleM: 0.9, fovDeg: 76, lookAheadM: 2.0, recenterDelayS: 1.5, shakeM: 0.008, fpResidualBobM: 0.03 });
     expect(cameraRig(r.h, d, undefined, true).shakeM).toBe(0);
     r.h.speed = (6.8 + 14.25) / 2;

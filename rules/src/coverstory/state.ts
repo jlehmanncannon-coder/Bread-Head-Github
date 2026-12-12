@@ -53,6 +53,7 @@ export function createCoverState(cfg: CoverConfig, memberIds: string[], opts: { 
     trialPending: false,
     unmasked: false,
     exileUntil: null,
+    trialGraceUntil: null,
     probationJob: null,
     status: { scrubbedUntil: null, eveningDress: false },
     watchReadyT: t,

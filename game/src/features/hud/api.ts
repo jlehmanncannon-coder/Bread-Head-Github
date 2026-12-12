@@ -107,6 +107,8 @@ export interface HudSettingsApi {
   on(fn: (s: Readonly<import('./settings').Settings>, changed: (keyof import('./settings').Settings)[]) => void): () => void;
   /** The current difficulty preset's numbers (spec 21.2). */
   preset(): import('./settings').DifficultyPreset;
+  /** Restore every setting to its default. */
+  reset(): void;
 }
 
 export interface HudApi {

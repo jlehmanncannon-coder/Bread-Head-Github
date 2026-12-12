@@ -222,7 +222,13 @@ function isCoverEvidence(ctx: CoverCtx, d: Deed): boolean {
 
 /** Is the trial waiting to start (Cover 0 or half the gang at 100)? */
 export function trialReady(ctx: CoverCtx): boolean {
-  return ctx.state.trialPending && !ctx.state.trial && !ctx.state.squint;
+  return ctx.state.trialPending && !ctx.state.trial && !ctx.state.squint && !inTrialGrace(ctx);
+}
+
+/** Inside the post-trial grace (D55): the gang is giving him the benefit of the doubt for a few days. */
+export function inTrialGrace(ctx: CoverCtx): boolean {
+  const g = ctx.state.trialGraceUntil;
+  return g !== undefined && g !== null && now(ctx) < g;
 }
 
 /**
@@ -290,8 +296,10 @@ export function rebutTrialWitness(ctx: CoverCtx, index: number, excuseId: string
 }
 
 /**
- * Verdict (doc 6.10). Acquitted (>= 2 of 3 rebutted): every suspicious member to Hunch 55, floors +10.
- * Probation: exiled 3 game days, Kitty fine $100 x chapter, return via the solo H.T. train job; then Hunch 65.
+ * Verdict (doc 6.10). Acquitted (>= 2 of 3 rebutted): every suspicious member down to `acquit_hunch` (never raised),
+ * floors +10. Probation: exiled 3 game days, Kitty fine $100 x chapter, return via the solo H.T. train job; then
+ * `probation_return_hunch` (never raised). Either verdict starts the post-trial grace (`post_trial_grace_game_days`,
+ * D55): no director slips and no new trial until it ends.
  */
 export function resolveTrial(ctx: CoverCtx): ActionResult & { verdict: 'acquitted' | 'probation' } {
   const s = ctx.state;
@@ -305,7 +313,7 @@ export function resolveTrial(ctx: CoverCtx): ActionResult & { verdict: 'acquitte
   if (rebutted >= needed) {
     verdict = 'acquitted';
     for (const m of suspicious(ctx)) {
-      setHunch(ctx, m.id, u.acquit_hunch, { noRefresh: true });
+      if (m.hunch > u.acquit_hunch) setHunch(ctx, m.id, Math.max(u.acquit_hunch, m.floor), { noRefresh: true });
       addFloor(m, u.acquit_floor_add, ctx.cfg.data);
     }
   } else {
@@ -318,18 +326,21 @@ export function resolveTrial(ctx: CoverCtx): ActionResult & { verdict: 'acquitte
     effects.push({ kind: 'flag', key: 'cover.exiled', value: true });
   }
   s.trial = null;
+  s.trialGraceUntil = now(ctx) + (u.post_trial_grace_game_days ?? 0) * 86400;
   refreshCover(ctx);
   ctx.bus?.emit('trial_resolved', { verdict, rebutted });
   return { ok: true, effects, verdict };
 }
 
-/** The probation "prove yourself" job is done: everyone suspicious returns to Hunch 65 and the exile ends. */
+/** The probation "prove yourself" job is done: everyone suspicious comes down to `probation_return_hunch` (never raised), the exile ends and the grace restarts. */
 export function completeProbationJob(ctx: CoverCtx): ActionResult {
   const s = ctx.state;
   if (!s.probationJob) return { ok: false, reason: 'no_probation', effects: [] };
   s.probationJob = null;
   s.exileUntil = null;
-  for (const m of suspicious(ctx)) setHunch(ctx, m.id, ctx.cfg.data.unmasking.probation_return_hunch, { noRefresh: true });
+  const u = ctx.cfg.data.unmasking;
+  for (const m of suspicious(ctx)) if (m.hunch > u.probation_return_hunch) setHunch(ctx, m.id, Math.max(u.probation_return_hunch, m.floor), { noRefresh: true });
+  s.trialGraceUntil = now(ctx) + (u.post_trial_grace_game_days ?? 0) * 86400;
   refreshCover(ctx);
   return { ok: true, effects: [{ kind: 'flag', key: 'cover.exiled', value: false }] };
 }

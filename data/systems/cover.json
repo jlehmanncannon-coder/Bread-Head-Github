@@ -952,12 +952,14 @@
     "mission_id": "mission_kangaroo_court",
     "witnesses": 3,
     "acquit_rebuttals_needed": 2,
-    "acquit_hunch": 55,
+    "acquit_hunch": 40,
     "acquit_floor_add": 10,
     "probation_exile_game_days": 3,
     "probation_fine_c_per_chapter": 10000,
-    "probation_return_hunch": 65,
-    "probation_return_job": "solo_ht_train_robbery"
+    "probation_return_hunch": 45,
+    "probation_return_job": "solo_ht_train_robbery",
+    "post_trial_grace_game_days": 3,
+    "note": "D55: verdicts only lower Hunch (to 40 acquitted, 45 after probation), then 3 game days of grace with no director slips and no new trial."
   },
   "family_purse": {
     "wire_home": {

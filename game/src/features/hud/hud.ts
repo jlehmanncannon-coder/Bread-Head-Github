@@ -25,7 +25,7 @@ import { ChoiceView, FibView, ReflexView, witnessList } from './dialogue/dialogu
 import { Book, frontPage, journalPage, panelPage, satchelPage } from './menus/book';
 import { settingsPage } from './menus/settingsPage';
 import { MapPage } from './menus/mapPage';
-import { PocketMap, fillFirstRun, titleCard } from './screens';
+import { PocketMap, PocketWheel, fillFirstRun, titleCard } from './screens';
 import { bearingTo, buildMapData, distanceText, headingFromYaw, regionAt, settlementAt, type MapData } from './world/mapData';
 
 type Slot = 'health' | 'stamina' | 'nerve' | 'weapon' | 'horse' | 'cover' | 'decency' | 'wanted' | 'compass' | 'money';
@@ -77,6 +77,8 @@ export class Hud implements HudApi, System<Game> {
   readonly book: Book;
   readonly map: MapPage | null;
   readonly pocket: PocketMap | null;
+  readonly wheel = new PocketWheel();
+  private wheelPick: string | null = null;
   private providers = new Map<Slot, () => unknown>();
   private markers = new Map<string, CompassMarker>();
   private wp: { x: number; z: number } | null = null;
@@ -120,7 +122,7 @@ export class Hud implements HudApi, System<Game> {
   constructor(readonly game: Game, worldJson: Record<string, unknown> | null) {
     injectFonts();
     this.store = new SettingsStore(typeof localStorage !== 'undefined' ? localStorage : null);
-    this.settings = { get: () => this.store.get(), set: (p) => this.store.set(p), on: (fn) => this.store.on(fn), preset: () => this.store.preset() };
+    this.settings = { get: () => this.store.get(), set: (p) => this.store.set(p), on: (fn) => this.store.on(fn), preset: () => this.store.preset(), reset: () => this.store.reset() };
     this.controls = new ControlsManager(game, this.store);
     this.data = worldJson ? buildMapData(worldJson) : null;
     try { for (const id of JSON.parse(localStorage.getItem('otr.discovered.v1') ?? '[]') as string[]) this.discovered.add(id); } catch { /* none */ }
@@ -134,6 +136,7 @@ export class Hud implements HudApi, System<Game> {
     this.pocket = this.data ? new PocketMap(this.data) : null;
     if (this.pocket) this.layers.core.append(this.pocket.el);
     this.layers.prompts.append(this.prompts.el, this.toasts.el, this.placard.el, this.subtitles.el);
+    this.layers.dialogue.append(this.wheel.el);
     this.book = new Book(this.controls);
     this.layers.menus.append(this.book.el);
     for (const l of Object.values(this.layers)) this.root.append(l);
@@ -468,6 +471,23 @@ export class Hud implements HudApi, System<Game> {
       const moving = g.actions.has('move_y') && (Math.abs(g.actions.value('move_y')) + Math.abs(g.actions.value('move_x')) > 0.2);
       if (moving) this.firstRunT += dt * 3;
       if (this.firstRunT > 45) this.hideFirstRun();
+    }
+
+    // ---- the pad's pocket wheel: LB held with no weapon drawn
+    {
+      const armed = (this.read('weapon') as WeaponHudState | null)?.weaponId;
+      const wantWheel = this.controls.device === 'pad' && !this.book.isOpen && !this.choice && !armed && g.actions.has('pocket_wheel') &&
+        (this.wheel.open ? this.controls.physicallyHeld('pocket_wheel') : g.actions.held('pocket_wheel'));
+      if (wantWheel) {
+        this.wheel.show(true);
+        this.controls.block('pocket', true);
+        this.wheelPick = this.wheel.aim(this.controls.lastRaw.padAxes[2] ?? 0, this.controls.lastRaw.padAxes[3] ?? 0);
+      } else if (this.wheel.open) {
+        this.wheel.show(false);
+        this.controls.block('pocket', false);
+        if (this.wheelPick) this.controls.pulse(`pocket:${this.wheelPick}`);
+        this.wheelPick = null;
+      }
     }
 
     // ---- menus and modal layers

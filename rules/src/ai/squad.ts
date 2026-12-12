@@ -62,6 +62,10 @@ function setPlan(ctx: AiContext, sq: SquadState, plan: PlanId): void {
   sq.plan = plan;
   sq.planSince = ctx.t;
   for (const n of squadMembers(ctx, sq)) interrupt(ctx, n);
+  if (plan === 'hold_and_suppress' && sq.engagedWithPlayer) {
+    const ld = sq.leader ? ctx.npcById[sq.leader] : null;
+    if (ld && activeNpc(ld)) bark(ctx, ld, 'ai.squad.plan_hold');
+  }
   emit(ctx, 'ai.squad.plan', { squad: sq.id, from: prev, to: plan, t: ctx.t });
 }
 
@@ -145,6 +149,8 @@ export function coordinate(ctx: AiContext, sq: SquadState): void {
     return;
   }
   if (sq.plan === 'flank' && sq.planData.flanker) return; // running; aborts are checked every tick
+  // Bounty hunters remind each other he is worth more alive (j.3).
+  if (sq.faction === 'bounty_hunters' && sq.leader && ctx.npcById[sq.leader] && activeNpc(ctx.npcById[sq.leader]!)) bark(ctx, ctx.npcById[sq.leader]!, 'ai.hunter.alive_reminder');
   // Fall back (g.5: squad morale < 40) until morale > 50.
   if (allowed(sq, 'fall_back') && (sq.morale < th.fall_back || (sq.plan === 'fall_back' && sq.morale <= 50))) {
     runFallBack(ctx, sq, active);
@@ -177,6 +183,10 @@ export function coordinate(ctx: AiContext, sq: SquadState): void {
       if (n.role !== 'rusher' || !arch(ctx, n).behaviours.includes('rush_melee')) continue;
       const d = hdist(n.pos, pl.pos);
       if (d <= ctx.cfg.rushMaxStart_m && (pl.reloading || pl.weaponEmpty || d < 8)) {
+        if (n.order !== 'rush_melee') {
+          const ld = sq.leader ? ctx.npcById[sq.leader] : null;
+          if (ld && activeNpc(ld) && ld !== n) bark(ctx, ld, 'ai.squad.plan_rush', { refPos: n.pos });
+        }
         order(ctx, n, 'rush_melee');
         n.wants = 'melee';
       }

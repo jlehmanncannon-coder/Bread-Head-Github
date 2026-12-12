@@ -377,6 +377,7 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
   // 4. Connectivity (E, S, W, N). Terrain-to-terrain moves are limited by slope (pmask), collider surfaces by step.
   const con = new Uint16Array(spanCount);
   const terrainJump = Math.max(maxStep, cell * 1.05);
+  const WALK = NavFlag.Walkable;
   for (let s = 0; s < spanCount; s++) {
     const c = sCell[s]!;
     const i = c % n;
@@ -393,8 +394,10 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
           const dh = Math.abs(sY[t]! - sY[s]!);
           const box = (sFlags[t]! | sFlags[s]!) & NavFlag.Box;
           const lim = box ? maxStep : terrainJump;
-          if (dh <= lim && dh < best) {
-            best = dh;
+          // prefer a walkable surface over a blocked one (a step above a covered slab), then the closest height
+          const score = dh + (sFlags[t]! & WALK ? 0 : 1000);
+          if (dh <= lim && score < best) {
+            best = score;
             lvl = l;
           }
           if (!next[t]) break;

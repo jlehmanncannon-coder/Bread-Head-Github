@@ -238,6 +238,8 @@ export interface CoverState {
   trialPending: boolean;
   unmasked: boolean;
   exileUntil: GameTime | null;
+  /** End of the post-trial grace (D55); absent in saves made before it. */
+  trialGraceUntil?: GameTime | null;
   probationJob: string | null;
   status: { scrubbedUntil: GameTime | null; eveningDress: boolean };
   watchReadyT: GameTime;

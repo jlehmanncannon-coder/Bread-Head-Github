@@ -12,6 +12,9 @@ const stored = JSON.parse(localStorage.getItem('otr.settings.v1'));
 // a fresh store reads the same values back (what a reload does)
 const Store = hud.store.constructor;
 const fresh = new Store(localStorage).get();
+hud.settings.reset();
+await sleep(100);
+hud.settings.set({ mouseSensitivity: 2, fov: 85, uiScale: 1.25, textScale: 1.5, palette: 'orange_blue' });
 // rebinding persists too
 hud.controls.rebind('reload', 'kbm', [{ key: 'KeyT' }]);
 const reboundT = a.definition('reload').bindings.some((b) => ('key' in b && b.key === 'KeyT') || ('virtual' in b && b.virtual.includes('KeyT')));

@@ -80,6 +80,8 @@ export interface CoverData {
   unmasking: {
     mission_id: string; witnesses: number; acquit_rebuttals_needed: number; acquit_hunch: number; acquit_floor_add: number;
     probation_exile_game_days: number; probation_fine_c_per_chapter: number; probation_return_hunch: number; probation_return_job: string;
+    /** D55: no director slips and no new trial for this long after a verdict. */
+    post_trial_grace_game_days?: number;
   };
   /** Tunables moved from code defaults into data (D54); same shape as CoverExtras. */
   tunables?: Partial<CoverExtras> & { note?: string };

@@ -284,8 +284,9 @@ export class NavWorld {
     for (let q = uj * u.n + ui; ; ) {
       const dy = Math.abs(u.baseY + u.h[q]! / 100 - y);
       const lim = sBox || u.flags[q]! & NavFlag.Box ? this.maxStep : Math.max(this.maxStep, Math.max(t.cell_m, u.cell_m) * 1.05);
-      if (dy <= lim && dy < bestD) {
-        bestD = dy;
+      const score = dy + (u.flags[q]! & NavFlag.Walkable ? 0 : 1000);
+      if (dy <= lim && score < bestD) {
+        bestD = score;
         best = q;
       }
       q = u.next[q]!;

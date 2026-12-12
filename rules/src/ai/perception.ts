@@ -4,6 +4,7 @@
  * alarm propagation. Formulas are exported pure; `runPerception` and `intakeSounds` are the budgeted services.
  */
 import type { Vec3 } from '../core';
+import { bark } from './barks';
 import { activeNpc, aliveNpc, arch, castRay, emit, type AiContext } from './context';
 import type { ArchetypeDef, PerceptionFile } from './data';
 import { angleBetweenDeg, datan2, dclamp, dcos, dsin, hdist, vdist, vsub } from './detMath';
@@ -303,6 +304,7 @@ function updatePair(ctx: AiContext, w: PairWork, simplified: boolean): void {
     sl.engagedUntil = ctx.t + p.awareness.hold_engaged_after_contact_lost_s;
     if (n.stats.engagedAt < 0 && sl.threat >= 1) n.stats.engagedAt = ctx.t;
   }
+  if (firstSight && fig.kind === 'animal' && w.stance === 'predator_threat') bark(ctx, n, 'ai.animal.threat_seen', { refPos: fig.pos });
   if (before < 100 && sl.awareness >= 100 && sl.threat >= 1) {
     emit(ctx, 'ai.perception.engaged', { npc: n.id, target: fig.id, t: ctx.t, firstSight });
   }
