@@ -20,6 +20,7 @@ attribute vec4 aDeep;
 uniform float uTime;
 uniform vec2 uWind;
 uniform float uLodBias;
+uniform vec2 uAnchor;       // inland mesh: anchor (world metres)
 #ifdef SEA
 uniform sampler2D uSeaDepth;
 uniform vec4 uSeaDepthRect; // minX, minZ, 1/sizeX, 1/sizeZ (world metres)
@@ -79,7 +80,7 @@ void main() {
   vShallow = toLinear(aShallow.rgb);
   vDeep = vec4(toLinear(aDeep.rgb), aDeep.a);
   vTan = aTan;
-  vRel = position.xz;
+  vRel = position.xz + uAnchor;
 #endif
   vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   vWorld = (modelMatrix * vec4(p, 1.0)).xyz;
@@ -114,7 +115,7 @@ uniform vec3 uHorizon;
 uniform float uNight;
 uniform float uRain;
 uniform float uQuality;     // 0 low, 1 medium, 2 high
-uniform vec4 uRings[${MAX_RINGS}];  // x, z (anchor-relative for inland, world for sea), start time, strength
+uniform vec4 uRings[${MAX_RINGS}];  // world x, z, start time, strength
 uniform int uRingCount;
 #ifdef HORIZON
 uniform sampler2D uHorizonTex;

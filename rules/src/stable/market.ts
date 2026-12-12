@@ -43,7 +43,7 @@ export function shopStock(ctx: StableContext, worldSeed: string, vendorId: strin
       uid: `shop_${hashString(key).toString(36)}`,
       key,
       breedId,
-      birthDay: nowDay - r.range(6, 40),
+      birthDay: stockDay - r.range(6, 40),
       origin: { kind: 'shop', papered },
     });
     out.push({ horse: h, ...purchasePriceCents(ctx, h, nowDay, vendorId) });

@@ -38,10 +38,12 @@ export interface FlowSample {
   rapids: number;
   /** 0..1 waterfall (the bed drops steeply here). */
   falls: number;
+  /** Character of this water (mountain stream, big river, bayou, lake, sea...). */
+  character: WaterCharacter | '';
 }
 
 export function emptyFlow(): FlowSample {
-  return { kind: 'none', id: '', surface: -Infinity, depth: 0, dirX: 0, dirZ: 0, speed: 0, vx: 0, vz: 0, rapids: 0, falls: 0 };
+  return { kind: 'none', id: '', surface: -Infinity, depth: 0, dirX: 0, dirZ: 0, speed: 0, vx: 0, vz: 0, rapids: 0, falls: 0, character: '' };
 }
 
 export interface RiverWater {
@@ -296,7 +298,7 @@ export class WaterModel {
    * lakes over the sea. Dry ground returns kind 'none'. Allocation-free when `out` is given. Cost ~3-6 us.
    */
   flowAt(x: number, z: number, out: FlowSample = emptyFlow()): FlowSample {
-    out.kind = 'none'; out.id = ''; out.surface = -Infinity; out.depth = 0;
+    out.kind = 'none'; out.id = ''; out.surface = -Infinity; out.depth = 0; out.character = '';
     out.dirX = 0; out.dirZ = 0; out.speed = 0; out.vx = 0; out.vz = 0; out.rapids = 0; out.falls = 0;
     const ground = this.terrain.height(x, z);
     const arr = this.cells.get(this.key(Math.floor(x / CELL), Math.floor(z / CELL)));
@@ -325,18 +327,46 @@ export class WaterModel {
         out.dirX = dx / l; out.dirZ = dz / l; out.speed = v; out.vx = out.dirX * v; out.vz = out.dirZ * v;
         out.rapids = r.rapids[seg] + (r.rapids[seg + 1] - r.rapids[seg]) * t;
         out.falls = r.falls[seg] + (r.falls[seg + 1] - r.falls[seg]) * t;
+        out.character = r.character[t < 0.5 ? seg : seg + 1];
       }
       if (out.kind === 'river') return out;
     }
     const lake = this.lakeAt(x, z, 6);
     if (lake && lake.level > ground) {
-      out.kind = 'lake'; out.id = lake.id; out.surface = lake.level; out.depth = lake.level - ground;
+      out.kind = 'lake'; out.id = lake.id; out.surface = lake.level; out.depth = lake.level - ground; out.character = lake.character;
       return out;
     }
     if (ground < this.seaLevel) {
-      out.kind = 'sea'; out.id = 'sea'; out.surface = this.seaLevel; out.depth = this.seaLevel - ground;
+      out.kind = 'sea'; out.id = 'sea'; out.surface = this.seaLevel; out.depth = this.seaLevel - ground; out.character = 'sea';
     }
     return out;
+  }
+
+  /**
+   * Wet-bank factor for ground at (x, z, groundY): 1 just above a river, lake or sea waterline, fading to 0 by
+   * 1.4 m above it (and 0 under water or away from water). For the terrain/vegetation programmers: call it where
+   * vertex colours are made and darken by about 35% (art.md: wet ground, not mud).
+   */
+  wetBank(x: number, z: number, groundY: number): number {
+    let surface = -Infinity;
+    const arr = this.cells.get(this.key(Math.floor(x / CELL), Math.floor(z / CELL)));
+    if (arr) {
+      for (let k = 0; k < arr.length; k++) {
+        const ri = Math.floor(arr[k] / 65536), seg = arr[k] - ri * 65536;
+        const r = this.rivers[ri], sp = r.spline;
+        const ax = sp.xs[seg], az = sp.zs[seg], dx = sp.xs[seg + 1] - ax, dz = sp.zs[seg + 1] - az, l2 = dx * dx + dz * dz;
+        let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        if (Math.hypot(ax + dx * t - x, az + dz * t - z) > r.reach[seg] * 1.3) continue;
+        surface = Math.max(surface, r.surface[seg] + (r.surface[seg + 1] - r.surface[seg]) * t);
+      }
+    }
+    const lake = this.lakeAt(x, z, 30);
+    if (lake) surface = Math.max(surface, lake.level);
+    if (groundY < this.seaLevel + 2) surface = Math.max(surface, this.seaLevel + 0.4); // tide range 0.8 m
+    const above = groundY - surface;
+    if (!(above > -0.05)) return 0;
+    return 1 - smooth(0.15, 1.4, above);
   }
 
   /** Water surface height at (x,z), or -Infinity on dry ground. */

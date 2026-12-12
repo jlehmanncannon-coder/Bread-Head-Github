@@ -48,9 +48,9 @@ export interface NavProfile {
   latAccel_mps2: number;
   /** Bit per NavLinkKind the profile may use (see linkBit). */
   linkMask: number;
-  /** Cost multiplier per NavSurface (index). */
-  surfaceMult: number[];
-  /** Extra cost multiplier on cells off roads (wagons hate the open prairie). */
+  /** Cost multiplier on road cells (riders and wagons prefer roads). */
+  roadMult: number;
+  /** Cost multiplier on cells off roads (wagons hate the open prairie). */
   offRoadMult: number;
   /** Prefer the road graph for trips longer than this (m). */
   roadTripMin_m: number;
@@ -103,7 +103,7 @@ export const PROFILE_FOOT: NavProfile = {
   speed_mps: 3.5, // jog (BRIEF 10)
   latAccel_mps2: 0,
   linkMask: bits('door', 'stairs', 'ladder', 'vault', 'jump_down', 'window', 'ford', 'bridge', 'coupler', 'board', 'alight', 'mount'),
-  surfaceMult: [1, 1, 1, 1, 1, 1, 1, 1],
+  roadMult: 1,
   offRoadMult: 1,
   roadTripMin_m: 150, // d.1 "travel over 150 m"
 };
@@ -119,7 +119,7 @@ export const PROFILE_RIDER: NavProfile = {
   speed_mps: 9, // canter (world.json travel_matrix.horse_canter_mps)
   latAccel_mps2: 6, // d.7: r = v² / 6 m/s²
   linkMask: bits('ford', 'bridge', 'board', 'dismount'),
-  surfaceMult: [1, 0.85, 1.1, 1.3, 1.1, 1.1, 1.2, 1],
+  roadMult: 0.85, // nav choice
   offRoadMult: 1,
   roadTripMin_m: 150,
 };
@@ -135,8 +135,8 @@ export const PROFILE_WAGON: NavProfile = {
   speed_mps: 3.5, // nav choice: team at a trot
   latAccel_mps2: 2.5, // nav choice
   linkMask: bits('ford', 'bridge'),
-  surfaceMult: [1, 0.6, 1.6, 2.5, 1.5, 1.5, 2, 1.4],
-  offRoadMult: 1.5,
+  roadMult: 0.6, // nav choice
+  offRoadMult: 1.5, // nav choice
   roadTripMin_m: 100,
 };
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { countMeshes, countTriangles } from '../core';
+import { countMeshes, countTriangles, createSurfaceMaterial, setKitMaterial, surfaceQualityFromQuery, surfaceUniforms } from '../core';
 import type { KitArea, KitEntry, KitModel } from '../core';
 
 /**
@@ -11,9 +11,19 @@ import type { KitArea, KitEntry, KitModel } from '../core';
  *   sheet=<category prefix> show every entry whose category starts with the prefix, in a grid
  *   view=iso|front|back|side|top                 colliders=1   anchors=1
  *   shot=1                 hide the UI (used by scripts/shots.cjs)
+ *   materials=0            the old flat look (no surface patterns)    quality=low|medium|high (default high)
+ *   night=1                lit windows glow                            wear=<0..2> multiplies every model's wear
  */
 
 const params = new URLSearchParams(location.search);
+
+// Kit surface material (plank lines, brick courses, shingles...). Set before any model is built.
+const surfaceQuality = surfaceQualityFromQuery(params, 'high');
+setKitMaterial(createSurfaceMaterial({ quality: surfaceQuality }));
+const surfU = surfaceUniforms();
+surfU.kitNight.value = Number(params.get('night') ?? 0);
+surfU.kitWear.value = Number(params.get('wear') ?? 1);
+surfU.kitSky.value.set(0xcfe3f2);
 
 // Areas load lazily and independently, so one owner's half-written area never breaks another's view.
 // ?areas=rail,weapons limits loading to those folders.
@@ -145,6 +155,9 @@ function frame(box: THREE.Box3, which: string): void {
   const d = new THREE.Vector3(...(dirs[which] ?? dirs.iso!)).normalize();
   camera.position.copy(centre).addScaledVector(d, dist * 0.8);
   camera.near = Math.max(dist / 200, 0.005);
+  // A preview is judged at its framing distance: start fading pattern contrast beyond it.
+  surfU.kitFadeNear.value = Math.max(30, dist * 1.3);
+  surfU.kitFadeFar.value = surfU.kitFadeNear.value * 5;
   camera.far = dist * 20 + 100;
   camera.updateProjectionMatrix();
   controls.target.copy(centre);

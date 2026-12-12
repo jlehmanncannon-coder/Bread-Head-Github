@@ -460,6 +460,23 @@ export class Synth {
     return end;
   }
 
+  /**
+   * Play a buffer with no gain envelope, starting exactly at local time `at` (sample-accurate
+   * when the context time is a whole sample). The buffer must start and end cleanly itself.
+   */
+  bufferRaw(at: number, buffer: AudioBuffer, gain = 1, dest?: AudioNode): number {
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(dest ?? this.out);
+    src.start(this.T(at));
+    this.sources.push(src);
+    const end = at + buffer.duration;
+    this.mark(end);
+    return end;
+  }
+
   /** Short noise click (mechanisms): bandpassed burst of `ms` milliseconds. */
   click(at: number, hz: number, gain: number, ms = 3, q = 3): number {
     return this.noise({ at, env: { a: 0.0003, d: ms / 1000 }, gain, filters: [{ type: 'bandpass', f: hz, q }] });

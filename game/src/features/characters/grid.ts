@@ -3,7 +3,7 @@
  * visits the cells it crosses (2D DDA), plus a margin for the figure's own size, so a sweep tests a few
  * figures rather than all of them.
  */
-export const CELL_M = 4;
+export const CELL_M = 8;
 
 const key = (ix: number, iz: number): number => (ix + 32768) * 65536 + (iz + 32768);
 

@@ -290,6 +290,22 @@ export interface NpcStats {
   tokenTime: number;
 }
 
+/** Flattened (JSON-safe) options of a queued cover query; -1e9 means "unset". */
+export interface CoverQueryOpts {
+  cx: number;
+  cy: number;
+  cz: number;
+  radius: number;
+  ox: number;
+  oz: number;
+  objective: string;
+  ax: number;
+  az: number;
+  amin: number;
+  amax: number;
+  profile: string;
+}
+
 export interface NpcState {
   id: EntityId;
   uid: number;
@@ -334,6 +350,9 @@ export interface NpcState {
   /** Pending cover query kind or '' */
   coverQuery: string;
   coverQueryTick: number;
+  /** -2 pending or none asked, -1 nothing found, else the chosen point id. */
+  coverResult: number;
+  coverOpts: CoverQueryOpts;
   /** Current navigation goal (so we only re-request a path when it changes). */
   navGoal: Vec3 | null;
   nextThinkTick: number;

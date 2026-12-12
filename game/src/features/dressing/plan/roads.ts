@@ -239,53 +239,68 @@ export function planRoads(g: Ground, world: Territory, rail: RailPlan): RoadPlan
     const L = plan.lines.find((l) => l.road.id === c.road);
     if (!L) continue;
     const pr = nearestOn(L, c.pos[0], c.pos[1]);
-    const water = Math.max(g.water(c.pos[0], c.pos[1]), g.water(roadPoint(L, pr.s).x, roadPoint(L, pr.s).z));
-    // banks: walk out until the ground is dry and stands clear of the water
+    const cp = roadPoint(L, pr.s);
+    const water = Math.max(g.water(c.pos[0], c.pos[1]), g.water(cp.x, cp.z));
+    // channel banks: walk out until clear of the river's core
     const bank = (d: number): number | null => {
-      for (let k = 2; k < 160; k += 2) {
+      for (let k = 2; k < 200; k += 2) {
         const s = pr.s + k * d;
         if (s <= 0 || s >= L.length) return null;
         const q = roadPoint(L, s);
-        const h = g.height(q.x, q.z);
-        if (!g.wet(q.x, q.z, 0.2) && h > (Number.isFinite(water) ? water : -1e9) + (c.kind === 'bridge' ? 0.9 : 0.25) && g.clearance(q.x, q.z, 'river') > -c.river_width_m * 0.1) return s;
+        if (g.clearance(q.x, q.z, 'river') > 1.5 && !g.wet(q.x, q.z, -0.6)) return s;
       }
       return null;
     };
     const sa = bank(-1), sb = bank(1);
-    if (sa === null || sb === null) { plan.problems.push(`${c.name}: could not find dry banks along ${c.road}.`); continue; }
+    if (sa === null || sb === null) { plan.problems.push(`${c.name}: could not find the river banks along ${c.road}.`); continue; }
     const seed = hashString(c.name + c.pos[0]);
+    const qa0 = roadPoint(L, sa), qb0 = roadPoint(L, sb);
+    const ha = g.height(qa0.x, qa0.z), hb = g.height(qb0.x, qb0.z);
+    if (Number.isFinite(water) && water > Math.max(ha, hb) + 0.5) {
+      plan.problems.push(`${c.name}: the river surface (${water.toFixed(1)} m) stands ${(water - Math.max(ha, hb)).toFixed(1)} m above the road on its banks (${ha.toFixed(1)} / ${hb.toFixed(1)} m).`);
+    }
     if (c.kind === 'bridge') {
-      const s0 = sa - 3, s1 = sb + 3;
-      const p0 = roadPoint(L, s0), p1 = roadPoint(L, s1);
-      const y0 = g.height(p0.x, p0.z), y1 = g.height(p1.x, p1.z);
-      const len = s1 - s0;
-      // deck profile: straight between banks, humped if the water would touch it
-      let need = 0;
-      for (let s = s0; s <= s1; s += 2) {
-        const t = (s - s0) / len;
+      // deck: level over the channel at least 1.2 m above the water, ramped down to the ground at <= 9 %
+      const top = Math.max(ha, hb, Number.isFinite(water) ? water + 1.2 : -Infinity);
+      const out = (s0: number, d: number): number => {
+        let s = s0;
+        for (let k = 0; k < 120; k += 2) {
+          s = s0 + k * d;
+          if (s <= 1 || s >= L.length - 1) break;
+          const q = roadPoint(L, s);
+          if (top - 0.09 * k <= g.height(q.x, q.z) + 0.15) break;
+        }
+        return s;
+      };
+      const s0 = out(sa, -1) - 2, s1 = out(sb, 1) + 2;
+      const deckY = (s: number): number => {
+        if (s >= sa && s <= sb) return top;
+        const k = s < sa ? sa - s : s - sb;
         const q = roadPoint(L, s);
-        const w = g.water(q.x, q.z);
-        if (Number.isFinite(w)) need = Math.max(need, (w + 1.2 - (y0 + (y1 - y0) * t)) / Math.max(0.2, 4 * t * (1 - t)));
-      }
-      const hump = Math.max(0, Math.min(need, 6));
-      const style = L.road.type === 'main_road' && len < 80 ? 'covered' : len > 80 ? 'piled' : 'timber';
+        return Math.max(g.height(q.x, q.z) + 0.15, top - 0.09 * k);
+      };
+      const p0 = roadPoint(L, s0), p1 = roadPoint(L, s1);
+      const y0 = deckY(s0), y1 = deckY(s1);
+      const len = s1 - s0;
+      const covered = L.road.type === 'main_road' && sb - sa < 75;
       const pts: number[] = [];
       for (let s = s0; s <= s1 + 0.01; s += 2) {
-        const t = Math.min(1, (s - s0) / len);
         const q = roadPoint(L, Math.min(s, s1));
-        pts.push(q.x, y0 + (y1 - y0) * t + hump * 4 * t * (1 - t), q.z);
+        pts.push(q.x, deckY(Math.min(s, s1)), q.z);
       }
-      plan.bridges.push({ name: c.name, x0: p0.x, z0: p0.z, y0, x1: p1.x, z1: p1.z, y1, len, kind: style });
+      plan.bridges.push({ name: c.name, x0: p0.x, z0: p0.z, y0, x1: p1.x, z1: p1.z, y1, len, kind: covered ? 'covered' : 'timber' });
       // chunks of <= 24 m so colliders and culling stay local
       const per = 12;
       const count = pts.length / 3;
       for (let k = 0; k < count - 1; k += per) {
         const sub = pts.slice(k * 3, Math.min(count, k + per + 1) * 3);
         const mid = Math.floor(sub.length / 6) * 3;
+        const sMid = s0 + (k + Math.min(per, count - 1 - k) / 2) * 2;
+        const over = sMid > sa - 2 && sMid < sb + 2;
         plan.pieces.push({
           kind: 'road_bridge', x: sub[mid], z: sub[mid + 2], y: sub[mid + 1], yaw: 0, seed: seed + k, r: 16,
           text: k === 0 ? [c.name.toUpperCase()] : undefined,
-          p: { pts: sub, width: Math.max(4, L.road.width_m), style, first: k === 0, last: k + per >= count - 1, water }, upTo: 2, src: `road:${c.road}`,
+          p: { pts: sub, width: Math.max(4, L.road.width_m), style: covered && over ? 'covered' : 'timber', first: k === 0, last: k + per >= count - 1, water }, upTo: 2, src: `road:${c.road}`,
         });
       }
     } else {
@@ -300,28 +315,29 @@ export function planRoads(g: Ground, world: Territory, rail: RailPlan): RoadPlan
         if (d === -1) {
           const x = q.x - q.tz * (half + 1.6), z = q.z + q.tx * (half + 1.6);
           const label = c.kind === 'ferry' ? ['FERRY', 'RING FOR FERRYMAN', 'HE WILL NOT COME'] : ['FORD', `DEPTH: ${c.depth_m > 0.8 ? 'SOME' : 'A BIT'}`];
-          if (g.free(x, z, 0.4, { road: 0.5, rail: 1, pad: -1000, slope: 1 })) plan.pieces.push({ kind: 'plank_sign', x, z, yaw: Math.atan2(q.tx, q.tz), seed: seed + 11, r: 0.8, text: label, src: `road:${c.road}` });
+          if (g.free(x, z, 0.4, { road: 0.5, rail: 1, pad: -1000, slope: 1 })) plan.pieces.push({ kind: 'plank_sign', x, z, yaw: Math.atan2(q.tx, q.tz), seed: seed + 11, r: 0.8, text: label, upTo: 1, src: `road:${c.road}` });
         }
       }
       if (c.kind === 'ferry') {
-        const q = roadPoint(L, sa + 4);
-        plan.pieces.push({ kind: 'kit', x: q.x, z: q.z, y: Number.isFinite(water) ? water : undefined, yaw: Math.atan2(q.tx, q.tz), seed, r: 7, p: { id: 'vehicle_ferry_flat', wet: true }, upTo: 1, src: `road:${c.road}` });
-      } else if (c.river_width_m <= 15) {
-        // a footbridge upstream of the ford for people who would rather not
-        const span = (sb - sa) + 4;
-        for (const off of [9, -9, 14, -14]) {
-          const qa = roadPoint(L, sa - 2), qb = roadPoint(L, sb + 2);
-          const ax = qa.x - qa.tz * off, az = qa.z + qa.tx * off, bx = qb.x - qb.tz * off, bz = qb.z + qb.tx * off;
-          if (g.wet(ax, az, 0.1) || g.wet(bx, bz, 0.1)) continue;
+        const q = roadPoint(L, sa + 5);
+        plan.pieces.push({ kind: 'kit', x: q.x, z: q.z, y: Number.isFinite(water) ? water - 0.3 : undefined, yaw: Math.atan2(q.tx, q.tz), seed, r: 7, p: { id: 'vehicle_ferry_flat', wet: true }, upTo: 1, src: `road:${c.road}` });
+      } else if (sb - sa <= 18) {
+        // a footbridge beside the ford for people who would rather not
+        for (const off of [9, -9, 13, -13]) {
+          const ax = qa0.x - qa0.tz * off - qa0.tx * 1.5, az = qa0.z + qa0.tx * off - qa0.tz * 1.5;
+          const bx = qb0.x - qb0.tz * off + qb0.tx * 1.5, bz = qb0.z + qb0.tx * off + qb0.tz * 1.5;
+          if (g.clearance(ax, az, 'river') < 0.5 || g.clearance(bx, bz, 'river') < 0.5) continue;
           if (g.clearance(ax, az, 'road') < 1 || g.clearance(bx, bz, 'road') < 1) continue;
           const ya = g.height(ax, az), yb = g.height(bx, bz);
           if (Math.abs(ya - yb) > 1.6) continue;
           const len = Math.hypot(bx - ax, bz - az);
+          if (len > 16) continue;
+          const y = Math.max((ya + yb) / 2, Number.isFinite(water) ? water + 0.35 : -Infinity);
           plan.pieces.push({
-            kind: 'footbridge', x: (ax + bx) / 2, z: (az + bz) / 2, y: (ya + yb) / 2, yaw: Math.atan2(-(bz - az), bx - ax), seed, r: len / 2,
-            p: { len: Math.max(span, len), rope: len > 6 }, upTo: 1, src: `road:${c.road}`,
+            kind: 'footbridge', x: (ax + bx) / 2, z: (az + bz) / 2, y, yaw: Math.atan2(-(bz - az), bx - ax), seed, r: len / 2,
+            p: { len, rope: len > 6, ya, yb }, upTo: 1, src: `road:${c.road}`,
           });
-          plan.bridges.push({ name: `${c.name} footbridge`, x0: ax, z0: az, y0: ya, x1: bx, z1: bz, y1: yb, len, kind: len > 6 ? 'rope' : 'plank' });
+          plan.bridges.push({ name: `${c.name} footbridge`, x0: ax, z0: az, y0: y, x1: bx, z1: bz, y1: y, len, kind: len > 6 ? 'rope' : 'plank' });
           break;
         }
       }

@@ -21,6 +21,27 @@ import type { Pose } from '../sim/animation';
 export interface CowboyPalette {
   skin: string; shirt: string; vest: string; pants: string; boots: string;
   hat: string; hatBand: string; bandana: string; belt: string; buckle: string; hair: string; eyes: string;
+  /** Optional sleeve colour (defaults to `shirt`); a coat's sleeves, for wardrobe-dressed figures. */
+  sleeves?: string;
+  /** Optional mouth colour; when set, a small mouth box is drawn below the nose. */
+  mouth?: string;
+}
+
+/** Options for building a rig (all optional; the defaults build the classic cowboy). */
+export interface CharacterRigOptions {
+  /** false builds only the bones and sockets (no geometry), for figures a crowd renderer draws. Default true. */
+  meshes?: boolean;
+  /** true puts the hat boxes in their own mesh under `rig.hat`, so it can be knocked off. Default false. */
+  separateHat?: boolean;
+  /**
+   * BARE mode for figures dressed from the kit wardrobe: no hat, hair, sideburns, moustache, vest, bandana,
+   * belt, buckle or holster baked in. Default false.
+   */
+  bare?: boolean;
+  /** Draw the default eyebrows (wardrobe brow pieces replace them). Default true. */
+  brows?: boolean;
+  /** Shoulder joint distance from the centre line, m. Default 0.305 (arms touch the torso sides at rest). */
+  shoulderX?: number;
 }
 
 export const DEFAULT_PALETTE: CowboyPalette = {
@@ -57,8 +78,11 @@ export class CharacterRig {
    *   renderer draws instanced, while gunplay and horses still use the sockets. Default true.
    * @param opts.separateHat true puts the hat boxes in their own mesh under `rig.hat`. Default false.
    */
-  constructor(pal: CowboyPalette = DEFAULT_PALETTE, opts: { meshes?: boolean; separateHat?: boolean } = {}) {
+  constructor(pal: CowboyPalette = DEFAULT_PALETTE, opts: CharacterRigOptions = {}) {
     this.buildMeshes = opts.meshes ?? true;
+    const bare = !!opts.bare;
+    const brows = opts.brows ?? true;
+    const shoulderX = opts.shoulderX ?? 0.305;
     this.root.name = 'cowboy';
     this.material = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 38, specular: 0x2a2a2a, flatShading: true });
     const D = RIG_DIMS;
@@ -73,8 +97,8 @@ export class CharacterRig {
     const hips = bone('hips', this.root, 0, D.hipsY, 0);
     const torso = bone('torso', hips, 0, D.waistY - D.hipsY, 0);
     const neck = bone('neck', torso, 0, D.neckY - D.waistY, 0);
-    const armL = bone('armL', torso, -0.305, D.shoulderY - D.waistY, 0);
-    const armR = bone('armR', torso, 0.305, D.shoulderY - D.waistY, 0);
+    const armL = bone('armL', torso, -shoulderX, D.shoulderY - D.waistY, 0);
+    const armR = bone('armR', torso, shoulderX, D.shoulderY - D.waistY, 0);
     const elbowL = bone('elbowL', armL, 0, -D.upperArm, 0);
     const elbowR = bone('elbowR', armR, 0, -D.upperArm, 0);
     const wristL = bone('wristL', elbowL, 0, -D.lowerArm, 0);
@@ -88,12 +112,15 @@ export class CharacterRig {
 
     // --- hips: belt, buckle, holster
     this.box(hips, 0.44, 0.17, 0.26, 0, 0.0, 0, pal.pants);
-    this.box(hips, 0.46, 0.065, 0.28, 0, 0.065, 0, pal.belt);
-    this.box(hips, 0.085, 0.055, 0.02, 0, 0.065, -0.145, pal.buckle);
-    this.box(hips, 0.07, 0.2, 0.12, 0.25, -0.04, 0.02, pal.belt); // holster (empty)
+    if (!bare) {
+      this.box(hips, 0.46, 0.065, 0.28, 0, 0.065, 0, pal.belt);
+      this.box(hips, 0.085, 0.055, 0.02, 0, 0.065, -0.145, pal.buckle);
+      this.box(hips, 0.07, 0.2, 0.12, 0.25, -0.04, 0.02, pal.belt); // holster (empty)
+    }
     // --- torso: shirt, vest panels, bandana, brass button
     this.box(torso, 0.46, 0.42, 0.25, 0, 0.21, 0, pal.shirt);
     this.box(torso, 0.52, 0.18, 0.27, 0, 0.33, 0, pal.shirt); // broad shoulders
+    if (!bare) {
     this.box(torso, 0.15, 0.37, 0.03, -0.155, 0.2, -0.13, pal.vest);
     this.box(torso, 0.15, 0.37, 0.03, 0.155, 0.2, -0.13, pal.vest);
     this.box(torso, 0.48, 0.39, 0.03, 0, 0.21, 0.135, pal.vest);
@@ -104,27 +131,35 @@ export class CharacterRig {
     this.box(torso, 0.3, 0.07, 0.29, 0, 0.405, 0, pal.bandana);
     this.box(torso, 0.17, 0.1, 0.03, 0, 0.35, -0.145, pal.bandana);
     this.box(torso, 0.08, 0.06, 0.03, 0, 0.28, -0.145, pal.bandana);
+    }
     // --- head (neck bone): head block, hair, face, hat. Big head = toy charm.
     const hs = D.headSize;
     const head = (w: number, h: number, d: number, x: number, y: number, z: number, c: string) => this.box(neck, w, h, d, x, y, z, c);
     const hy = (f: number) => 0.04 + hs * f; // height on the head, 0 = chin, 1 = crown
     head(0.14, 0.05, 0.14, 0, 0.02, 0, pal.skin); // neck
     head(hs, hs, hs * 0.92, 0, hy(0.5), 0, pal.skin);
-    head(hs + 0.012, 0.08, hs * 0.92 + 0.012, 0, hy(0.9), 0.004, pal.hair); // hair under the hat
-    head(hs + 0.014, 0.16, 0.09, 0, hy(0.72), 0.14, pal.hair); // back of the hair
-    head(0.03, 0.1, 0.1, -hs / 2 - 0.008, hy(0.72), 0.08, pal.hair); // sideburns
-    head(0.03, 0.1, 0.1, hs / 2 + 0.008, hy(0.72), 0.08, pal.hair);
+    if (!bare) {
+      head(hs + 0.012, 0.08, hs * 0.92 + 0.012, 0, hy(0.9), 0.004, pal.hair); // hair under the hat
+      head(hs + 0.014, 0.16, 0.09, 0, hy(0.72), 0.14, pal.hair); // back of the hair
+      head(0.03, 0.1, 0.1, -hs / 2 - 0.008, hy(0.72), 0.08, pal.hair); // sideburns
+      head(0.03, 0.1, 0.1, hs / 2 + 0.008, hy(0.72), 0.08, pal.hair);
+    }
     const fz = -hs * 0.46 - 0.006;
     head(0.06, 0.085, 0.02, -0.08, hy(0.56), fz, pal.eyes);
     head(0.06, 0.085, 0.02, 0.08, hy(0.56), fz, pal.eyes);
     head(0.022, 0.026, 0.01, -0.068, hy(0.6), fz - 0.011, '#ffffff'); // eye glints
     head(0.022, 0.026, 0.01, 0.092, hy(0.6), fz - 0.011, '#ffffff');
-    head(0.085, 0.025, 0.02, -0.08, hy(0.73), fz, pal.hair); // eyebrows
-    head(0.085, 0.025, 0.02, 0.08, hy(0.73), fz, pal.hair);
+    if (brows) {
+      head(0.085, 0.025, 0.02, -0.08, hy(0.73), fz, pal.hair); // eyebrows
+      head(0.085, 0.025, 0.02, 0.08, hy(0.73), fz, pal.hair);
+    }
     head(0.06, 0.07, 0.05, 0, hy(0.42), fz - 0.015, '#dc9e76'); // nose
-    head(0.2, 0.045, 0.03, 0, hy(0.29), fz - 0.006, pal.hair); // moustache
-    head(0.04, 0.07, 0.03, -0.09, hy(0.22), fz - 0.006, pal.hair);
-    head(0.04, 0.07, 0.03, 0.09, hy(0.22), fz - 0.006, pal.hair);
+    if (!bare) {
+      head(0.2, 0.045, 0.03, 0, hy(0.29), fz - 0.006, pal.hair); // moustache
+      head(0.04, 0.07, 0.03, -0.09, hy(0.22), fz - 0.006, pal.hair);
+      head(0.04, 0.07, 0.03, 0.09, hy(0.22), fz - 0.006, pal.hair);
+    }
+    if (pal.mouth) head(0.1, 0.024, 0.012, 0, hy(0.18), fz, pal.mouth);
     head(0.03, 0.08, 0.13, -hs / 2 - 0.012, hy(0.48), 0, '#dc9e76'); // ears
     head(0.03, 0.08, 0.13, hs / 2 + 0.012, hy(0.48), 0, '#dc9e76');
     const hatY = hy(1) + 0.004;
@@ -135,7 +170,7 @@ export class CharacterRig {
       neck.add(hatParent);
       this.hat = hatParent;
     }
-    const hat = (w: number, h: number, d: number, x: number, y: number, z: number, c: string) => this.box(hatParent, w, h, d, x, y, z, c);
+    const hat = (w: number, h: number, d: number, x: number, y: number, z: number, c: string) => { if (!bare) this.box(hatParent, w, h, d, x, y, z, c); };
     hat(0.7, 0.04, 0.64, 0, hatY, 0, pal.hat); // brim
     hat(0.56, 0.035, 0.12, 0, hatY + 0.03, 0.27, pal.hat); // brim curl back
     hat(0.12, 0.035, 0.46, -0.31, hatY + 0.03, 0, pal.hat); // brim curls at the sides
@@ -145,8 +180,8 @@ export class CharacterRig {
     hat(0.12, 0.035, 0.35, 0, hatY + 0.235, 0, pal.hat); // crown crease ridge
     // --- arms: shirt sleeves, vest-free forearms, hands
     for (const [arm, elbow, wrist] of [[armL, elbowL, wristL], [armR, elbowR, wristR]] as const) {
-      this.box(arm, 0.135, D.upperArm + 0.03, 0.14, 0, -D.upperArm / 2 + 0.01, 0, pal.shirt);
-      this.box(elbow, 0.125, D.lowerArm, 0.13, 0, -D.lowerArm / 2, 0, pal.shirt);
+      this.box(arm, 0.135, D.upperArm + 0.03, 0.14, 0, -D.upperArm / 2 + 0.01, 0, pal.sleeves ?? pal.shirt);
+      this.box(elbow, 0.125, D.lowerArm, 0.13, 0, -D.lowerArm / 2, 0, pal.sleeves ?? pal.shirt);
       this.box(elbow, 0.135, 0.05, 0.14, 0, -D.lowerArm + 0.03, 0, pal.vest); // cuff
       this.box(wrist, 0.11, 0.12, 0.12, 0, -0.06, 0, pal.skin);
       this.box(wrist, 0.035, 0.06, 0.04, 0, -0.03, -0.07, pal.skin); // thumb

@@ -158,4 +158,18 @@ describe('Rail DSL: writer mode (script conditions)', () => {
       expect(ev(strict)).toBe(ev(src));
     }
   });
+
+  it('story flags: global.* names (bare or quoted) and the unprefixed fallback', () => {
+    const w = new MockWorld();
+    const e = worldDslEnv(w);
+    const t = (src: string, mode: 'writer' | 'strict' = 'writer') => test(compile(src, { mode }), e);
+    expect(t('flag(global.cover_retired)')).toBe(false);
+    w.flags['global.cover_retired'] = true;
+    expect(t('flag(global.cover_retired)')).toBe(true);
+    expect(t('flag("global.cover_retired")', 'strict')).toBe(true);
+    w.flags['global.told_undertaker_story'] = true;
+    expect(t('flag(told_undertaker_story)')).toBe(true);
+    expect(t('!flag(global.on_the_account)')).toBe(true);
+    expect(() => compile('flag(global.on_the_account)')).toThrow(/unknown root "global"/);
+  });
 });

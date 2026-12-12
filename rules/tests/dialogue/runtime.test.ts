@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EventBus, Rng } from '../../src/core';
 import {
   advanceDialogue,
+  blockToGraph,
   chooseOption,
   computeDisposition,
   deliverLine,
@@ -194,6 +195,22 @@ describe('dialogue trees from the mission schema', () => {
     const copy = JSON.parse(JSON.stringify(s));
     tickDialogue(copy, g, e, 2.5);
     expect(copy.choices).toEqual({ c_hush_matron: 'opt_wrong_fella' });
+  });
+});
+
+describe('Cover retirement (global.cover_retired, D26)', () => {
+  it('drops Cover/Hunch and applies Trust after the reveal; the reverse before it', () => {
+    const block = { id: 'ch6_x.c', prompt: 'P: ?', witnesses: ['chr_pip'], options: [
+      { key: 'a', label: 'a', line: 'CASH: a', reply: ['PIP: b'], effects: { cover: 5, trust: 3, honor: 1 } },
+      { key: 'b', label: 'b', line: 'CASH: b', reply: ['PIP: c'], effects: {} },
+    ], source: { file: 'f', line: 1, index: 0 }, raw: '' };
+    const g = blockToGraph(block);
+    const w = new MockWorld();
+    for (const retired of [false, true]) {
+      const sink = new RecordingSink(w);
+      runDialogue(g, env(w, sink, { coverRetired: () => retired }), () => 'a');
+      expect(sink.effects.map((e) => e.kind)).toEqual(retired ? ['decency', 'trust'] : ['hunch', 'decency']);
+    }
   });
 });
 

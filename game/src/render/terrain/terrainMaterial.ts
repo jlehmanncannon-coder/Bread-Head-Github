@@ -229,13 +229,8 @@ vec3 terrainSurface(vec3 base) {
   col = mix(col, snow, sn);
 
   // ---- wetness: water's edge, marsh, rain ----
-#ifdef USE_FOG
-  float rain = max(uWetness, atmo[8].w);
-  float tSec = atmo[3].w > 0.0 ? atmo[3].w : uTerrainTime;
-#else
   float rain = uWetness;
   float tSec = uTerrainTime;
-#endif
   float wetAll = clamp(max(wet, rain * (1.0 - smoothstep(0.2, 0.5, fslope)) * 0.8) * (1.0 - sn), 0.0, 1.0);
   col *= mix(1.0, 0.62, wetAll * (0.7 + 0.3 * (1.0 - rockAmt)));
   // standing water in wet hollows (marsh, after rain)

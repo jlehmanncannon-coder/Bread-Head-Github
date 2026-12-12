@@ -114,11 +114,13 @@ export function makeLooks(role: string, seed: number): Looks {
     skin, shirt: rng.pick(st.shirt), vest: rng.pick(st.vest), pants, boots: rng.pick(st.boots),
     hat: rng.pick(st.hat), hatBand: rng.pick(st.band), bandana: rng.pick(st.bandana), belt: rng.pick(['#2f2016', '#3a2416', '#1c1814']),
     buckle: rng.pick(['#e0b33c', '#c0c0c8', '#b08a3a']), hair, eyes: rng.pick(EYES),
-    skinShade: tint(skin, 0.86), trousers: pants, spare0: '#ffffff', spare1: '#ffffff',
+    skinShade: tint(skin, 0.86), trousers: pants, sleeves: '', cuffs: '',
   };
+  colors.sleeves = colors.shirt;
+  colors.cuffs = colors.vest;
   let mask = 0;
   const on = (g: number) => { mask |= 1 << g; };
-  on(GROUP.body); on(GROUP.brows);
+  on(GROUP.body); on(GROUP.brows); on(GROUP.mouth);
   if (rng.chance(st.pHat)) on(GROUP.hat);
   if (rng.chance(0.9)) on(GROUP.hair);
   if (rng.chance(0.65)) on(GROUP.sideburns);

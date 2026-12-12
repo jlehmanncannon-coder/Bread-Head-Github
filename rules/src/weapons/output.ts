@@ -44,7 +44,9 @@ export interface Shot {
    * pre-perturbed `projectiles` above, never both, or spread is applied twice.
    */
   seed: number;
+  /** Upgrade velocity multiplier only (the ammo's is in the ballistics load). */
   velocity_mult: number;
+  scoped: boolean;
   launch_speed_mult: number;
   pattern_mult: number;
   pellet_count_mult: number;

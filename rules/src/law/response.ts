@@ -179,7 +179,7 @@ export function raiseTierOnReport(s: LawState, ctx: LawContext, rid: string, tie
   const r = region(s, rid);
   const prev = r.tier;
   let next = Math.max(prev, tierAdded);
-  if (prev > 0 && tierAdded >= prev) next = prev + 1;
+  if (prev > 0 && tierAdded >= prev) next = Math.max(next, prev + 1);
   const nowReal = ctx.ports.clock.realS();
   if (prev === 0) {
     r.tier_scope = settlement ? 'town' : 'region';

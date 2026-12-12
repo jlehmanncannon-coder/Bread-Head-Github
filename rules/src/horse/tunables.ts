@@ -201,6 +201,8 @@ export const HORSE_TUNABLES = {
     townPersonProbeMult: 1.5,
     townSlowRadius: 6,
     searchStepDeg: 1,
+    /** Probe origin is moved ahead by speed × this (yaw response lag), so corrections are judged where they take effect. */
+    leadS: 0.2,
   },
   cliff: { margin: 2, rideDown: 1.2, jumpDown: 3.0, refuse: 6.0, forceHoldS: 1.0, hpPerMetre: 0.15, throwAbove: 4.5, fallBase: 0.45, fallPer: 0.1, swimRatio: 0.9, edgeGrade: 1.0, scanStep: 0.5 },
   trample: { shove: 3, knock: 7, ragdoll: 11, maxDamage: 80, speedLoss: 0.15, braveCourage: 70, braveMult: 1.1 },

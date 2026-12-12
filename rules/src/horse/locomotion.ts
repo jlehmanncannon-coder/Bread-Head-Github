@@ -277,8 +277,11 @@ export function autoAvoid(h: HorseState, env: Env, courseYaw: number, pushing: b
       !(isJumpable(p, env) && p.o.kind === 'solid' && GAIT_RANK[h.anim.gait] >= GAIT_RANK.canter && h.runUp >= tun.jump.minRunUp && approachAngle(p.o, courseYaw) <= tun.jump.maxApproachDeg * DEG),
   );
   if (!cand.length) return res;
-  const ox = h.pos.x;
-  const oz = h.pos.z;
+  // probe from where the horse will be once a new heading has taken hold (yaw lag), not from where it is
+  const lead = fwd(h.velYaw);
+  const leadM = Math.abs(h.speed) * a.leadS;
+  const ox = h.pos.x + lead.x * leadM;
+  const oz = h.pos.z + lead.z * leadM;
   const lenFor = (p: ProbeObstacle) => (p.o.kind === 'person' ? Lp : L);
   // detection: three probes from the horse along heading
   let first: { p: ProbeObstacle; d: number } | null = null;
@@ -302,27 +305,37 @@ export function autoAvoid(h: HorseState, env: Env, courseYaw: number, pushing: b
   res.obstacleDist = first.d;
   // corridor test at the gap width: free distance along a direction, ignoring what is already beside or behind us
   const corridorR = a.minGap / 2 - 1e-3;
+  let hitBy: ProbeObstacle | null = null;
   const freeDist = (yaw: number): number => {
     const f = fwd(yaw);
     let best = Infinity;
+    hitBy = null;
     for (const p of cand) {
       const c = p.o.shape;
       if ((c.x - ox) * f.x + (c.z - oz) * f.z < 0.3) continue;
       const d = sweepCircle(ox, oz, yaw, lenFor(p), corridorR, p.o);
-      if (d !== null && d < best) best = d;
+      if (d !== null && d < best) {
+        best = d;
+        hitBy = p;
+      }
     }
     return best;
   };
   if (freeDist(courseYaw) === Infinity) return res;
   // Only narrow obstacles on the course line get a correction.
-  const blocker = first.p;
+  const blocker: ProbeObstacle = hitBy ?? first.p;
+  res.obstacleId = blocker.o.id;
   const width = widthAcross(blocker.o, courseYaw);
   if (width >= a.maxWidth) {
     res.blocked = true;
     return res;
   }
   const maxDeg = pushing ? a.pushCorrectionDeg : a.correctionDeg;
-  const prefer = Math.sign(h.avoidOffset) || 1;
+  // go round the side away from the blocker, unless already committed to a side
+  const bc = blocker.o.shape;
+  const rr = right(courseYaw);
+  const blockerSide = Math.sign((bc.x - ox) * rr.x + (bc.z - oz) * rr.z) || 1;
+  const prefer = Math.abs(h.avoidOffset) > 1 * DEG ? Math.sign(h.avoidOffset) : -blockerSide;
   let bestOff = 0;
   let bestFree = freeDist(courseYaw);
   for (let deg = a.searchStepDeg; deg <= maxDeg + 1e-9; deg += a.searchStepDeg) {

@@ -51,6 +51,7 @@ export interface ShotRequestFields {
   fuseS?: number;
   isPlayer: boolean;
   tracer: boolean;
+  scoped: boolean;
 }
 
 export function toShotRequestFields(shot: Shot, isPlayer = true): ShotRequestFields {
@@ -65,6 +66,7 @@ export function toShotRequestFields(shot: Shot, isPlayer = true): ShotRequestFie
     seed: shot.seed,
     isPlayer,
     tracer: isPlayer,
+    scoped: shot.scoped,
   };
   if (shot.fuse_s !== undefined) f.fuseS = shot.fuse_s;
   return f;

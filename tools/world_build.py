@@ -1173,7 +1173,7 @@ STORY_RENAMES = {
                          "desc": "Head-frame, cage shaft and company vault of the Glory Hole silver mine, on the mountainside 500 m north of Pickaxe. The cave battle of ch4_glory_hole runs through its workings.",
                          "tags": "story ch4_hard_currency ch4_glory_hole cave"},
     "the_still": {"name": "The Hollow Jug Still", "tags": "story ep_the_jug_line"},
-    "pemberton_folly": {"name": "Mortgagewood Folly"},
+    "pemberton_folly": {"name": "Mortgagewood Folly", "no_alias": True},
     "tanbark_knob": {"aliases": ["the hilltop above Second Thoughts"], "tags": "story ep_last_invitation"},
     "harrowgate_knoll_folly": {"aliases": ["the ridge above Harrowgate Hall"], "tags": "story ch2_casing_the_hall owner:ht"},
     "floating_cemetery": {"aliases": ["the flooded cemetery"], "tags": "story ch6_rain_check"},
@@ -2356,7 +2356,8 @@ def apply_poi_story(pois, rails_out, H, checks):
             checks.append(("story rename target %s exists" % pid, False, "missing"))
             continue
         if "name" in ch and ch["name"] != p["name"]:
-            p.setdefault("aliases", []).append(p["name"])
+            if not ch.get("no_alias"):
+                p.setdefault("aliases", []).append(p["name"])
             p["name"] = ch["name"]
         if "aliases" in ch:
             p.setdefault("aliases", []).extend(ch["aliases"])
@@ -2432,8 +2433,9 @@ def build_gates(roads_out, rails_out):
             V = densify(P, 25.0)
             regs = [region_of(x, z) for x, z in V]
             for (a, ra), (b, rb) in zip(zip(V[:-1], regs[:-1]), zip(V[1:], regs[1:])):
-                if ra and rb and ra != rb and REGION_OPENS[rb] > REGION_OPENS[ra]:
-                    entries.setdefault(rb, []).append({"via": kind, "id": it["id"], "pos": [r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2)], "from_region": ra})
+                if ra and rb and ra != rb and REGION_OPENS[rb] != REGION_OPENS[ra]:
+                    late, early = (rb, ra) if REGION_OPENS[rb] > REGION_OPENS[ra] else (ra, rb)
+                    entries.setdefault(late, []).append({"via": kind, "id": it["id"], "pos": [r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2)], "from_region": early})
     out = []
     for g in GATES:
         ch, reg = GATE_CHAPTERS[g["id"]]
@@ -2866,7 +2868,7 @@ def main():
                   "yards": [{"id": "harrowgate_yards", "name": "Harrowgate Yards", "settlement": "grand_terminus", "polygon": rp(GT_DISTRICTS[0][2]), "tracks": 24, "roundhouse_stalls": 24, "turntable_m": 30},
                             {"id": "adequate_stockyards", "name": "Adequate Stockyards", "settlement": "adequate", "pos": [5700, 6520], "tracks": 6, "pens_head": 2000},
                             {"id": "spite_street_yard", "name": "Spite Street Yard", "settlement": "grand_terminus", "pos": [11250, 9950], "tracks": 6, "roundhouse_stalls": 6},
-                            {"id": "sawdust_hollow_yard", "name": "Sawdust Hollow Logging Yard", "settlement": None, "pos": [2690, 4600], "tracks": 3, "engine_shed_stalls": 2,
+                            {"id": "sawdust_hollow_yard", "name": "Sawdust Hollow Logging Yard", "settlement": None, "pos": [2690, 4615], "tracks": 3, "engine_shed_stalls": 2,
                              "note": "Shay geared engines; ch3_footplate, ch3_gilded_comet"}],
                   "junctions": [{"name": "Adequate Wye", "pos": [5600, 6450], "lines": ["ht_main_line", "ht_buttermilk_branch"]},
                                 {"name": "Humble Pie Junction", "pos": [6650, 4050], "lines": ["ht_buttermilk_branch", "ht_harrowgate_spur", "pp_narrow_gauge"], "note": "standard/narrow transfer platform"},

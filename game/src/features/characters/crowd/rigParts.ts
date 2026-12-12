@@ -14,13 +14,13 @@ import { B, type BoneSlot } from '../zones';
 
 /** Palette slots: the rig's palette keys in order, then derived and spare slots. */
 export const SLOTS = ['skin', 'shirt', 'vest', 'pants', 'boots', 'hat', 'hatBand', 'bandana', 'belt', 'buckle', 'hair', 'eyes',
-  'skinShade', 'trousers', 'spare0', 'spare1'] as const;
+  'skinShade', 'trousers', 'sleeves', 'cuffs'] as const;
 export type SlotName = (typeof SLOTS)[number];
 export const SLOT: Readonly<Record<SlotName, number>> = Object.fromEntries(SLOTS.map((s, i) => [s, i])) as Record<SlotName, number>;
 export const PALETTE_SLOTS = 16;
 
 /** Switchable groups (bit index in the per-figure mask). */
-export const GROUPS = ['body', 'hat', 'hair', 'moustache', 'brows', 'bandana', 'vest', 'holster', 'trousersDown', 'heldPistol', 'heldLong', 'sideburns'] as const;
+export const GROUPS = ['body', 'hat', 'hair', 'moustache', 'brows', 'bandana', 'vest', 'holster', 'trousersDown', 'heldPistol', 'heldLong', 'sideburns', 'mouth'] as const;
 export type GroupName = (typeof GROUPS)[number];
 export const GROUP: Readonly<Record<GroupName, number>> = Object.fromEntries(GROUPS.map((g, i) => [g, i])) as Record<GroupName, number>;
 
@@ -80,6 +80,10 @@ export function rigBoxes(): RigBox[] {
       } else if (Math.abs(r - nose.r) < 1e-3 && Math.abs(gg - nose.g) < 1e-3 && Math.abs(b - nose.b) < 1e-3) slot = SLOT.skinShade;
       const center: [number, number, number] = [(minx + maxx) / 2, (miny + maxy) / 2, (minz + maxz) / 2];
       const size: [number, number, number] = [maxx - minx, maxy - miny, maxz - minz];
+      // sleeves and cuffs get their own slots so a coat or shirt can colour them separately
+      const armBone = boneName.startsWith('arm') || boneName.startsWith('elbow');
+      if (armBone && slot === SLOT.shirt) slot = SLOT.sleeves;
+      else if (armBone && slot === SLOT.vest) slot = SLOT.cuffs;
       out.push({ bone: B[boneName], slot, color: [r, gg, b], group: classify(boneName, slot, center), center, size, lod: lodClass(slot, size) });
     }
   });
@@ -115,6 +119,7 @@ export function extraBoxes(): RigBox[] {
   const box = (bone: BoneSlot, group: GroupName, slot: number, color: [number, number, number], center: [number, number, number], size: [number, number, number], lod = 1): RigBox =>
     ({ bone: B[bone], slot, color, group: GROUP[group], center, size, lod });
   return [
+    box('neck', 'mouth', -1, lin('#6e3226'), [0, 0.105, -0.1716], [0.1, 0.024, 0.012], 1),
     box('ankleL', 'trousersDown', SLOT.trousers, [0, 0, 0], [0, 0.03, -0.02], [0.23, 0.09, 0.25], 2),
     box('ankleR', 'trousersDown', SLOT.trousers, [0, 0, 0], [0, 0.03, -0.02], [0.23, 0.09, 0.25], 2),
     // revolver in the hand socket: grip at the origin, barrel toward -Z, +Y is the back of the hand
