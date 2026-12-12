@@ -29,6 +29,7 @@ import { Water } from '../render/water';
 import { CameraRig, type CameraMode } from './cameraRig';
 import { DebugConsole } from './console';
 import { AvatarSystem, CharacterMovementSystem, interpolatedFeet, PlayerInputSystem, spawnPlayer } from './player';
+import type { FeatureApis } from './features';
 import bindingsJson from '../data/bindings.json';
 
 /** Default spawn: the Big Lonesome plains, looking north toward the Hollerhorns. */
@@ -44,6 +45,11 @@ export class Game {
   readonly input: InputManager;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
+  /**
+   * Parent for anything placed at fixed WORLD coordinates (buildings, props, targets, tracks).
+   * It is shifted with the floating origin, so children simply use world metres for their position.
+   */
+  readonly worldRoot = new THREE.Group();
   readonly cameraRig: CameraRig;
   readonly streamer: TerrainStreamer;
   readonly scatter: ScatterRenderer;
@@ -52,6 +58,15 @@ export class Game {
   readonly overlay: DebugOverlay;
   readonly console: DebugConsole;
   player!: Entity;
+  /**
+   * Scales simulated time (1 = normal). Slow motion sets it below 1. Camera look and input sampling
+   * stay in real time, so aiming never feels slowed.
+   */
+  timeScale = 1;
+  /** Objects that features publish for each other (see src/game/features.ts). */
+  readonly api: FeatureApis = {};
+  /** Names of installed features, in install order. */
+  readonly features: string[] = [];
   private lastFrame = 0;
   private running = false;
   private perf = { frameMs: 16, simMs: 0, renderMs: 0, updateMs: 0, steps: 0, drawCalls: 0, triangles: 0, frames: 0 };
@@ -96,7 +111,10 @@ export class Game {
     this.overlay.setVisible(params.debug);
     this.console = new DebugConsole(container, this);
 
-    this.events.on('origin:rebased', ({ dx, dz }) => {
+    this.worldRoot.name = 'world_root';
+    this.scene.add(this.worldRoot);
+    this.events.on('origin:rebased', ({ dx, dz, originX, originZ }) => {
+      this.worldRoot.position.set(-originX, 0, -originZ);
       this.streamer.rebase();
       this.scatter.rebase();
       this.water.rebase();
@@ -138,6 +156,9 @@ export class Game {
   }
 
   get consoleOpen(): boolean { return this.console.open; }
+
+  /** The plain-DOM HUD layer; features append their own elements. */
+  get hud(): HTMLElement { return document.getElementById('hud')!; }
 
   setCameraMode(mode: CameraMode): void {
     const rig = this.cameraRig;
@@ -220,7 +241,7 @@ export class Game {
     if (!this.consoleOpen) this.cameraRig.applyLook(this.actions);
 
     const tSim = performance.now();
-    const steps = this.stepper.advance(dt, (h) => {
+    const steps = this.stepper.advance(dt * this.timeScale, (h) => {
       this.world.fixedUpdate(this, h);
       this.clock.advance(h);
     });

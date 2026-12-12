@@ -32,6 +32,29 @@ export const DEFAULT_TILES: PhysicsTileParams = { tileSize: 32, cells: 16, radiu
 
 interface Tile { key: string; tx: number; tz: number; collider: RAPIER.Collider }
 
+/** What a collider is, for whoever hits it: bullets, AI cover queries, footsteps. */
+export interface ColliderMeta {
+  /** 'terrain', or a kit tag: 'wall' | 'floor' | 'roof' | 'door' | 'stairs' | 'cover_low' | 'cover_high' | 'prop' | 'character' ... */
+  tag: string;
+  /** 'dirt' | 'wood' | 'metal' | 'glass' | 'stone' | 'cloth' | 'straw' | 'paper' | 'flesh' ... */
+  material?: string;
+  /** Entity that owns it, if any. */
+  entityId?: number;
+  /** Free-form extras (hit zone name, prop id, breakable flag). */
+  data?: Record<string, unknown>;
+}
+
+export interface RayHit {
+  distance: number;
+  /** World coordinates. */
+  point: { x: number; y: number; z: number };
+  normal: { x: number; y: number; z: number };
+  collider: RAPIER.Collider;
+  meta: ColliderMeta;
+}
+
+const TERRAIN_META: ColliderMeta = { tag: 'terrain', material: 'dirt' };
+
 /** Build Rapier's column-major heightfield array from a row-major (z rows, x cols) grid. */
 export function toRapierHeights(rowMajor: Float32Array, n: number): Float32Array {
   const out = new Float32Array(n * n);
@@ -123,6 +146,48 @@ export class PhysicsWorld {
       c.setTranslation({ x: t.x - dx, y: t.y, z: t.z - dz });
     });
     this.refresh();
+  }
+
+  private meta = new Map<number, ColliderMeta>();
+
+  /** Attach meaning to a collider you created yourself (for example a character's capsule). */
+  setMeta(collider: RAPIER.Collider, meta: ColliderMeta): void { this.meta.set(collider.handle, meta); }
+
+  metaOf(collider: RAPIER.Collider): ColliderMeta { return this.meta.get(collider.handle) ?? TERRAIN_META; }
+
+  /**
+   * A fixed box in WORLD coordinates (centre, full size, yaw about Y). Rebased automatically.
+   * Use for buildings, props and anything else that does not move.
+   */
+  addStaticBox(center: { x: number; y: number; z: number }, size: { x: number; y: number; z: number }, rotY = 0, meta: ColliderMeta = { tag: 'prop' }): RAPIER.Collider {
+    const desc = this.R.ColliderDesc.cuboid(size.x / 2, size.y / 2, size.z / 2)
+      .setTranslation(center.x - this.origin.x, center.y, center.z - this.origin.z)
+      .setRotation({ x: 0, y: Math.sin(rotY / 2), z: 0, w: Math.cos(rotY / 2) })
+      .setFriction(0.8);
+    const collider = this.world.createCollider(desc);
+    this.meta.set(collider.handle, meta);
+    return collider;
+  }
+
+  /** Remove a collider made with addStaticBox (or any free collider). */
+  removeCollider(collider: RAPIER.Collider): void {
+    this.meta.delete(collider.handle);
+    this.world.removeCollider(collider, false);
+  }
+
+  /** Ray cast in WORLD coordinates that also says what was hit and where. `dir` must be unit length. */
+  raycastDetailed(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxDist: number, exclude?: RAPIER.Collider): RayHit | null {
+    const ray = new this.R.Ray({ x: ox - this.origin.x, y: oy, z: oz - this.origin.z }, { x: dx, y: dy, z: dz });
+    const hit = this.world.castRayAndGetNormal(ray, maxDist, true, undefined, undefined, exclude);
+    if (!hit) return null;
+    const d = hit.timeOfImpact;
+    return {
+      distance: d,
+      point: { x: ox + dx * d, y: oy + dy * d, z: oz + dz * d },
+      normal: { x: hit.normal.x, y: hit.normal.y, z: hit.normal.z },
+      collider: hit.collider,
+      meta: this.metaOf(hit.collider),
+    };
   }
 
   /** Push body moves to colliders and the query structures (after teleports/rebases). */

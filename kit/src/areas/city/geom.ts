@@ -11,6 +11,8 @@ export const ALL = 63;
 /** Everything but the +Z face (the face buried in the wall in a facade frame). */
 export const NO_BACK = ALL & ~FACE.pz;
 export const NO_BOTTOM = ALL & ~FACE.ny;
+/** Front, top and bottom only: thin ledges whose ends nobody looks at. */
+export const LEDGE = FACE.nz | FACE.py | FACE.ny;
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -145,7 +147,7 @@ export interface WinOpts {
 
 /**
  * Facade window: dark reveal, inset glass, glazing bars, stone sill and lintel (or arch hood).
- * Square: 28 triangles. Arched: 34. `h` is the rectangular part; an arch adds w/2 on top.
+ * Square: 20 triangles. Arched: 24. `h` is the rectangular part; an arch adds w/2 on top.
  */
 export function windowF(b: PartBuilder, x: number, y0: number, w: number, h: number, o: WinOpts): void {
   const rev = shade(o.wall, -0.5);
@@ -164,9 +166,9 @@ export function windowF(b: PartBuilder, x: number, y0: number, w: number, h: num
     fan(b, x, y0 + h, w / 2 - i, 3, -0.02, o.glass);
     ring(b, x, y0 + h, w / 2, w / 2 + 0.14, 3, -0.035, o.trim);
   } else if (o.lintel ?? true) {
-    slab(b, [w + 0.24, 0.16, 0.1], [x, y0 + h + 0.08, -0.05], o.trim, NO_BACK);
+    slab(b, [w + 0.24, 0.16, 0.1], [x, y0 + h + 0.08, -0.05], o.trim, LEDGE);
   }
-  if (o.sill ?? true) slab(b, [w + 0.2, 0.08, 0.16], [x, y0 - 0.04, -0.08], o.trim, NO_BACK);
+  if (o.sill ?? true) slab(b, [w + 0.2, 0.08, 0.16], [x, y0 - 0.04, -0.08], o.trim, LEDGE);
 }
 
 /** Cheapest window: reveal and glass only (4 triangles). For backs, sides and distant walls. */
@@ -220,8 +222,8 @@ export function flagpole(b: PartBuilder, x: number, y: number, z: number, h: num
 
 /** Ladder in a facade frame: rails at x±0.25, from y0 to y1, standing off the wall by `off`. */
 export function ladder(b: PartBuilder, x: number, y0: number, y1: number, off: number, color: number): void {
-  for (const s of [-0.25, 0.25]) slab(b, [0.06, y1 - y0, 0.06], [x + s, (y0 + y1) / 2, -off], color);
-  for (let y = y0 + 0.3; y < y1 - 0.1; y += 0.35) slab(b, [0.5, 0.04, 0.04], [x, y, -off], color, FACE.nz | FACE.py | FACE.ny);
+  for (const s of [-0.25, 0.25]) slab(b, [0.06, y1 - y0, 0.06], [x + s, (y0 + y1) / 2, -off], color, FACE.px | FACE.nx | FACE.nz | FACE.pz);
+  for (let y = y0 + 0.3; y < y1 - 0.1; y += 0.35) rect(b, x - 0.25, y - 0.025, x + 0.25, y + 0.025, -off - 0.02, color);
 }
 
 /** Tapered round smokestack; returns the height of its mouth above y0. */

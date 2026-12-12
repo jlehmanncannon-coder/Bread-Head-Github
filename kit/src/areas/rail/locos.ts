@@ -108,7 +108,7 @@ const SPEC_CONSOLIDATION: LocoSpec = {
   driverZ: [-1.85, -0.4, 1.05, 2.5],
   mainAxle: 2,
   crankR: 0.28,
-  spokes: 10,
+  spokes: 8,
   driverSides: 12,
   lead: { axles: 1, r: 0.42, wb: 0, z: -4.1, style: 'pony' },
   boilerY: 2.6,
@@ -152,7 +152,7 @@ const SPEC_SWITCHER: LocoSpec = {
   firebox: { z0: 0.6, z1: 1.7, w: 1.1, y0: 1.2, y1: 2.55 },
   cab: { z0: 1.25, z1: 3.0, w: 2.7, floorY: 1.35, roofY: 3.8 },
   cyl: { z: -2.45, y: 0.95, r: 0.26, len: 0.8 },
-  stackZ: -2.8,
+  stackZ: -2.55,
   defaultStack: 'straight',
   domes: [{ z: -0.25, r: 0.34, h: 0.5 }],
   bellZ: -1.3,
@@ -276,18 +276,18 @@ function buildLoco(spec: LocoSpec, options: Partial<LocoOptions>, seed: number):
     cylY(b, 0.62, 0.06, [0, stackBase + 1.36, sx], band, 10);
     stackTop = stackBase + 1.8;
   } else {
-    cylY(b, 0.22, 0.85, [0, stackBase + 0.55, sx], sootCol, 10);
-    cylY(b, 0.28, 0.12, [0, stackBase + 1.0, sx], band, 10, 0.26, shade(PAL.ironDark, -0.4));
-    stackTop = stackBase + 1.06;
+    cylY(b, 0.22, 1.3, [0, stackBase + 0.75, sx], sootCol, 10, 0.25);
+    cylY(b, 0.3, 0.14, [0, stackBase + 1.43, sx], band, 10, 0.28, shade(PAL.ironDark, -0.4));
+    stackTop = stackBase + 1.5;
   }
   m.anchor('smoke', [0, stackTop + 0.05, sx]);
 
   // domes
   spec.domes.forEach((d, i) => {
-    const dy = by + br - 0.06;
-    cylY(b, d.r, d.h * 0.7, [0, dy + d.h * 0.35, d.z], jacket, 10);
-    cylY(b, d.r * 1.08, d.h * 0.3, [0, dy + d.h * 0.85, d.z], band, 10, d.r * 0.6);
-    cylY(b, d.r + 0.05, 0.08, [0, dy + 0.06, d.z], band, 10);
+    const dy = spec.saddleTank ? by + 0.12 + br + 0.3 - 0.06 : by + br - 0.06;
+    cylY(b, d.r, d.h * 0.7, [0, dy + d.h * 0.35, d.z], jacket, 8);
+    cylY(b, d.r * 1.08, d.h * 0.3, [0, dy + d.h * 0.85, d.z], band, 8, d.r * 0.6);
+    cylY(b, d.r + 0.05, 0.08, [0, dy + 0.06, d.z], band, 8);
     if (i === spec.domes.length - 1) {
       // whistle and safety valves on the last dome
       cylY(b, 0.05, 0.25, [0, dy + d.h + 0.1, d.z + 0.15], PAL.brass, 6);
@@ -315,17 +315,17 @@ function buildLoco(spec: LocoSpec, options: Partial<LocoOptions>, seed: number):
   const hlZ = sz0 + 0.3;
   const hlY = by + spec.smokeR + 0.35;
   b.box([0.5, 0.12, 0.5], [0, by + spec.smokeR - 0.02, hlZ + 0.05], iron);
-  b.box([0.62, 0.62, 0.66], [0, hlY, hlZ], L.id === 'ht' ? body : L.id === 'cw' ? PAL.iron : PAL.woodGrey);
-  b.gable([0.72, 0.2, 0.74], [0, hlY + 0.41, hlZ], PAL.iron, { rot: [0, Math.PI / 2, 0] });
+  b.box([0.74, 0.7, 0.7], [0, hlY, hlZ], L.id === 'ht' ? body : L.id === 'cw' ? PAL.iron : PAL.woodGrey);
+  b.gable([0.84, 0.22, 0.8], [0, hlY + 0.46, hlZ], PAL.iron, { rot: [0, Math.PI / 2, 0] });
   cylY(b, 0.06, 0.25, [0, hlY + 0.6, hlZ + 0.1], PAL.iron, 6);
-  ringZ(b, hlZ - 0.335, -1, 0, hlY - 0.02, 0.2, 0.27, 8, PAL.brass);
-  discZ(b, hlZ - 0.335, -1, 0, hlY - 0.02, 0.2, 8, PAL.lampGlow);
+  ringZ(b, hlZ - 0.355, -1, 0, hlY - 0.02, 0.22, 0.3, 8, PAL.brass);
+  discZ(b, hlZ - 0.355, -1, 0, hlY - 0.02, 0.22, 8, PAL.lampGlow);
   if (L.id === 'ht') {
     // gilded side panels
-    for (const s of [-1, 1] as const) panel(b, 'x', s, [s * 0.316, hlY, hlZ], 0.5, 0.48, PAL.gold);
-    for (const s of [-1, 1] as const) panel(b, 'x', s, [s * 0.319, hlY, hlZ], 0.4, 0.38, body);
+    for (const s of [-1, 1] as const) panel(b, 'x', s, [s * 0.376, hlY, hlZ], 0.54, 0.52, PAL.gold);
+    for (const s of [-1, 1] as const) panel(b, 'x', s, [s * 0.379, hlY, hlZ], 0.44, 0.42, body);
   }
-  m.anchor('headlamp', [0, hlY - 0.02, hlZ - 0.36]);
+  m.anchor('headlamp', [0, hlY - 0.02, hlZ - 0.38]);
 
   // ---- pilot / footboards ----------------------------------------------------------------
   let couplerFrontZ: number;
@@ -347,9 +347,10 @@ function buildLoco(spec: LocoSpec, options: Partial<LocoOptions>, seed: number):
       triN(b, A, C, D, shade(pc, -0.35), nrm);
       for (let k = 0; k < 6; k++) {
         const t = (k + 0.5) / 6;
+        const t1 = Math.min(1, t + 0.35);
         const P0: Vec3 = [A[0] * (1 - t), top + (tipTop - top) * t, pz0 + (pz1 - pz0) * t];
-        const P1: Vec3 = [B[0] * (1 - t * 0.95) * 1.0, yb + 0.02, pz0 + (pz1 - pz0) * t];
-        bar(b, [P0[0] + s * 0.03, P0[1], P0[2] - 0.03], [P1[0] + s * 0.03 + s * (1.15 * 0.0), P1[1], P1[2] - 0.03 - 0.0], 0.06, pc);
+        const P1: Vec3 = [B[0] * (1 - t1), yb + 0.03, pz0 + (pz1 - pz0) * t1];
+        bar(b, [P0[0] + s * 0.03, P0[1], P0[2] - 0.03], [P1[0] + s * 0.03, P1[1], P1[2] - 0.03], 0.06, pc);
       }
     }
     triN(b, [-1.15, top, pz0], [1.15, top, pz0], [0, tipTop, pz1], pc, [0, 1, -0.3]);
@@ -406,7 +407,7 @@ function buildLoco(spec: LocoSpec, options: Partial<LocoOptions>, seed: number):
     panel(b, 'x', s, [s * (cw2 + 0.003), (fy - 0.4 + sill) / 2, midZ], doorZ0 - cz0 - 0.14, sill - fy + 0.25, L.trim);
     panel(b, 'x', s, [s * (cw2 + 0.006), (fy - 0.4 + sill) / 2, midZ], doorZ0 - cz0 - 0.22, sill - fy + 0.17, cabCol);
     sideText(b, L.id === 'work' ? 'NO. ' + number : L.initials, s, s * (cw2 + 0.003), (fy - 0.4 + sill) / 2 + 0.12, midZ, 0.26, L.letter, doorZ0 - cz0 - 0.4);
-    sideText(b, String(number), s, s * (cw2 + 0.003), (fy - 0.4 + sill) / 2 - 0.22, midZ, 0.16, L.letter, 0.8);
+    if (L.id !== 'work') sideText(b, String(number), s, s * (cw2 + 0.003), (fy - 0.4 + sill) / 2 - 0.22, midZ, 0.16, L.letter, 0.8);
     // walls colliders: lower solid, posts; window band left open for shooting out of
     m.collider([x, (fy + sill) / 2, (cz0 + doorZ0) / 2], [wallT, sill - fy, doorZ0 - cz0], 'cover_low');
     m.collider([x, (winTop + ry) / 2, (cz0 + doorZ0) / 2], [wallT, ry - winTop, doorZ0 - cz0], 'wall');
@@ -614,7 +615,6 @@ function driverWheels(w: PartBuilder, r: number, spec: LocoSpec, spoke: number, 
   for (const s of [-1, 1] as const) {
     const x = s * WHEEL_X;
     cylX(w, r, WHEEL_W, [x, 0, 0], PAL.ironDark, n, PAL.ironDark);
-    cylX(w, r + 0.03, 0.03, [x - s * (WHEEL_W / 2 - 0.015), 0, 0], shade(PAL.ironDark, -0.3), n);
   }
   // left crank leads by 90 degrees: pin at (cos(PI/2), sin(PI/2)) = +Z at rest.
   wheelsetFaces(w, r, { sides: n, tyre, spokes: spec.spokes, spokeColor: spoke, hubColor: hub, crank: [Math.PI / 2, 0], crankR: spec.crankR }, pinLen);
@@ -654,7 +654,7 @@ function wheelsetFaces(
     const py = Math.cos(ca0) * o.crankR;
     const pz = Math.sin(ca0) * o.crankR;
     pb.box([0.06, 0.2, 0.2], [xf + s * 0.03, py, pz], shade(o.spokeColor, -0.2));
-    cylX(pb, 0.05, pinLen, [xf + s * (pinLen / 2), py, pz], PAL.steel, 6);
+    pb.box([pinLen, 0.09, 0.09], [xf + s * (pinLen / 2), py, pz], PAL.steel);
   }
   cylX(pb, 0.08, WHEEL_X * 2, [0, 0, 0], PAL.ironDark, 6);
 }

@@ -37,6 +37,18 @@ export class CameraRig {
   /** Radians; > 0 looks up. */
   pitch = -0.15;
   shoulder = 1;
+  /**
+   * Additive view offsets, radians, written by features every frame (recoil kick, sway, shake).
+   * They change what is rendered and where shots go, but never the player's own yaw/pitch, so
+   * recovery returns exactly to where the player was aiming.
+   */
+  offsetPitch = 0;
+  offsetYaw = 0;
+  offsetRoll = 0;
+  /** Multiplies the field of view (aiming down sights < 1). Applied in apply(). */
+  fovScale = 1;
+  /** Multiplies look sensitivity (aiming, slow motion). Applied in applyLook(). */
+  lookScale = 1;
   readonly settings: CameraSettings;
   /** Camera world position (float64). */
   readonly pos: Vec3 = { x: 0, y: 0, z: 0 };
@@ -62,15 +74,23 @@ export class CameraRig {
 
   /** Per-frame look from the action map (mouse deltas are already per-frame amounts). */
   applyLook(actions: ActionMap): void {
-    this.yaw -= actions.value('look_x');
-    this.pitch -= actions.value('look_y') * (this.settings.invertY ? -1 : 1);
+    this.yaw -= actions.value('look_x') * this.lookScale;
+    this.pitch -= actions.value('look_y') * this.lookScale * (this.settings.invertY ? -1 : 1);
     const lim = this.mode === 'tp' ? 1.25 : 1.5;
     this.pitch = clamp(this.pitch, -lim, lim);
     this.yaw = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw));
     if (this.mode === 'tp') this.zoom = clamp(this.zoom + actions.value('zoom') * this.zoom, this.settings.tpMinDistance, this.settings.tpMaxDistance);
   }
 
-  /** Forward vector including pitch. */
+  /** Where the view actually points this frame: forward including pitch AND the additive offsets. */
+  aimForward(out: Vec3): Vec3 {
+    const p = this.pitch + this.offsetPitch, y = this.yaw + this.offsetYaw;
+    const cp = Math.cos(p);
+    out.x = -Math.sin(y) * cp; out.y = Math.sin(p); out.z = -Math.cos(y) * cp;
+    return out;
+  }
+
+  /** Forward vector including pitch (the player's intent, without recoil or sway offsets). */
   forward(out: Vec3): Vec3 {
     const cp = Math.cos(this.pitch);
     out.x = -Math.sin(this.yaw) * cp; out.y = Math.sin(this.pitch); out.z = -Math.cos(this.yaw) * cp;
@@ -131,7 +151,9 @@ export class CameraRig {
   /** Write the three.js camera transform relative to the floating origin. */
   apply(origin: FloatingOrigin): void {
     this.camera.position.set(this.pos.x - origin.x, this.pos.y, this.pos.z - origin.z);
-    this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+    this.camera.rotation.set(this.pitch + this.offsetPitch, this.yaw + this.offsetYaw, this.offsetRoll, 'YXZ');
+    const fov = this.settings.fov * this.fovScale;
+    if (Math.abs(this.camera.fov - fov) > 1e-4) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.camera.updateMatrixWorld();
   }
 }

@@ -2,6 +2,7 @@
 import { parseLaunchParams } from './engine/urlParams';
 import { Game } from './game/game';
 import { loadWorldDef } from './game/worldSource';
+import { installFeatures } from './game/features';
 import type { CameraMode } from './game/cameraRig';
 
 declare global {
@@ -29,6 +30,13 @@ async function boot(): Promise<void> {
     banner.style.display = 'block';
   }
   const game = await Game.create(app, params, world);
+  const report = await installFeatures(game, new URLSearchParams(location.search));
+  if (report.failed.length) {
+    const banner = document.getElementById('banner')!;
+    banner.textContent = (banner.textContent ? banner.textContent + '\n' : '') +
+      report.failed.map((f) => `Feature "${f.name}" failed: ${f.error}`).join('\n');
+    banner.style.display = 'block';
+  }
   loading.remove();
   game.start();
   const crosshair = document.getElementById('crosshair')!;

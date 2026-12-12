@@ -17,6 +17,7 @@ export interface HouseOpts {
   fy: number;
   t?: number;
   siding: Siding;
+  lineStep?: number;
   wall: number;
   trim?: number;
   lineColor?: number;
@@ -84,6 +85,7 @@ export function buildHouse(B: Bld, o: HouseOpts): HouseInfo {
     t,
     color: o.wall,
     siding: o.siding,
+    lineStep: o.lineStep,
     lineColor: o.lineColor,
     trim: o.trim,
     frame: o.frame,

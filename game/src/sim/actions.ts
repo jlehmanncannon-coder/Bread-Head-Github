@@ -68,6 +68,14 @@ export class ActionMap {
     }
   }
 
+  /** Register more actions at runtime (features add their own). Throws on a duplicate id. */
+  add(...defs: ActionDef[]): void {
+    for (const def of defs) {
+      if (this.actions.has(def.id)) throw new Error(`duplicate action id "${def.id}"`);
+      this.actions.set(def.id, { def, held: false, pressed: false, released: false, value: 0 });
+    }
+  }
+
   /** Replace an action's bindings at runtime (rebinding UI). */
   rebind(id: string, bindings: Binding[], negative?: Binding[]): void {
     const a = this.mustGet(id);
@@ -152,6 +160,8 @@ export class ActionMap {
 export class PressLatch {
   private pending = new Set<string>();
   constructor(private readonly ids: string[]) {}
+  /** Latch more button actions (features add their own). */
+  watch(...ids: string[]): void { for (const id of ids) if (!this.ids.includes(id)) this.ids.push(id); }
   /** Call once per frame after ActionMap.update. */
   capture(map: ActionMap): void { for (const id of this.ids) if (map.pressed(id)) this.pending.add(id); }
   /** Consume inside the fixed step. Returns true once per press. */

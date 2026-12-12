@@ -585,14 +585,14 @@ const sandbagWall = prop<WallOpts>({
   name: 'Sandbag wall',
   category: CAT,
   tags: ['cover', 'generator'],
-  budget: { tris: 800, reason: 'Generator: bag count scales with length.' },
+  budget: { tris: 900, reason: 'Generator: up to 36 pillow-shaped bags (2.8 m x 8 rows).' },
   variants: [
     { id: 'short', name: '1.2 m', options: { length: 1.2 } },
     { id: 'high', name: '8 rows (cover_high)', options: { rows: 8 } },
   ],
   make(o, rng, m) {
-    const len = num(o.length, 2.4, 0.6, 4);
-    const rows = Math.round(num(o.rows, 5, 1, 9));
+    const len = num(o.length, 2.4, 0.6, 2.8);
+    const rows = Math.round(num(o.rows, 5, 1, 8));
     const bl = 0.55;
     const bh = 0.17;
     const n = Math.max(1, Math.round(len / bl));

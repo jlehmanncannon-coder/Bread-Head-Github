@@ -1,0 +1,27 @@
+{
+  "name": "off-the-rails-audio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Synthesised sound library for OFF THE RAILS (Web Audio, no samples).",
+  "main": "dist/otr-audio.js",
+  "module": "dist/otr-audio.js",
+  "types": "src/index.ts",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build --config vite.lib.config.ts",
+    "build:demo": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "profiles": "node scripts/gen-weapon-profiles.cjs",
+    "events": "npm run build && node scripts/gen-events.cjs",
+    "render": "npm run build && node scripts/render.cjs",
+    "verify": "npm run typecheck && npm test && npm run render"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

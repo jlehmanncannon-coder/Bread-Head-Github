@@ -192,6 +192,31 @@ export function tube(pb: PartBuilder, radius: number, height: number, sides: num
   pb.pop();
 }
 
+/** Inside walls of a ring (faces point inward): well shafts, troughs, buckets seen from above. No caps. */
+export function tubeIn(pb: PartBuilder, radius: number, height: number, sides: number, center: Vec3, color: ColorInput, phase = Math.PI / sides): void {
+  const [cx, cy, cz] = center;
+  const h = height / 2;
+  for (let i = 0; i < sides; i++) {
+    const a0 = phase + (i / sides) * Math.PI * 2;
+    const a1 = phase + ((i + 1) / sides) * Math.PI * 2;
+    const b0: Vec3 = [cx + Math.sin(a0) * radius, cy - h, cz + Math.cos(a0) * radius];
+    const b1: Vec3 = [cx + Math.sin(a1) * radius, cy - h, cz + Math.cos(a1) * radius];
+    const t0: Vec3 = [b0[0], cy + h, b0[2]];
+    const t1: Vec3 = [b1[0], cy + h, b1[2]];
+    pb.quad(b1, b0, t0, t1, color);
+  }
+}
+
+/** A flat regular polygon facing up (+Y): water surfaces, rugs, well openings, fire pits. */
+export function hdisc(pb: PartBuilder, radius: number, sides: number, center: Vec3, color: ColorInput, phase = Math.PI / sides): void {
+  const [cx, cy, cz] = center;
+  for (let i = 0; i < sides; i++) {
+    const a0 = phase + (i / sides) * Math.PI * 2;
+    const a1 = phase + ((i + 1) / sides) * Math.PI * 2;
+    pb.tri(center, [cx + Math.sin(a0) * radius, cy, cz + Math.cos(a0) * radius], [cx + Math.sin(a1) * radius, cy, cz + Math.cos(a1) * radius], color);
+  }
+}
+
 /** A prism lying along X (barrels on their side, logs, rollers). */
 export function tubeX(pb: PartBuilder, radius: number, length: number, sides: number, center: Vec3, color: ColorInput, o: TubeOpts = {}): void {
   tube(pb, radius, length, sides, center, color, { ...o, rot: [0, 0, Math.PI / 2] });

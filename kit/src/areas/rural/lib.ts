@@ -116,7 +116,7 @@ export interface Opening {
   shutters?: boolean;
 }
 
-export type Siding = 'clap' | 'board' | 'log' | 'plain' | 'stone' | 'plank';
+export type Siding = 'clap' | 'board' | 'log' | 'logflat' | 'plain' | 'stone' | 'plank';
 
 export interface ShellOpts {
   w: number;
@@ -216,15 +216,32 @@ export function shell(B: Bld, o: ShellOpts): void {
     const ops = openings.filter((op) => op.side === sf.side).sort((a, b) => a.at - b.at);
     // Solid rectangles (u0,u1,ya,yb) relative to y0.
     const rects: [number, number, number, number][] = [];
-    let cur = sf.u0;
+    // group openings whose u ranges overlap (stacked windows on two storeys)
+    const groups: Opening[][] = [];
     for (const op of ops) {
-      const a = op.at - op.w / 2;
-      const bb = op.at + op.w / 2;
-      const sill = op.sill ?? 0;
-      if (a - cur > 0.01) rects.push([cur, a, 0, H]);
-      if (sill > 0.01) rects.push([a, bb, 0, Math.min(sill, H)]);
-      if (H - (sill + op.h) > 0.01) rects.push([a, bb, sill + op.h, H]);
-      cur = bb;
+      const g = groups[groups.length - 1];
+      const ge = g ? Math.max(...g.map((q) => q.at + q.w / 2)) : -Infinity;
+      if (g && op.at - op.w / 2 < ge - 1e-6) g.push(op);
+      else groups.push([op]);
+    }
+    let cur = sf.u0;
+    for (const g of groups) {
+      const ga = Math.min(...g.map((q) => q.at - q.w / 2));
+      const gb = Math.max(...g.map((q) => q.at + q.w / 2));
+      if (ga - cur > 0.01) rects.push([cur, ga, 0, H]);
+      let yc = 0;
+      for (const op of [...g].sort((p, q) => (p.sill ?? 0) - (q.sill ?? 0))) {
+        const sill = op.sill ?? 0;
+        if (sill - yc > 0.01) rects.push([ga, gb, yc, Math.min(sill, H)]);
+        const a = op.at - op.w / 2;
+        const bb = op.at + op.w / 2;
+        const top = Math.min(H, sill + op.h);
+        if (a - ga > 0.01) rects.push([ga, a, sill, top]);
+        if (gb - bb > 0.01) rects.push([bb, gb, sill, top]);
+        yc = Math.max(yc, top);
+      }
+      if (H - yc > 0.01) rects.push([ga, gb, yc, H]);
+      cur = Math.max(cur, gb);
     }
     if (sf.u1 - cur > 0.01) rects.push([cur, sf.u1, 0, H]);
 
@@ -261,12 +278,36 @@ export function shell(B: Bld, o: ShellOpts): void {
           const { c, s } = sideBox(sf.side, w, d, a, bb, y0 + ra, y0 + rb - 0.015, -t + 0.01, bulge);
           B.b.box(s, c, col);
           // chink line
-          const ch = sideBox(sf.side, w, d, a + 0.01, bb - 0.01, y0 + rb - 0.02, y0 + rb, -t + 0.02, -0.01);
-          B.b.box(ch.s, ch.c, PAL.plaster);
+          sideQuad(B.b, sf.side, w, d, a + 0.01, bb - 0.01, y0 + rb - 0.022, y0 + rb, 0.004, PAL.plaster);
         }
       } else {
         const { c, s } = sideBox(sf.side, w, d, ua, ub, y0 + ya, y0 + yb, -t, 0);
-        B.b.box(s, c, o.color);
+        B.b.box(s, c, siding === 'logflat' ? shade(o.color, -0.3) : o.color);
+        if (siding === 'logflat') {
+          const k0 = Math.floor(ya / logH + 1e-6);
+          const k1 = Math.ceil(yb / logH - 1e-6);
+          const fa = Math.abs(ua - sf.u0) < 1e-6 ? sf.f0 : ua;
+          const fb = Math.abs(ub - sf.u1) < 1e-6 ? sf.f1 : ub;
+          for (let k = k0; k < k1; k++) {
+            const ra = Math.max(ya, k * logH + 0.025);
+            const rb = Math.min(yb, (k + 1) * logH - 0.01);
+            if (rb - ra < 0.02) continue;
+            sideQuad(B.b, sf.side, w, d, fa, fb, y0 + ra, y0 + rb, 0.005, shade(o.color, ((k * 7) % 3) * 0.05 - 0.05));
+          }
+        }
+      }
+    }
+    if (siding === 'logflat' && (sf.side === 'front' || sf.side === 'back')) {
+      // crossed log ends at the two corners of this wall
+      const zc = sf.side === 'front' ? -d / 2 + t / 2 : d / 2 - t / 2;
+      const zo = sf.side === 'front' ? -d / 2 - ext / 2 : d / 2 + ext / 2;
+      for (const sx of [-1, 1]) {
+        for (let k = 0; k * logH < H - 0.05; k++) {
+          const yy = y0 + k * logH + logH / 2;
+          const col = shade(o.color, ((k * 5) % 3) * 0.06 - 0.02);
+          if (k % 2 === 0) B.b.box([ext, logH - 0.03, t + 0.04], [sx * (w / 2 + ext / 2), yy, zc], col);
+          else B.b.box([t + 0.04, logH - 0.03, ext], [sx * (w / 2 - t / 2), yy, zo], col);
+        }
       }
     }
 
@@ -295,13 +336,11 @@ export function shell(B: Bld, o: ShellOpts): void {
       const step = o.lineStep ?? (siding === 'board' ? 0.45 : 0.25);
       const bw = siding === 'board' ? 0.07 : 0.025;
       for (let u = sf.f0 + step; u < sf.f1 - 0.05; u += step) {
-        const hit = ops.find((op) => u > op.at - op.w / 2 - 0.06 && u < op.at + op.w / 2 + 0.06);
-        const segs: [number, number][] = hit
-          ? [
-              [0, (hit.sill ?? 0) - 0.06],
-              [(hit.sill ?? 0) + hit.h + 0.08, H],
-            ]
-          : [[0, H]];
+        const hits = ops.filter((op) => u > op.at - op.w / 2 - 0.06 && u < op.at + op.w / 2 + 0.06);
+        const segs = subtract(
+          [0, H],
+          hits.map((op) => [(op.sill ?? 0) - 0.06, (op.sill ?? 0) + op.h + 0.08] as [number, number]),
+        );
         for (const [ya, yb] of segs) {
           if (yb - ya > 0.05) sideQuad(B.b, sf.side, w, d, u - bw / 2, u + bw / 2, y0 + ya, y0 + yb, n, line);
         }
@@ -337,10 +376,8 @@ export function shell(B: Bld, o: ShellOpts): void {
       if (kind === 'window') {
         const g = sideBox(sf.side, w, d, a, bb, y0 + sill, y0 + sill + op.h, -t * 0.6, -t * 0.4);
         B.b.box(g.s, g.c, glass);
-        const mu = sideBox(sf.side, w, d, op.at - 0.025, op.at + 0.025, y0 + sill, y0 + sill + op.h, -t * 0.4, -t * 0.4 + 0.03);
-        B.b.box(mu.s, mu.c, frame);
-        const mh = sideBox(sf.side, w, d, a, bb, y0 + sill + op.h / 2 - 0.025, y0 + sill + op.h / 2 + 0.025, -t * 0.4, -t * 0.4 + 0.03);
-        B.b.box(mh.s, mh.c, frame);
+        sideQuad(B.b, sf.side, w, d, op.at - 0.03, op.at + 0.03, y0 + sill, y0 + sill + op.h, -t * 0.4 + 0.004, frame);
+        sideQuad(B.b, sf.side, w, d, a, bb, y0 + sill + op.h / 2 - 0.03, y0 + sill + op.h / 2 + 0.03, -t * 0.4 + 0.006, frame);
         const sl = sideBox(sf.side, w, d, a - 0.08, bb + 0.08, y0 + sill - 0.07, y0 + sill, -0.02, 0.07);
         B.b.box(sl.s, sl.c, frame);
         const hd = sideBox(sf.side, w, d, a - 0.08, bb + 0.08, y0 + sill + op.h, y0 + sill + op.h + 0.1, -0.02, 0.04);
@@ -353,8 +390,7 @@ export function shell(B: Bld, o: ShellOpts): void {
           ] as [number, number][]) {
             const sh = sideBox(sf.side, w, d, ua, ub, y0 + sill, y0 + sill + op.h, 0, 0.04);
             B.b.box(sh.s, sh.c, sc);
-            const slat = sideBox(sf.side, w, d, ua + 0.04, ub - 0.04, y0 + sill + op.h * 0.48, y0 + sill + op.h * 0.52, 0.04, 0.05);
-            B.b.box(slat.s, slat.c, shade(sc, -0.25));
+            sideQuad(B.b, sf.side, w, d, ua + 0.04, ub - 0.04, y0 + sill + op.h * 0.47, y0 + sill + op.h * 0.53, 0.045, shade(sc, -0.25));
           }
         }
       } else if (kind === 'door' && sill + op.h + 0.1 <= H) {
@@ -439,9 +475,11 @@ export function door(B: Bld, o: DoorOpts): string {
   }
   if (style === 'crescent') {
     // the outhouse moon: a little dark crescent from two boxes
-    pb.box([0.16, 0.06, 0.02], [dw / 2, dh * 0.86 - 0.06, -0.06], PAL.ink);
-    pb.box([0.06, 0.16, 0.02], [dw / 2 - 0.08, dh * 0.86, -0.06], PAL.ink);
-    pb.box([0.16, 0.06, 0.02], [dw / 2, dh * 0.86 + 0.06, -0.06], PAL.ink);
+    for (let k = 0; k < 7; k++) {
+      const a = -1.75 + (k * 3.5) / 6;
+      const th = 0.035 * Math.cos(a * 0.85) + 0.015;
+      pb.box([th, 0.05, 0.02], [dw / 2 - Math.cos(a) * 0.09, dh * 0.85 + Math.sin(a) * 0.1, -0.06], PAL.ink, { rot: [0, 0, -a] });
+    }
   }
   if (style !== 'barn') pb.box([0.06, 0.06, 0.08], [dw - 0.14, dh * 0.47, -0.05], PAL.iron);
   pb.pop();
@@ -747,7 +785,7 @@ export function frontPorch(
       B.box([b - a, 0.08, 0.1], [(a + b) / 2, o.floorY + 0.85, zf], rc);
       B.box([b - a, 0.06, 0.06], [(a + b) / 2, o.floorY + 0.2, zf], rc);
       B.col([(a + b) / 2, o.floorY + 0.45, zf], [b - a, 0.9, 0.12], 'cover_low');
-      for (let u = a + 0.2; u < b - 0.05; u += 0.4) B.b.box([0.045, 0.62, 0.045], [u, o.floorY + 0.53, zf], rc);
+      for (let u = a + 0.25; u < b - 0.05; u += 0.5) B.b.box([0.045, 0.62, 0.045], [u, o.floorY + 0.53, zf], rc);
     }
   }
 }
@@ -779,7 +817,7 @@ export function bed(B: Bld, x: number, z: number, y: number, rotY = 0, blanket: 
 
 export function table(B: Bld, x: number, z: number, y: number, w = 1.2, d = 0.8, color: number = PAL.woodWarm): void {
   B.b.box([w, 0.06, d], [x, y + 0.75, z], color);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.b.box([0.07, 0.72, 0.07], [x + sx * (w / 2 - 0.08), y + 0.36, z + sz * (d / 2 - 0.08)], shade(color, -0.2));
+  for (const sx of [-1, 1]) B.b.box([0.08, 0.72, d * 0.7], [x + sx * (w / 2 - 0.12), y + 0.36, z], shade(color, -0.2));
   B.col([x, y + 0.39, z], [w, 0.78, d], 'cover_low');
 }
 
@@ -813,14 +851,24 @@ export function woodpile(B: Bld, x: number, z: number, w: number, h: number, rot
   const rng = B.rng.fork('wood' + x);
   B.b.push([x, 0, z], [0, rotY, 0]);
   const rows = Math.max(1, Math.round(h / 0.22));
+  const hh = rows * 0.21;
+  B.b.box([w, hh, 0.55], [0, hh / 2, 0], shade(PAL.woodWarm, -0.25));
+  const n = Math.max(1, Math.floor((w - 0.04) / 0.24));
   for (let r = 0; r < rows; r++) {
-    const n = Math.max(1, Math.round(w / 0.24));
     for (let i = 0; i < n; i++) {
-      B.b.prism(0.11, 0.55, 5, [-w / 2 + 0.12 + i * 0.24 + (r % 2) * 0.06, 0.11 + r * 0.21, 0], shade(PAL.woodHoney, rng.range(-0.2, 0.05)), { rot: [Math.PI / 2, 0, 0], capColor: PAL.woodPale });
+      const cx = -w / 2 + 0.13 + i * 0.24 + (r % 2) * 0.05;
+      if (cx > w / 2 - 0.1) continue;
+      const cy = 0.11 + r * 0.21;
+      const c = shade(PAL.woodPale, rng.range(-0.15, 0.05));
+      for (const zz of [-0.276, 0.276]) {
+        const p = (u: number, v: number): Vec3 => [cx + u, cy + v, zz];
+        if (zz < 0) B.b.quad(p(0.09, -0.09), p(-0.09, -0.09), p(-0.09, 0.09), p(0.09, 0.09), c);
+        else B.b.quad(p(-0.09, -0.09), p(0.09, -0.09), p(0.09, 0.09), p(-0.09, 0.09), c);
+      }
     }
   }
   B.b.pop();
-  B.col([x, (rows * 0.21) / 2, z], Math.abs(Math.sin(rotY)) > 0.5 ? [0.55, rows * 0.21 + 0.02, w] : [w, rows * 0.21 + 0.02, 0.55], 'cover_low');
+  B.col([x, hh / 2, z], Math.abs(Math.sin(rotY)) > 0.5 ? [0.55, hh, w] : [w, hh, 0.55], 'cover_low');
 }
 
 /** Water trough. */

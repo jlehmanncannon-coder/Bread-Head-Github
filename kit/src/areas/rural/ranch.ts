@@ -103,7 +103,7 @@ const ranchHouse: KitEntry<SizeOpts & { porch: boolean }> = {
       B.box([1.6, 0.08, 0.4], [-w * 0.33, fy + 0.45, -d / 2 - 0.4], PAL.woodWarm, 'prop');
       B.b.box([1.6, 0.4, 0.06], [-w * 0.33, fy + 0.7, -d / 2 - 0.22], PAL.woodWarm);
       for (const s of [-1, 1]) B.b.box([0.06, 0.45, 0.35], [-w * 0.33 + s * 0.7, fy + 0.22, -d / 2 - 0.4], PAL.woodDark);
-      skull(B.b, dx, info.wallTop + 0.12, -d / 2 - 2.3 + 0.0, 1);
+      skull(B.b, dx, fy + 2.55, -d / 2 - 0.06, 0.9);
     }
     woodpile(B, w / 2 + 0.6, d * 0.2, 1.6, 0.9, Math.PI / 2);
     barrel(B, -w / 2 + 0.3, -d / 2 + 0.2, 0, PAL.woodWarm, 'cover_low');
@@ -298,10 +298,12 @@ const bigBarn: KitEntry<SizeOpts & { wallH: number }> = {
     lp.rotation.y = 1.9 * open;
     // hay hood and pulley beam
     const ry = g.ridge;
-    B.b.box([0.2, 0.2, 1.6], [0, ry - 0.45, -D / 2 - 0.6], PAL.woodDark);
-    B.b.gable([1.4, 0.6, 1.4], [0, ry - 0.15, -D / 2 - 0.55], roofC, { rot: [0, Math.PI / 2, 0], endColor: red });
-    B.b.prism(0.12, 0.08, 8, [0, ry - 0.62, -D / 2 - 1.25], PAL.iron, { rot: [0, 0, Math.PI / 2] });
-    B.b.box([0.02, ry - 0.65 - (ly + lh), 0.02], [0.1, (ry - 0.65 + ly + lh) / 2, -D / 2 - 1.25], PAL.rope);
+    B.b.box([0.2, 0.2, 2.2], [0, ry - 1.15, -D / 2 - 0.9], PAL.woodDark);
+    B.b.gable([2.0, 0.9, 1.7], [0, ry - 0.55, -D / 2 - 0.9], roofC, { rot: [0, Math.PI / 2, 0], endColor: red });
+    B.b.box([1.75, 0.1, 0.08], [0, ry - 1.02, -D / 2 - 1.86], trim);
+    B.b.prism(0.14, 0.08, 8, [0, ry - 1.35, -D / 2 - 1.75], PAL.iron, { rot: [0, 0, Math.PI / 2] });
+    B.b.box([0.025, ry - 1.4 - (ly + 0.4), 0.025], [0.12, (ry - 1.4 + ly + 0.4) / 2, -D / 2 - 1.75], PAL.rope);
+    B.b.box([0.3, 0.25, 0.3], [0.12, ly + 0.3, -D / 2 - 1.75], PAL.iron);
     // cupola with weathervane
     const cy = ry - 0.05;
     B.b.box([1.3, 1.0, 1.3], [0, cy + 0.5, 0], trim);
@@ -390,8 +392,8 @@ const smallBarn: KitEntry<SizeOpts> = {
     B.b.box([1.0, 1.0, 0.04], [0, H + 0.75, -D / 2 - 0.02], PAL.ink);
     B.b.box([1.2, 0.1, 0.1], [0, H + 1.3, -D / 2 - 0.05], trim);
     B.b.box([0.12, 0.12, 1.0], [0, H + 1.95, -D / 2 - 0.4], PAL.woodDark);
-    hayBale(B, 0.0, -D / 2 + 0.6, H + 0.25);
-    B.box([W - 2 * t, 0.12, D / 2], [0, H + 0.19, -D / 4], PAL.woodWarm, 'floor');
+    hayBale(B, 0.0, -D / 2 + 0.6, H - 0.3);
+    B.box([W - 2 * t, 0.12, D / 2], [0, H - 0.36, -D / 4], PAL.woodWarm, 'floor');
     // lean-to on the right: open-fronted, shed roof
     const lw = 3.2;
     const lx = W / 2 + lw / 2;
@@ -556,7 +558,6 @@ const outhouse: KitEntry<{ doorOpen: number; lean: number }> = {
     B.box([w - 0.16, 0.45, 0.5], [0, fy + 0.225, d / 2 - 0.33], PAL.woodWarm, 'prop');
     B.b.box([0.28, 0.02, 0.22], [0, fy + 0.455, d / 2 - 0.33], PAL.ink);
     B.b.box([0.12, 0.14, 0.1], [0.4, fy + 0.8, d / 2 - 0.12], PAL.paintCream); // the catalogue
-    B.b.box([0.04, 0.04, 0.5], [0, fy + 2.2, -d / 2 - 0.2], PAL.woodDark);
     B.anchor('door', [0, 0, -d / 2 - 0.6]);
     B.anchor('interior', [0, fy, 0.05]);
     return B.finish({ footprint_m: [w + 0.3, d + 0.3], storeys: 1, type: 'outhouse', region_style: 'territory', enterable: true });

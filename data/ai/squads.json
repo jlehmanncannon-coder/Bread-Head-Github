@@ -1,0 +1,781 @@
+{
+ "schema_version": 1,
+ "file": "data/ai/squads.json",
+ "owner": "ai",
+ "doc": "design/ai.md",
+ "notes": "Squad roles, token scoring, plans, group morale and templates. Token pool sizes per difficulty are in difficulty.json; this file sets per-template caps (a template may only lower them).",
+ "roles": {
+  "leader": {
+   "desc": "Issues plans, barks orders, holds back.",
+   "token_priority": 0.8,
+   "max_per_squad": 1
+  },
+  "suppressor": {
+   "desc": "Holds the player's cover with steady fire; the default role.",
+   "token_priority": 1.0
+  },
+  "flanker": {
+   "desc": "Executes flank plans to 60-120 deg off the player's facing.",
+   "token_priority": 0.9
+  },
+  "rusher": {
+   "desc": "Closes to shotgun or melee range when granted an advance or rush token.",
+   "token_priority": 0.9
+  },
+  "marksman": {
+   "desc": "Long range from height; glints; relocates after 2 shots.",
+   "token_priority": 1.1
+  },
+  "grenadier": {
+   "desc": "Throws explosives when granted a throw token.",
+   "token_priority": 0.7
+  },
+  "rider": {
+   "desc": "Mounted; ride-bys and charges; dismounts to fight when blocked.",
+   "token_priority": 0.8
+  },
+  "anchor": {
+   "desc": "Holds an objective (door, window, strongbox, car); never advances.",
+   "token_priority": 1.0
+  },
+  "talker": {
+   "desc": "Plunkett: opens with words, offers the invitation, keeps him chatting.",
+   "token_priority": 0.0
+  },
+  "netter": {
+   "desc": "Plunkett: nets inside 8 m (thrown) or 20 m (Parcel Gun).",
+   "token_priority": 1.0
+  },
+  "roper": {
+   "desc": "Plunkett: lassos inside 14 m, preferably mounted.",
+   "token_priority": 1.0
+  },
+  "corraller": {
+   "desc": "Plunkett: blocks an escape lane.",
+   "token_priority": 0.5
+  },
+  "minder": {
+   "desc": "Plunkett: stays within 4 m of the heir so Snare never decays.",
+   "token_priority": 0.6
+  },
+  "overwatch": {
+   "desc": "Plunkett: bolas or camera from elevation 15-25 m out.",
+   "token_priority": 0.9
+  },
+  "shield_bearer": {
+   "desc": "Plunkett Chaperone: carries the trunk shield in front of the team.",
+   "token_priority": 0.0
+  },
+  "tracker": {
+   "desc": "Follows hoofprints or scent; leads the squad to the LKP.",
+   "token_priority": 0.5
+  },
+  "companion": {
+   "desc": "Player's gang member; see design/ai.md section k.",
+   "token_priority": 0.0
+  }
+ },
+ "token_scoring": {
+  "formula": "score = role.token_priority * (0.4 + 0.6 * los_quality) * range_fit * (1 + 0.5 * seen_by_player_recent) * fairness * (holding_now ? 1.2 : 1)",
+  "fairness": "min(2, 1 + seconds_since_last_token / 6)",
+  "seen_by_player_recent_s": 3.0,
+  "offscreen_definition": "outside the player camera frustum expanded by 15 deg and not seen by the player in the last seen_by_player_recent_s",
+  "reallocate_interval_s": 0.5,
+  "steal_margin": 1.5
+ },
+ "plans": {
+  "hold_and_suppress": {
+   "desc": "Default. Token holders fire; others suppress the player's cover or reposition.",
+   "min_members": 1
+  },
+  "flank": {
+   "desc": "1 flanker moves to a flank point while >= 2 others suppress; leader barks the side by landmark.",
+   "min_members": 3,
+   "trigger": "player pinned >= difficulty.pin_time_before_flank_s or player cover protection vs squad centroid >= 0.7",
+   "flank_arc_deg": [
+    60,
+    120
+   ],
+   "flank_radius_m": [
+    10,
+    30
+   ],
+   "abort_if_flanker_hit": true,
+   "abort_after_s": 20,
+   "bark_lead_s": 1.0
+  },
+  "bounding_advance": {
+   "desc": "Advance token holder sprints <= 12 m cover-to-cover while others suppress.",
+   "min_members": 2,
+   "bound_max_m": 12,
+   "wait_if_player_aims_within_deg": 8,
+   "wait_max_s": 1.5
+  },
+  "flush_with_explosive": {
+   "desc": "Grenadier throws at the player's cover; others pre-aim the exits.",
+   "min_members": 1,
+   "trigger": "player pinned >= difficulty.pin_time_before_dynamite_s"
+  },
+  "rush": {
+   "desc": "Rusher charges from <= 15 m while the rest fire.",
+   "min_members": 2,
+   "max_start_dist_m": 15
+  },
+  "fall_back": {
+   "desc": "Bound backward to the squad's fallback anchor.",
+   "trigger": "squad morale < 40 or losses >= 40%"
+  },
+  "regroup": {
+   "desc": "Gather at a rally cover cluster behind the front line.",
+   "trigger": "dispersion > 30 m or leader killed",
+   "rally_dist_behind_m": [
+    10,
+    25
+   ]
+  },
+  "rout": {
+   "desc": "Everyone flees or surrenders individually.",
+   "trigger": "squad morale < 20, or leader dead and losses >= 50%"
+  },
+  "search": {
+   "desc": "Split LKP sectors; each searcher checks hide points.",
+   "min_members": 1
+  },
+  "capture_corral": {
+   "desc": "Plunkett: block top escape lanes, pincer with netters, tighten ring.",
+   "min_members": 2
+  },
+  "capture_mounted_sweep": {
+   "desc": "Plunkett: ropers ride parallel at 10-14 m and throw on the inside turn.",
+   "min_members": 1
+  },
+  "defend_point": {
+   "desc": "Anchors hold firing posts at an objective; one runner fetches help.",
+   "min_members": 1
+  }
+ },
+ "morale": {
+  "individual_source": "gunplay C.3 table (hit -10, hat -15, disarmed -25, buckle -20, ally downed in view -20, leader downed -40, finale -30, salt/wax -20, +2/s out of combat)",
+  "ai_additions": {
+   "ally_dragged_to_safety_in_view": 10,
+   "player_reloading_seen": 3,
+   "player_hit_by_squad": 4,
+   "player_fled_out_of_sight": 10,
+   "dynamite_landed_within_6m": -10,
+   "outnumbered_ratio_per_extra_hostile": -5,
+   "near_miss": -2,
+   "leader_rallies": 20,
+   "explosion_killed_ally": -25
+  },
+  "squad_morale": "mean of living members' morale, each weighted by 1.5 if leader; dead members count as 0 for the first 10 s after death",
+  "thresholds": {
+   "fall_back": 40,
+   "surrender_or_flee": 15,
+   "rout_squad": 20
+  },
+  "courage_scale": "effective morale delta = delta * (1.5 - courage)"
+ },
+ "leaders": {
+  "on_death": {
+   "squad_morale_delta": -40,
+   "plans_disabled_s": 6.0,
+   "fire_token_delta": -1,
+   "succession_chance": 0.4,
+   "succession_delay_s": 4.0,
+   "successor_restores_frac": 0.5
+  },
+  "rally_cooldown_s": 25,
+  "orders_audible_m": 35
+ },
+ "templates": [
+  {
+   "id": "first_playable_town_five",
+   "faction": "outlaw_rival",
+   "members": [
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "leader"
+    },
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "flanker"
+    },
+    {
+     "archetype": "outlaw_greenhorn",
+     "role": "suppressor"
+    },
+    {
+     "archetype": "outlaw_greenhorn",
+     "role": "rusher"
+    },
+    {
+     "archetype": "outlaw_dynamiter",
+     "role": "grenadier"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "bounding_advance",
+    "flush_with_explosive",
+    "rush",
+    "fall_back",
+    "regroup",
+    "rout",
+    "search"
+   ]
+  },
+  {
+   "id": "outlaw_road_ambush",
+   "faction": "outlaw_rival",
+   "members": [
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "leader"
+    },
+    {
+     "archetype": "outlaw_sharpshooter",
+     "role": "marksman"
+    },
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "suppressor"
+    },
+    {
+     "archetype": "outlaw_greenhorn",
+     "role": "suppressor"
+    },
+    {
+     "archetype": "outlaw_rider",
+     "role": "rider"
+    },
+    {
+     "archetype": "outlaw_rider",
+     "role": "rider"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "rush",
+    "fall_back",
+    "rout"
+   ],
+   "opening": "ambush"
+  },
+  {
+   "id": "outlaw_camp",
+   "faction": "outlaw_rival",
+   "members": [
+    {
+     "archetype": "outlaw_boss",
+     "role": "leader"
+    },
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "suppressor",
+     "count": 2
+    },
+    {
+     "archetype": "outlaw_greenhorn",
+     "role": "suppressor",
+     "count": 2
+    },
+    {
+     "archetype": "outlaw_brute",
+     "role": "rusher"
+    },
+    {
+     "archetype": "outlaw_dynamiter",
+     "role": "grenadier"
+    },
+    {
+     "archetype": "outlaw_sharpshooter",
+     "role": "marksman"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "bounding_advance",
+    "flush_with_explosive",
+    "rush",
+    "fall_back",
+    "regroup",
+    "rout",
+    "search",
+    "defend_point"
+   ]
+  },
+  {
+   "id": "rival_gang_raid",
+   "faction": "rival_gang",
+   "members": [
+    {
+     "archetype": "rival_trick_shooter",
+     "role": "flanker"
+    },
+    {
+     "archetype": "rival_bowman",
+     "role": "marksman"
+    },
+    {
+     "archetype": "rival_firebomber",
+     "role": "grenadier"
+    },
+    {
+     "archetype": "rival_knife_thrower",
+     "role": "rusher"
+    },
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "leader"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "flush_with_explosive",
+    "rush",
+    "fall_back",
+    "rout"
+   ]
+  },
+  {
+   "id": "rival_gang_fort",
+   "faction": "rival_gang",
+   "members": [
+    {
+     "archetype": "rival_crank_gunner",
+     "role": "anchor"
+    },
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "leader"
+    },
+    {
+     "archetype": "outlaw_gunhand",
+     "role": "suppressor",
+     "count": 3
+    },
+    {
+     "archetype": "rival_firebomber",
+     "role": "grenadier"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "defend_point",
+    "hold_and_suppress",
+    "flush_with_explosive",
+    "fall_back"
+   ]
+  },
+  {
+   "id": "law_hue_and_cry",
+   "faction": "lawmen",
+   "members": [
+    {
+     "archetype": "law_sheriff",
+     "role": "leader"
+    },
+    {
+     "archetype": "law_town_deputy",
+     "role": "suppressor",
+     "count": 2
+    },
+    {
+     "archetype": "law_town_deputy",
+     "role": "flanker"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "bounding_advance",
+    "search",
+    "fall_back",
+    "regroup"
+   ],
+   "opening": "warn"
+  },
+  {
+   "id": "law_posse",
+   "faction": "lawmen",
+   "members": [
+    {
+     "archetype": "law_sheriff",
+     "role": "leader"
+    },
+    {
+     "archetype": "law_posse_rider",
+     "role": "rider",
+     "count": 5
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "search",
+    "regroup"
+   ],
+   "opening": "warn"
+  },
+  {
+   "id": "law_manhunt",
+   "faction": "lawmen",
+   "members": [
+    {
+     "archetype": "law_territorial_marshal",
+     "role": "leader"
+    },
+    {
+     "archetype": "law_territorial_marshal",
+     "role": "marksman"
+    },
+    {
+     "archetype": "law_posse_rider",
+     "role": "rider",
+     "count": 4
+    },
+    {
+     "archetype": "law_town_deputy",
+     "role": "suppressor",
+     "count": 2
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "bounding_advance",
+    "search",
+    "regroup"
+   ],
+   "opening": "warn"
+  },
+  {
+   "id": "bounty_two_bit",
+   "faction": "bounty_hunters",
+   "members": [
+    {
+     "archetype": "bounty_hunter_tracker",
+     "role": "leader"
+    },
+    {
+     "archetype": "bounty_hunter_heavy",
+     "role": "rusher"
+    }
+   ],
+   "token_caps": {
+    "fire": 2
+   },
+   "plans": [
+    "hold_and_suppress",
+    "rush",
+    "rout"
+   ],
+   "opening": "warn",
+   "rout_at_losses_frac": 0.5
+  },
+  {
+   "id": "bounty_professionals",
+   "faction": "bounty_hunters",
+   "members": [
+    {
+     "archetype": "bounty_hunter_tracker",
+     "role": "leader"
+    },
+    {
+     "archetype": "bounty_hunter_tracker",
+     "role": "flanker"
+    },
+    {
+     "archetype": "bounty_hunter_heavy",
+     "role": "rusher"
+    },
+    {
+     "archetype": "bounty_hunter_tracker",
+     "role": "flanker"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "rush",
+    "fall_back"
+   ]
+  },
+  {
+   "id": "bounty_legends",
+   "faction": "bounty_hunters",
+   "members": [
+    {
+     "archetype": "bounty_hunter_leader",
+     "role": "leader"
+    },
+    {
+     "archetype": "bounty_hunter_tracker",
+     "role": "flanker",
+     "count": 2
+    },
+    {
+     "archetype": "bounty_hunter_heavy",
+     "role": "rusher"
+    },
+    {
+     "archetype": "outlaw_sharpshooter",
+     "role": "marksman"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "bounding_advance",
+    "rush",
+    "fall_back"
+   ],
+   "opening": "intro_line"
+  },
+  {
+   "id": "train_guard_detail",
+   "faction": "railroad_guards",
+   "members": [
+    {
+     "archetype": "guard_train",
+     "role": "leader"
+    },
+    {
+     "archetype": "guard_train",
+     "role": "anchor",
+     "count": 3
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "defend_point",
+    "hold_and_suppress",
+    "fall_back"
+   ],
+   "behaviour_context": "defend_train"
+  },
+  {
+   "id": "bank_guard_detail",
+   "faction": "town_security",
+   "members": [
+    {
+     "archetype": "guard_bank",
+     "role": "anchor",
+     "count": 2
+    },
+    {
+     "archetype": "civilian_armed_shopkeeper",
+     "role": "anchor"
+    }
+   ],
+   "token_caps": {
+    "throw": 0
+   },
+   "plans": [
+    "defend_point",
+    "hold_and_suppress"
+   ],
+   "behaviour_context": "defend_building"
+  },
+  {
+   "id": "mine_constables",
+   "faction": "company_police",
+   "members": [
+    {
+     "archetype": "guard_mine",
+     "role": "leader"
+    },
+    {
+     "archetype": "guard_mine",
+     "role": "suppressor",
+     "count": 2
+    },
+    {
+     "archetype": "guard_mine",
+     "role": "grenadier"
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flush_with_explosive",
+    "bounding_advance",
+    "fall_back"
+   ]
+  },
+  {
+   "id": "plunkett_netman_pair",
+   "faction": "plunkett_agency",
+   "members": [
+    {
+     "archetype": "plunkett_netman",
+     "role": "talker"
+    },
+    {
+     "archetype": "plunkett_netman",
+     "role": "netter"
+    }
+   ],
+   "token_caps": {
+    "fire": 1,
+    "throw": 0
+   },
+   "plans": [
+    "capture_corral"
+   ],
+   "opening": "polite_approach",
+   "fire_note": "Fire tokens here are nonlethal stinger shots (wax, rock salt) aimed at the legs; capture throws use difficulty.capture.capture_tokens."
+  },
+  {
+   "id": "plunkett_roper_patrol",
+   "faction": "plunkett_agency",
+   "members": [
+    {
+     "archetype": "plunkett_roper",
+     "role": "roper",
+     "count": 2
+    }
+   ],
+   "token_caps": {
+    "fire": 1,
+    "throw": 0
+   },
+   "plans": [
+    "capture_mounted_sweep",
+    "capture_corral"
+   ],
+   "opening": "polite_approach",
+   "fire_note": "Fire tokens here are nonlethal stinger shots (wax, rock salt) aimed at the legs; capture throws use difficulty.capture.capture_tokens."
+  },
+  {
+   "id": "plunkett_tier3_mixed",
+   "faction": "plunkett_agency",
+   "members": [
+    {
+     "archetype": "plunkett_netman",
+     "role": "talker"
+    },
+    {
+     "archetype": "plunkett_netman",
+     "role": "netter"
+    },
+    {
+     "archetype": "plunkett_chaperone",
+     "role": "minder"
+    },
+    {
+     "archetype": "plunkett_photographer",
+     "role": "overwatch"
+    },
+    {
+     "archetype": "plunkett_valet",
+     "role": "minder"
+    }
+   ],
+   "token_caps": {
+    "fire": 2,
+    "throw": 0
+   },
+   "plans": [
+    "capture_corral"
+   ],
+   "opening": "polite_approach",
+   "fire_note": "Fire tokens here are nonlethal stinger shots (wax, rock salt) aimed at the legs; capture throws use difficulty.capture.capture_tokens."
+  },
+  {
+   "id": "plunkett_retrieval_team",
+   "faction": "plunkett_agency",
+   "members": [
+    {
+     "archetype": "plunkett_netman",
+     "role": "talker"
+    },
+    {
+     "archetype": "plunkett_netman",
+     "role": "netter"
+    },
+    {
+     "archetype": "plunkett_roper",
+     "role": "roper"
+    },
+    {
+     "archetype": "plunkett_bolas_man",
+     "role": "overwatch"
+    },
+    {
+     "archetype": "plunkett_chaperone",
+     "role": "shield_bearer"
+    }
+   ],
+   "token_caps": {
+    "fire": 2,
+    "throw": 0
+   },
+   "plans": [
+    "capture_corral",
+    "capture_mounted_sweep"
+   ],
+   "opening": "polite_approach",
+   "vehicle": "carriage",
+   "fire_note": "Fire tokens here are nonlethal stinger shots (wax, rock salt) aimed at the legs; capture throws use difficulty.capture.capture_tokens."
+  },
+  {
+   "id": "plunkett_hounds",
+   "faction": "plunkett_agency",
+   "members": [
+    {
+     "archetype": "plunkett_bloodhound_handler",
+     "role": "tracker"
+    },
+    {
+     "archetype": "plunkett_netman",
+     "role": "netter"
+    },
+    {
+     "archetype": "plunkett_apothecary",
+     "role": "overwatch"
+    }
+   ],
+   "token_caps": {
+    "fire": 2,
+    "throw": 0
+   },
+   "plans": [
+    "capture_corral",
+    "search"
+   ],
+   "opening": "ambush",
+   "fire_note": "Fire tokens here are nonlethal stinger shots (wax, rock salt) aimed at the legs; capture throws use difficulty.capture.capture_tokens."
+  },
+  {
+   "id": "companion_party",
+   "faction": "player_gang",
+   "members": [
+    {
+     "archetype": "companion_gang_member",
+     "role": "companion",
+     "count": 3
+    }
+   ],
+   "token_caps": {},
+   "plans": [
+    "hold_and_suppress",
+    "flank",
+    "regroup"
+   ]
+  }
+ ]
+}

@@ -74,13 +74,23 @@ export function tuft(pb: PartBuilder, at: Vec3, size: number, down = true, color
   cube(pb, [size * 0.25, size * 0.6, size * 0.25], [x + size * 0.3, y + d * size * 0.55, z + size * 0.1], shade(color, 0.08), { rot: [0, 0, -0.4 * d] });
 }
 
-/** A filled sandbag lying flat, long axis along X. Origin at the bottom centre. ~20 triangles. */
+/** A filled sandbag lying flat, long axis along X: a squashed hexagonal pillow. Origin at the bottom centre. ~28 triangles. */
 export function sandbag(pb: PartBuilder, at: Vec3, rng: Rng, len = 0.55, h = 0.16, d = 0.32, yaw = 0): void {
   const c = vary(rng, PP.sandbag, 0.08);
   const [x, y, z] = at;
-  pb.push([x, y, z], [0, yaw, 0]);
-  block(pb, [len, h * 0.8, d], [0, h * 0.4, 0], c, { top: shade(c, 0.05) });
-  block(pb, [len * 0.86, h * 0.22, d * 0.8], [0, h * 0.89, 0], shade(c, 0.08));
+  pb.push([x, y + h / 2, z], [0, yaw, 0], [1, h / d, 1]);
+  tube(pb, d / 2, len * 0.9, 6, [0, 0, 0], c, { rot: [0, 0, Math.PI / 2], phase: 0, capColor: shade(c, -0.12) });
+  pb.pop();
+}
+
+/** A grain sack lying on its side, long axis along X before yaw. Origin at the bottom centre. ~34 triangles. */
+export function lyingSack(pb: PartBuilder, at: Vec3, yaw: number, c: number, len = 0.72, d = 0.46, h = 0.27): void {
+  const [x, y, z] = at;
+  pb.push([x, y + h / 2, z], [0, yaw, 0], [1, h / d, 1]);
+  tube(pb, d / 2, len * 0.86, 6, [-len * 0.05, 0, 0], c, { rot: [0, 0, Math.PI / 2], phase: 0, capColor: shade(c, -0.1) });
+  pb.pop();
+  pb.push([x, y + h / 2, z], [0, yaw, 0]);
+  cube(pb, [0.08, h * 0.6, d * 0.45], [len * 0.47, 0, 0], shade(c, -0.06), { skip: ['nx'] });
   pb.pop();
 }
 

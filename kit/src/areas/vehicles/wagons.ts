@@ -22,7 +22,7 @@ export function paints(rng: Rng) {
 export function frontSeat(m: ModelBuilder, pb: PartBuilder, z: number, y: number, w: number, color: number, cushion: number = PAL.leather, rise = 0.18, riseFrom?: number): void {
   bench(pb, [0, y, z], w, 0.42, color, 0.3, cushion);
   const base = riseFrom ?? y - rise;
-  for (const s of [-1, 1]) pb.box([0.05, y - base - 0.08, 0.3], [s * (w / 2 - 0.05), (y - 0.08 + base) / 2, z], shade(color, -0.25));
+  if (y - base - 0.08 > 0.05) for (const s of [-1, 1]) pb.box([0.05, y - base - 0.08, 0.3], [s * (w / 2 - 0.05), (y - 0.08 + base) / 2, z], shade(color, -0.25));
   m.anchor('seat_driver', [0.24, y, z]);
   m.anchor('seat_shotgun', [-0.24, y, z]);
 }

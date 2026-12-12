@@ -249,16 +249,17 @@ export function bottle(b: PartBuilder, base: Vec3, kind: 'whiskey' | 'wine' | 'b
 }
 
 /** Cheap shelf bottle, about 18 triangles: body with a label-coloured front, neck. */
-export function bottleLo(b: PartBuilder, base: Vec3, col: number, label: number = PAL.paintCream, w = 0.07, h = 0.17): void {
+export function bottleLo(b: PartBuilder, base: Vec3, col: number, label: number = PAL.paintCream, w = 0.07, h = 0.17, neck = true): void {
   const [x, y, z] = base;
   bx(b, [w, h, w], [x, y + h / 2, z], col, { skip: 'bk', fc: { f: label } });
-  bx(b, [w * 0.35, h * 0.45, w * 0.35], [x, y + h * 1.22, z], col, { skip: 'bk' });
+  if (neck) bx(b, [w * 0.35, h * 0.45, w * 0.35], [x, y + h * 1.22, z], col, { skip: 'bk' });
 }
 
 /** Shop goods on a shelf from x0 to x1 at height y, shelf front edge at z, depth d, at most hMax tall. */
 export type Stock = 'general' | 'grocery' | 'hardware' | 'tailor' | 'apothecary' | 'saloon' | 'ammo';
 export const STOCKS: Stock[] = ['general', 'grocery', 'hardware', 'tailor', 'apothecary', 'saloon', 'ammo'];
-export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: number, y: number, z: number, d: number, hMax: number): void {
+export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: number, y: number, z: number, d: number, hMax: number, maxTris = Infinity): void {
+  const t0 = b.triangleCount;
   const kinds: Record<Stock, string[]> = {
     general: ['tin', 'jar', 'box', 'cloth', 'tin', 'box', 'sack', 'bottle'],
     grocery: ['tin', 'tin', 'jar', 'sack', 'box', 'tin', 'jar'],
@@ -272,16 +273,17 @@ export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: nu
   const zc = z + d * 0.45;
   let x = x0 + 0.02;
   const sk = { skip: 'bk' };
-  while (x < x1 - 0.08) {
+  while (x < x1 - 0.08 && b.triangleCount - t0 < maxTris) {
     const k = rng.pick(kinds[stock]);
     let w = 0.1;
     const room = x1 - x;
     if (k === 'tin') {
-      const n = Math.min(rng.int(2, 4), Math.floor(room / 0.08));
+      const n = Math.max(1, Math.min(rng.int(2, 4), Math.floor(room / 0.08)));
       const lab = rng.pick(labelCols);
-      for (let i = 0; i < n; i++) bx(b, [0.07, 0.1, 0.07], [x + 0.035 + i * 0.075, y + 0.05, zc], PAL.tin, { ...sk, fc: { f: lab, t: PAL.tin } });
-      if (n >= 3 && hMax > 0.22) bx(b, [0.07, 0.1, 0.07], [x + 0.11, y + 0.15, zc], PAL.tin, { skip: 'k', fc: { f: lab } });
       w = n * 0.075;
+      bx(b, [w, 0.1, 0.07], [x + w / 2, y + 0.05, zc], PAL.tin, { ...sk, fc: { f: lab } });
+      for (let i = 1; i < n; i++) decal(b, 0.008, 0.1, [x + i * 0.075, y + 0.05, zc - 0.036], shade(lab, -0.4));
+      if (n >= 3 && hMax > 0.22) bx(b, [0.15, 0.1, 0.07], [x + w / 2, y + 0.15, zc], PAL.tin, { skip: 'k', fc: { f: lab } });
     } else if (k === 'jar' || k === 'phial') {
       const big = k === 'jar';
       const n = big ? 2 : 3;
@@ -426,8 +428,8 @@ export function barrel(b: PartBuilder, r: number, h: number, base: Vec3, col: nu
   const [x, y, z] = base;
   cyl(b, r * 0.86, h / 2, sides, [x, y, z], col, { rt: r, cap: shade(col, 0.1) });
   cyl(b, r, h / 2, sides, [x, y + h / 2, z], col, { rt: r * 0.86, cap: shade(col, 0.1) });
-  cyl(b, r * 0.92, 0.04, sides, [x, y + h * 0.16, z], PAL.iron);
-  cyl(b, r * 0.92, 0.04, sides, [x, y + h * 0.8, z], PAL.iron);
+  tube(b, r * 0.95, 0.04, sides, [x, y + h * 0.16, z], PAL.iron, r * 0.98);
+  tube(b, r * 0.98, 0.04, sides, [x, y + h * 0.8, z], PAL.iron, r * 0.95);
 }
 
 /** Convex outline in the XY plane (counter-clockwise or not), extruded along Z by depth, centred at c. */
@@ -442,5 +444,28 @@ export function extrude(b: PartBuilder, pts: [number, number][], depth: number, 
     const [x0, y0] = pts[i]!, [x1, y1] = pts[(i + 1) % pts.length]!;
     const ex = (x0 + x1) / 2 - mx, ey = (y0 + y1) / 2 - my;
     poly(b, [[cx + x0, cy + y0, zf], [cx + x1, cy + y1, zf], [cx + x1, cy + y1, zb], [cx + x0, cy + y0, zb]], col, [ex, ey, 0]);
+  }
+}
+
+/** A single flat quad (2 triangles) of w x h centred at c, facing 'f' (-Z), 'k' (+Z), 't' (+Y), 'r' (+X) or 'l' (-X). */
+export function decal(b: PartBuilder, w: number, h: number, c: Vec3, col: ColorInput, face: 'f' | 'k' | 't' | 'r' | 'l' = 'f'): void {
+  const [x, y, z] = c;
+  const hw = w / 2, hh = h / 2;
+  if (face === 'f') b.quad([x + hw, y - hh, z], [x - hw, y - hh, z], [x - hw, y + hh, z], [x + hw, y + hh, z], col);
+  else if (face === 'k') b.quad([x - hw, y - hh, z], [x + hw, y - hh, z], [x + hw, y + hh, z], [x - hw, y + hh, z], col);
+  else if (face === 't') b.quad([x - hw, y, z + hh], [x + hw, y, z + hh], [x + hw, y, z - hh], [x - hw, y, z - hh], col);
+  else if (face === 'r') b.quad([x, y - hh, z + hw], [x, y - hh, z - hw], [x, y + hh, z - hw], [x, y + hh, z + hw], col);
+  else b.quad([x, y - hh, z - hw], [x, y - hh, z + hw], [x, y + hh, z + hw], [x, y + hh, z - hw], col);
+}
+
+/** Open tube (side walls only, no caps) standing on base: hoops, bands, rims. */
+export function tube(b: PartBuilder, r: number, h: number, sides: number, base: Vec3, col: ColorInput, rt = r): void {
+  const [x, y, z] = base;
+  for (let i = 0; i < sides; i++) {
+    const a0 = Math.PI / sides + (i / sides) * Math.PI * 2, a1 = Math.PI / sides + ((i + 1) / sides) * Math.PI * 2;
+    b.quad(
+      [x + Math.sin(a0) * r, y, z + Math.cos(a0) * r], [x + Math.sin(a1) * r, y, z + Math.cos(a1) * r],
+      [x + Math.sin(a1) * rt, y + h, z + Math.cos(a1) * rt], [x + Math.sin(a0) * rt, y + h, z + Math.cos(a0) * rt], col,
+    );
   }
 }

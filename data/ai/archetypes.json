@@ -2824,5 +2824,333 @@
    "quirk": "",
    "notes": "Story supplies individual members as overrides of this template (loadout, bark voice, personality)."
   }
- ]
+ ],
+ "behaviour_catalog": [
+  {
+   "id": "engage",
+   "design_section": "f",
+   "desc": "Choose target, acquire, decide cover vs open."
+  },
+  {
+   "id": "take_cover",
+   "design_section": "f",
+   "desc": "Move to best-scored cover point."
+  },
+  {
+   "id": "peek_fire",
+   "design_section": "f",
+   "desc": "Peek or lean, telegraph, fire, duck."
+  },
+  {
+   "id": "suppress",
+   "design_section": "f",
+   "desc": "Fire at the player's cover without hit intent."
+  },
+  {
+   "id": "reload_in_cover",
+   "design_section": "f",
+   "desc": "Reload hidden; never in the open if cover within 6 m."
+  },
+  {
+   "id": "advance",
+   "design_section": "f",
+   "desc": "Bounding move cover-to-cover toward the target."
+  },
+  {
+   "id": "flank",
+   "design_section": "f",
+   "desc": "Execute a squad flank plan."
+  },
+  {
+   "id": "retreat",
+   "design_section": "f",
+   "desc": "Bound backward to fallback cover."
+  },
+  {
+   "id": "regroup",
+   "design_section": "f",
+   "desc": "Gather at the rally cluster."
+  },
+  {
+   "id": "rush_melee",
+   "design_section": "f",
+   "desc": "Charge to melee or shotgun range."
+  },
+  {
+   "id": "throw_explosive",
+   "design_section": "f",
+   "desc": "Telegraphed dynamite or firebomb throw."
+  },
+  {
+   "id": "search",
+   "design_section": "f",
+   "desc": "Sector search from the LKP."
+  },
+  {
+   "id": "investigate",
+   "design_section": "f",
+   "desc": "Walk to a suspicious stimulus."
+  },
+  {
+   "id": "flee",
+   "design_section": "f",
+   "desc": "Run from the fight."
+  },
+  {
+   "id": "surrender",
+   "design_section": "f",
+   "desc": "Hands up; can be hogtied or arrested."
+  },
+  {
+   "id": "drag_wounded",
+   "design_section": "f",
+   "desc": "Drag a downed ally to cover."
+  },
+  {
+   "id": "mounted_chase",
+   "design_section": "f",
+   "desc": "Pursue on horseback."
+  },
+  {
+   "id": "mounted_ride_by",
+   "design_section": "f",
+   "desc": "Pass at 8-12 m offset, fire at stride apex, loop."
+  },
+  {
+   "id": "mounted_charge",
+   "design_section": "f",
+   "desc": "Straight charge at gallop, trample threat."
+  },
+  {
+   "id": "dismount_fight",
+   "design_section": "f",
+   "desc": "Dismount behind the horse or cover and fight on foot."
+  },
+  {
+   "id": "sniper_overwatch",
+   "design_section": "f",
+   "desc": "Long-range from height; glint; relocate."
+  },
+  {
+   "id": "relocate",
+   "design_section": "f",
+   "desc": "Move to another firing post after N shots or being found."
+  },
+  {
+   "id": "defend_train",
+   "design_section": "f",
+   "desc": "Hold firing posts on a moving train."
+  },
+  {
+   "id": "defend_building",
+   "design_section": "f",
+   "desc": "Hold door and window posts."
+  },
+  {
+   "id": "ambush",
+   "design_section": "f",
+   "desc": "Hidden positions on a kill zone; opening volley misses."
+  },
+  {
+   "id": "man_emplacement",
+   "design_section": "f",
+   "desc": "Operate an emplaced crank gun."
+  },
+  {
+   "id": "flip_table",
+   "design_section": "e",
+   "desc": "Flip a flippable table into low cover."
+  },
+  {
+   "id": "retrieve_hat",
+   "design_section": "i",
+   "desc": "Chase a shot-off hat."
+  },
+  {
+   "id": "pick_up_weapon",
+   "design_section": "i",
+   "desc": "Recover a dropped weapon."
+  },
+  {
+   "id": "last_stand",
+   "design_section": "i",
+   "desc": "Boss or downed NPC final phase."
+  },
+  {
+   "id": "taunt_pose",
+   "design_section": "f",
+   "desc": "Pose after hitting the player (1 s opening)."
+  },
+  {
+   "id": "warn_and_arrest",
+   "design_section": "f",
+   "desc": "Lawman warning, surrender handling and arrest."
+  },
+  {
+   "id": "accept_surrender",
+   "design_section": "f",
+   "desc": "Stop firing when the player surrenders (systems 8.3)."
+  },
+  {
+   "id": "track_hoofprints",
+   "design_section": "c",
+   "desc": "Follow horse trail supplied by the horse agent."
+  },
+  {
+   "id": "lasso_capture",
+   "design_section": "j",
+   "desc": "Bounty hunter lasso of the player."
+  },
+  {
+   "id": "hogtie_player",
+   "design_section": "j",
+   "desc": "Hogtie a downed or restrained player."
+  },
+  {
+   "id": "capture_approach",
+   "design_section": "j",
+   "desc": "Plunkett polite approach."
+  },
+  {
+   "id": "capture_net",
+   "design_section": "j",
+   "desc": "Plunkett net throw or Parcel Gun."
+  },
+  {
+   "id": "capture_corral",
+   "design_section": "j",
+   "desc": "Plunkett block escape lanes."
+  },
+  {
+   "id": "capture_pincer",
+   "design_section": "j",
+   "desc": "Plunkett two netters 120 deg apart."
+  },
+  {
+   "id": "capture_catch_pole",
+   "design_section": "j",
+   "desc": "Plunkett catch-pole hold."
+  },
+  {
+   "id": "capture_lasso",
+   "design_section": "j",
+   "desc": "Plunkett lasso."
+  },
+  {
+   "id": "capture_bolas",
+   "design_section": "j",
+   "desc": "Plunkett bolas throw."
+  },
+  {
+   "id": "capture_grapple",
+   "design_section": "j",
+   "desc": "Chaperone grapple."
+  },
+  {
+   "id": "capture_fitting",
+   "design_section": "j",
+   "desc": "Valet fitting touches."
+  },
+  {
+   "id": "capture_photograph",
+   "design_section": "j",
+   "desc": "Photographer 3 s exposure."
+  },
+  {
+   "id": "carry_trunk_shield",
+   "design_section": "j",
+   "desc": "Chaperone mobile shield."
+  },
+  {
+   "id": "plunkett_regroup",
+   "design_section": "j",
+   "desc": "Fall back, tidy up, return."
+  },
+  {
+   "id": "plunkett_lethal_response",
+   "design_section": "j",
+   "desc": "Protocol B after lethal resistance."
+  },
+  {
+   "id": "deliver_invitation",
+   "design_section": "j",
+   "desc": "Courier hands over the card."
+  },
+  {
+   "id": "follow_politely",
+   "design_section": "j",
+   "desc": "Courier follows at 6 m after a refusal, then leaves."
+  },
+  {
+   "id": "grab_reins",
+   "design_section": "j",
+   "desc": "Roper grabs the heir's horse's reins (horse interface)."
+  },
+  {
+   "id": "track_scent",
+   "design_section": "j",
+   "desc": "Dogs follow true path."
+  },
+  {
+   "id": "release_dogs",
+   "design_section": "j",
+   "desc": "Handler releases the bloodhounds."
+  },
+  {
+   "id": "dose_drink",
+   "design_section": "j",
+   "desc": "Apothecary out-of-combat dosing (systems)."
+  },
+  {
+   "id": "throw_draught_phial",
+   "design_section": "j",
+   "desc": "Apothecary sleeping-draught phial."
+  },
+  {
+   "id": "companion_follow",
+   "design_section": "k",
+   "desc": "Formation follow."
+  },
+  {
+   "id": "companion_call_target",
+   "design_section": "k",
+   "desc": "Mark and call a target."
+  },
+  {
+   "id": "companion_revive",
+   "design_section": "k",
+   "desc": "Revive a downed gang member or the player (proposal)."
+  },
+  {
+   "id": "companion_cut_free",
+   "design_section": "k",
+   "desc": "Cut the player out of a net or lasso (systems 9.5)."
+  },
+  {
+   "id": "cower",
+   "design_section": "l",
+   "desc": "Hands over head in place."
+  },
+  {
+   "id": "gawk",
+   "design_section": "l",
+   "desc": "Watch from a safe spot."
+  },
+  {
+   "id": "fetch_law",
+   "design_section": "l",
+   "desc": "Run to a report point (systems 8.2)."
+  },
+  {
+   "id": "intervene",
+   "design_section": "l",
+   "desc": "Armed civilian joins against the aggressor."
+  },
+  {
+   "id": "loot",
+   "design_section": "l",
+   "desc": "Loot bodies after the fight."
+  }
+ ],
+ "cover_profiles": "see data/ai/cover.json profiles"
 }

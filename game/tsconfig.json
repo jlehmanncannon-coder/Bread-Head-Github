@@ -15,7 +15,16 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "types": ["vite/client", "node"],
-    "allowImportingTsExtensions": false
+    "allowImportingTsExtensions": false,
+    "baseUrl": ".",
+    "paths": {
+      "@rules/*": ["../rules/src/*"],
+      "@kit/*": ["../kit/src/*"],
+      "@audio/*": ["../audio/src/*"],
+      "three": ["./node_modules/@types/three"],
+      "three/*": ["./node_modules/@types/three/*"],
+      "yaml": ["../rules/node_modules/yaml"]
+    }
   },
   "include": ["src", "tests", "bench", "vite.config.ts"]
 }

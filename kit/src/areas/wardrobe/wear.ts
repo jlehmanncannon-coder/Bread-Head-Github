@@ -1,7 +1,7 @@
 import { ModelBuilder, PartBuilder, Rng, hashString } from '../../core';
 import type { KitEntry, KitModel, KitVariant } from '../../core';
 import { meshCentroid } from './geom';
-import { attachTo, buildFigure, figureModel, NEUTRAL_BODY, type Body } from './mannequin';
+import { attachTo, buildFigure, figureModel, NEUTRAL_BODY } from './mannequin';
 import type { Col } from './palette';
 import { ATTACH, type AttachName, type SidedBase } from './rig';
 
@@ -105,15 +105,11 @@ export function wear(spec: WearSpec): KitEntry<WearOptions> {
       m.add(mesh);
       const piece = m.finish(meta);
       if (!o.onFigure) return piece;
-      const fig = buildFigure(previewBody(spec.slot));
+      const fig = buildFigure(NEUTRAL_BODY);
       attachTo(fig, piece);
       return figureModel(fig, `${spec.id}_on_figure`, { ...meta, on_figure: true });
     },
   };
-}
-
-function previewBody(slot: Slot): Body {
-  return slot === 'face' || slot === 'face_hair' ? { ...NEUTRAL_BODY, brows: NEUTRAL_BODY.brows } : NEUTRAL_BODY;
 }
 
 /** Small helper for battered / jittered pieces: returns 0 unless enabled. */

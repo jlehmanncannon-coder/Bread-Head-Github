@@ -1,0 +1,1198 @@
+{
+ "schema_version": 1,
+ "file": "data/ai/barks_hooks.json",
+ "owner": "ai",
+ "doc": "design/ai.md",
+ "notes": "Which bark category fires on which AI event. The story agent writes the lines per bark_set and category (several variants each, plus landmark placeholders {landmark}, {side}, {cover_object}). AI never writes lines. 'exploitable' barks are always truthful and the action they announce waits action_delay_after_bark_s so the player can respond.",
+ "global_rules": {
+  "min_interval_per_squad_s": 2.5,
+  "max_simultaneous_audible": 1,
+  "queue_max": 3,
+  "queue_drop_after_s": 1.5,
+  "priority_preempts_at_or_above": 5,
+  "exploitable_barks_never_dropped": true,
+  "line_selection": "deterministic: rng('barks', npc_id, counter), no repeat of the last 3 lines per category per squad",
+  "landmark_lookup_radius_m": 6,
+  "subtitle_and_direction_arrow": true
+ },
+ "bark_sets": {
+  "outlaw_rough": "Outlaws and rival gangs. Rough, boastful, frightened underneath.",
+  "lawman": "Sheriffs, deputies, marshals, posses. Procedural, weary.",
+  "bounty_hunter": "Professional, mercenary, talk about money.",
+  "guard": "Train, bank and mine guards. Company men.",
+  "civilian": "Townsfolk and ranchers.",
+  "plunkett_polite": "Agents. Unfailingly polite, never threatening, bureaucratic.",
+  "companion": "Gang members; story agent supplies per-member voices."
+ },
+ "categories": [
+  {
+   "id": "spot_enemy",
+   "desc": "First sighting of a hostile; names a landmark if one is within 5 m of the target.",
+   "information_leaked": "target position (landmark)"
+  },
+  {
+   "id": "lost_target",
+   "desc": "Contact lost; announces last known position.",
+   "information_leaked": "they lost you; where they will search"
+  },
+  {
+   "id": "reloading",
+   "desc": "Speaker has started a reload of more than 1.0 s. Always truthful.",
+   "information_leaked": "a real reload window"
+  },
+  {
+   "id": "out_of_ammo",
+   "desc": "Speaker is switching to a sidearm or melee.",
+   "information_leaked": "weapon swap window"
+  },
+  {
+   "id": "covering_fire_request",
+   "desc": "Speaker asks allies to suppress before moving.",
+   "information_leaked": "someone is about to move"
+  },
+  {
+   "id": "moving_up",
+   "desc": "Speaker starts an advance bound.",
+   "information_leaked": "an enemy is in the open for 1-2 s"
+  },
+  {
+   "id": "flanking",
+   "desc": "Speaker starts a flank; names the side by landmark ('round the livery').",
+   "information_leaked": "flank route"
+  },
+  {
+   "id": "order_flank",
+   "desc": "Leader assigns a flank.",
+   "information_leaked": "flank route and who"
+  },
+  {
+   "id": "order_hold",
+   "desc": "Leader orders hold and suppress.",
+   "information_leaked": "nobody is pushing"
+  },
+  {
+   "id": "order_rush",
+   "desc": "Leader orders a rush.",
+   "information_leaked": "a rusher is coming"
+  },
+  {
+   "id": "order_fall_back",
+   "desc": "Leader orders a fall back.",
+   "information_leaked": "they are about to bound backward"
+  },
+  {
+   "id": "charge",
+   "desc": "Rusher starts a charge (gunplay K.4: rushers bark before charging).",
+   "information_leaked": "charge incoming"
+  },
+  {
+   "id": "fire_in_the_hole",
+   "desc": "Explosive lit and about to be thrown.",
+   "information_leaked": "dynamite in 0.8 s"
+  },
+  {
+   "id": "pinned",
+   "desc": "Speaker's suppression > 0.6.",
+   "information_leaked": "he is pinned and blind-firing"
+  },
+  {
+   "id": "hit_reaction",
+   "desc": "Speaker was hit and survived.",
+   "information_leaked": "hit confirmed"
+  },
+  {
+   "id": "near_miss_reaction",
+   "desc": "Bullet passed within 1.5 m.",
+   "information_leaked": "your shot was close"
+  },
+  {
+   "id": "hat_lost",
+   "desc": "Hat shot off (gunplay C.6).",
+   "information_leaked": "he may chase it"
+  },
+  {
+   "id": "trousers_down",
+   "desc": "Belt buckle hit (gunplay C.6).",
+   "information_leaked": "2.5 s stun"
+  },
+  {
+   "id": "disarmed",
+   "desc": "Weapon knocked away.",
+   "information_leaked": "he is unarmed or drawing a backup"
+  },
+  {
+   "id": "man_down",
+   "desc": "Ally downed in view.",
+   "information_leaked": "ally downed"
+  },
+  {
+   "id": "leader_down",
+   "desc": "Leader downed or killed.",
+   "information_leaked": "squad is leaderless"
+  },
+  {
+   "id": "taking_charge",
+   "desc": "Successor takes over after the leader died.",
+   "information_leaked": "orders resume"
+  },
+  {
+   "id": "medic_drag",
+   "desc": "Speaker goes to drag a downed ally.",
+   "information_leaked": "a rescuer will be exposed"
+  },
+  {
+   "id": "surrender",
+   "desc": "Hands up.",
+   "information_leaked": "he is out of the fight"
+  },
+  {
+   "id": "fleeing",
+   "desc": "Speaker runs.",
+   "information_leaked": "he is out of the fight"
+  },
+  {
+   "id": "taunt",
+   "desc": "Player hit, killed an ally or hid too long.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "search_start",
+   "desc": "Search begins.",
+   "information_leaked": "they are searching"
+  },
+  {
+   "id": "search_give_up",
+   "desc": "Search ends.",
+   "information_leaked": "they are giving up"
+  },
+  {
+   "id": "enemy_reloading_seen",
+   "desc": "Speaker saw the player reload; may trigger a rush.",
+   "information_leaked": "they know you are reloading"
+  },
+  {
+   "id": "player_in_cover_callout",
+   "desc": "Player pinned in cover; names the cover object.",
+   "information_leaked": "they are pre-aiming that spot"
+  },
+  {
+   "id": "peek_spot_callout",
+   "desc": "Player peeked twice from the same spot.",
+   "information_leaked": "they are pre-aiming your peek spot"
+  },
+  {
+   "id": "sniper_glint_callout",
+   "desc": "Ally sees the player's scope glint.",
+   "information_leaked": "they know where you are"
+  },
+  {
+   "id": "warn_law",
+   "desc": "Lawman warning before engaging ('drop it').",
+   "information_leaked": "you can still surrender"
+  },
+  {
+   "id": "accept_surrender",
+   "desc": "Lawman accepts surrender.",
+   "information_leaked": "ceasefire"
+  },
+  {
+   "id": "arrest",
+   "desc": "Lawman closes for the arrest.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "bounty_intro",
+   "desc": "Bounty hunter intro line (systems 8.6 tell).",
+   "information_leaked": "hunters are here"
+  },
+  {
+   "id": "bounty_alive_reminder",
+   "desc": "Hunter reminds the others he is worth more alive.",
+   "information_leaked": "they aim low"
+  },
+  {
+   "id": "guard_alarm",
+   "desc": "Guard raises the alarm.",
+   "information_leaked": "reinforcements coming"
+  },
+  {
+   "id": "plunkett_greeting",
+   "desc": "Agent's polite opening.",
+   "information_leaked": "agents present"
+  },
+  {
+   "id": "plunkett_request",
+   "desc": "Polite request to come along (every 6-10 s).",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "plunkett_request_discreet",
+   "desc": "Same, but never names him; used when a gang member is within earshot.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "plunkett_pardon",
+   "desc": "Spoken during a capture-throw windup ('pardon me').",
+   "information_leaked": "net or lasso in 0.6 s"
+  },
+  {
+   "id": "plunkett_apology",
+   "desc": "After hitting him with a stinger or tool.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "plunkett_language",
+   "desc": "Reaction to his first lethal shot ('language, sir').",
+   "information_leaked": "they switch to Protocol B"
+  },
+  {
+   "id": "plunkett_invoice",
+   "desc": "After an agent is killed.",
+   "information_leaked": "reinforcements of the next tier are called"
+  },
+  {
+   "id": "plunkett_bureaucracy",
+   "desc": "Two agents argue about forms (systems 9.4).",
+   "information_leaked": "a 4 s free window"
+  },
+  {
+   "id": "plunkett_formation",
+   "desc": "Foreman calls the corral shape ('close the gate').",
+   "information_leaked": "which lane is about to be blocked"
+  },
+  {
+   "id": "plunkett_success",
+   "desc": "Snare reached 100.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "plunkett_lost_him",
+   "desc": "Encounter escaped.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "companion_call_target",
+   "desc": "Companion marks a target the player may not have seen.",
+   "information_leaked": "threat direction"
+  },
+  {
+   "id": "companion_cover_me",
+   "desc": "Companion asks for cover before moving.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "companion_covering",
+   "desc": "Companion confirms suppressing a target.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "companion_revive",
+   "desc": "Companion going to revive or cut free.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "companion_downed",
+   "desc": "Companion downed, needs help.",
+   "information_leaked": "companion bleeding out"
+  },
+  {
+   "id": "companion_command_ack",
+   "desc": "Companion acknowledges a command.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "companion_kill_praise",
+   "desc": "Companion praises the player's kill.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "civilian_scream",
+   "desc": "Civilian panics.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "civilian_fetch_law",
+   "desc": "Civilian runs for the law (systems reporting).",
+   "information_leaked": "a reporter is running"
+  },
+  {
+   "id": "civilian_gawk",
+   "desc": "Civilian comments from a safe distance.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "civilian_cower",
+   "desc": "Civilian begs.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "civilian_loot",
+   "desc": "Civilian sneaks to a body after the fight.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "duel_taunt",
+   "desc": "Pre-duel line.",
+   "information_leaked": "nothing"
+  },
+  {
+   "id": "duel_nervous",
+   "desc": "Opponent's nervous tell during stare-down.",
+   "information_leaked": "his draw may be early"
+  },
+  {
+   "id": "animal_alarm",
+   "desc": "Combatant spots a predator or stampede.",
+   "information_leaked": "animal threat"
+  }
+ ],
+ "hooks": [
+  {
+   "event": "ai.perception.first_contact",
+   "category": "spot_enemy",
+   "speaker": "first_squad_member_to_see",
+   "priority": 3,
+   "cooldown_s": 10,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.perception.lost_contact",
+   "category": "lost_target",
+   "speaker": "squad_leader_else_self",
+   "priority": 2,
+   "cooldown_s": 12,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.weapon.reload_started",
+   "category": "reloading",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 4,
+   "conditions": [
+    "reload_time_s > 1.0",
+    "allies_within_m(20) >= 1"
+   ],
+   "overhear_radius_m": 25,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.weapon.empty_switch",
+   "category": "out_of_ammo",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 8,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.move.request_cover",
+   "category": "covering_fire_request",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 6,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.6,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.move.bound_started",
+   "category": "moving_up",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 5,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.3,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.flank_started",
+   "category": "flanking",
+   "speaker": "flanker",
+   "priority": 3,
+   "cooldown_s": 10,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 1.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.plan_flank",
+   "category": "order_flank",
+   "speaker": "leader",
+   "priority": 4,
+   "cooldown_s": 15,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 1.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.plan_hold",
+   "category": "order_hold",
+   "speaker": "leader",
+   "priority": 1,
+   "cooldown_s": 20,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.plan_rush",
+   "category": "order_rush",
+   "speaker": "leader",
+   "priority": 3,
+   "cooldown_s": 15,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.8,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.plan_fall_back",
+   "category": "order_fall_back",
+   "speaker": "leader",
+   "priority": 3,
+   "cooldown_s": 15,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.6,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.behaviour.rush_started",
+   "category": "charge",
+   "speaker": "self",
+   "priority": 4,
+   "cooldown_s": 8,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.5,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.behaviour.explosive_lit",
+   "category": "fire_in_the_hole",
+   "speaker": "self",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.state.suppressed",
+   "category": "pinned",
+   "speaker": "self",
+   "priority": 1,
+   "cooldown_s": 10,
+   "conditions": [
+    "suppression > 0.6"
+   ],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.damage.hit_survived",
+   "category": "hit_reaction",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 3,
+   "conditions": [],
+   "overhear_radius_m": 25,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.damage.near_miss",
+   "category": "near_miss_reaction",
+   "speaker": "self",
+   "priority": 1,
+   "cooldown_s": 5,
+   "conditions": [],
+   "overhear_radius_m": 20,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.damage.hat_lost",
+   "category": "hat_lost",
+   "speaker": "self",
+   "priority": 4,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 25,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.damage.buckle",
+   "category": "trousers_down",
+   "speaker": "self",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 25,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.damage.disarmed",
+   "category": "disarmed",
+   "speaker": "self",
+   "priority": 4,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 25,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.ally_downed",
+   "category": "man_down",
+   "speaker": "nearest_ally_with_los",
+   "priority": 3,
+   "cooldown_s": 6,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.leader_down",
+   "category": "leader_down",
+   "speaker": "random_member",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.succession",
+   "category": "taking_charge",
+   "speaker": "successor",
+   "priority": 4,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.behaviour.drag_started",
+   "category": "medic_drag",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 8,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.4,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.state.surrender",
+   "category": "surrender",
+   "speaker": "self",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.state.flee",
+   "category": "fleeing",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 4,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.taunt_window",
+   "category": "taunt",
+   "speaker": "self",
+   "priority": 1,
+   "cooldown_s": 12,
+   "conditions": [
+    "no_higher_priority_bark_in_s(4)",
+    "squad_morale >= 50"
+   ],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.search_started",
+   "category": "search_start",
+   "speaker": "leader_else_self",
+   "priority": 2,
+   "cooldown_s": 20,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.search_ended",
+   "category": "search_give_up",
+   "speaker": "leader_else_self",
+   "priority": 2,
+   "cooldown_s": 30,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.perception.player_reload_seen",
+   "category": "enemy_reloading_seen",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 10,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.squad.player_pinned",
+   "category": "player_in_cover_callout",
+   "speaker": "leader_else_self",
+   "priority": 2,
+   "cooldown_s": 12,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.perception.player_peek_spot_repeat",
+   "category": "peek_spot_callout",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 15,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.perception.player_glint_seen",
+   "category": "sniper_glint_callout",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 15,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.law.warning",
+   "category": "warn_law",
+   "speaker": "self",
+   "priority": 4,
+   "cooldown_s": 8,
+   "conditions": [
+    "faction_in(lawmen,town_security,company_police)",
+    "not player_fired_at_law"
+   ],
+   "overhear_radius_m": 40,
+   "exploitable": true,
+   "action_delay_after_bark_s": 1.5,
+   "bark_sets": [
+    "lawman",
+    "guard"
+   ]
+  },
+  {
+   "event": "ai.law.surrender_accepted",
+   "category": "accept_surrender",
+   "speaker": "leader_else_self",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "lawman",
+    "guard"
+   ]
+  },
+  {
+   "event": "ai.law.arrest_approach",
+   "category": "arrest",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 10,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "lawman"
+   ]
+  },
+  {
+   "event": "ai.hunter.intro",
+   "category": "bounty_intro",
+   "speaker": "leader",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 60,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "bounty_hunter"
+   ]
+  },
+  {
+   "event": "ai.hunter.alive_reminder",
+   "category": "bounty_alive_reminder",
+   "speaker": "leader",
+   "priority": 2,
+   "cooldown_s": 25,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "bounty_hunter"
+   ]
+  },
+  {
+   "event": "ai.guard.alarm",
+   "category": "guard_alarm",
+   "speaker": "self",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 60,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "guard"
+   ]
+  },
+  {
+   "event": "ai.plunkett.approach",
+   "category": "plunkett_greeting",
+   "speaker": "talker",
+   "priority": 4,
+   "cooldown_s": 0,
+   "conditions": [
+    "not gang_member_within_m(40)"
+   ],
+   "overhear_radius_m": 30,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.request_tick",
+   "category": "plunkett_request",
+   "speaker": "talker_else_foreman",
+   "priority": 2,
+   "cooldown_s": 7,
+   "conditions": [
+    "not gang_member_within_m(40)"
+   ],
+   "overhear_radius_m": 30,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.request_tick",
+   "category": "plunkett_request_discreet",
+   "speaker": "talker_else_foreman",
+   "priority": 2,
+   "cooldown_s": 7,
+   "conditions": [
+    "gang_member_within_m(40)"
+   ],
+   "overhear_radius_m": 30,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.capture_windup",
+   "category": "plunkett_pardon",
+   "speaker": "self",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 25,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.stinger_hit",
+   "category": "plunkett_apology",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 5,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.first_lethal_shot",
+   "category": "plunkett_language",
+   "speaker": "foreman",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.agent_killed",
+   "category": "plunkett_invoice",
+   "speaker": "foreman",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.bureaucracy",
+   "category": "plunkett_bureaucracy",
+   "speaker": "two_agents",
+   "priority": 3,
+   "cooldown_s": 45,
+   "conditions": [],
+   "overhear_radius_m": 25,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.formation_change",
+   "category": "plunkett_formation",
+   "speaker": "foreman",
+   "priority": 3,
+   "cooldown_s": 8,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 1.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.bagged",
+   "category": "plunkett_success",
+   "speaker": "foreman",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.plunkett.escaped",
+   "category": "plunkett_lost_him",
+   "speaker": "foreman",
+   "priority": 3,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "plunkett_polite"
+   ]
+  },
+  {
+   "event": "ai.companion.target_called",
+   "category": "companion_call_target",
+   "speaker": "companion",
+   "priority": 3,
+   "cooldown_s": 5,
+   "conditions": [],
+   "overhear_radius_m": 50,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "companion"
+   ]
+  },
+  {
+   "event": "ai.companion.move_request",
+   "category": "companion_cover_me",
+   "speaker": "companion",
+   "priority": 2,
+   "cooldown_s": 10,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "companion"
+   ]
+  },
+  {
+   "event": "ai.companion.suppressing",
+   "category": "companion_covering",
+   "speaker": "companion",
+   "priority": 1,
+   "cooldown_s": 10,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "companion"
+   ]
+  },
+  {
+   "event": "ai.companion.revive_started",
+   "category": "companion_revive",
+   "speaker": "companion",
+   "priority": 3,
+   "cooldown_s": 6,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "companion"
+   ]
+  },
+  {
+   "event": "ai.companion.downed",
+   "category": "companion_downed",
+   "speaker": "companion",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 60,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "companion"
+   ]
+  },
+  {
+   "event": "ai.companion.command_ack",
+   "category": "companion_command_ack",
+   "speaker": "companion",
+   "priority": 3,
+   "cooldown_s": 1,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "companion"
+   ]
+  },
+  {
+   "event": "ai.companion.player_kill",
+   "category": "companion_kill_praise",
+   "speaker": "companion",
+   "priority": 1,
+   "cooldown_s": 20,
+   "conditions": [
+    "player_kill_was_style_or_headshot"
+   ],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "companion"
+   ]
+  },
+  {
+   "event": "ai.civilian.panic",
+   "category": "civilian_scream",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 4,
+   "conditions": [],
+   "overhear_radius_m": 40,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "civilian"
+   ]
+  },
+  {
+   "event": "ai.civilian.report_started",
+   "category": "civilian_fetch_law",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 30,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "civilian"
+   ]
+  },
+  {
+   "event": "ai.civilian.gawking",
+   "category": "civilian_gawk",
+   "speaker": "self",
+   "priority": 1,
+   "cooldown_s": 15,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "civilian"
+   ]
+  },
+  {
+   "event": "ai.civilian.cowering",
+   "category": "civilian_cower",
+   "speaker": "self",
+   "priority": 2,
+   "cooldown_s": 8,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "civilian"
+   ]
+  },
+  {
+   "event": "ai.civilian.looting",
+   "category": "civilian_loot",
+   "speaker": "self",
+   "priority": 1,
+   "cooldown_s": 30,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": [
+    "civilian"
+   ]
+  },
+  {
+   "event": "ai.duel.standoff",
+   "category": "duel_taunt",
+   "speaker": "opponent",
+   "priority": 5,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.duel.nervous_tell",
+   "category": "duel_nervous",
+   "speaker": "opponent",
+   "priority": 3,
+   "cooldown_s": 0,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": true,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  },
+  {
+   "event": "ai.animal.threat_seen",
+   "category": "animal_alarm",
+   "speaker": "self",
+   "priority": 3,
+   "cooldown_s": 10,
+   "conditions": [],
+   "overhear_radius_m": 35,
+   "exploitable": false,
+   "action_delay_after_bark_s": 0.0,
+   "bark_sets": "all"
+  }
+ ]
+}

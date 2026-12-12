@@ -1,7 +1,7 @@
 import { PAL, drawText, shade } from '../../core';
 import type { KitEntry } from '../../core';
 import {
-  arcSlab, barrel, bottleLo, bx, cyl, def, felt, feltDark, frame, legs, mirrorCol, part, poly, ring, skinTone, rod, simpleChair, turnedLeg, vary, woodOf,
+  arcSlab, barrel, bottleLo, bx, decal, cyl, def, felt, feltDark, frame, legs, mirrorCol, part, poly, ring, skinTone, rod, simpleChair, turnedLeg, vary, woodOf,
 } from './lib';
 
 const CAT = 'furniture/saloon';
@@ -212,7 +212,7 @@ function chairEntry(id: string, name: string, style: 'spindle' | 'ladder' | 'cap
         simpleChair(b, wood, style === 'spindle' ? null : PAL.rope, style === 'spindle' ? 'spindle' : 'ladder');
       }
       m.anchor('seat', [0, 0.47, -0.02]);
-      m.collider([0, 0.45, 0], [0.46, 0.9, 0.46], 'prop');
+      m.collider([0, 0.375, 0], [0.44, 0.75, 0.42], 'prop');
       return { material: 'wood', breakable: true, interact: 'sit', mass_kg: 5, seat_height_m: 0.45 };
     },
   });
@@ -277,13 +277,17 @@ const pokerTable = def({
     const R = 0.68;
     cyl(b, R, 0.08, 8, [0, 0.67, 0], wood, { phase: Math.PI / 8 });
     cyl(b, R - 0.1, 0.012, 8, [0, 0.75, 0], vary(rng, felt, 0.05), { phase: Math.PI / 8 });
-    ring(b, R - 0.04, 0.775, 8, 0.1, 0.05, PAL.leatherDark, 0, 0, -Math.PI / 8, Math.PI * 2 - Math.PI / 8);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const rr = (R - 0.04) * Math.cos(Math.PI / 8);
+      bx(b, [2 * (R - 0.04) * Math.sin(Math.PI / 8) + 0.05, 0.05, 0.1], [Math.sin(a) * rr, 0.775, Math.cos(a) * rr], PAL.leatherDark, { rot: [0, a, 0], skip: 'b' });
+    }
     cyl(b, 0.12, 0.6, 8, [0, 0.07, 0], shade(wood, -0.15), { phase: Math.PI / 8 });
     cyl(b, 0.36, 0.07, 8, [0, 0, 0], shade(wood, -0.25), { rt: 0.2, phase: Math.PI / 8 });
     bx(b, [0.34, 0.02, 0.1], [0, 0.765, -0.45], shade(wood, -0.2)); // chip tray
-    for (let i = 0; i < 5; i++) cyl(b, 0.02, 0.025, 5, [-0.12 + i * 0.06, 0.775, -0.45], [PAL.signRed, PAL.paintBlue, PAL.paintWhite, PAL.paintGreen, PAL.ink][i]!);
-    cyl(b, 0.05, 0.03, 6, [0.05, 0.762, 0.05], PAL.signRed); // the pot
-    cyl(b, 0.04, 0.03, 6, [-0.06, 0.762, 0.02], PAL.paintBlue);
+    for (let i = 0; i < 5; i++) decal(b, 0.04, 0.07, [-0.12 + i * 0.06, 0.776, -0.45], [PAL.signRed, PAL.paintBlue, PAL.paintWhite, PAL.paintGreen, PAL.ink][i]!, 't');
+    bx(b, [0.07, 0.04, 0.07], [0.05, 0.782, 0.05], PAL.signRed, { skip: 'b' }); // the pot
+    bx(b, [0.05, 0.03, 0.05], [-0.06, 0.777, 0.02], PAL.paintBlue, { skip: 'b', rot: [0, 0.5, 0] });
     m.anchor('dealer', [0, 0.45, -(R + 0.3)], [0, Math.PI, 0]);
     for (let i = 0; i < 6; i++) {
       const a = Math.PI + ((i + 1) / 7) * Math.PI * 2;
@@ -309,8 +313,8 @@ const faroTable = def({
     legs(b, W, D, 0.69, 0.06, shade(wood, -0.15));
     // layout: two rows of six plus the seven at the end
     const card = (x: number, z: number, i: number) => {
-      bx(b, [0.075, 0.004, 0.11], [x, 0.762, z], PAL.paintWhite, { skip: 'b' });
-      bx(b, [0.025, 0.003, 0.03], [x, 0.765, z + 0.01], i % 3 === 0 ? PAL.signRed : PAL.ink, { skip: 'b' });
+      decal(b, 0.075, 0.11, [x, 0.762, z], PAL.paintWhite, 't');
+      decal(b, 0.025, 0.03, [x, 0.764, z + 0.01], i % 3 === 0 ? PAL.signRed : PAL.ink, 't');
     };
     let i = 0;
     for (const z of [-0.18, 0.04]) for (let k = 0; k < 6; k++) card(-0.36 + k * 0.1, z, i++);
@@ -319,8 +323,8 @@ const faroTable = def({
     bx(b, [0.08, 0.05, 0.12], [0, 0.785, 0.3], PAL.nickel);
     bx(b, [0.06, 0.004, 0.09], [0, 0.812, 0.3], PAL.paintWhite);
     bx(b, [0.3, 0.03, 0.12], [0.4, 0.775, 0.3], PAL.woodDark);
-    for (let k = 0; k < 4; k++) bx(b, [0.26, 0.012, 0.006], [0.4, 0.795, 0.26 + k * 0.025], PAL.brass);
-    for (let k = 0; k < 6; k++) cyl(b, 0.008, 0.016, 4, [0.3 + rng.range(0, 0.2), 0.79, 0.26 + rng.int(0, 3) * 0.025], PAL.paintWhite);
+    for (let k = 0; k < 4; k++) decal(b, 0.26, 0.006, [0.4, 0.792, 0.26 + k * 0.025], PAL.brass, 't');
+    for (let k = 0; k < 5; k++) bx(b, [0.016, 0.016, 0.016], [0.3 + rng.range(0, 0.2), 0.798, 0.26 + rng.int(0, 3) * 0.025], PAL.paintWhite, { skip: 'b' });
     m.anchor('dealer', [0, 0.45, D / 2 + 0.3]);
     for (let k = 0; k < 4; k++) m.anchor(`seat_${k + 1}`, [-0.45 + k * 0.3, 0.45, -D / 2 - 0.3], [0, Math.PI, 0]);
     m.collider([0, 0.375, 0], [W, 0.75, D], 'cover_low');
@@ -355,7 +359,7 @@ const blackjackTable = def({
     for (const x of [-0.6, 0.6]) bx(b, [0.08, 0.66, 0.08], [x, 0.33, 0.1], shade(wood, -0.15), { skip: 't' });
     bx(b, [0.08, 0.66, 0.08], [0, 0.33, -0.45], shade(wood, -0.15), { skip: 't' });
     m.anchor('dealer', [0, 0, 0.65]);
-    m.collider([0, 0.39, -0.15], [1.9, 0.78, 0.95], 'cover_low');
+    m.collider([0, 0.39, -0.2], [1.9, 0.78, 0.9], 'cover_low');
     return { ...tableMeta(1.9, 1.0, 0.8), interact: 'play', game: 'blackjack', seats: 5, dealer_stands: true };
   },
 });
@@ -410,11 +414,11 @@ const dominoesTable = def({
     for (let i = 0; i < 9; i++) {
       const along = dir === 0;
       bx(b, along ? [0.09, 0.012, 0.045] : [0.045, 0.012, 0.09], [x, 0.761, z], PAL.paintWhite, { skip: 'b' });
-      bx(b, along ? [0.004, 0.003, 0.035] : [0.035, 0.003, 0.004], [x, 0.768, z], PAL.ink, { skip: 'b' });
+      decal(b, along ? 0.004 : 0.035, along ? 0.035 : 0.004, [x, 0.768, z], PAL.ink, 't');
       if (i === 4) dir = 1;
       if (along) x += 0.092; else z += 0.092;
     }
-    for (const sz of [-1, 1]) for (let k = 0; k < 5; k++) bx(b, [0.045, 0.09, 0.015], [-0.1 + k * 0.05, 0.8, sz * 0.32], PAL.paintWhite, { rot: [sz * 0.2, 0, 0] });
+    for (const sz of [-1, 1]) for (let k = 0; k < 3; k++) bx(b, [0.045, 0.09, 0.015], [-0.05 + k * 0.05, 0.8, sz * 0.32], PAL.paintWhite, { rot: [sz * 0.2, 0, 0], skip: 'b' });
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI;
       m.anchor(`seat_${i + 1}`, [Math.sin(a) * (s / 2 + 0.3), 0.45, Math.cos(a) * (s / 2 + 0.3)], [0, a, 0]);
@@ -483,6 +487,7 @@ const chandelier = def({
   id: 'furn_chandelier',
   name: 'Wagon-wheel chandelier',
   category: CAT,
+  budget: 'large',
   defaults: { ceiling: 3.2, drop: 0.9 },
   build({ o, rng, m, b }) {
     const y = o.ceiling - o.drop;
@@ -494,8 +499,8 @@ const chandelier = def({
     for (let i = 0; i < 8; i++) {
       const a = ((i + 0.5) / 8) * Math.PI * 2;
       const x = Math.sin(a) * R, z = Math.cos(a) * R;
-      cyl(b, 0.035, 0.03, 4, [x, y + 0.035, z], PAL.brass);
-      cyl(b, 0.018, 0.1, 4, [x, y + 0.065, z], PAL.chalk);
+      bx(b, [0.06, 0.03, 0.06], [x, y + 0.05, z], PAL.brass, { skip: 'b' });
+      bx(b, [0.03, 0.1, 0.03], [x, y + 0.115, z], PAL.chalk, { skip: 'b' });
       bx(b, [0.025, 0.045, 0.025], [x, y + 0.19, z], PAL.lampGlow, { rot: [0, 0.6, 0] });
     }
     for (let i = 0; i < 4; i++) {
@@ -557,7 +562,7 @@ const saloonDoors = def({
         p.box([0.05, 1.05, 0.035], [x(0.025), 0.5 + 0.525, 0], trim);
         p.box([0.05, 0.85, 0.035], [x(lw - 0.025), 0.5 + 0.425, 0], trim);
         p.box([lw, 0.08, 0.035], [x(lw / 2), 0.54, 0], trim);
-        for (let i = 0; i < 4; i++) p.box([lw - 0.08, 0.1, 0.02], [x(lw / 2), 0.66 + i * 0.13, 0], wood);
+        for (let i = 0; i < 3; i++) p.box([lw - 0.08, 0.14, 0.02], [x(lw / 2), 0.68 + i * 0.17, 0], wood);
         // scalloped top: stepped toward the gap
         for (let i = 0; i < 4; i++) {
           const w = (lw - 0.05) / 4;
@@ -651,7 +656,6 @@ const kegStand = def({
     for (const sz of [-1, 1]) {
       bx(b, [0.6, 0.06, 0.08], [0, 0.6, sz * 0.22], wood);
       for (const sx of [-1, 1]) bx(b, [0.07, 0.6, 0.07], [sx * 0.25, 0.3, sz * 0.22], shade(wood, -0.15), { skip: 't' });
-      bx(b, [0.6, 0.05, 0.06], [0, 0.15, sz * 0.22], shade(wood, -0.2));
     }
     b.push([0, 0.86, 0], [Math.PI / 2, 0, 0]);
     barrel(b, 0.26, 0.6, [0, -0.3, 0], staves, 8);

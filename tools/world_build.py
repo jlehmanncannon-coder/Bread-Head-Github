@@ -1093,7 +1093,7 @@ def lake_poly(L):
 
 PASSES = [
     # The Yonder Gap corridor: the H.T. surveyors' reason for choosing this saddle.
-    {"id": "yonder_gap_corridor", "name": "Yonder Gap Corridor", "half_width_m": 260, "wall": 0.10,
+    {"id": "yonder_gap_corridor", "name": "Yonder Gap Corridor", "half_width_m": 260, "wall": 0.10, "falloff_m": 900,
      "pts": [(0, 5850, 212), (1700, 5870, 180), (3400, 6060, 145), (5000, 6320, 114), (5600, 6450, 105)]},
 ]
 
@@ -1126,7 +1126,10 @@ def build_terrain(log):
         lvl = np.array([p[2] for p in r["pts"]], float)
         d, t = polyline_dist(GX, GZ, pts)
         c = np.interp(t, chainage(pts), lvl)
-        H = np.minimum(H, c + np.maximum(0, d - r["half_width_m"]) * r["wall"])
+        target = c + np.maximum(0, d - r["half_width_m"]) * r["wall"]
+        t = np.clip((d - r["half_width_m"]) / r["falloff_m"], 0, 1)
+        f = 1 - t * t * (3 - 2 * t)          # only reshapes ground near the corridor
+        H = H - f * np.maximum(0, H - target)
     # 5. sea
     sea = pip(GX, GZ, SEA_POLY)
     coast_edges = [p for p in SEA_POLY if not (p[0] in (0, XMAX) or p[1] in (0, ZMAX))]
@@ -1175,6 +1178,9 @@ def river_profile(H, R):
 PAD_ELEV = {}
 
 
+VALLEY_REACH = 500.0
+
+
 def carve_rivers(H, log):
     profiles = {}
     byid = {R["id"]: R for R in RIVERS}
@@ -1196,7 +1202,11 @@ def carve_rivers(H, log):
         lakenode, _ = in_any_lake(nx_, nz_)
         protect = np.zeros(nx_.shape, bool)
         cur = H[m]
-        H[m] = np.where(lakenode | protect, cur, np.minimum(cur, tgt))
+        # the valley only reshapes ground within VALLEY_REACH of the channel; beyond that the
+        # mountains keep their height (a global min() would shave every nearby peak)
+        tt = np.clip((best - R["d0"]) / VALLEY_REACH, 0, 1)
+        f = 1 - tt * tt * (3 - 2 * tt)
+        H[m] = np.where(lakenode | protect, cur, cur - f * np.maximum(0, cur - tgt))
         profiles[rid] = (S, s, p, inl)
     # settlement pads, after the valleys exist; nodes on a channel floor are left alone
     for sid, S_ in SETTLEMENTS.items():
@@ -1866,6 +1876,9 @@ def main():
                 walk(v, path)
     walk({"r": rivers_out, "l": rails_out, "d": roads_out, "s": settle_out, "p": pois_out, "g": districts, "m": landmarks}, "")
     checks.append(("all coordinates inside bounds", not bad, "%d out of bounds" % len(bad)))
+    pk = float(H.max()); pj, pi = np.unravel_index(int(H.argmax()), H.shape)
+    checks.append(("highest peak 1300..1450 m and sea floor <= 0", 1300 <= pk <= 1450 and float(H.min()) < 0,
+                   "peak %.0f m at (%d, %d), lowest %.1f m" % (pk, GX[pj, pi], GZ[pj, pi], float(H.min()))))
 
     # ---------------- regions out
     regions_out = []
@@ -1964,7 +1977,7 @@ def main():
                            "elevation_m": [[r1(v) for v in row] for row in H]},
         "terrain_features": {"ridges": [{"id": r["id"], "name": r["name"], "width_m": r["width_m"], "crest": [[x, z, h] for x, z, h in r["pts"]]} for r in RIDGES],
                              "mesas": [{"id": m["id"], "name": m["name"], "centre": list(m["c"]), "radius_m": m["r_m"], "top_elev_m": m["top_m"], "edge_width_m": m["edge_m"]} for m in MESAS],
-                             "passes": [{"id": r["id"], "name": r["name"], "half_width_m": r["half_width_m"], "wall_slope": r["wall"], "floor": [list(q) for q in r["pts"]]} for r in PASSES],
+                             "passes": [{"id": r["id"], "name": r["name"], "half_width_m": r["half_width_m"], "wall_slope": r["wall"], "falloff_m": r["falloff_m"], "floor": [list(q) for q in r["pts"]]} for r in PASSES],
                              "waterfalls": waterfalls,
                              "noise_mask_rule": "multiply region noise by smoothstep(0, 1, (d - corridor) / 60) where d is distance to the nearest river, rail, road or settlement pad and corridor = half-width + 10 m; also fade to 0 within 40 m of lake shores and the coastline"},
         "biome_rules": [{"if": "elev_m > climate.snow_line_m", "ground": "snow"},

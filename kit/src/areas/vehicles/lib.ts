@@ -137,13 +137,24 @@ export function wheelGeo(pb: PartBuilder, o: WheelOpts): PartBuilder {
     const st = o.spokeT ?? Math.max(0.022, o.r * 0.06);
     for (let j = 0; j < bars; j++) {
       const th = (j * Math.PI) / bars + Math.PI / (2 * bars);
-      pb.box([st * 0.8, 2 * ri + 0.01, st], [0, 0, 0], o.spoke ?? rim, { rot: [th, 0, 0] });
+      pb.push([0, 0, 0], [th, 0, 0]);
+      openBar(pb, st * 0.8, ri + 0.005, st, o.spoke ?? rim);
+      pb.pop();
     }
   }
   const hl = o.hubLen ?? w * 2.2;
   const hr = o.hubR ?? Math.max(0.045, o.r * 0.15);
   pb.box([hl, hr * 2, hr * 2], [0, 0, 0], o.hub ?? shade(rim as number, -0.35), { rot: [Math.PI / 4, 0, 0] });
   return pb;
+}
+
+/** A bar along local Y of half-length `hl`, without end caps (they are always buried). 8 triangles. */
+export function openBar(pb: PartBuilder, tx: number, hl: number, tz: number, color: ColorInput): void {
+  const x = tx / 2, z = tz / 2;
+  face(pb, [[x, -hl, -z], [x, hl, -z], [x, hl, z], [x, -hl, z]], [1, 0, 0], color);
+  face(pb, [[-x, -hl, -z], [-x, hl, -z], [-x, hl, z], [-x, -hl, z]], [-1, 0, 0], color);
+  face(pb, [[-x, -hl, z], [x, -hl, z], [x, hl, z], [-x, hl, z]], [0, 0, 1], color);
+  face(pb, [[-x, -hl, -z], [x, -hl, -z], [x, hl, -z], [-x, hl, -z]], [0, 0, -1], color);
 }
 
 export function addWheel(m: ModelBuilder, name: string, pivot: Vec3, o: WheelOpts, parent?: THREE.Object3D): THREE.Object3D {
@@ -315,9 +326,7 @@ export function bench(pb: PartBuilder, c: Vec3, w: number, d: number, color: Col
 export function lanternGeo(pb: PartBuilder, c: Vec3, lit = true): void {
   const [x, y, z] = c;
   pb.box([0.12, 0.16, 0.12], [x, y, z], lit ? PAL.glassLit : PAL.glass);
-  pb.box([0.15, 0.03, 0.15], [x, y + 0.095, z], PAL.ironDark);
-  pb.box([0.15, 0.03, 0.15], [x, y - 0.095, z], PAL.ironDark);
-  pb.box([0.03, 0.06, 0.03], [x, y + 0.14, z], PAL.ironDark);
+  pb.box([0.15, 0.05, 0.15], [x, y + 0.1, z], PAL.ironDark);
 }
 
 /** Half-polygon arch (canvas top) in the XY plane, extruded along Z, drawn inside and out. */

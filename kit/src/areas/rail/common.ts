@@ -297,15 +297,11 @@ export function wheelset(pb: PartBuilder, r: number, o: WheelOpts = {}): void {
   for (const s of [-1, 1] as const) {
     const x = s * WHEEL_X;
     cylX(pb, r, w, [x, 0, 0], wheelCol, n, o.face ?? shade(wheelCol, -0.25));
-    // flange: slightly bigger, thin, on the inside
-    cylX(pb, r + 0.025, 0.025, [x - s * (w / 2 - 0.0125), 0, 0], shade(wheelCol, -0.35), n);
     const xf = x + s * (w / 2 + 0.004);
     const R = r / Math.cos(Math.PI / n);
     if (o.tyre !== undefined) ringX(pb, xf, s, 0, 0, R * 0.86, R * 0.995, n, o.tyre);
     if (o.spokes) {
       const sc = o.spokeColor ?? wheelCol;
-      // dark wheel centre showing between spokes
-      ringX(pb, xf - s * 0.002, s, 0, 0, r * 0.18, R * 0.86, n, o.face ?? PAL.ironDark);
       for (let k = 0; k < o.spokes; k++) {
         const a = (o.spokePhase ?? 0) + (k / o.spokes) * Math.PI * 2;
         const ca = Math.cos(a);
@@ -334,7 +330,7 @@ export function wheelset(pb: PartBuilder, r: number, o: WheelOpts = {}): void {
       pb.box([0.06, r * 0.34, r * 0.34], [xf + s * 0.03, 0, 0], o.hubColor ?? shade(sc, -0.15));
     }
   }
-  if (o.axle !== false) cylX(pb, 0.07, WHEEL_X * 2, [0, 0, 0], PAL.ironDark, 6);
+  if (o.axle !== false) pb.box([WHEEL_X * 2, 0.12, 0.12], [0, 0, 0], PAL.ironDark);
 }
 
 export interface BogieOpts {
@@ -368,10 +364,8 @@ export function addBogie(m: ModelBuilder, name: string, z: number, o: BogieOpts 
   } else {
     for (const s of [-1, 1]) {
       if (style === 'passenger') {
-        fb.box([0.1, 0.22, len], [s * fx, 0.06, 0], frameCol);
-        fb.box([0.12, 0.1, wb * 0.8], [s * fx, -0.16, 0], shade(frameCol, 0.15)); // equaliser
-        for (const sz of [-1, 1]) fb.box([0.16, 0.16, 0.2], [s * fx, 0.24, sz * wb * 0.22], PAL.steel); // springs
-        for (let k = 0; k < n; k++) fb.box([0.14, 0.24, 0.26], [s * fx, 0, -wb / 2 + (k * wb) / Math.max(1, n - 1)], shade(frameCol, 0.1)); // axle boxes
+        fb.box([0.1, 0.3, len], [s * fx, 0.04, 0], frameCol);
+        fb.box([0.16, 0.14, wb * 0.5], [s * fx, 0.26, 0], PAL.steel); // spring plank
       } else {
         // freight arch bar truck
         fb.box([0.1, 0.07, len], [s * fx, 0.22, 0], frameCol);
@@ -435,7 +429,7 @@ export function ladder(
     const pz = z + oz + (along === 'z' ? (s * width) / 2 : 0);
     pb.box([0.04, h, 0.04], [px, y0 + h / 2, pz], color);
   }
-  const rungs = Math.max(2, Math.round(h / 0.38));
+  const rungs = Math.max(2, Math.round(h / 0.46));
   for (let i = 0; i < rungs; i++) {
     const y = y0 + 0.25 + (i * (h - 0.35)) / Math.max(1, rungs - 1);
     pb.box(along === 'x' ? [width, 0.03, 0.03] : [0.03, 0.03, width], [x + ox, y, z + oz], color);
@@ -457,9 +451,9 @@ export interface LadderMeta {
 }
 
 /** Railing: top rail plus posts between two points at floor height y0. */
-export function railing(pb: PartBuilder, a: [number, number], b: [number, number], y0: number, h: number, posts: number, color: ColorInput, t = 0.045): void {
+export function railing(pb: PartBuilder, a: [number, number], b: [number, number], y0: number, h: number, posts: number, color: ColorInput, t = 0.045, midRail = true): void {
   bar(pb, [a[0], y0 + h, a[1]], [b[0], y0 + h, b[1]], t, color);
-  bar(pb, [a[0], y0 + h * 0.5, a[1]], [b[0], y0 + h * 0.5, b[1]], t * 0.7, color);
+  if (midRail) bar(pb, [a[0], y0 + h * 0.5, a[1]], [b[0], y0 + h * 0.5, b[1]], t * 0.7, color);
   for (let i = 0; i < posts; i++) {
     const t0 = posts === 1 ? 0.5 : i / (posts - 1);
     const x = a[0] + (b[0] - a[0]) * t0;

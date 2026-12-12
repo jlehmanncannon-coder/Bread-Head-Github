@@ -1,0 +1,3452 @@
+{
+ "schema_version": 1,
+ "file": "behaviour_classes.json",
+ "owner": "nature",
+ "doc": "design/nature.md",
+ "classes": [
+  {
+   "id": "herd_grazer",
+   "description": "Deer, elk, sheep-like grazers, pronghorn, bison. Safety in numbers; one spook spooks all.",
+   "senses": {
+    "sight_m": 220,
+    "fov_deg": 300,
+    "hearing_mult": 1.2,
+    "smell_m": 250,
+    "night_sight_mult": 0.5
+   },
+   "awareness": {
+    "alert": 30,
+    "wary": 60,
+    "spooked": 90,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 70,
+   "flee": {
+    "distance_m": [
+     200,
+     450
+    ],
+    "max_duration_s": 30,
+    "escape_terrain": "away_and_uphill_or_cover",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 5,
+    "fight_threshold": 80,
+    "bluff_chance": 0.5,
+    "charge_distance_m": 15,
+    "give_up_distance_m": 40
+   },
+   "group": {
+    "cohesion_m": 25,
+    "separation_m": 2.5,
+    "alignment_weight": 0.6,
+    "alarm_radius_m": 50,
+    "alarm_delay_s": 0.3,
+    "alarm_awareness_add": 50
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "expiring",
+     "anim": "run_stagger",
+     "speed": "run",
+     "desc": "mortal wound: runs up to 60 m at 70% speed for at most 6 s, then dies"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "*",
+     "to": "expiring",
+     "when": "single hit to vitals or head dealing >= mortal_wound_frac x max_hp"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "sentinel_fraction": 0.2,
+   "sentinel_note": "one in five members keeps head up while others graze; sentinels see at full range, grazers at 0.6",
+   "mortal_wound_frac": 0.4,
+   "rut": {
+    "season": "autumn",
+    "male_aggression_add": 30,
+    "call_rate_per_game_h": 6
+   }
+  },
+  {
+   "id": "skittish_small_game",
+   "description": "Rabbits, hares, squirrels, grouse, pheasants, roadrunners, frogs. Freeze first, bolt second.",
+   "senses": {
+    "sight_m": 60,
+    "fov_deg": 300,
+    "hearing_mult": 1.3,
+    "smell_m": 30,
+    "night_sight_mult": 0.7
+   },
+   "awareness": {
+    "alert": 20,
+    "wary": 40,
+    "spooked": 60,
+    "decay_per_s": 15,
+    "decay_delay_s": 2
+   },
+   "flight_initiation_m": 15,
+   "flee": {
+    "distance_m": [
+     20,
+     60
+    ],
+    "max_duration_s": 6,
+    "escape_terrain": "nearest_cover_or_burrow_or_tree",
+    "zigzag_amplitude_m": 2.0
+   },
+   "fight": {
+    "aggression_base": 0,
+    "fight_threshold": 101,
+    "bluff_chance": 0,
+    "charge_distance_m": 0,
+    "give_up_distance_m": 0
+   },
+   "group": {
+    "cohesion_m": 10,
+    "separation_m": 1.0,
+    "alignment_weight": 0.2,
+    "alarm_radius_m": 10,
+    "alarm_delay_s": 0.2,
+    "alarm_awareness_add": 40
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "freeze",
+     "anim": "freeze",
+     "speed": "still",
+     "desc": "awareness 20..59: freezes; visibility to the player x0.5 (camouflage)"
+    },
+    {
+     "id": "flush",
+     "anim": "burst",
+     "speed": "run",
+     "desc": "birds: explosive take-off when the source is within 4 m (horse fear +30)"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "alert",
+     "to": "freeze",
+     "when": "awareness 20..59 and in cover"
+    },
+    {
+     "from": "freeze",
+     "to": "flee",
+     "when": "awareness >= 60 or source within 4 m (flush)"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 5,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   }
+  },
+  {
+   "id": "ambush_predator",
+   "description": "Cougar, lynx, bobcat, alligator. Hunts by stalk-and-pounce from cover; avoids open confrontation.",
+   "senses": {
+    "sight_m": 150,
+    "fov_deg": 200,
+    "hearing_mult": 1.2,
+    "smell_m": 200,
+    "night_sight_mult": 1.6
+   },
+   "awareness": {
+    "alert": 25,
+    "wary": 55,
+    "spooked": 85,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 50,
+   "flee": {
+    "distance_m": [
+     100,
+     300
+    ],
+    "max_duration_s": 20,
+    "escape_terrain": "cover_or_water_or_tree",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 20,
+    "fight_threshold": 75,
+    "bluff_chance": 0.2,
+    "charge_distance_m": 8,
+    "give_up_distance_m": 60
+   },
+   "group": {
+    "cohesion_m": 0,
+    "separation_m": 0,
+    "alignment_weight": 0,
+    "alarm_radius_m": 0,
+    "alarm_delay_s": 0,
+    "alarm_awareness_add": 0
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "stalk",
+     "anim": "crouch_walk",
+     "speed": "walk",
+     "desc": "approaches prey from downwind using cover; speed 1.0 m/s"
+    },
+    {
+     "id": "pounce",
+     "anim": "leap",
+     "speed": "run",
+     "desc": "burst from <= pounce range; 0.6 s wind-up tell (tail twitch, hiss)"
+    },
+    {
+     "id": "feed",
+     "anim": "feed",
+     "speed": "still",
+     "desc": "on a kill for 2 to 6 game hours; defends it (aggression +30)"
+    },
+    {
+     "id": "stalk_player",
+     "anim": "crouch_walk",
+     "speed": "walk",
+     "desc": "only if allowed by the predator director (section k.2)"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "travel",
+     "to": "stalk",
+     "when": "hunger > 0.6 and prey within sight"
+    },
+    {
+     "from": "stalk",
+     "to": "pounce",
+     "when": "prey within pounce range and prey awareness < 60"
+    },
+    {
+     "from": "pounce",
+     "to": "feed",
+     "when": "prey killed"
+    },
+    {
+     "from": "pounce",
+     "to": "travel",
+     "when": "missed: gives up after 1 burst (15 to 40 m)"
+    },
+    {
+     "from": "alert",
+     "to": "fight",
+     "when": "aggression >= fight_threshold"
+    },
+    {
+     "from": "feed",
+     "to": "fight",
+     "when": "intruder within 12 m"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 25
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "hunger_rise_per_game_h": 0.04,
+   "hunger_after_kill": 0.0,
+   "burst_m": [
+    15,
+    40
+   ]
+  },
+  {
+   "id": "pursuit_predator",
+   "description": "Reserved for open-country chasers (used by legendary variants and the pronghorn-chasing golden eagle runs). Runs prey down over 100 to 400 m.",
+   "senses": {
+    "sight_m": 250,
+    "fov_deg": 220,
+    "hearing_mult": 1.1,
+    "smell_m": 250,
+    "night_sight_mult": 1.4
+   },
+   "awareness": {
+    "alert": 25,
+    "wary": 55,
+    "spooked": 85,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 60,
+   "flee": {
+    "distance_m": [
+     150,
+     400
+    ],
+    "max_duration_s": 25,
+    "escape_terrain": "away",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 20,
+    "fight_threshold": 70,
+    "bluff_chance": 0.3,
+    "charge_distance_m": 20,
+    "give_up_distance_m": 120
+   },
+   "group": {
+    "cohesion_m": 15,
+    "separation_m": 3,
+    "alignment_weight": 0.4,
+    "alarm_radius_m": 40,
+    "alarm_delay_s": 0.3,
+    "alarm_awareness_add": 40
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "chase",
+     "anim": "run",
+     "speed": "run",
+     "desc": "pursues for up to 400 m or until prey reaches escape terrain"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "travel",
+     "to": "chase",
+     "when": "hunger > 0.5 and prey within 150 m"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "hunger_rise_per_game_h": 0.05,
+   "chase_max_m": 400
+  },
+  {
+   "id": "pack_hunter",
+   "description": "Wolves and coyotes. Coordinated flanking, howl chorus, test the herd's weakest member.",
+   "senses": {
+    "sight_m": 180,
+    "fov_deg": 250,
+    "hearing_mult": 1.4,
+    "smell_m": 400,
+    "night_sight_mult": 1.6
+   },
+   "awareness": {
+    "alert": 25,
+    "wary": 50,
+    "spooked": 80,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 60,
+   "flee": {
+    "distance_m": [
+     150,
+     400
+    ],
+    "max_duration_s": 25,
+    "escape_terrain": "away_as_pack",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 15,
+    "fight_threshold": 70,
+    "bluff_chance": 0.6,
+    "charge_distance_m": 25,
+    "give_up_distance_m": 150
+   },
+   "group": {
+    "cohesion_m": 30,
+    "separation_m": 4,
+    "alignment_weight": 0.5,
+    "alarm_radius_m": 80,
+    "alarm_delay_s": 0.3,
+    "alarm_awareness_add": 50
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "howl",
+     "anim": "sit_howl",
+     "speed": "still",
+     "desc": "dusk and night chorus; reveals pack position 1.5 km"
+    },
+    {
+     "id": "hunt",
+     "anim": "trot",
+     "speed": "trot",
+     "desc": "pack trots toward prey herd; leader picks the weakest (wounded, young, isolated)"
+    },
+    {
+     "id": "flank",
+     "anim": "run",
+     "speed": "run",
+     "desc": "members fan to +-60 degrees around the target at 20 to 30 m"
+    },
+    {
+     "id": "harry",
+     "anim": "lunge",
+     "speed": "run",
+     "desc": "bite-and-retreat cycles every 1.5 to 3 s; never more than 2 biting at once"
+    },
+    {
+     "id": "scavenge",
+     "anim": "feed",
+     "speed": "still",
+     "desc": "coyotes: shadow a larger predator or a hunter at 60 to 120 m and take leftovers"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "travel",
+     "to": "hunt",
+     "when": "pack hunger > 0.6 and prey in 400 m"
+    },
+    {
+     "from": "hunt",
+     "to": "flank",
+     "when": "within 40 m of target"
+    },
+    {
+     "from": "flank",
+     "to": "harry",
+     "when": "surrounded (3 members within 30 m)"
+    },
+    {
+     "from": "harry",
+     "to": "flee",
+     "when": "2 members hit or pack morale < 40"
+    },
+    {
+     "from": "idle",
+     "to": "howl",
+     "when": "hour in [19, 23] or full moon, p 0.15 per game h"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "pack_morale": {
+    "start": 100,
+    "member_hit": -25,
+    "member_killed": -40,
+    "leader_killed": -60,
+    "recover_per_s": 2
+   },
+   "attack_tokens_max": 2
+  },
+  {
+   "id": "scavenger",
+   "description": "Vultures, ravens, raccoons, opossums, rats, magpies. Drawn to carcasses, camps and loot; low threat.",
+   "senses": {
+    "sight_m": 400,
+    "fov_deg": 260,
+    "hearing_mult": 1.0,
+    "smell_m": 300,
+    "night_sight_mult": 0.8
+   },
+   "awareness": {
+    "alert": 30,
+    "wary": 55,
+    "spooked": 80,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 20,
+   "flee": {
+    "distance_m": [
+     20,
+     80
+    ],
+    "max_duration_s": 8,
+    "escape_terrain": "air_or_tree",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 0,
+    "fight_threshold": 101,
+    "bluff_chance": 0,
+    "charge_distance_m": 0,
+    "give_up_distance_m": 0
+   },
+   "group": {
+    "cohesion_m": 15,
+    "separation_m": 1.5,
+    "alignment_weight": 0.3,
+    "alarm_radius_m": 20,
+    "alarm_delay_s": 0.5,
+    "alarm_awareness_add": 30
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "circle",
+     "anim": "soar",
+     "speed": "walk",
+     "desc": "birds circle a carcass at 40 to 80 m altitude, radius 30 m, before landing"
+    },
+    {
+     "id": "feed",
+     "anim": "peck",
+     "speed": "still",
+     "desc": "feeds until spooked; returns after 60 s"
+    },
+    {
+     "id": "pilfer",
+     "anim": "steal",
+     "speed": "walk",
+     "desc": "takes one loose item from camp or ground and carries it to its nest or den"
+    },
+    {
+     "id": "play_dead",
+     "anim": "play_dead",
+     "speed": "still",
+     "desc": "opossum only: 20 to 60 s when spooked at < 5 m"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "travel",
+     "to": "circle",
+     "when": "carcass within 1 km for > 10 game min"
+    },
+    {
+     "from": "circle",
+     "to": "feed",
+     "when": "no living threat within 30 m for 20 s"
+    },
+    {
+     "from": "idle",
+     "to": "pilfer",
+     "when": "unattended loose item within 30 m (camp)"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 0.6
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "carcass_attract_m": 1000,
+   "carcass_delay_game_min": 10
+  },
+  {
+   "id": "territorial_bruiser",
+   "description": "Bears, moose, boars, javelina, wolverine. Defends space, food and young. Bluff first, commit second.",
+   "senses": {
+    "sight_m": 80,
+    "fov_deg": 240,
+    "hearing_mult": 1.0,
+    "smell_m": 500,
+    "night_sight_mult": 1.0
+   },
+   "awareness": {
+    "alert": 25,
+    "wary": 50,
+    "spooked": 80,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 40,
+   "flee": {
+    "distance_m": [
+     80,
+     200
+    ],
+    "max_duration_s": 15,
+    "escape_terrain": "away_or_tree",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 35,
+    "fight_threshold": 60,
+    "bluff_chance": 0.6,
+    "charge_distance_m": 20,
+    "give_up_distance_m": 50
+   },
+   "group": {
+    "cohesion_m": 10,
+    "separation_m": 2,
+    "alignment_weight": 0.3,
+    "alarm_radius_m": 30,
+    "alarm_delay_s": 0.5,
+    "alarm_awareness_add": 40
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "display",
+     "anim": "display",
+     "speed": "still",
+     "desc": "tell 1.0 to 2.5 s: bear jaw-pop and ground slap, moose ears back and hackles, boar grunt and paw"
+    },
+    {
+     "id": "bluff_charge",
+     "anim": "charge",
+     "speed": "run",
+     "desc": "charges and stops 2 to 6 m short; then display or leave"
+    },
+    {
+     "id": "charge",
+     "anim": "charge",
+     "speed": "run",
+     "desc": "committed charge; turn rate 90 deg/s (dodgeable)"
+    },
+    {
+     "id": "attack",
+     "anim": "swipe_or_gore",
+     "speed": "still",
+     "desc": "melee per species attack block; may pin (section k.4)"
+    },
+    {
+     "id": "guard",
+     "anim": "stand",
+     "speed": "still",
+     "desc": "on a food source or young; aggression +30"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "alert",
+     "to": "display",
+     "when": "aggression >= 40 and source within 40 m"
+    },
+    {
+     "from": "display",
+     "to": "bluff_charge",
+     "when": "p bluff_chance and source does not retreat"
+    },
+    {
+     "from": "display",
+     "to": "charge",
+     "when": "aggression >= fight_threshold"
+    },
+    {
+     "from": "bluff_charge",
+     "to": "display",
+     "when": "stopped short"
+    },
+    {
+     "from": "charge",
+     "to": "attack",
+     "when": "within reach"
+    },
+    {
+     "from": "attack",
+     "to": "flee",
+     "when": "hp < 35% (except legendary) or source fled > give_up_distance_m"
+    },
+    {
+     "from": "display",
+     "to": "idle",
+     "when": "source retreats at walk facing the animal for 4 s (aggression -10/s)"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 15
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "surprise_bonus": {
+    "within_m": 25,
+    "unseen_s": 1.0,
+    "aggression_add": 35
+   },
+   "young_present_add": 25,
+   "wounded_add": 20,
+   "cornered_add": 30
+  },
+  {
+   "id": "flocking_bird",
+   "description": "Turkeys, quail, prairie chickens, doves, crows, gulls. Flock moves as one; sentinels.",
+   "senses": {
+    "sight_m": 120,
+    "fov_deg": 330,
+    "hearing_mult": 1.1,
+    "smell_m": 0,
+    "night_sight_mult": 0.3
+   },
+   "awareness": {
+    "alert": 25,
+    "wary": 45,
+    "spooked": 65,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 25,
+   "flee": {
+    "distance_m": [
+     60,
+     250
+    ],
+    "max_duration_s": 12,
+    "escape_terrain": "air_then_trees",
+    "zigzag_amplitude_m": 0.5
+   },
+   "fight": {
+    "aggression_base": 0,
+    "fight_threshold": 101,
+    "bluff_chance": 0,
+    "charge_distance_m": 0,
+    "give_up_distance_m": 0
+   },
+   "group": {
+    "cohesion_m": 8,
+    "separation_m": 0.8,
+    "alignment_weight": 0.7,
+    "alarm_radius_m": 40,
+    "alarm_delay_s": 0.15,
+    "alarm_awareness_add": 60
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "roost",
+     "anim": "perch",
+     "speed": "still",
+     "desc": "dusk to dawn in trees or on wires"
+    },
+    {
+     "id": "flush",
+     "anim": "takeoff",
+     "speed": "run",
+     "desc": "whole flock takes off within 0.3 s; birds scatter +-40 degrees, regroup 150 m on"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "wary",
+     "to": "flush",
+     "when": "awareness >= spooked"
+    },
+    {
+     "from": "idle",
+     "to": "roost",
+     "when": "hour >= 19.5"
+    },
+    {
+     "from": "roost",
+     "to": "idle",
+     "when": "hour >= 6"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "flock_billboard",
+    "n3": "cell_counter"
+   },
+   "boids": {
+    "separation_m": 0.8,
+    "alignment": 0.7,
+    "cohesion": 0.5,
+    "max_turn_dps": 240
+   },
+   "formation": "v_formation for geese in flight"
+  },
+  {
+   "id": "raptor",
+   "description": "Hawks, eagles, owls. Soar or perch, stoop on small game; ignore people unless near a nest.",
+   "senses": {
+    "sight_m": 800,
+    "fov_deg": 250,
+    "hearing_mult": 1.0,
+    "smell_m": 0,
+    "night_sight_mult": 0.4
+   },
+   "awareness": {
+    "alert": 30,
+    "wary": 60,
+    "spooked": 85,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 60,
+   "flee": {
+    "distance_m": [
+     100,
+     400
+    ],
+    "max_duration_s": 15,
+    "escape_terrain": "air",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 5,
+    "fight_threshold": 90,
+    "bluff_chance": 0.5,
+    "charge_distance_m": 10,
+    "give_up_distance_m": 30
+   },
+   "group": {
+    "cohesion_m": 0,
+    "separation_m": 0,
+    "alignment_weight": 0,
+    "alarm_radius_m": 0,
+    "alarm_delay_s": 0,
+    "alarm_awareness_add": 0
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "soar",
+     "anim": "soar",
+     "speed": "walk",
+     "desc": "thermal circles 60 to 200 m up, radius 40 to 90 m"
+    },
+    {
+     "id": "perch",
+     "anim": "perch",
+     "speed": "still",
+     "desc": "on dead trees, poles, cliffs; scans"
+    },
+    {
+     "id": "stoop",
+     "anim": "stoop",
+     "speed": "run",
+     "desc": "dive at the dive speed onto small prey; 70% success vs unaware prey"
+    },
+    {
+     "id": "carry",
+     "anim": "fly_carry",
+     "speed": "walk",
+     "desc": "flies off with prey to a perch; shooting it drops the prey"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "soar",
+     "to": "stoop",
+     "when": "small prey visible and hunger > 0.4"
+    },
+    {
+     "from": "stoop",
+     "to": "carry",
+     "when": "success"
+    },
+    {
+     "from": "perch",
+     "to": "soar",
+     "when": "every 3 to 8 game min"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 0.8
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 4,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "owl_overrides": {
+    "active": "night",
+    "noise_radius_m": 0
+   }
+  },
+  {
+   "id": "water_bird",
+   "description": "Ducks, geese, swans, herons, egrets, pelicans, spoonbills. Water is the refuge; geese and swans defend it.",
+   "senses": {
+    "sight_m": 250,
+    "fov_deg": 300,
+    "hearing_mult": 1.0,
+    "smell_m": 0,
+    "night_sight_mult": 0.4
+   },
+   "awareness": {
+    "alert": 25,
+    "wary": 50,
+    "spooked": 75,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 40,
+   "flee": {
+    "distance_m": [
+     80,
+     300
+    ],
+    "max_duration_s": 15,
+    "escape_terrain": "open_water_then_air",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 5,
+    "fight_threshold": 70,
+    "bluff_chance": 0.4,
+    "charge_distance_m": 10,
+    "give_up_distance_m": 25
+   },
+   "group": {
+    "cohesion_m": 6,
+    "separation_m": 0.8,
+    "alignment_weight": 0.6,
+    "alarm_radius_m": 40,
+    "alarm_delay_s": 0.2,
+    "alarm_awareness_add": 60
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "swim",
+     "anim": "paddle",
+     "speed": "walk",
+     "desc": "1.0 m/s on water"
+    },
+    {
+     "id": "wade_hunt",
+     "anim": "stand_stab",
+     "speed": "still",
+     "desc": "herons and egrets: still for 30 to 120 s then stab; 1 fish per 5 game min"
+    },
+    {
+     "id": "dive",
+     "anim": "plunge",
+     "speed": "run",
+     "desc": "pelicans: plunge from 10 m"
+    },
+    {
+     "id": "hiss_charge",
+     "anim": "wings_out_run",
+     "speed": "run",
+     "desc": "geese and swans: hiss 1.0 s, then charge with wings spread"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "wary",
+     "to": "swim",
+     "when": "on land and water within 30 m"
+    },
+    {
+     "from": "alert",
+     "to": "hiss_charge",
+     "when": "aggressive temperament and source within 12 m of nest or young"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   }
+  },
+  {
+   "id": "burrower",
+   "description": "Prairie dogs, marmots, pikas, badgers, beavers, muskrats, armadillos, spadefoots. The burrow or lodge is home and exit.",
+   "senses": {
+    "sight_m": 150,
+    "fov_deg": 300,
+    "hearing_mult": 1.2,
+    "smell_m": 40,
+    "night_sight_mult": 0.5
+   },
+   "awareness": {
+    "alert": 20,
+    "wary": 40,
+    "spooked": 55,
+    "decay_per_s": 12,
+    "decay_delay_s": 2
+   },
+   "flight_initiation_m": 30,
+   "flee": {
+    "distance_m": [
+     5,
+     30
+    ],
+    "max_duration_s": 4,
+    "escape_terrain": "burrow",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 0,
+    "fight_threshold": 101,
+    "bluff_chance": 0,
+    "charge_distance_m": 0,
+    "give_up_distance_m": 0
+   },
+   "group": {
+    "cohesion_m": 20,
+    "separation_m": 1,
+    "alignment_weight": 0.2,
+    "alarm_radius_m": 60,
+    "alarm_delay_s": 0.2,
+    "alarm_awareness_add": 60
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "sentry",
+     "anim": "stand_up",
+     "speed": "still",
+     "desc": "one per 10 stands up and scans; barks or whistles at alert"
+    },
+    {
+     "id": "underground",
+     "anim": "hidden",
+     "speed": "still",
+     "desc": "invisible; re-emerges 20 to 90 s after awareness < alert"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "flee",
+     "to": "underground",
+     "when": "burrow reached"
+    },
+    {
+     "from": "underground",
+     "to": "idle",
+     "when": "timer elapsed"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 3,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter",
+    "n1": "instanced_critter"
+   },
+   "burrow_hazard_for_horses": true
+  },
+  {
+   "id": "fish",
+   "description": "All fish (fish.json). School or hold station; feed by time, temperature and bait.",
+   "senses": {
+    "sight_m": 6,
+    "fov_deg": 180,
+    "hearing_mult": 1.0,
+    "smell_m": 3,
+    "night_sight_mult": 1.0
+   },
+   "awareness": {
+    "alert": 30,
+    "wary": 60,
+    "spooked": 85,
+    "decay_per_s": 20,
+    "decay_delay_s": 2
+   },
+   "flight_initiation_m": 4,
+   "flee": {
+    "distance_m": [
+     5,
+     15
+    ],
+    "max_duration_s": 5,
+    "escape_terrain": "deep_water",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 0,
+    "fight_threshold": 101,
+    "bluff_chance": 0,
+    "charge_distance_m": 0,
+    "give_up_distance_m": 0
+   },
+   "group": {
+    "cohesion_m": 2,
+    "separation_m": 0.4,
+    "alignment_weight": 0.5,
+    "alarm_radius_m": 6,
+    "alarm_delay_s": 0.1,
+    "alarm_awareness_add": 60
+   },
+   "states": [
+    {
+     "id": "hold",
+     "anim": "hover",
+     "speed": "still",
+     "desc": "holds station near structure"
+    },
+    {
+     "id": "cruise",
+     "anim": "swim",
+     "speed": "walk",
+     "desc": "patrols"
+    },
+    {
+     "id": "inspect",
+     "anim": "approach",
+     "speed": "walk",
+     "desc": "approaches bait within 6 m; bite roll (fish.json)"
+    },
+    {
+     "id": "hooked",
+     "anim": "fight",
+     "speed": "run",
+     "desc": "fishing fight state machine (section h.5)"
+    },
+    {
+     "id": "spooked",
+     "anim": "dart",
+     "speed": "run",
+     "desc": "line splash, shadow or shot: darts 5 to 15 m, no bites for 20 s"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "hold",
+     "to": "cruise",
+     "when": "every 10 to 40 s"
+    },
+    {
+     "from": "cruise",
+     "to": "inspect",
+     "when": "bait within 6 m and appetite > 0.3"
+    },
+    {
+     "from": "inspect",
+     "to": "hooked",
+     "when": "bite and strike"
+    },
+    {
+     "from": "*",
+     "to": "spooked",
+     "when": "loud noise within 10 m or a splash within 3 m"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 15,
+      "rifle": 15,
+      "shotgun": 15,
+      "long_rifle": 15,
+      "bow": 3,
+      "thrown": 3
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 4,
+    "n1": "none",
+    "n2": "none",
+    "n3": "spot_counter"
+   }
+  },
+  {
+   "id": "livestock",
+   "description": "Cattle, sheep, goats, pigs, poultry, oxen, mules. Habituated to people; herdable; stampedes.",
+   "senses": {
+    "sight_m": 120,
+    "fov_deg": 320,
+    "hearing_mult": 1.0,
+    "smell_m": 120,
+    "night_sight_mult": 0.5
+   },
+   "awareness": {
+    "alert": 40,
+    "wary": 70,
+    "spooked": 95,
+    "decay_per_s": 15,
+    "decay_delay_s": 2
+   },
+   "flight_initiation_m": 6,
+   "flee": {
+    "distance_m": [
+     30,
+     150
+    ],
+    "max_duration_s": 15,
+    "escape_terrain": "toward_herd_or_pen",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 0,
+    "fight_threshold": 90,
+    "bluff_chance": 0.3,
+    "charge_distance_m": 6,
+    "give_up_distance_m": 15
+   },
+   "group": {
+    "cohesion_m": 12,
+    "separation_m": 1.8,
+    "alignment_weight": 0.5,
+    "alarm_radius_m": 30,
+    "alarm_delay_s": 0.4,
+    "alarm_awareness_add": 35
+   },
+   "states": [
+    {
+     "id": "idle",
+     "anim": "graze_or_idle",
+     "speed": "still",
+     "desc": "feeding, grooming, looking around (one idle per 4 to 9 s)"
+    },
+    {
+     "id": "travel",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving between home-range nodes (water, food, bed)"
+    },
+    {
+     "id": "bedded",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "resting in cover; sight x0.6, hearing x1.0"
+    },
+    {
+     "id": "alert",
+     "anim": "head_up",
+     "speed": "still",
+     "desc": "awareness >= alert: stops feeding, faces source, ears and tail tell"
+    },
+    {
+     "id": "wary",
+     "anim": "walk_away",
+     "speed": "walk",
+     "desc": "awareness >= wary: walks or trots away keeping the source in view; alarm call"
+    },
+    {
+     "id": "flee",
+     "anim": "run",
+     "speed": "run",
+     "desc": "awareness >= spooked and aggression < threshold: runs flee.distance_m toward escape terrain"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
+    },
+    {
+     "id": "herded",
+     "anim": "walk",
+     "speed": "walk",
+     "desc": "moving away from pressure (section j.1)"
+    },
+    {
+     "id": "stampede",
+     "anim": "run",
+     "speed": "run",
+     "desc": "whole herd runs; tramples (section j.3)"
+    },
+    {
+     "id": "mill",
+     "anim": "circle",
+     "speed": "trot",
+     "desc": "after a stampede: circles and settles over 20 to 40 s"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "idle",
+     "to": "travel",
+     "when": "activity roll each 20 s game-time: p = activity(hour) x 0.5"
+    },
+    {
+     "from": "travel",
+     "to": "idle",
+     "when": "node reached"
+    },
+    {
+     "from": "idle",
+     "to": "bedded",
+     "when": "activity(hour) < 0.3 and in cover"
+    },
+    {
+     "from": "bedded",
+     "to": "idle",
+     "when": "activity(hour) >= 0.4"
+    },
+    {
+     "from": "*",
+     "to": "alert",
+     "when": "awareness >= alert"
+    },
+    {
+     "from": "alert",
+     "to": "idle",
+     "when": "awareness < alert - 10 for 4 s"
+    },
+    {
+     "from": "alert",
+     "to": "wary",
+     "when": "awareness >= wary"
+    },
+    {
+     "from": "wary",
+     "to": "flee",
+     "when": "awareness >= spooked or source closer than flight_initiation_m"
+    },
+    {
+     "from": "flee",
+     "to": "idle",
+     "when": "fled distance reached and awareness < wary; regroup first if grouped"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    },
+    {
+     "from": "*",
+     "to": "herded",
+     "when": "a herder within flight zone"
+    },
+    {
+     "from": "*",
+     "to": "stampede",
+     "when": "stampede trigger (section j.3)"
+    },
+    {
+     "from": "stampede",
+     "to": "mill",
+     "when": "duration or distance reached, or leaders turned"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 0.4
+    },
+    "train": {
+     "flee_within_m": 30,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter"
+   },
+   "owned": true,
+   "flight_zone_m": {
+    "range": 10,
+    "pen": 3,
+    "dairy": 4,
+    "sheep": 8,
+    "poultry": 2
+   }
+  },
+  {
+   "id": "pet",
+   "description": "Dogs and cats. Owned, friendly, pettable.",
+   "senses": {
+    "sight_m": 80,
+    "fov_deg": 240,
+    "hearing_mult": 1.5,
+    "smell_m": 300,
+    "night_sight_mult": 1.2
+   },
+   "awareness": {
+    "alert": 40,
+    "wary": 70,
+    "spooked": 95,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 0,
+   "flee": {
+    "distance_m": [
+     10,
+     40
+    ],
+    "max_duration_s": 5,
+    "escape_terrain": "owner_or_under_porch",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 10,
+    "fight_threshold": 80,
+    "bluff_chance": 0.7,
+    "charge_distance_m": 10,
+    "give_up_distance_m": 20
+   },
+   "group": {
+    "cohesion_m": 0,
+    "separation_m": 0,
+    "alignment_weight": 0,
+    "alarm_radius_m": 0,
+    "alarm_delay_s": 0,
+    "alarm_awareness_add": 0
+   },
+   "states": [
+    {
+     "id": "follow",
+     "anim": "trot",
+     "speed": "trot",
+     "desc": "follows owner at 2 to 5 m"
+    },
+    {
+     "id": "sniff",
+     "anim": "sniff",
+     "speed": "walk",
+     "desc": "investigates sign within 15 m"
+    },
+    {
+     "id": "point",
+     "anim": "point",
+     "speed": "still",
+     "desc": "camp dog: points at huntable within 60 m for 3 s"
+    },
+    {
+     "id": "retrieve",
+     "anim": "carry",
+     "speed": "run",
+     "desc": "fetches a downed bird within 40 m"
+    },
+    {
+     "id": "bark_warn",
+     "anim": "bark",
+     "speed": "still",
+     "desc": "predator within 50 m or Plunkett agent within 40 m"
+    },
+    {
+     "id": "petted",
+     "anim": "lean_wag",
+     "speed": "still",
+     "desc": "petting interaction (section j.5)"
+    },
+    {
+     "id": "sleep",
+     "anim": "curl",
+     "speed": "still",
+     "desc": "at camp or on porches at night"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "follow",
+     "to": "sniff",
+     "when": "fresh sign within 15 m"
+    },
+    {
+     "from": "follow",
+     "to": "point",
+     "when": "huntable within 60 m, once per animal"
+    },
+    {
+     "from": "*",
+     "to": "bark_warn",
+     "when": "threat in range"
+    },
+    {
+     "from": "*",
+     "to": "petted",
+     "when": "player pet prompt"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 0.5
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 5,
+    "n1_decision_hz": 1,
+    "n2": "schedule",
+    "n3": "schedule"
+   }
+  },
+  {
+   "id": "swarm",
+   "description": "Mosquitoes, bees, grasshoppers. A volume, not individuals.",
+   "senses": {
+    "sight_m": 6,
+    "fov_deg": 360,
+    "hearing_mult": 1.0,
+    "smell_m": 20,
+    "night_sight_mult": 1.0
+   },
+   "awareness": {
+    "alert": 0,
+    "wary": 0,
+    "spooked": 50,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 0,
+   "flee": {
+    "distance_m": [
+     0,
+     0
+    ],
+    "max_duration_s": 0,
+    "escape_terrain": "none",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 100,
+    "fight_threshold": 0,
+    "bluff_chance": 0,
+    "charge_distance_m": 0,
+    "give_up_distance_m": 40
+   },
+   "group": {
+    "cohesion_m": 0,
+    "separation_m": 0,
+    "alignment_weight": 0,
+    "alarm_radius_m": 0,
+    "alarm_delay_s": 0,
+    "alarm_awareness_add": 0
+   },
+   "states": [
+    {
+     "id": "hover",
+     "anim": "particles",
+     "speed": "still",
+     "desc": "cloud of 40 to 200 cube particles around an anchor"
+    },
+    {
+     "id": "follow",
+     "anim": "particles",
+     "speed": "run",
+     "desc": "trails the target at swarm speed"
+    },
+    {
+     "id": "disperse",
+     "anim": "particles_scatter",
+     "speed": "run",
+     "desc": "smoke, fire, water or repellent: gone for 60 to 300 s"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "hover",
+     "to": "follow",
+     "when": "target within sight_m and not repelled"
+    },
+    {
+     "from": "follow",
+     "to": "hover",
+     "when": "target beyond give_up distance"
+    },
+    {
+     "from": "*",
+     "to": "disperse",
+     "when": "repelled"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 5,
+    "n1": "particles",
+    "n2": "none",
+    "n3": "cell_counter"
+   }
+  },
+  {
+   "id": "coiled_defender",
+   "description": "Snakes, scorpions, gila monsters, skunks, porcupines, snapping turtles. Do not chase. Warn loudly, then strike if you stay.",
+   "senses": {
+    "sight_m": 10,
+    "fov_deg": 300,
+    "hearing_mult": 1.0,
+    "smell_m": 5,
+    "night_sight_mult": 1.0
+   },
+   "awareness": {
+    "alert": 20,
+    "wary": 40,
+    "spooked": 70,
+    "decay_per_s": 10,
+    "decay_delay_s": 3
+   },
+   "flight_initiation_m": 3,
+   "flee": {
+    "distance_m": [
+     2,
+     10
+    ],
+    "max_duration_s": 4,
+    "escape_terrain": "rock_or_burrow",
+    "zigzag_amplitude_m": 0.0
+   },
+   "fight": {
+    "aggression_base": 60,
+    "fight_threshold": 60,
+    "bluff_chance": 0,
+    "charge_distance_m": 0,
+    "give_up_distance_m": 3
+   },
+   "group": {
+    "cohesion_m": 0,
+    "separation_m": 0,
+    "alignment_weight": 0,
+    "alarm_radius_m": 0,
+    "alarm_delay_s": 0,
+    "alarm_awareness_add": 0
+   },
+   "states": [
+    {
+     "id": "bask",
+     "anim": "lie",
+     "speed": "still",
+     "desc": "on warm rock or path (visible: high-contrast pattern, section k.1)"
+    },
+    {
+     "id": "warn",
+     "anim": "warn",
+     "speed": "still",
+     "desc": "rattle 3 s, gape 1.5 s, tail-raise and stamp 2 s, quill raise 2 s"
+    },
+    {
+     "id": "strike",
+     "anim": "strike",
+     "speed": "run",
+     "desc": "strike or spray if the source stays within reach after the warning"
+    },
+    {
+     "id": "retreat",
+     "anim": "slither",
+     "speed": "walk",
+     "desc": "moves 2 to 10 m to cover when left alone"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "bask",
+     "to": "warn",
+     "when": "source within 4 m (rattlesnake 5 m)"
+    },
+    {
+     "from": "warn",
+     "to": "strike",
+     "when": "warning finished and source within reach_m + 0.5 m"
+    },
+    {
+     "from": "warn",
+     "to": "retreat",
+     "when": "source beyond 4 m for 2 s"
+    },
+    {
+     "from": "*",
+     "to": "dead",
+     "when": "hp <= 0"
+    }
+   ],
+   "reactions": {
+    "gunfire": {
+     "radius_m": {
+      "pistol": 250,
+      "rifle": 400,
+      "shotgun": 300,
+      "long_rifle": 600,
+      "bow": 15,
+      "thrown": 10
+     },
+     "add_at_source": 100,
+     "falloff": "linear",
+     "instant_spook_frac": 0.3,
+     "habituation_mult": 1.0
+    },
+    "train": {
+     "flee_within_m": 60,
+     "alert_within_m": 200,
+     "habituated_within_rails_m": 150,
+     "habituated_mult": 0.3
+    },
+    "fire": {
+     "flee_within_m": 40,
+     "grass_fire_flee_m": 150,
+     "campfire_avoid_m": 0
+    },
+    "horse": {
+     "unridden_is_threat": false,
+     "rider_walk_detect_mult": 0.8,
+     "rider_trot_detect_mult": 1.5,
+     "rider_gallop_detect_mult": 2.5
+    },
+    "weather": {
+     "rain_activity_mult": 0.8,
+     "storm_activity_mult": 0.4,
+     "snow_activity_mult": 0.7,
+     "heat_midday_activity_mult": 0.3,
+     "fog_sight_from_weather": true
+    },
+    "thunder": {
+     "add": 40,
+     "radius_m": 2000
+    }
+   },
+   "lod": {
+    "n0_decision_hz": 10,
+    "n1_decision_hz": 2,
+    "n2": "group_token",
+    "n3": "cell_counter",
+    "n1": "instanced_critter"
+   }
+  }
+ ],
+ "awareness_model": {
+  "sight": {
+   "fill_per_s_at_5m": 60,
+   "fill_per_s_at_edge": 8,
+   "stance": {
+    "stand": 1.0,
+    "crouch": 0.5,
+    "mounted_walk": 0.8,
+    "mounted_trot": 1.5,
+    "mounted_gallop": 2.5
+   },
+   "motion": {
+    "still": 0.2,
+    "walk": 1.0,
+    "run": 1.5,
+    "sprint": 2.0
+   },
+   "cover": {
+    "open": 1.0,
+    "tall_grass": 0.5,
+    "brush": 0.6,
+    "forest": 0.7,
+    "deep_shadow": 0.6
+   },
+   "light": {
+    "day": 1.0,
+    "dusk": 0.6,
+    "night_new_moon": 0.25,
+    "night_full_moon": 0.5
+   },
+   "peripheral_fov_fill_mult": 0.5
+  },
+  "hearing": {
+   "noise_radius_m": {
+    "crouch_walk": 3,
+    "walk": 8,
+    "run": 20,
+    "sprint": 30,
+    "horse_walk": 25,
+    "horse_trot": 45,
+    "horse_gallop": 80,
+    "talk": 15,
+    "shout": 60,
+    "whistle": 120,
+    "reload": 6,
+    "branch_snap": 15,
+    "wading": 20,
+    "wagon": 120,
+    "train": 800
+   },
+   "add_inside_radius": 70,
+   "falloff": "linear from radius x hearing_mult x weather.sound_mult"
+  },
+  "smell": {
+   "fill_per_s": 40,
+   "cone_half_angle_deg": 30,
+   "range": "smell_m x (1 + 0.1 x wind_mps); only if the animal is downwind of the source",
+   "grime_mult": [
+    [
+     0,
+     1.0
+    ],
+    [
+     50,
+     0.7
+    ],
+    [
+     80,
+     0.5
+    ]
+   ],
+   "cologne_or_bath_mult": 1.5,
+   "carried_carcass_mult": 1.5
+  },
+  "decay": "-decay_per_s after decay_delay_s with no stimulus",
+  "pressure_wariness": "cells with hunting pressure > 0.3 lower alert/wary/spooked by 15%"
+ },
+ "lod": {
+  "levels": [
+   {
+    "id": "N0",
+    "range_m": [
+     0,
+     80
+    ],
+    "decision_hz": 10,
+    "physics": true,
+    "anim": "full",
+    "max_individuals_by_setting": [
+     24,
+     48,
+     72
+    ]
+   },
+   {
+    "id": "N1",
+    "range_m": [
+     80,
+     350
+    ],
+    "decision_hz": 2,
+    "physics": false,
+    "anim": "reduced (gait cycle only, no idles), heightfield snap",
+    "max_individuals": 200
+   },
+   {
+    "id": "N2",
+    "range_m": [
+     350,
+     1500
+    ],
+    "decision_hz": 1,
+    "physics": false,
+    "anim": "group impostor: one merged mesh per group, 4-frame bob",
+    "max_groups": 120
+   },
+   {
+    "id": "N3",
+    "range_m": [
+     1500,
+     null
+    ],
+    "decision_hz": 0,
+    "physics": false,
+    "anim": "none",
+    "note": "cell counters only; closed-form catch-up"
+   }
+  ],
+  "hysteresis_m": 15,
+  "instanced_critter_cap": 600
+ }
+}

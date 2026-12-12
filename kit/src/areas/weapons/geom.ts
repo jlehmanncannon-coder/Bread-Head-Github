@@ -241,3 +241,13 @@ export function curve(a: YZ, b: YZ, c: YZ, n: number): YZ[] {
   }
   return out;
 }
+
+/** A flat disc facing +Z (dir 1) or -Z (dir -1): chamber mouths, cartridge heads, lenses. */
+export function discZ(pb: PartBuilder, x: number, y: number, z: number, r: number, color: ColorInput, dir: 1 | -1, sides = 6): void {
+  const pts: Vec3[] = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * Math.PI * 2;
+    pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r, z]);
+  }
+  face(pb, pts, color, [0, 0, dir]);
+}

@@ -95,3 +95,18 @@ describe('props area', () => {
     });
   }
 });
+
+describe('generators stay within budget at their maximum size', () => {
+  const huge = [
+    { length: 999, width: 999, depth: 999, count: 999, rows: 999, posters: 999 },
+    { radius: 999 },
+  ];
+  for (const e of entries.filter((x) => x.tags?.includes('generator'))) {
+    it(e.id, () => {
+      for (const opts of huge) {
+        const t = countTriangles(e.build(opts as never, 7).root);
+        expect(t, `${e.id} ${JSON.stringify(opts)}`).toBeLessThanOrEqual(budgetOf(e.id));
+      }
+    });
+  }
+});
