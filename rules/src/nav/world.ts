@@ -23,6 +23,8 @@ export interface LoadedTile {
   doorBase: Map<number, number>;
   /** Door span -> door link id. */
   doorOfSpan: Map<number, number>;
+  /** Door link id -> flat [profile, regionA, regionB, ...] pairs to join while the door is not locked. */
+  doorPairs: Map<number, number[]>;
   bytes: number;
   /** Profile index in this tile for each navigator profile (tiles built with the same profile list map 1:1). */
   pmap: number[];
@@ -89,6 +91,7 @@ export class NavWorld {
       linksFrom,
       doorBase: new Map(),
       doorOfSpan: new Map(),
+      doorPairs: new Map(),
       bytes: tileBytes(data),
       pmap,
     };
@@ -99,7 +102,28 @@ export class NavWorld {
       for (const s of l.exec.spans) {
         rec.doorBase.set(s, data.pmask[s]!);
         rec.doorOfSpan.set(s, l.id);
+        if (l.exec.state === 'locked') data.pmask[s] = 0;
       }
+      const pairs: number[] = [];
+      const seen = new Set<number>();
+      for (const s of l.exec.spans) {
+        const node = slot * NODE_SHIFT + s;
+        for (let d = 0; d < 4; d++) {
+          const k = this.neighbour(node, d);
+          if (k < 0 || nodeSlot(k) !== slot) continue;
+          for (let p = 0; p < this.profiles.length; p++) {
+            if (rec.pmap[p] !== 0) continue;
+            const ra = data.regionCut[s]!;
+            const rb = data.regionCut[nodeSpan(k)]!;
+            if (!ra || !rb || ra === rb) continue;
+            const key = ra * 65536 + rb;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            pairs.push(p, ra, rb);
+          }
+        }
+      }
+      rec.doorPairs.set(l.id, pairs);
     }
     this.afterChange(slot);
     return rec;
@@ -367,7 +391,14 @@ export class NavWorld {
     if (!rec) return 0;
     const q = rec.pmap[p]!;
     if (q < 0) return 0;
+    if (q === 0) return rec.data.regionCut[nodeSpan(node)]!;
     return rec.data.region[q * rec.data.spanCount + nodeSpan(node)]!;
+  }
+
+  private regionCountOf(rec: LoadedTile, p: number): number {
+    const q = rec.pmap[p]!;
+    if (q < 0) return 0;
+    return q === 0 ? rec.data.regionCutCount : rec.data.regionCount[q]!;
   }
 
   // ---------------------------------------------------------------- global reachability
@@ -429,8 +460,7 @@ export class NavWorld {
       for (let p = 0; p < this.profiles.length; p++) {
         offs.push(total);
         if (rec) {
-          const q = rec.pmap[p]!;
-          total += (q >= 0 ? rec.data.regionCount[q]! : 0) + 1;
+          total += this.regionCountOf(rec, p) + 1;
         }
       }
       this.ufOffset.push(offs);
@@ -447,6 +477,15 @@ export class NavWorld {
     for (let slot = 0; slot < this.tiles.length; slot++) {
       const rec = this.tiles[slot];
       if (!rec) continue;
+      // doors that are not locked join their opening to the rooms on either side
+      for (const [linkId, pairs] of rec.doorPairs) {
+        const l = rec.data.links[linkId]!;
+        if (l.exec.kind !== 'door' || l.exec.state === 'locked') continue;
+        for (let q = 0; q < pairs.length; q += 3) {
+          const p = pairs[q]!;
+          this.union(this.ufOffset[slot]![p]! + pairs[q + 1]!, this.ufOffset[slot]![p]! + pairs[q + 2]!);
+        }
+      }
       for (const l of rec.data.links) {
         if (!l.explicit || l.spanA < 0 || l.spanB < 0 || l.oneWay) continue; // one-way links do not make regions mutual
         for (let p = 0; p < this.profiles.length; p++) {

@@ -233,8 +233,18 @@ class CityPlanner {
       }
       if (l.kind === 'wharf') water = true;
       if (l.kind === 'attraction') { [w, d] = [74, 16]; }
-      const obb: OBB = { x: l.pos[0], z: l.pos[1], hw: w / 2, hd: d / 2, yaw };
-      if (!water && !this.fits(obb, { railMargin: 0.5, roadMargin: -10, streets: false })) this.warnings.push(`landmark ${l.id} overlaps a road, rail or water (placed anyway)`);
+      let obb: OBB = { x: l.pos[0], z: l.pos[1], hw: w / 2, hd: d / 2, yaw };
+      const terminus = l.kind === 'station';
+      if (!water && !terminus && !this.fits(obb, { railMargin: 0.5, roadMargin: 0, streets: false })) {
+        // nudge it off the road / water / another landmark, as little as possible
+        let moved = false;
+        for (let k = 1; k <= 60 && !moved; k++) {
+          const r = 4 * Math.ceil(k / 12), a = (k % 12) * (Math.PI / 6);
+          const o2: OBB = { ...obb, x: l.pos[0] + Math.sin(a) * r * 2, z: l.pos[1] - Math.cos(a) * r * 2 };
+          if (this.fits(o2, { railMargin: 0.5, roadMargin: 0, streets: false })) { obb = o2; moved = true; this.warnings.push(`landmark ${l.id} moved ${Math.round(Math.hypot(o2.x - l.pos[0], o2.z - l.pos[1]))} m off a road, rail, water or another landmark`); }
+        }
+        if (!moved) this.warnings.push(`landmark ${l.id} overlaps a road, rail or water (placed anyway)`);
+      } else if (terminus && !this.fits(obb, { railMargin: 0, roadMargin: 0, streets: false })) this.warnings.push(`landmark ${l.id} sits over the rail ends it serves (placed as data says)`);
       this.occupy(obb, l.id);
       const services = LANDMARK_SERVICES[l.id] ?? [];
       const b = this.record(l.id, l.kind, lk.entry, obb, {
@@ -461,7 +471,9 @@ class CityPlanner {
     this.services();
     this.dressing();
     for (const b of this.buildings) {
-      // doors onto their street
+      // doors onto their street: a walk to the street for set-back lots
+      const own = b.door.street ? this.streets.find((x) => x.id === b.door.street) : undefined;
+      if (own && closestOnPolyline(own.pts, b.door.x, b.door.z).d - own.width / 2 > 2) b.door.street = null;
       if (!b.door.street) {
         let bd = Infinity;
         for (const st of this.streets) { const cp = closestOnPolyline(st.pts, b.door.x, b.door.z); if (cp.d - st.width / 2 < bd) { bd = cp.d - st.width / 2; b.door.street = st.id; } }
@@ -488,7 +500,7 @@ class CityPlanner {
   services(): void {
     const provided = new Set(this.buildings.flatMap((b) => b.services));
     for (const b of this.buildings) if (this.s.services.includes(b.kind)) provided.add(b.kind);
-    for (const b of this.buildings) if (b.kind === 'stall' || b.kind === 'livery') provided.add('stable');
+    for (const b of this.buildings) if (b.kind === 'livery') { provided.add('stable'); if (!b.services.includes('stable')) b.services.push('stable'); }
     const pool = this.buildings.filter((b) => b.entry === 'city_block' && !b.landmark && b.services.length === 0)
       .sort((a, b) => Math.hypot(a.x - 11800, a.z - 9150) - Math.hypot(b.x - 11800, b.z - 9150));
     for (const sv of this.s.services) {

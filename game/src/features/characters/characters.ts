@@ -233,7 +233,7 @@ export class Characters implements CharactersApi {
       const s = r.f.sphere;
       if (!segmentNearSphere(s, 0.35, a.x, a.y, a.z, b.x, b.y, b.z)) return;
       const rig = this.rigTmp;
-      rig.targetId = id; rig.boxes = r.f.rigBoxes; rig.prevBoxes = r.f.hasPrev ? r.f.prevRigBoxes : null;
+      rig.targetId = id; rig.boxes = r.f.live; rig.prevBoxes = r.f.hasPrev ? r.f.prevLive : null;
       const n = this.tester.sweepRig(rig, a.x, a.y, a.z, ux, uy, uz, len, this.hitBuf, 0);
       for (let i = 0; i < n; i++) {
         const h = this.hitBuf[i]!;
@@ -269,7 +269,7 @@ export class Characters implements CharactersApi {
       this.ensure(r);
       if (!segmentNearSphere(r.f.sphere, 0.35, ox, oy, oz, bx, by, bz)) return;
       const rig = this.rigTmp;
-      rig.targetId = id; rig.boxes = r.f.rigBoxes; rig.prevBoxes = r.f.hasPrev ? r.f.prevRigBoxes : null;
+      rig.targetId = id; rig.boxes = r.f.live; rig.prevBoxes = r.f.hasPrev ? r.f.prevLive : null;
       n += this.tester.sweepRig(rig, ox, oy, oz, dx, dy, dz, len, out, start + n);
     });
     return n;

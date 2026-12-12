@@ -77,30 +77,40 @@ Figures: clothes at saturation >= 45% or value contrast >= 25% against the groun
 leans pink-violet, dusk leans orange-red (the `dawn` column gives the morning variant where it
 differs). Intensities are three.js units with `NeutralToneMapping`-class curves and exposure 1.
 
-| key | hour (approx) | elev | sun colour (dawn) | sun I | sky ambient | ground ambient (bounce) | amb I | shadow tint | haze colour | haze dens /km | height fog | exposure |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| night | 21:00-04:30 | -0.35 | moon #9ab0ff | 0.55 | #3a5490 | #1a2234 | 0.95 | #24305a | #1c2a4c | 0.10 | 0.25 | 1.30 |
-| blue hour | 19:15 / 04:45 | -0.12 | moon #8ea0e8 | 0.25 | #5a6cb8 | #2c2c44 | 1.00 | #3a3a78 | #46588e | 0.12 | 0.35 | 1.20 |
-| dusk | 18:30 / 05:30 | -0.03 | #ff6a3c (#ff7a8a) | 0.55 | #8a78b8 | #6a3c3c | 1.05 | #5a3a7a | #e89a82 (#d8a0b8) | 0.14 | 0.45 | 1.10 |
-| golden hour | 17:30 / 06:30 | 0.10 | #ffae5e (#ffc0a0) | 2.30 | #9cb0dc | #a0744c | 1.10 | #5c5a9a | #f2c49c (#e8c8c8) | 0.13 | 0.30 | 1.05 |
-| morning | 15:30 / 08:30 | 0.42 | #ffe8c8 | 2.80 | #b4ccf0 | #a88c68 | 1.25 | #5c6aa4 | #d2dcec | 0.11 | 0.10 | 1.00 |
-| noon | 12:00 | 0.82 | #fff6e8 | 3.00 | #c4d8f4 | #b49c78 | 1.35 | #6474aa | #cad8ec | 0.10 | 0.00 | 0.97 |
+| key | hour (approx) | elev | sun colour (dawn) | sun I | sky ambient | ground ambient (bounce) | amb I | haze colour (dawn) | haze /km | height fog | zenith | exposure | grade sat / shadow tint, amt |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| night | 21:00-04:30 | -0.35 | moon #9ab0ff | 0.62 | #3a5490 | #1a2234 | 1.00 | #1c2a4c | 0.18 | 0.25 | #08122e | 1.35 | 0.78 / #4a5aa8 0.22 |
+| blue hour | 19:15 / 04:45 | -0.12 | moon #8ea0e8 | 0.30 | #6474b8 | #3a3448 | 1.15 | #4a5c94 (#52609a) | 0.20 | 0.40 | #1a2662 | 1.25 | 0.95 / #4a4ab0 0.10 |
+| dusk | 18:30 / 05:30 | -0.03 | #ff6a3c (#ff8a8a) | 0.70 | #9a8cbc | #8c5a48 | 1.30 | #ec9878 (#dca0b4) | 0.24 | 0.60 | #34468e | 1.22 | 1.10 / #5a4a88 0.06 |
+| golden hour | 17:30 / 06:30 | 0.10 | #ffa858 (#ffc0a0) | 2.60 | #b4b4d0 | #c08a58 | 1.22 | #f2c49c (#e8c8c8) | 0.22 | 0.35 | #4a78c8 | 1.10 | 1.14 / #6070a8 0.05 |
+| morning | 15:30 / 08:30 | 0.42 | #ffe8c8 | 2.85 | #b4ccf0 | #a88c68 | 1.18 | #d2dcec | 0.20 | 0.08 | #3c7ed8 | 1.00 | 1.10 / #5868a8 0.06 |
+| noon | 12:00 | 0.82 | #fff6e8 | 3.00 | #c4d8f4 | #b49c78 | 1.25 | #cad8ec | 0.20 | 0.00 | #3878d8 | 0.98 | 1.08 / #6070b0 0.05 |
 
-- **Fill**: a second shadowless directional from the anti-sun at sky-ambient colour, 18% of sun I.
-- **Rim**: back-lit vertical faces (figures, trunks, walls) get `pow(1-N.V, 3)` x sun colour x 0.6
-  when the sun is behind them; never on ground-facing surfaces.
-- **Shadow tint** is applied by grading the shade side, not by darkening: shade = albedo x ambient.
-- Haze colour is multiplied toward the region's `haze` (60% region, 40% table) by day; at night
-  the table wins. Haze density x humidity: scorch 0.6, big_lonesome 0.85, hollerhorn 0.7, buttermilk
-  1.0, delta 1.3, hickory 1.25, whisperpines 1.2, bayou 1.6.
-- Sun-side haze glows: haze colour shifts toward sun colour by `pow(max(dot(view, sun),0), 6)`.
-- Weather scales: overcast -> sun I x0.35, amb I x1.15, haze x1.8; storm -> sun x0.15, haze x2.5,
-  exposure -0.1; fog -> height fog x4; dust -> haze colour -> ground colour, haze x4.
+The code is `game/src/render/atmosphere/recipe.ts` (`LIGHT_KEYS`, `REGION_MOODS`); if you change a
+number there, change it here. Haze /km is the extinction per kilometre before the region humidity
+multiplier (3 km of prairie at noon = 40% haze; 9 km = 80%). Height fog is a 0..1 strength of a
+valley fog that sits on the lowest ground within 1.8 km of the camera (24 m falloff), strongest
+from 04:00 to 09:30.
 
-**Grade (post) by time**: noon: saturation 1.05, contrast 1.05, warm highlights +0.02; golden:
-saturation 1.15, highlights warm #ffd0a0 at 12%, shadows #5060a0 at 10%; dusk: saturation 1.12,
-shadows #503a80 at 14%; night: saturation 0.75, everything toward #8090d0 at 20%, lift 0.02.
-Region grade: scorch +warm 4%, whisperpines and bayou +green-teal shadows 6%, hollerhorn +cool 4%.
+- **Fill**: a second shadowless directional from the anti-sun side at sky-ambient colour, 16% of key I.
+- **Rim**: near-vertical faces (figures, trunks, walls) get `pow(1-N.V, 3)` x key colour x 0.9,
+  strongest when the sun is behind them; never on ground-facing surfaces. Automatic for built-in materials.
+- **Ambient**: hemisphere light, sky colour leaning 15% to the region shadow colour, ground colour
+  the warm bounce. Shade = albedo x ambient, so shadows are coloured, never grey.
+- **Haze**: the table colour leans 60% toward the region `haze` by day (none at dusk and night),
+  then toward the weather's fog colour. Humidity multiplies density: scorch 0.6, big_lonesome 0.85,
+  hollerhorn 0.7, buttermilk 1.0, delta 1.3, hickory 1.25, whisperpines 1.2, bayou 1.6.
+- **Sun-side haze glows** toward the sun colour by `pow(max(dot(view, sun),0), 6)`, much more when the
+  sun is low. The sky dome horizon uses the same colour, so far ridges melt into the sky.
+- **Cloud shadows**: the key light is multiplied by the cloud field projected along the sun (62% at
+  most), so the blocks in the sky and the shadows on the plain agree.
+- **Weather** (ids from `data/nature/weather.json`) scales sun, ambient, haze, cover and fog colour;
+  table in `game/src/render/atmosphere/weather.ts`.
+
+**Grade (post)** is the last two columns of the table, plus per region: scorch warm +4.5%,
+buttermilk +3%, delta +2.5%, hollerhorn cool -3.5%; teal-green shadows in whisperpines and bayou
+(7-8%), violet shadows in the scorch (8%). Tone mapping is Khronos Neutral (keeps hues),
+vignette 20% (28% at night), bloom threshold 1.0 at 22% (38% at sunset, 32% at night).
 
 ## 4. Surface rules for terrain, vegetation, water, dressing, settlements, materials
 
@@ -133,9 +143,9 @@ more than 6%; per-object colour variation +-8% value, +-6 deg hue, from a seed (
 | draw calls per frame (all) | <= 450: terrain 200, scatter/vegetation 40, water 20, dressing 60, settlements 80, characters 40, sky+atmosphere+post 12 |
 | triangles per frame (visible) | <= 2.5 M: terrain 1.1 M, vegetation 700 k, settlements/dressing 450 k, characters 60 k, sky/clouds 80 k |
 | texture lookups per fragment | terrain <= 6, rock/cliff <= 4, buildings <= 4, props <= 3, vegetation <= 2, water <= 4, sky dome <= 2 (procedural), post final pass <= 9 |
-| full-screen passes | <= 2 at full resolution (scene resolve + final composite), <= 6 at quarter resolution or below (bloom) |
-| texture memory | <= 192 MB total: terrain 48, materials 64, vegetation 24, water 16, render targets 40 |
-| shadow map | one 2048 (medium) / 4096 (high) map, fitted around the camera, texel-snapped |
+| full-screen passes | <= 2 at full resolution (scene resolve + final composite), <= 7 at quarter resolution or below (bloom) |
+| texture memory | <= 256 MB total: terrain 48, materials 64, vegetation 24, water 16, render targets <= 100 at 1080p (HDR scene x4 MSAA 83 MB, bloom 2 MB; medium/low less), shadow map 16 MB (2048) / 64 MB (4096) |
+| shadow map | one map, 1024 / 2048 / 4096 (low/medium/high) covering 90 / 200 / 300 m across, fitted ahead of the camera, texel-snapped, PCF soft |
 | CPU (headless numbers from view.cjs) | atmosphere update <= 0.3 ms, cloud rebuild <= 2 ms and at most once per 2 s |
 
 **Every effect has a quality level and an off switch.** `quality=low|medium|high` (default

@@ -104,7 +104,7 @@ export function spanNearY(t: NavTileData, c: number, y: number, profileBit = 0):
 /** Bytes held by a tile's typed arrays (memory budget). */
 export function tileBytes(t: NavTileData): number {
   let b = t.h.byteLength + t.flags.byteLength + t.cost.byteLength + t.water.byteLength + t.clear.byteLength;
-  b += t.con.byteLength + t.next.byteLength + t.pmask.byteLength + t.region.byteLength + t.macro.byteLength;
+  b += t.con.byteLength + t.next.byteLength + t.pmask.byteLength + t.region.byteLength + t.regionCut.byteLength + t.macro.byteLength;
   for (const e of t.entranceDist) b += e.byteLength;
   b += t.links.length * 160 + t.entrances.length * 48;
   return b;
@@ -113,7 +113,7 @@ export function tileBytes(t: NavTileData): number {
 /** The ArrayBuffers to list in postMessage's transfer list when a worker returns a tile. */
 export function tileTransferables(t: NavTileData): ArrayBuffer[] {
   const out: ArrayBuffer[] = [];
-  for (const a of [t.h, t.flags, t.cost, t.water, t.clear, t.con, t.next, t.pmask, t.region, t.macro, ...t.entranceDist]) {
+  for (const a of [t.h, t.flags, t.cost, t.water, t.clear, t.con, t.next, t.pmask, t.region, t.regionCut, t.macro, ...t.entranceDist]) {
     const buf = a.buffer as ArrayBuffer;
     if (!out.includes(buf)) out.push(buf);
   }

@@ -33,6 +33,8 @@ interface StockOpts {
   cap?: 'metal' | 'schnabel' | 'band' | 'none' | 'nose_brass';
   bands?: number;
   ramrod?: boolean;
+  /** A light, slim stock (boys' and small-game rifles). */
+  small?: boolean;
 }
 
 function skeleton(g: Gun, w: WeaponData, recLen: number, recH: number, rb: number, smooth = false): Skeleton {
@@ -49,7 +51,8 @@ function furnishing(g: Gun, sk: Skeleton, so: StockOpts) {
   const body = g.body;
   const st = stock(g, body, {
     style: so.style, butt: so.butt, zFront: sk.zR, frontTop: sk.yt - 0.012, frontBot: sk.yb,
-    buttZ: 0.3, heelY: 0.02, toeY: -0.1, wristTop: 0.022,
+    buttZ: so.small ? 0.28 : 0.3, heelY: so.small ? 0.016 : 0.02, toeY: so.small ? -0.072 : -0.1, wristTop: so.small ? 0.018 : 0.022,
+    wristBot: so.small ? -0.018 : -0.022, hx: so.small ? 0.0145 : undefined,
   });
   const below = sk.boreY - sk.rb;
   let fz1 = sk.zF;

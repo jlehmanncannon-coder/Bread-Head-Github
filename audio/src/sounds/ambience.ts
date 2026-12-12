@@ -660,10 +660,11 @@ export function paletteCursors(s: Synth, layers: PaletteLayer[], dest: AudioNode
       cursors.push({
         start: 0,
         step: (t, endAt) => {
-          const len = Math.min(chunk, endAt - t + (rec.overlap ? FADE : 0));
+          const last = t + chunk >= endAt;
+          const len = last ? endAt - t : chunk;
           if (len < 0.3) return t + chunk;
           const fadeIn = rec.overlap ? (t === 0 ? 0.5 : FADE) : 0;
-          const env = chunkEnv(t, len, g, ctxB.seed, rec.gust, fadeIn, rec.overlap || t + len >= endAt ? Math.min(FADE, len / 2) : 0);
+          const env = chunkEnv(t, len, g, ctxB.seed, rec.gust, fadeIn, rec.overlap || last ? Math.min(FADE, len / 2) : 0);
           rec.fn(s, t, len, env, dest, ctxB);
           return t + (rec.overlap ? Math.max(0.5, len - FADE) : len);
         },

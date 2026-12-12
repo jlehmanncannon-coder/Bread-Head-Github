@@ -2,8 +2,9 @@
  * Gallery: every species' variants lined up for inspection, with a 1.8 m figure for scale.
  * `?veggallery=<group>` (prairie, whisperpines, hollerhorns, buttermilk, hickory, bayou, scorch,
  * delta, rocks, all) and optionally `&veglod=0|1|2` (default 0, near models; `veglod=all` shows the
- * three levels front to back). The line starts 12 m north of the spawn point and runs east (+X).
- *   node scripts/view.cjs --out screenshots/look/vegetation gallery_prairie.png "veggallery=prairie&x=1900&z=10400&cam=fly&h=6&yaw=-60&pitch=-4&time=11"
+ * three levels front to back). The line starts at (gx, gz) (default 12 m north of the spawn) and runs
+ * east (+X); LOD copies step north.
+ *   node scripts/view.cjs --out screenshots/look/vegetation g_prairie.png "veg=1&veggallery=prairie&gx=1800&gz=10400&x=1860&z=10470&cam=fly&h=10&yaw=0&pitch=-6&time=11"
  */
 import * as THREE from 'three';
 import type { Game } from '../../game/game';
@@ -48,7 +49,8 @@ export function buildGallery(game: Game, which: string, material: THREE.Material
   const ids = which === 'all' ? SPECIES.map((s) => s.id) : (GALLERY_GROUPS[which] ?? GALLERY_GROUPS.prairie);
   const root = new THREE.Group();
   root.name = 'vegetation_gallery';
-  const sx = game.params.x ?? 0, sz = game.params.z ?? 0;
+  // line start: gx/gz if given, else 12 m north of the spawn
+  const sx = Number(q.get('gx') ?? game.params.x ?? 0), sz = q.get('gz') !== null ? Number(q.get('gz')) + 12 : (game.params.z ?? 0);
   const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
   void material;
   let x = sx;

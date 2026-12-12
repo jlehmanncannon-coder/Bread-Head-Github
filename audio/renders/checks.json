@@ -1,23 +1,23 @@
 {
  "summary": {
   "rendered": 51,
-  "audio_seconds": 186.9,
-  "render_seconds": 18.6,
-  "overall_realtime_factor": 10,
+  "audio_seconds": 188.4,
+  "render_seconds": 18.4,
+  "overall_realtime_factor": 10.3,
   "stress_forty_voices": {
    "render_ms": 1446,
    "realtime_factor": 2.4
   }
  },
- "passed": 18,
- "failed": 1,
+ "passed": 12,
+ "failed": 0,
  "checks": [
   {
    "name": "determinism_same_seed_same_output",
    "pass": true,
    "detail": {
     "job": "horse_gait__gallop_dirt",
-    "max_abs_diff": 0.000036129262298345566
+    "max_abs_diff": 0.000037088990211486816
    }
   },
   {
@@ -26,16 +26,6 @@
    "detail": {
     "job": "horse_gait__gallop_dirt"
    }
-  },
-  {
-   "name": "non_silent:stress_forty_voices",
-   "pass": true,
-   "detail": -0.57
-  },
-  {
-   "name": "unclipped:stress_forty_voices",
-   "pass": true,
-   "detail": -0.57
   },
   {
    "name": "non_silent:horse_gait__gallop_dirt",
@@ -55,7 +45,7 @@
   {
    "name": "no_dc:horse_gait__gallop_dirt",
    "pass": true,
-   "detail": 0.000001
+   "detail": 0
   },
   {
    "name": "clean_end:horse_gait__gallop_dirt",
@@ -65,17 +55,17 @@
   {
    "name": "non_silent:ambience_region__big_lonesome__day",
    "pass": true,
-   "detail": -8.27
+   "detail": -8.31
   },
   {
    "name": "unclipped:ambience_region__big_lonesome__day",
    "pass": true,
-   "detail": -8.27
+   "detail": -8.31
   },
   {
    "name": "sane_duration:ambience_region__big_lonesome__day",
    "pass": true,
-   "detail": 20.383
+   "detail": 20.853
   },
   {
    "name": "no_dc:ambience_region__big_lonesome__day",
@@ -84,33 +74,8 @@
   },
   {
    "name": "clean_end:ambience_region__big_lonesome__day",
-   "pass": false,
-   "detail": -14.4
-  },
-  {
-   "name": "non_silent:music__saloon_rag__explore",
    "pass": true,
-   "detail": -13.07
-  },
-  {
-   "name": "unclipped:music__saloon_rag__explore",
-   "pass": true,
-   "detail": -13.07
-  },
-  {
-   "name": "sane_duration:music__saloon_rag__explore",
-   "pass": true,
-   "detail": 20.324
-  },
-  {
-   "name": "no_dc:music__saloon_rag__explore",
-   "pass": true,
-   "detail": 0
-  },
-  {
-   "name": "clean_end:music__saloon_rag__explore",
-   "pass": true,
-   "detail": -186.9
+   "detail": -191.7
   }
  ]
 }

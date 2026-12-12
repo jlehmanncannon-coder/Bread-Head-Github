@@ -185,7 +185,7 @@ export const feature: GameFeature = {
     const { rt } = state;
     const api = game.api.settlements!;
     const at = query.get('at') ?? 'adequate';
-    const ready = async (timeout = 240000) => {
+    const ready = async (timeout = Number(query.get('settle_ms') ?? 150000)) => {
       const t0 = performance.now();
       while (!game.settled && performance.now() - t0 < timeout) await new Promise((r) => setTimeout(r, 100));
     };

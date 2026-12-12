@@ -318,11 +318,11 @@ export class TopRight {
     const mono = h('div.monocle', { title: 'Plunkett Trail in this region; rivets: Dossier tier' }, lens, h('div.monocle-rivets', null, ...this.rivets), h('div.monocle-name', { text: 'PLUNKETT' }));
     const amt = h('div.poster-amt'), tier = h('div.poster-tier');
     this.stars = [0, 1, 2, 3].map(() => icon('star'));
-    const face = h('div.poster-face', null, h('div.doodle'));
+    const face = h('div.poster-face', null, icon('outlaw'), h('div.doodle'));
     const poster = h('div.poster.paper', { title: 'Region bounty and Response Tier' }, h('div.poster-head', { text: 'WANTED' }), face, amt, h('div.poster-stars', null, ...this.stars), tier);
     const money = h('span');
     const moneyEl = h('div.money.paper', { title: 'Cash on hand' }, icon('coin'), money);
-    this.el = h('div.topright', null, moneyEl, mono, poster);
+    this.el = h('div.topright', null, h('div.topright-col', null, mono, moneyEl), poster);
     this.monoShow = showCell(mono);
     this.lensV = varCell(lens, '--v');
     this.posterShow = showCell(poster);

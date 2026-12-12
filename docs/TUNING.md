@@ -96,3 +96,14 @@ as data; a global item registry; story horse templates.
 | Upgrades | Three parts exceed the +-40% cap (sawn-off pattern x1.55, gold wash glint x2, 8x scope glint x2). Tune-point rule wording (tier-1 = 1, tier-2 = 2) disagrees with data and the doc's own build table. |
 | Choices to confirm | Recoil spring starts back at once (95% by recovery time); wet-grip spread +0.25 deg; single-action revolvers cock during the draw (quick draw 0.30 s); On the Account emits custom `on_the_account`, `cover_money_deed` and a `trail` effect, not `money` (D13). New events `gunplay.tick_hit`, `gunplay.tick_missed`. |
 | Inventory | Spare magazines for the one magazine-fed pistol are not modelled as inventory. |
+
+## Horse locomotion findings (added by the coordinator, 2026-12-12)
+
+| Area | Finding |
+|---|---|
+| Turning (feel, high priority) | 180-degree turn at the gallop takes 2.67 s at bond 0; target is 1.8 s or less (Whip-Around at bond 3: 1.27 s). |
+| Reference horse | Max stamina 150 needs energy 6/7 (full gives 157.5); at that energy the gallop is 14.17 m/s; the 125 s gallop ignores the ~100 kg rider (about 100 s loaded). Mustang 14.8 and Shetland 10.5 examples ignore size and mass (formula 14.6-15.0 and 10.8). Three-shot fear example leaves out habituation (36.2, not 40.6). Clean matte `shine` 0.24 in table, 0.35 by formula. |
+| Tack and breeds data | Blinkers use a key the schema lacks; curb bit skid-fear key and pack saddle no-rider/jump-cap keys not in the doc; one `mud` shoe row for two mud surfaces; temperament `stubborn_wise` not in the schema. |
+| Cross-doc | gunplay.md's "50% chance to throw the rider on a 60-damage hit" contradicts horses.md "never by chance" (code follows horses). Footfall suspension windows disagree with duty factors. |
+| Interpretations to confirm | One skid per over-steer; refusals never throw the rider; owned horses never die even on the hardest setting. |
+| Unowned | Stolen-horse flag, horse thieves, trails posses can follow. |

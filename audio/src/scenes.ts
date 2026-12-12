@@ -143,3 +143,23 @@ add({
     }
   },
 });
+
+// A typical busy moment for performance notes: ambience, a galloping horse, music in combat,
+// a dozen gunshots, impacts and footsteps over 10 s.
+add({
+  name: 'perf_typical_mix',
+  family: 'checks',
+  kind: 'check',
+  seconds: 10,
+  setup: (e, t0) => {
+    e.play('ambience_region', { region: 'big_lonesome', time_of_day: 'day', duration: 10 });
+    e.play('horse_gait', { gait: 'gallop', surface: 'dirt', duration: 10 }, { position: { x: 3, y: 1, z: -6 } });
+    e.play('music', { piece: 'gunfight_ostinato', intensity: 2, duration: 10 });
+    const guns = ['bellweather_arbiter', 'thackeray_m73_homesteader', 'kettleby_coach_gun', 'nordvik_side_gate'];
+    for (let i = 0; i < 12; i++) {
+      e.play('weapon_fire', { weapon_id: guns[i % 4] }, { when: t0 + 0.5 + i * 0.7, position: { x: (i % 5) * 8 - 16, y: 1.6, z: -20 - i * 6 } });
+      e.play('bullet_impact', { material: ['wood', 'dirt', 'metal', 'stone'][i % 4] }, { when: t0 + 0.6 + i * 0.7, position: { x: 2, y: 1, z: -4 } });
+    }
+    for (let i = 0; i < 16; i++) e.play('footstep', { surface: 'boardwalk', pace: 'run' }, { when: t0 + i * 0.3, position: { x: -1, y: 0, z: -2 } });
+  },
+});

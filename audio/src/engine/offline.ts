@@ -36,11 +36,11 @@ const STEP = 0.5;
 const LOOKAHEAD = 1.0;
 
 /** How long will this event last? Runs the sound function against a throwaway context. */
-export function probeLength(def: EventDef, params: SoundParams, sampleRate: number, timeScale = 1): number {
+export function probeLength(def: EventDef, params: SoundParams, sampleRate: number, timeScale = 1, seed = 1): number {
   const ctx = new OfflineAudioContext(1, Math.ceil(sampleRate * 0.05), sampleRate);
   const g = ctx.createGain();
   const p: SoundParams = { ...defaultsOf(def), ...params, when: 0, rate: def.unscaled ? 1 : Math.sqrt(timeScale) };
-  const h = def.play(ctx, g, p, new Rng(1));
+  const h = def.play(ctx, g, p, new Rng(seed));
   h.tick?.(1e6);
   const e = h.endTime;
   return Number.isFinite(e) ? e : 6;
@@ -56,10 +56,12 @@ export async function renderEvent(registry: Record<string, EventDef>, id: string
   if (def.loop) {
     const dur = opts.seconds ?? def.renderSeconds ?? 6;
     p.duration = dur;
-    seconds = dur + (def.reverbSend ? ENVIRONMENTS[env].length * 0.6 : 0) + 0.4;
+    // Probe with the same seed so the render is exactly as long as the scheduled sound.
+    const len = probeLength(def, p, sr, opts.timeScale ?? 1, opts.seed ?? 1);
+    seconds = Math.max(dur, len) + (def.reverbSend ? ENVIRONMENTS[env].length : 0.05) + 0.3;
   } else {
     const dist = opts.position ? Math.hypot(opts.position.x, opts.position.y - 1.6, opts.position.z) : 0;
-    const len = probeLength(def, { ...p, distance: dist }, sr, opts.timeScale ?? 1) + (def.distanceAware ? dist / 343 : 0);
+    const len = probeLength(def, { ...p, distance: dist }, sr, opts.timeScale ?? 1, opts.seed ?? 1) + (def.distanceAware ? dist / 343 : 0);
     seconds = opts.seconds ?? len + (def.reverbSend ? ENVIRONMENTS[env].length : 0.05) + 0.25;
   }
   seconds = Math.min(seconds, opts.maxSeconds ?? 30);

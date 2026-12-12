@@ -45,7 +45,8 @@ export function buildModel(speciesIndex: number, variant: number, lod: Lod): Par
   const sp = SPECIES[speciesIndex];
   const spec = MODELS[sp.id] ?? fallback(sp);
   const b = new PartBuilder();
-  const rng = new Rng((speciesIndex + 1) * 7919 + variant * 131 + lod * 17);
+  // same seed for every LOD, so a variant's mid and far models can follow the near one's silhouette
+  const rng = new Rng((speciesIndex + 1) * 7919 + variant * 131);
   spec.build(b, variant, lod, rng);
   if (b.triangleCount === 0) fallback(sp).build(b, variant, lod, rng);
   return b;

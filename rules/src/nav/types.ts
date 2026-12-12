@@ -94,6 +94,12 @@ export interface NavTileData {
   /** Connected-component label per profile: region[p * spanCount + s] (0 = not walkable for p). */
   region: Uint16Array;
   regionCount: number[];
+  /**
+   * Profile 0 (on foot) labels with doors as barriers: every door opening is its own label, so locking a door
+   * changes reachability without a rebuild (the navigator joins a door to its neighbours while it is not locked).
+   */
+  regionCut: Uint16Array;
+  regionCutCount: number;
   /** Macro grid (macro_m cells, m × m per profile): [open|E|S bits, cost] pairs. */
   macroN: number;
   macro: Uint8Array;

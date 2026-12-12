@@ -43,6 +43,8 @@ import {
   type SquintState,
   forceHabitCheck,
   type MemberTraits,
+  letThemWin,
+  drinkUnderTable,
 } from '../../src/coverstory';
 import { appendDeed, gangWitness, type DeedLogState } from '../../src/deeds';
 import { cfg, makeWorld, type Env } from './world';
@@ -260,19 +262,31 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
       env.heirlooms = [];
     } else if (average) {
       // Means well, lives a bit soft: camp most nights, a hotel every other day, one Legend from Chapter 3,
-      // carries the watch, wires home once a chapter, answers quizzes rough most of the time.
+      // carries the watch every other day, wires home once a chapter, eats with his hands every third supper,
+      // answers quizzes rough most of the time.
       env.grime = 30;
       env.outfit = 'middle';
-      if (h === 19) polishEvent(ctx, 'camp_stew');
-      if (h === 21) { polishEvent(ctx, 'night_in_camp'); if (day % 4 === 0) campfireYarn(ctx, 0.4, inCampIds.slice(0, 3)); }
+      if (h === 19) { polishEvent(ctx, 'camp_stew'); if (day % 3 === 0) deed('rough_eat_with_hands', viewers); }
+      // Watches the tintype row: tells Yarns to the three most suspicious, and plays a losing hand with a card
+      // player or drinks with a drinker once they are Suspicious.
+      const bySuspicion = [...ids].sort((a, b) => ctx.state.members[b]!.hunch - ctx.state.members[a]!.hunch);
+      if (h === 21) { polishEvent(ctx, 'night_in_camp'); if (day % 4 === 0) campfireYarn(ctx, 0.4, bySuspicion.slice(0, 3)); }
+      if (h === 22 && day % 3 === 1) {
+        const top = ctx.state.members[bySuspicion[0]!]!;
+        if (top.hunch >= 60) {
+          const vice = CAMPAIGN_ROSTER.find((r) => r.id === top.id)!.vice;
+          if (vice === 'cards') letThemWin(ctx, top.id, `cards${day}`);
+          else if (vice === 'drink') drinkUnderTable(ctx, top.id, script.chance(0.5));
+        }
+      }
       if (h === 12 && day % 2 === 0) { polishEvent(ctx, 'hotel_bath'); polishEvent(ctx, 'fine_dining'); }
-      if (h === 13) deed('purchase', viewers, { amount_c: 1200 });
+      if (h === 13) deed('purchase', viewers, { amount_c: 600 });
       if (h === 16 && day % 5 === 0) { addKnownTake(ctx, 3000); deed('hostile_downed', viewers, { job: `job${day}` }); }
       if (h === 12 && day % 10 === 5) wireHome(ctx, 'pocket_money', 'tg', 'big_lonesome');
       if (env.chapter >= 3 && !ctx.state.activeLegends.includes('ex_butler')) { establishLegend(ctx, 'ex_butler'); proveLegend(ctx, 'ex_butler', inCampIds); }
       for (const m of Object.values(ctx.state.members)) if (m.quizDue) answerQuiz(ctx, m.id, script.chance(0.7) ? 'rough' : 'posh');
       for (const m of Object.values(ctx.state.members)) if (m.baitDue && h === 22) { if (script.chance(0.5)) { if (springBait(ctx, m.id, 'vintage_named')) resolveCard(); } else m.baitDue = false; }
-      env.heirlooms = ['christening_watch'];
+      env.heirlooms = day % 2 === 0 ? ['christening_watch'] : [];
       env.freshNotesC = 0;
     } else {
       env.grime = 5;

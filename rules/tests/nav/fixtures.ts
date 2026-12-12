@@ -233,3 +233,24 @@ export function cityBlock(tx: number, tz: number, y: number, seed = 7): NavBox[]
   }
   return out;
 }
+
+import { Navigator, type NavigatorOptions } from '../../src/nav/navigator';
+import { buildNavTile } from '../../src/nav/tileBuild';
+import type { NavHeightSampler as Sampler } from '../../src/nav/ports';
+import type { P3 } from '../../src/nav/types';
+
+/** A navigator with tiles built from (tx, tz, boxes) entries over one sampler. */
+export function navWith(sampler: Sampler, tiles: { tx: number; tz: number; boxes?: NavBox[]; anchors?: NavAnchor[]; crossings?: NavCrossing[]; settled?: boolean }[], opts: NavigatorOptions = {}): Navigator {
+  const nav = new Navigator(opts);
+  for (const t of tiles) nav.addTile(buildNavTile({ tx: t.tx, tz: t.tz, contents: contents(t.boxes ?? [], t.anchors ?? [], t.crossings ?? [], t.settled ?? false) }, sampler));
+  return nav;
+}
+
+/** Request a path and run the service until it settles. */
+export function pathNow(nav: Navigator, start: P3, goal: P3, profile = 'foot', extra: Record<string, unknown> = {}) {
+  const id = nav.requestPath({ start, goal, profile, ...extra });
+  nav.runUntilIdle();
+  return { id, status: nav.status(id)!, corridor: nav.corridor(id) };
+}
+
+export const P = (x: number, y: number, z: number): P3 => ({ x, y, z });

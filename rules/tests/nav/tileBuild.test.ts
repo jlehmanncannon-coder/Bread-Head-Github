@@ -125,7 +125,8 @@ describe('nav tile build (ai.md d.2, d.3)', () => {
     expect(row).toEqual([2, 4, 6, 6, 4, 2]);
     expect(walkableAt(t, 20.25, 30.25, RIDER)).toBe(false);
     expect(walkableAt(t, 21.25, 30.25, RIDER)).toBe(true);
-    expect(walkableAt(t, 21.25, 30.25, WAGON)).toBe(false); // 3 m is too tight for a 2.4 m wagon plus margin
+    expect(walkableAt(t, 21.25, 30.25, WAGON)).toBe(true); // only the two centre cells fit a 2.4 m wagon
+    expect(walkableAt(t, 20.75, 30.25, WAGON)).toBe(false);
   });
 
   it('a wall splits regions; a door joins them on foot only', () => {
@@ -136,8 +137,11 @@ describe('nav tile build (ai.md d.2, d.3)', () => {
     expect(regionAt(door, 10, 10, 1)).not.toBe(regionAt(door, 30, 10, 1)); // riders do not fit
     const doorSpans = [...Array(door.spanCount).keys()].filter((s) => door.flags[s]! & NavFlag.Door);
     expect(doorSpans.length).toBeGreaterThan(0);
+    // door openings are their own labels in the foot cut labelling, so a lock needs no rebuild
+    expect(door.regionCutCount).toBe(3);
     const locked = buildNavTile({ tx: 0, tz: 0, contents: contents(wallWithDoor(20, 5, 30, 1.2, { id: 'd', doorState: 'locked' })) }, flat(5));
-    expect(locked.regionCount[0]).toBe(2);
+    const ls = [...Array(locked.spanCount).keys()].filter((s) => locked.flags[s]! & NavFlag.DoorLocked);
+    expect(ls.length).toBe(doorSpans.length);
   });
 
   it('raised walkable surfaces: storeys, roofs and porches become extra spans in the same cell', () => {

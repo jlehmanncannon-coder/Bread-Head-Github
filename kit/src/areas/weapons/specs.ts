@@ -69,7 +69,7 @@ export const BLOCKS: Record<string, BlockSpec> = {
   gristmill_creedmoor_match: { kind: 'block', model: 'hepburn', recLen: 0.12, recH: 0.058, rb: 0.0135, barrelShape: 'half_octagon', furniture: 'match',
     stock: { style: 'pistol', butt: 'shotgun', forend: 'half', forendLen: 0.3, cap: 'schnabel' }, defaults: { finish: 'blued', wood: 'figured', sights: 'globe' } },
   kettleby_sparrow_22: { kind: 'block', model: 'favorite', recLen: 0.075, recH: 0.044, rb: 0.0095, barrelShape: 'half_octagon', furniture: 'match',
-    stock: { style: 'straight', butt: 'crescent', forend: 'short', forendLen: 0.16, cap: 'schnabel' }, defaults: { finish: 'case_hardened', wood: 'maple' } },
+    stock: { style: 'straight', butt: 'crescent', forend: 'short', forendLen: 0.16, cap: 'schnabel', small: true }, defaults: { finish: 'case_hardened', wood: 'maple' } },
 };
 
 export const BOLTS: Record<string, BoltSpec> = {

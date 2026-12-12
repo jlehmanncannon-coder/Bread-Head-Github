@@ -349,8 +349,8 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
           const st = boxes[doorBox]!.src.doorState ?? 'closed';
           if (st === 'locked') flags |= NavFlag.DoorLocked;
         }
-        if (walk && (flags & NavFlag.DoorLocked) === 0) flags |= NavFlag.Walkable;
-        else walk = false;
+        // a locked door is built as walkable (so it can be unlocked without a rebuild); the navigator masks it
+        if (walk) flags |= NavFlag.Walkable;
         const isLowest = q === 0;
         if (!isLowest && !walk) continue;
         let s: number;
@@ -437,6 +437,8 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
     pmask: new Uint8Array(spanCount),
     region: new Uint16Array(spanCount * P),
     regionCount: [],
+    regionCut: new Uint16Array(spanCount),
+    regionCutCount: 0,
     macroN: Math.max(1, Math.round(size / cfg.macro_m)),
     macro: new Uint8Array(0),
     entrances: [],
@@ -745,6 +747,34 @@ function computeRegions(t: NavTileData, profiles: readonly NavProfile[], nb: Int
     }
     t.regionCount.push(label);
   }
+  // profile 0 again, with doors as barriers: non-door spans first, then each door opening on its own
+  const bit = 1;
+  const step = profiles[0]!.step_m * 100 + 0.5;
+  const cut = t.regionCut;
+  let label = 0;
+  for (const doorPass of [false, true]) {
+    for (let s0 = 0; s0 < S; s0++) {
+      if (!(t.pmask[s0]! & bit) || t.flags[s0]! & swim || cut[s0]) continue;
+      if (((t.flags[s0]! & NavFlag.Door) !== 0) !== doorPass) continue;
+      if (label === 65535) break;
+      label++;
+      let sp = 0;
+      stack[sp++] = s0;
+      cut[s0] = label;
+      while (sp) {
+        const s = stack[--sp]!;
+        for (let d = 0; d < 4; d++) {
+          const k = nb[s * 4 + d]!;
+          if (k < 0 || !(t.pmask[k]! & bit) || t.flags[k]! & swim || cut[k]) continue;
+          if (((t.flags[k]! & NavFlag.Door) !== 0) !== doorPass) continue;
+          if ((t.flags[k]! | t.flags[s]!) & boxF && Math.abs(t.h[k]! - t.h[s]!) > step) continue;
+          cut[k] = label;
+          stack[sp++] = k;
+        }
+      }
+    }
+  }
+  t.regionCutCount = label;
 }
 
 export function hashTile(t: NavTileData): number {

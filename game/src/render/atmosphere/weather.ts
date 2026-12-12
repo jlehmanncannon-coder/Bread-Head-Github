@@ -33,7 +33,7 @@ const W = (o: Partial<WeatherLook>): WeatherLook => ({
 });
 
 export const WEATHER_LOOKS: Record<string, WeatherLook> = {
-  clear: W({ cover: 0.16 }),
+  clear: W({ cover: 0.12 }),
   cloudy: W({ cover: 0.48, sunMul: 0.92, ambMul: 1.04, hazeMul: 1.1, dark: 0.04, wind: 4 }),
   overcast: W({ cover: 0.95, sunMul: 0.38, ambMul: 1.18, hazeMul: 1.5, visM: 4000, fog: 0xaeb5bc, fogAmt: 0.55, overcast: 0.8, dark: 0.3, wind: 5 }),
   fog: W({ cover: 0.6, sunMul: 0.5, ambMul: 1.15, hazeMul: 1.4, visM: 700, fog: 0xc9cdcf, fogAmt: 0.6, heightFog: 5, overcast: 0.55, dark: 0.1, wind: 1 }),

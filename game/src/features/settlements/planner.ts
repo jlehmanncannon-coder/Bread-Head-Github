@@ -497,6 +497,7 @@ class Planner {
           }
         }
         this.stationRail = { rail, s: cp.s + off, side };
+        this.reservePath(b);
         return true;
       }
     }
@@ -646,8 +647,12 @@ class Planner {
       const L = Math.hypot(fx, fz) || 1;
       const obb: OBB = { x, z, hw: w / 2, hd: d / 2, yaw: yawFacing(fx / L, fz / L) };
       if (!this.fits(obb, { gap: 2, outside: o.outside, water: o.water, slope: 3.5 })) continue;
+      const door = toWorld(obb.x, obb.z, obb.yaw, 0, -obb.hd - 0.6);
+      const st = this.nearestStreet(door[0], door[1]);
+      if (st && st.d > st.street.width / 2 + 1.5 && !this.walkClear(door, st.p)) continue;
       const b = this.makeBuilding(kind, obb, { street: null, entry: o.entry, storeys: o.storeys });
       this.occupy(obb, b.id, kind, kind === 'house');
+      this.reservePath(b);
       return b;
     }
     return null;
@@ -716,6 +721,20 @@ class Planner {
     const prio = (k: string) => { const i = SERVICE_PRIORITY.indexOf(k); return i < 0 ? SERVICE_PRIORITY.length : i; };
     want.sort((a, b) => (kindDef(a.kind).role === 'industry' ? 1 : 0) - (kindDef(b.kind).role === 'industry' ? 1 : 0) || a.dist - b.dist || prio(a.kind) - prio(b.kind) || a.kind.localeCompare(b.kind));
 
+    if (this.shape === 'fort' && want.some((w) => w.kind === 'parade_ground')) {
+      const spots: [number, number, number][] = [];
+      for (const half of [20, 15, 11]) for (const [dx, dz] of [[0, 0], [0, -22], [0, 22], [-22, 0], [22, 0], [-18, -18], [18, 18], [18, -18], [-18, 18], [0, -30], [0, 30]]) spots.push([dx!, dz!, half]);
+      for (const [dx, dz, half] of spots) {
+        if (this.buildings.some((b) => b.kind === 'parade_ground')) break;
+        const obb: OBB = { x: this.cx + dx, z: this.cz + dz, hw: half, hd: half * 0.8, yaw: 0 };
+        if (!this.fits(obb, { gap: 1 })) continue;
+        const b = this.makeBuilding('parade_ground', obb, { street: 'parade' });
+        this.occupy(obb, b.id, b.kind);
+        this.reservePath(b);
+        break;
+      }
+      if (!this.buildings.some((b) => b.kind === 'parade_ground')) this.warnings.push('no room for the parade ground');
+    }
     if (this.shape === 'estate') this.runEstate(want);
     else {
       for (const w of want) this.placeWanted(w);
@@ -752,12 +771,7 @@ class Planner {
     const kd = kindDef(w.kind);
     const [lw, ld] = kd.lot;
     if (w.kind === 'boat_dock') { this.placeDock(); return; }
-    if (w.kind === 'parade_ground' && this.shape === 'fort') {
-      const obb: OBB = { x: this.cx, z: this.cz, hw: 24, hd: 24, yaw: 0 };
-      const b = this.makeBuilding('parade_ground', obb, { street: 'parade' });
-      this.occupy(obb, b.id, b.kind);
-      return;
-    }
+    if (w.kind === 'parade_ground' && this.shape === 'fort') return; // placed first, see run()
     if (kd.role === 'industry' || kd.role === 'yard' || (kd.role === 'rail' && w.kind !== 'water_tower')) {
       // big yards and works: by the rail if there is one, else at the edge of town
       const near: Vec2 = this.stationRail ? pointAt(this.stationRail.rail.pts, arcLengths(this.stationRail.rail.pts), this.stationRail.s + 90).p : this.anchor;
@@ -795,8 +809,9 @@ class Planner {
       if (!this.fits(obb, { water: true, gap: 1, slope: Infinity, outside: true })) continue;
       const b = this.makeBuilding('boat_dock', obb, { street: 'shore' });
       b.y = Math.max(this.ctx.height(h.p[0], h.p[1]), 0) + 0.6;
-      b.door = { x: h.p[0] - h.out[0] * 2, y: b.y, z: h.p[1] - h.out[1] * 2, yaw: obb.yaw + Math.PI, street: 'shore' };
+      b.door = { x: h.p[0] - h.out[0] * 2, y: b.y, z: h.p[1] - h.out[1] * 2, yaw: obb.yaw + Math.PI, street: null };
       this.occupy(obb, b.id, 'boat_dock');
+      this.reservePath(b);
       return;
     }
     this.warnings.push('no water near: the boat dock stands as a landing shed on dry ground');
@@ -812,7 +827,12 @@ class Planner {
       const kd = kindDef(w.kind);
       const [lw, ld] = kd.lot;
       if (w.kind === 'estate_house') {
-        const obb: OBB = { x: this.cx - dir[0] * 6, z: this.cz - dir[1] * 6, hw: lw / 2, hd: ld / 2, yaw: yawHouse };
+        let obb: OBB = { x: this.cx - dir[0] * 6, z: this.cz - dir[1] * 6, hw: lw / 2, hd: ld / 2, yaw: yawHouse };
+        for (let k = 0; k < 40 && !this.fits(obb, { gap: 1, slope: 6 }); k++) {
+          const a = k * 2.39996, r = 8 + k * 3;
+          obb = { ...obb, x: this.cx - dir[0] * 6 + Math.sin(a) * r, z: this.cz - dir[1] * 6 - Math.cos(a) * r };
+        }
+        if (!this.fits(obb, { gap: 1, slope: 6 })) this.warnings.push('estate_house: Harrowgate Hall overlaps a road');
         const b = this.makeBuilding('estate_house', obb, { street: 'forecourt', storeys: 4 });
         b.name = 'Harrowgate Hall'; b.landmark = 'harrowgate_hall';
         this.occupy(obb, b.id, b.kind);
@@ -824,10 +844,32 @@ class Planner {
     }
   }
 
+  /** Is the straight walk from a door to a street point free of buildings? */
+  walkClear(a: Vec2, b: Vec2): boolean {
+    const x0 = Math.min(a[0], b[0]), z0 = Math.min(a[1], b[1]), x1 = Math.max(a[0], b[0]), z1 = Math.max(a[1], b[1]);
+    for (const p of this.grid.query(x0 - 1, z0 - 1, x1 + 1, z1 + 1)) {
+      if (p.kind === 'platform' || p.kind === 'graveyard') continue;
+      if (segObbDist(a[0], a[1], b[0], b[1], { ...p.obb, hw: p.obb.hw - 0.5, hd: p.obb.hd - 0.5 }) === 0) return false;
+    }
+    return true;
+  }
+
+  /** A footpath from a building's door to the nearest street, kept clear of later lots. */
+  reservePath(b: BuildingPlan): void {
+    const st = this.nearestStreet(b.door.x, b.door.z);
+    if (!st) return;
+    if (st.d <= st.street.width / 2 + 1.5) { b.door.street = st.street.id; return; }
+    const id = `path_${b.id}`;
+    const pts: Vec2[] = [[b.door.x, b.door.z], st.p];
+    this.streets.push({ id, name: 'Footpath', kind: 'path', pts, width: 2, surface: 'dirt' });
+    this.addSegs(pts, 1.1, 'street');
+    b.door.street = id;
+  }
+
   /** Doors that are not on a street get a footpath to the nearest street. */
   footpaths(): void {
     for (const b of this.buildings) {
-      if (b.kind === 'boat_dock') continue;
+      if (b.door.street?.startsWith('path_')) continue;
       const st = this.nearestStreet(b.door.x, b.door.z);
       if (st && st.d <= st.street.width / 2 + 1.5) { b.door.street = st.street.id; continue; }
       if (!st) continue;

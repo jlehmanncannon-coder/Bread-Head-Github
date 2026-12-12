@@ -266,13 +266,13 @@
       1.5
     ],
     "target_mean_hunch_by_chapter": [
+      28,
       30,
-      36,
+      33,
+      37,
       42,
-      48,
-      55,
-      55,
-      55
+      42,
+      42
     ],
     "bias_band": 15,
     "bias_high": 2.0,
@@ -308,7 +308,7 @@
       "major": 3
     },
     "rule": "Two-sided gauge (DECISIONS D54): marker starts at 50%, rises 36 + 12 x tier %/s, holding Stifle pushes 72 + 24 x tier %/s (net fall = rise), wobble 5 x tier % at 0.6 Hz with a random phase per card. Success = 2.0 s of the 3.0 s window inside the composure band (42% to 75%), never touching 100% (urge wins) or 0% (over-stifled). success_time_below_s is the legacy one-sided rule, unused while stiff_line_frac is set.",
-    "slip_gain_mult": 3
+    "slip_gain_mult": 2.5
   },
   "fib": {
     "window_s": 4.0,

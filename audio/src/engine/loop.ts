@@ -25,7 +25,11 @@ export function runLoop(s: Synth, steps: Array<{ start?: number; step: StepFn }>
   const handle: SoundHandle = {
     get endTime() {
       if (endAt === Infinity && stoppedAt === Infinity) return Infinity;
-      return Math.min(s.T(Math.min(endAt, stoppedAt) + (opts.tail ?? 0.2)), s.T(s.end) + 0.05);
+      // Until every cursor has reached the end, the loop is still alive at least until the
+      // next cursor time; after that, it ends when its last scheduled layer does.
+      const lim = Math.min(endAt, stoppedAt);
+      const pending = cursors.reduce((m, c) => (c.t < lim ? Math.min(m, c.t) : m), Infinity);
+      return Math.max(s.T(s.end), pending === Infinity ? 0 : s.T(pending)) + 0.05;
     },
     stop(when?: number) {
       stoppedAt = s.L(when ?? s.ctx.currentTime);

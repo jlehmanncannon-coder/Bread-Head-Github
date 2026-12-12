@@ -218,7 +218,7 @@ export class Atmosphere {
 
     // ambient: cool sky from above (leaning to the region's shadow colour), warm bounce from below
     const ambI = L.ambI * W.ambMul;
-    hemi.color.setRGB(L.skyAmb[0], L.skyAmb[1], L.skyAmb[2]).lerp(this.mc.setRGB(m.shadow[0], m.shadow[1], m.shadow[2]).multiplyScalar(lum(L.skyAmb) / Math.max(0.02, lum(m.shadow))), 0.25);
+    hemi.color.setRGB(L.skyAmb[0], L.skyAmb[1], L.skyAmb[2]).lerp(this.mc.setRGB(m.shadow[0], m.shadow[1], m.shadow[2]).multiplyScalar(lum(L.skyAmb) / Math.max(0.02, lum(m.shadow))), 0.15);
     hemi.groundColor.setRGB(L.groundAmb[0], L.groundAmb[1], L.groundAmb[2]);
     this.flashTimer -= dt;
     if (W.lightning > 0 && this.flashTimer <= 0) {
@@ -285,7 +285,7 @@ export class Atmosphere {
     A[16] = fogCol[0]; A[17] = fogCol[1]; A[18] = fogCol[2]; A[19] = hf;
     A[20] = this.fogBase; A[21] = 1 / 24; A[22] = 0.62 * (1 - W.overcast * 0.6) * ss(0.0, 0.15, e); A[23] = cover;
     A[24] = this.cloudOffX; A[25] = this.cloudOffZ; A[26] = 200; A[27] = cloudH;
-    const rimK = 0.55 * Math.min(1.2, keyI / 2.4) * (1 - W.overcast * 0.7);
+    const rimK = 0.9 * Math.min(1.2, keyI / 2.4) * (1 - W.overcast * 0.7);
     A[28] = L.sun[0] * rimK; A[29] = L.sun[1] * rimK; A[30] = L.sun[2] * rimK; A[31] = 1;
     A[32] = ox; A[33] = oz; A[34] = night; A[35] = Math.max(W.rain, W.snow * 0.3);
     A[36] = flash; A[37] = 120; A[38] = 0; A[39] = 0;

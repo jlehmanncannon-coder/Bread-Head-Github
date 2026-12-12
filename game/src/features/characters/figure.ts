@@ -110,6 +110,9 @@ export interface FigureState {
   boxFrame: number;
   rigBoxes: RigZoneBox[];
   prevRigBoxes: RigZoneBox[];
+  /** Boxes that exist right now (hat on, weapon held), current and previous pose: what the hit tester sees. */
+  live: RigZoneBox[];
+  prevLive: RigZoneBox[];
   hasPrev: boolean;
   react: ReactState;
   pose: { aim: number; aimPitch: number; handsUp: number; cower: number };
@@ -167,7 +170,7 @@ export function createFigureState(id: number, a: CreateFigureArgs): FigureState 
     mats: new Float32Array(BONE_COUNT * 16), matsFrame: -1,
     boxes: new Float64Array(ZONE_BOX_COUNT * BOX_STRIDE), sphere: new Float64Array(4), boxFrame: -1,
     rigBoxes: ZONE_BOXES.map((z) => makeRigBox(rulesZone(z.zone) as ZoneId)),
-    prevRigBoxes: ZONE_BOXES.map((z) => makeRigBox(rulesZone(z.zone) as ZoneId)), hasPrev: false,
+    prevRigBoxes: ZONE_BOXES.map((z) => makeRigBox(rulesZone(z.zone) as ZoneId)), live: [], prevLive: [], hasPrev: false,
     react: newReactState(), pose: { aim: 0, aimPitch: 0, handsUp: 0, cower: 0 },
     hat: null, dropped: null, sim: 'none', diedAtS: -1, lastHitS: -1e9, bodyLifeS: 75, tags: new Set(a.tags), mask: a.looks.mask,
     inScene: false, seed: a.seed,
@@ -284,6 +287,7 @@ export function ensureZones(f: FigureState, origin: { x: number; z: number }, fr
   // keep the previous pose for the anti-tunnelling test (B.9)
   // (only when the last boxes are from the frame just before; older ones would sweep a stale pose)
   const t = f.prevRigBoxes; f.prevRigBoxes = f.rigBoxes; f.rigBoxes = t;
+  const tl = f.prevLive; f.prevLive = f.live; f.live = tl; f.live.length = 0;
   f.hasPrev = f.boxFrame === frame - 1 && f.matsFrame === frame;
   computeZoneBoxes(f.mats, { ox: origin.x, oz: origin.z, hatOn: f.dmg.hatOn && !f.hat, weaponLength: f.weaponLength, hatBox: f.hatBox }, f.boxes, f.sphere);
   const bx = f.boxes;
@@ -294,6 +298,7 @@ export function ensureZones(f: FigureState, origin: { x: number; z: number }, fr
     r.ay.x = bx[k + 6]!; r.ay.y = bx[k + 7]!; r.ay.z = bx[k + 8]!;
     r.az.x = bx[k + 9]!; r.az.y = bx[k + 10]!; r.az.z = bx[k + 11]!;
     r.h.x = bx[k + 12]!; r.h.y = bx[k + 13]!; r.h.z = bx[k + 14]!;
+    if (r.h.x > 0) f.live.push(r);
   }
   f.boxFrame = frame;
   void qTmp;

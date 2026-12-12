@@ -37,7 +37,7 @@ void main() {
   vec3 sky = mix(uHorizon * 0.9, uZenith * 0.6 + uHorizon * 0.55, n.y * 0.5 + 0.5);
   vec3 shade = mix(sky, uShade, 0.35);
   float facing = max(ndl, 0.0) * sunUp + max(n.y, 0.0) * 0.55 * sunUp;
-  vec3 col = mix(shade * 0.92, lit * 1.05 + sky * 0.25, clamp(facing, 0.0, 1.0));
+  vec3 col = mix(shade * 1.0 + uSunColor * 0.12 * sunUp, lit * 1.25 + sky * 0.3, clamp(facing, 0.0, 1.0));
   // low sun lights the undersides and the sun-facing flanks with its colour
   col += uSunColor * lowSun * sunUp * (max(-n.y, 0.0) * 0.35 + max(ndl, 0.0) * 0.4);
   // night: moonlit, cool and dim
@@ -48,10 +48,10 @@ void main() {
   col *= mix(0.84, 1.04, vY) * (0.94 + vSeed * 0.1);
   col *= 1.0 - uDark;
   // dissolve into the sky with distance and near the horizon
-  float f = 1.0 - exp(-dist * uFadeK);
+  float f = 1.0 - exp(-max(dist - 2500.0, 0.0) * uFadeK);
   f = max(f, smoothstep(uR * 0.55, uR * 0.95, length(vRel.xz)));
-  f = max(f, 1.0 - smoothstep(0.0, 0.1, dir.y));
-  col = mix(col, skyColor(dir), clamp(f, 0.0, 1.0) * 0.92);
+  f = max(f, 1.0 - smoothstep(0.0, 0.07, dir.y));
+  col = mix(col, skyColor(dir), clamp(f, 0.0, 1.0) * 0.85);
   gl_FragColor = vec4(col + vec3(0.6, 0.65, 0.8) * uFlash * 0.6, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -135,16 +135,18 @@ export class Clouds {
           const h1 = atmoHash(cx * 3 + 1, cz * 5 + 2), h2 = atmoHash(cx * 7 + 3, cz * 2 + 9), h3 = atmoHash(cx + 11, cz * 13 + 4);
           const x = (i + 0.5 + (h1 - 0.5) * 0.3) * cell, z = (j + 0.5 + (h2 - 0.5) * 0.3) * cell;
           const sxy = cell * (1.0 + h3 * 0.35);
-          const height = 60 + thick * 260 + h1 * 40;
-          const base = -thick * 30 + (h2 - 0.5) * 30;
+          // clusters sit at different altitudes; thin edges still read as blocks, centres tower
+          const lift = (atmoHash(Math.floor(cx / 6), Math.floor(cz / 6)) - 0.5) * 220;
+          const height = 110 + thick * 360 + h1 * 60;
+          const base = lift - thick * 40 + (h2 - 0.5) * 40;
           put(x, base + height / 2, z, sxy, height, cell * (1.0 + h1 * 0.3), h1);
-          if (thick > 0.35) {
-            const th = 50 + thick * 220 * (0.6 + h2 * 0.4);
+          if (thick > 0.3) {
+            const th = 80 + thick * 300 * (0.6 + h2 * 0.4);
             put(x + (h3 - 0.5) * cell * 0.3, base + height + th / 2, z + (h1 - 0.5) * cell * 0.3, cell * (0.55 + h2 * 0.25), th, cell * (0.55 + h3 * 0.25), h2);
           }
-          if (thick > 0.75) {
-            const th = 40 + thick * 140;
-            put(x + (h2 - 0.5) * cell * 0.2, base + height + 140 + th / 2, z, cell * 0.38, th, cell * 0.4, h3);
+          if (thick > 0.7) {
+            const th = 60 + thick * 200;
+            put(x + (h2 - 0.5) * cell * 0.2, base + height + 160 + th / 2, z, cell * 0.38, th, cell * 0.4, h3);
           }
         }
       }
