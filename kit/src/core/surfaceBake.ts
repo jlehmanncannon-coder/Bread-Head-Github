@@ -183,7 +183,7 @@ export class SurfaceRecorder {
     const surf = new Uint8Array(count * 4);
     const frame = new Int8Array(count * 4);
     const edge = new Uint16Array(count * 4);
-    if (maxDim < 0.9) for (let i = 0; i < count; i++) this.cls[i] = smallPartSurface(this.cls[i]!);
+    if (maxDim < 0.6) for (let i = 0; i < count; i++) this.cls[i] = smallPartSurface(this.cls[i]!);
     const wearByte = Math.round(DEFAULT_WEAR * 127) + (ground ? 128 : 0);
     const scaleByte = encodeScale(scale);
     for (let i = 0; i < count; i++) {
@@ -268,7 +268,7 @@ export class SurfaceRecorder {
 }
 
 /**
- * A part under 0.9 m (a gun, a tool, a lamp, a moving hammer) is not a wall or a roof: boards become
+ * A part under 0.6 m (a gun, a tool, a lamp, a moving hammer) is not a wall or a roof: boards become
  * fine wood, roofing and slate-grey sheet become iron (colour alone cannot tell a blued barrel from slate).
  */
 export function smallPartSurface(cls: number): number {

@@ -86,7 +86,7 @@ export function buildRoadBridge(ctx: BuildCtx, p: Piece): void {
       const ridgeA = O(a, 0, 5.6), ridgeB = O(b, 0, 5.6);
       for (const sg of [-1, 1]) {
         const ea = O(a, (W / 2 + 0.5) * sg, 3.8), eb = O(b, (W / 2 + 0.5) * sg, 3.8);
-        if (sg > 0) k.quad(ea, ridgeA, ridgeB, eb, 0x6a5a4c); else k.quad(ridgeA, ea, eb, ridgeB, 0x6a5a4c);
+        if (sg > 0) k.quad(ridgeA, ea, eb, ridgeB, 0x6a5a4c); else k.quad(ea, ridgeA, ridgeB, eb, 0x6a5a4c);
       }
     } else if (lod === 0 || i % 2 === 0) {
       // rails and posts
