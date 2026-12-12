@@ -1,0 +1,2828 @@
+{
+ "schema_version": 1,
+ "file": "data/ai/archetypes.json",
+ "owner": "ai",
+ "doc": "design/ai.md",
+ "notes": "Combat archetypes. HP values follow gunplay C.1 where given. Weapon and ammo ids are from data/weapons. 'tools' are non-weapon items; ids not in weapons.json are listed in tool_requests and need an owner (gunplay or systems).",
+ "tool_requests": {
+  "engraved_invitation": {
+   "owner": "systems",
+   "status": "exists in agency.json as a tool string"
+  },
+  "throw_net": {
+   "owner": "gunplay",
+   "status": "agency.json netman tool; needs a thrown-weapon entry (range 8 m, windup 0.6 s, net radius 1.6 m)"
+  },
+  "catch_pole": {
+   "owner": "gunplay",
+   "status": "new: melee reach 2.4 m, windup 0.5 s, Snare +30 on hit, then +10/s while held, break by struggle"
+  },
+  "bolas": {
+   "owner": "gunplay",
+   "status": "agency.json bolas_man tool; needs a thrown projectile entry with nonlethal flag (range 25 m)"
+  },
+  "steamer_trunk_shield": {
+   "owner": "gunplay",
+   "status": "new: carried 1.0 x 1.4 x 0.5 m box, steel_plate material front face, wood elsewhere; acts as cover_high for agents behind it"
+  },
+  "tape_measure": {
+   "owner": "systems",
+   "status": "exists in agency.json (valet)"
+  },
+  "chloroform_kerchief": {
+   "owner": "systems",
+   "status": "new: valet grapple-touch applies Drowsy for 4 s"
+  },
+  "field_camera": {
+   "owner": "systems",
+   "status": "exists in agency.json (photographer)"
+  },
+  "bloodhound_pair": {
+   "owner": "nature",
+   "status": "dogs are animals; handler releases them; agency.json bloodhound_handler"
+  },
+  "monogrammed_handkerchief": {
+   "owner": "systems",
+   "status": "flavour; scent source"
+  },
+  "sleeping_draught_phial": {
+   "owner": "gunplay",
+   "status": "new thrown item: frangible, 2 m cloud for 4 s, Drowsy Snare +8/s while inside"
+  }
+ },
+ "archetypes": [
+  {
+   "id": "outlaw_greenhorn",
+   "name": "Greenhorn Outlaw",
+   "faction": "outlaw_rival",
+   "class": "combatant",
+   "personality": "Joined last Tuesday, still thinks this is about the hat.",
+   "health": {
+    "hp": 90,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "rusher",
+    "suppressor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.65,
+    "aim_settle_s": 1.2,
+    "reaction_s": 0.55,
+    "courage": 0.35,
+    "morale_start": 100,
+    "aggression": 0.55,
+    "discipline": 0.35,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     2.5,
+     3.5
+    ],
+    "hide_s": [
+     0.8,
+     1.6
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.5
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 12,
+    "min": 4,
+    "max": 35
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "advance",
+    "rush_melee"
+   ],
+   "loadout": {
+    "primary": "ironbark_navy_conversion",
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "rusher",
+   "bark_set": "outlaw_rough",
+   "quirk": "Peeks from the same side every time; hat rises 0.5 s before he does.",
+   "notes": ""
+  },
+  {
+   "id": "outlaw_gunhand",
+   "name": "Gunhand",
+   "faction": "outlaw_rival",
+   "class": "combatant",
+   "personality": "A professional. Bored, competent, owes money.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "suppressor",
+    "flanker",
+    "leader"
+   ],
+   "combat": {
+    "accuracy_skill": 0.85,
+    "aim_settle_s": 0.7,
+    "reaction_s": 0.35,
+    "courage": 0.55,
+    "morale_start": 100,
+    "aggression": 0.5,
+    "discipline": 0.7,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 25,
+    "min": 8,
+    "max": 110
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "advance",
+    "flank"
+   ],
+   "loadout": {
+    "primary": "thackeray_m73_homesteader",
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "rifleman",
+   "bark_set": "outlaw_rough",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "outlaw_brute",
+   "name": "Brute",
+   "faction": "outlaw_rival",
+   "class": "combatant",
+   "personality": "Communicates exclusively by furniture.",
+   "health": {
+    "hp": 140,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "rusher"
+   ],
+   "combat": {
+    "accuracy_skill": 0.6,
+    "aim_settle_s": 0.9,
+    "reaction_s": 0.45,
+    "courage": 0.85,
+    "morale_start": 100,
+    "aggression": 0.9,
+    "discipline": 0.3,
+    "move_speed_mult": 0.95,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.2
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 4,
+    "min": 0,
+    "max": 15
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "advance",
+    "rush_melee",
+    "flip_table",
+    "retreat",
+    "surrender",
+    "retrieve_hat"
+   ],
+   "loadout": {
+    "primary": "kettleby_coach_gun",
+    "secondary": "homemade_camp_skillet",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "rusher",
+   "bark_set": "outlaw_rough",
+   "quirk": "Barks before every charge; flips tables for cover instead of finding it.",
+   "notes": "Torso stagger threshold raised to 40 damage (C.3 STAGGER_MIN_DAMAGE override)."
+  },
+  {
+   "id": "outlaw_sharpshooter",
+   "name": "Sharpshooter",
+   "faction": "outlaw_rival",
+   "class": "combatant",
+   "personality": "Lives on rooftops. Has opinions about wind.",
+   "health": {
+    "hp": 90,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "marksman"
+   ],
+   "combat": {
+    "accuracy_skill": 1.0,
+    "aim_settle_s": 1.0,
+    "reaction_s": 0.45,
+    "courage": 0.45,
+    "morale_start": 100,
+    "aggression": 0.25,
+    "discipline": 0.8,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.4
+   },
+   "perception": {
+    "profile": "keen",
+    "sight_mult": 1.2,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 90,
+    "min": 40,
+    "max": 400
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "sniper_overwatch",
+    "relocate",
+    "retreat",
+    "flee",
+    "surrender"
+   ],
+   "loadout": {
+    "primary": "vandermeer_hide_rifle",
+    "secondary": "gristmill_breaktop_no3",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "marksman",
+   "bark_set": "outlaw_rough",
+   "quirk": "Scope glints 1.0 s before every hit-intent shot and whenever scanning toward the player inside 150 m.",
+   "notes": ""
+  },
+  {
+   "id": "outlaw_dynamiter",
+   "name": "Dynamiter",
+   "faction": "outlaw_rival",
+   "class": "combatant",
+   "personality": "Missing two fingers and none of the enthusiasm.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "grenadier",
+    "suppressor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.7,
+    "aim_settle_s": 0.9,
+    "reaction_s": 0.45,
+    "courage": 0.6,
+    "morale_start": 100,
+    "aggression": 0.7,
+    "discipline": 0.6,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 18,
+    "min": 8,
+    "max": 30
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "throw_explosive",
+    "advance"
+   ],
+   "loadout": {
+    "primary": "bellweather_arbiter_shopkeeper",
+    "secondary": null,
+    "thrown": {
+     "id": "territory_blasting_stick",
+     "count": 4
+    },
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "grenadier",
+   "bark_set": "outlaw_rough",
+   "quirk": "Lit fuse is always visible and audible; shooting the stick in his hand detonates it on him.",
+   "notes": ""
+  },
+  {
+   "id": "outlaw_rider",
+   "name": "Outlaw Rider",
+   "faction": "outlaw_rival",
+   "class": "combatant",
+   "personality": "Better with horses than people. Worse with both than he thinks.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "rider",
+    "flanker"
+   ],
+   "combat": {
+    "accuracy_skill": 0.8,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.55,
+    "morale_start": 100,
+    "aggression": 0.65,
+    "discipline": 0.55,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 15,
+    "min": 6,
+    "max": 40
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "mounted_chase",
+    "mounted_ride_by",
+    "mounted_charge",
+    "dismount_fight",
+    "flank"
+   ],
+   "loadout": {
+    "primary": "sawtell_frontier_1875",
+    "secondary": "thackeray_m73_saddle_carbine",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": true,
+   "cover_profile": "rifleman",
+   "bark_set": "outlaw_rough",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "outlaw_boss",
+   "name": "Outlaw Boss",
+   "faction": "outlaw_rival",
+   "class": "combatant",
+   "personality": "Wears his armour like a waistcoat and his ego like armour.",
+   "health": {
+    "hp": 500,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": false
+   },
+   "lethality": "lethal",
+   "roles": [
+    "leader"
+   ],
+   "combat": {
+    "accuracy_skill": 1.0,
+    "aim_settle_s": 0.6,
+    "reaction_s": 0.3,
+    "courage": 0.95,
+    "morale_start": 150,
+    "aggression": 0.6,
+    "discipline": 0.9,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.0
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 20,
+    "min": 5,
+    "max": 80
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "advance",
+    "flank",
+    "throw_explosive",
+    "rush_melee",
+    "last_stand",
+    "retrieve_hat"
+   ],
+   "loadout": {
+    "primary": "thackeray_m92_quickhand",
+    "secondary": "duquesne_grapeshot",
+    "thrown": {
+     "id": "territory_blasting_stick",
+     "count": 2
+    },
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "leader",
+   "bark_set": "outlaw_rough",
+   "quirk": "Armour plates are visible blocks (gunplay C.1: 80 HP each). Calls every order out loud.",
+   "notes": "Story names individual bosses; this is the template."
+  },
+  {
+   "id": "rival_trick_shooter",
+   "name": "Trick Shooter",
+   "faction": "rival_gang",
+   "class": "combatant",
+   "personality": "Performs for an audience that is not there.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "flanker"
+   ],
+   "combat": {
+    "accuracy_skill": 0.9,
+    "aim_settle_s": 0.5,
+    "reaction_s": 0.3,
+    "courage": 0.6,
+    "morale_start": 100,
+    "aggression": 0.75,
+    "discipline": 0.4,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": true,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 12,
+    "min": 4,
+    "max": 30
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "flank",
+    "advance",
+    "taunt_pose"
+   ],
+   "loadout": {
+    "primary": "bellweather_quickstep",
+    "secondary": "bellweather_quickstep",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "flanker",
+   "bark_set": "outlaw_rough",
+   "quirk": "Dual-wields; poses for 1.0 s after a hit on the player (a free opening). Fake surrender tell: one hand stays at the hip.",
+   "notes": ""
+  },
+  {
+   "id": "rival_bowman",
+   "name": "Bowman",
+   "faction": "rival_gang",
+   "class": "combatant",
+   "personality": "Says nothing. Means it.",
+   "health": {
+    "hp": 90,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "marksman",
+    "flanker"
+   ],
+   "combat": {
+    "accuracy_skill": 0.85,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.5,
+    "morale_start": 100,
+    "aggression": 0.4,
+    "discipline": 0.8,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "keen",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 35,
+    "min": 10,
+    "max": 60
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "flank",
+    "relocate"
+   ],
+   "loadout": {
+    "primary": "whisperpine_self_bow",
+    "secondary": "muleskinner_hollows_knife",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "flanker",
+   "bark_set": "outlaw_rough",
+   "quirk": "Silent shots (noise 15 m) but the bowstring creak telegraph is audible at 20 m.",
+   "notes": ""
+  },
+  {
+   "id": "rival_firebomber",
+   "name": "Firebomber",
+   "faction": "rival_gang",
+   "class": "combatant",
+   "personality": "Brews it, drinks some of it, throws the rest.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "grenadier"
+   ],
+   "combat": {
+    "accuracy_skill": 0.6,
+    "aim_settle_s": 1.0,
+    "reaction_s": 0.5,
+    "courage": 0.55,
+    "morale_start": 100,
+    "aggression": 0.7,
+    "discipline": 0.4,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 15,
+    "min": 6,
+    "max": 22
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "throw_explosive"
+   ],
+   "loadout": {
+    "primary": "kettleby_pocket_persuader",
+    "secondary": null,
+    "thrown": {
+     "id": "hollows_moonshine_firebomb",
+     "count": 5
+    },
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "grenadier",
+   "bark_set": "outlaw_rough",
+   "quirk": "Lit rag glows; hiccups before throwing (0.4 s extra telegraph).",
+   "notes": ""
+  },
+  {
+   "id": "rival_crank_gunner",
+   "name": "Crank Gunner",
+   "faction": "rival_gang",
+   "class": "combatant",
+   "personality": "Has never been happier than the moment the handle turns.",
+   "health": {
+    "hp": 120,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "suppressor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.7,
+    "aim_settle_s": 1.0,
+    "reaction_s": 0.45,
+    "courage": 0.7,
+    "morale_start": 100,
+    "aggression": 0.5,
+    "discipline": 0.8,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 60,
+    "min": 15,
+    "max": 250
+   },
+   "behaviours": [
+    "engage",
+    "suppress",
+    "man_emplacement",
+    "reload_in_cover",
+    "retreat",
+    "surrender"
+   ],
+   "loadout": {
+    "primary": "crankworth_battery_gun",
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "anchor",
+   "bark_set": "outlaw_rough",
+   "quirk": "Spin-up whine is the telegraph; jams after long bursts (gunplay D.15) and swears about it.",
+   "notes": ""
+  },
+  {
+   "id": "rival_knife_thrower",
+   "name": "Knife Thrower",
+   "faction": "rival_gang",
+   "class": "combatant",
+   "personality": "Juggles when nervous. Always nervous.",
+   "health": {
+    "hp": 90,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "rusher",
+    "flanker"
+   ],
+   "combat": {
+    "accuracy_skill": 0.8,
+    "aim_settle_s": 0.6,
+    "reaction_s": 0.35,
+    "courage": 0.6,
+    "morale_start": 100,
+    "aggression": 0.8,
+    "discipline": 0.4,
+    "move_speed_mult": 1.05,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 10,
+    "min": 3,
+    "max": 18
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "flank",
+    "rush_melee",
+    "advance"
+   ],
+   "loadout": {
+    "primary": "muleskinner_throwing_knife",
+    "secondary": "muleskinner_trade_hatchet",
+    "thrown": {
+     "id": "muleskinner_throwing_knife",
+     "count": 6
+    },
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "flanker",
+   "bark_set": "outlaw_rough",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "law_town_deputy",
+   "name": "Town Deputy",
+   "faction": "lawmen",
+   "class": "combatant",
+   "personality": "Deputised on Monday, regrets it by Wednesday.",
+   "health": {
+    "hp": 130,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "suppressor",
+    "rusher"
+   ],
+   "combat": {
+    "accuracy_skill": 0.7,
+    "aim_settle_s": 0.9,
+    "reaction_s": 0.45,
+    "courage": 0.45,
+    "morale_start": 100,
+    "aggression": 0.4,
+    "discipline": 0.6,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 20,
+    "min": 5,
+    "max": 60
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "advance",
+    "warn_and_arrest",
+    "accept_surrender",
+    "defend_building"
+   ],
+   "loadout": {
+    "primary": "bellweather_arbiter",
+    "secondary": "thackeray_m87_lever_scattergun",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "rifleman",
+   "bark_set": "lawman",
+   "quirk": "Shouts a warning before the first shot unless already fired upon.",
+   "notes": ""
+  },
+  {
+   "id": "law_sheriff",
+   "name": "Sheriff",
+   "faction": "lawmen",
+   "class": "combatant",
+   "personality": "Tired of this town, fond of it anyway.",
+   "health": {
+    "hp": 160,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "leader",
+    "suppressor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.9,
+    "aim_settle_s": 0.6,
+    "reaction_s": 0.35,
+    "courage": 0.8,
+    "morale_start": 120,
+    "aggression": 0.5,
+    "discipline": 0.85,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 25,
+    "min": 5,
+    "max": 100
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "advance",
+    "flank",
+    "warn_and_arrest",
+    "accept_surrender",
+    "defend_building"
+   ],
+   "loadout": {
+    "primary": "thackeray_m73_homesteader",
+    "secondary": "sawtell_frontier_1875",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "leader",
+   "bark_set": "lawman",
+   "quirk": "Gives the squad's orders in plain words the player can overhear.",
+   "notes": ""
+  },
+  {
+   "id": "law_territorial_marshal",
+   "name": "Territorial Marshal",
+   "faction": "lawmen",
+   "class": "combatant",
+   "personality": "Has read the rulebook and the man who wrote it.",
+   "health": {
+    "hp": 170,
+    "torso_armour_mult": 0.9,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "leader",
+    "marksman",
+    "flanker"
+   ],
+   "combat": {
+    "accuracy_skill": 1.0,
+    "aim_settle_s": 0.55,
+    "reaction_s": 0.3,
+    "courage": 0.9,
+    "morale_start": 130,
+    "aggression": 0.55,
+    "discipline": 0.95,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "keen",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 45,
+    "min": 8,
+    "max": 200
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "advance",
+    "flank",
+    "sniper_overwatch",
+    "warn_and_arrest",
+    "accept_surrender",
+    "mounted_chase"
+   ],
+   "loadout": {
+    "primary": "thackeray_m86_buffalo",
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": true,
+   "cover_profile": "leader",
+   "bark_set": "lawman",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "law_posse_rider",
+   "name": "Posse Rider",
+   "faction": "lawmen",
+   "class": "combatant",
+   "personality": "Volunteered for the free horse.",
+   "health": {
+    "hp": 130,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "rider",
+    "flanker"
+   ],
+   "combat": {
+    "accuracy_skill": 0.75,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.5,
+    "morale_start": 100,
+    "aggression": 0.55,
+    "discipline": 0.6,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 20,
+    "min": 6,
+    "max": 60
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "mounted_chase",
+    "mounted_ride_by",
+    "dismount_fight",
+    "flank",
+    "accept_surrender",
+    "track_hoofprints"
+   ],
+   "loadout": {
+    "primary": "thackeray_m73_saddle_carbine",
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": true,
+   "cover_profile": "rifleman",
+   "bark_set": "lawman",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "bounty_hunter_tracker",
+   "name": "Bounty Hunter (Tracker)",
+   "faction": "bounty_hunters",
+   "class": "combatant",
+   "personality": "Reads boot prints like the morning paper.",
+   "health": {
+    "hp": 160,
+    "torso_armour_mult": 0.9,
+    "downed_allowed": true
+   },
+   "lethality": "alive_preferred",
+   "roles": [
+    "flanker",
+    "rider"
+   ],
+   "combat": {
+    "accuracy_skill": 0.9,
+    "aim_settle_s": 0.6,
+    "reaction_s": 0.35,
+    "courage": 0.7,
+    "morale_start": 100,
+    "aggression": 0.6,
+    "discipline": 0.8,
+    "move_speed_mult": 1.0,
+    "aim_bias": "legs",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.1
+   },
+   "perception": {
+    "profile": "keen",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 18,
+    "min": 5,
+    "max": 80
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "flank",
+    "advance",
+    "lasso_capture",
+    "hogtie_player",
+    "mounted_chase"
+   ],
+   "loadout": {
+    "primary": "thackeray_m92_quickhand",
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": [
+     "big_lonesome_lariat"
+    ]
+   },
+   "mounted": true,
+   "cover_profile": "flanker",
+   "bark_set": "bounty_hunter",
+   "quirk": "Aims low: 50% of hit-intent shots target the legs (wants him alive).",
+   "notes": ""
+  },
+  {
+   "id": "bounty_hunter_heavy",
+   "name": "Bounty Hunter (Heavy)",
+   "faction": "bounty_hunters",
+   "class": "combatant",
+   "personality": "Charges by the pound and is worth it.",
+   "health": {
+    "hp": 175,
+    "torso_armour_mult": 0.9,
+    "downed_allowed": true
+   },
+   "lethality": "alive_preferred",
+   "roles": [
+    "rusher",
+    "suppressor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.75,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.85,
+    "morale_start": 100,
+    "aggression": 0.8,
+    "discipline": 0.7,
+    "move_speed_mult": 1.0,
+    "aim_bias": "legs",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 8,
+    "min": 0,
+    "max": 25
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "advance",
+    "rush_melee",
+    "retreat",
+    "hogtie_player"
+   ],
+   "loadout": {
+    "primary": "thackeray_m93_slide_scattergun",
+    "secondary": "sawtell_frontier_1875",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "rusher",
+   "bark_set": "bounty_hunter",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "bounty_hunter_leader",
+   "name": "Bounty Hunter Legend",
+   "faction": "bounty_hunters",
+   "class": "combatant",
+   "personality": "Introduces himself with his own wanted poster, autographed.",
+   "health": {
+    "hp": 400,
+    "torso_armour_mult": 0.9,
+    "downed_allowed": false
+   },
+   "lethality": "alive_preferred",
+   "roles": [
+    "leader",
+    "marksman"
+   ],
+   "combat": {
+    "accuracy_skill": 1.05,
+    "aim_settle_s": 0.5,
+    "reaction_s": 0.28,
+    "courage": 1.0,
+    "morale_start": 150,
+    "aggression": 0.6,
+    "discipline": 0.95,
+    "move_speed_mult": 1.0,
+    "aim_bias": "legs",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.0
+   },
+   "perception": {
+    "profile": "keen",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 40,
+    "min": 6,
+    "max": 250
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "advance",
+    "flank",
+    "sniper_overwatch",
+    "lasso_capture",
+    "hogtie_player",
+    "last_stand"
+   ],
+   "loadout": {
+    "primary": "nordvik_side_gate",
+    "secondary": "ostrander_m93",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": [
+     "big_lonesome_lariat"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "leader",
+   "bark_set": "bounty_hunter",
+   "quirk": "",
+   "notes": "Story names each Legend (systems 8.6)."
+  },
+  {
+   "id": "guard_train",
+   "name": "Railroad Guard",
+   "faction": "railroad_guards",
+   "class": "combatant",
+   "personality": "Paid by the mile, fights by the inch.",
+   "health": {
+    "hp": 130,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "suppressor",
+    "anchor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.8,
+    "aim_settle_s": 0.7,
+    "reaction_s": 0.4,
+    "courage": 0.6,
+    "morale_start": 100,
+    "aggression": 0.4,
+    "discipline": 0.8,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 25,
+    "min": 4,
+    "max": 100
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "defend_train",
+    "defend_building",
+    "accept_surrender"
+   ],
+   "loadout": {
+    "primary": "thackeray_m73_homesteader",
+    "secondary": "bellweather_swingside",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "anchor",
+   "bark_set": "guard",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "guard_bank",
+   "name": "Bank Guard",
+   "faction": "town_security",
+   "class": "combatant",
+   "personality": "Has stood next to more money than anyone alive and touched none of it.",
+   "health": {
+    "hp": 130,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "anchor",
+    "suppressor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.75,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.5,
+    "morale_start": 100,
+    "aggression": 0.3,
+    "discipline": 0.85,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 12,
+    "min": 3,
+    "max": 40
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "defend_building",
+    "accept_surrender"
+   ],
+   "loadout": {
+    "primary": "kettleby_coach_gun",
+    "secondary": "bellweather_quickstep",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "anchor",
+   "bark_set": "guard",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "guard_mine",
+   "name": "Company Constable",
+   "faction": "company_police",
+   "class": "combatant",
+   "personality": "Enforces company law, which is like law but with a store.",
+   "health": {
+    "hp": 130,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "suppressor",
+    "anchor",
+    "grenadier"
+   ],
+   "combat": {
+    "accuracy_skill": 0.75,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.55,
+    "morale_start": 100,
+    "aggression": 0.5,
+    "discipline": 0.7,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 25,
+    "min": 5,
+    "max": 90
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "search",
+    "investigate",
+    "regroup",
+    "retreat",
+    "flee",
+    "surrender",
+    "drag_wounded",
+    "retrieve_hat",
+    "pick_up_weapon",
+    "ambush",
+    "defend_building",
+    "throw_explosive",
+    "advance"
+   ],
+   "loadout": {
+    "primary": "thackeray_m66_brassback",
+    "secondary": "gristmill_breaktop_no3",
+    "thrown": {
+     "id": "territory_blasting_stick",
+     "count": 1
+    },
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "anchor",
+   "bark_set": "guard",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "civilian_armed_shopkeeper",
+   "name": "Armed Shopkeeper",
+   "faction": "civilians",
+   "class": "civilian",
+   "personality": "Will defend the shop to the last can of peaches.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "anchor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.55,
+    "aim_settle_s": 1.1,
+    "reaction_s": 0.6,
+    "courage": 0.75,
+    "morale_start": 100,
+    "aggression": 0.2,
+    "discipline": 0.3,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "civilian",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 8,
+    "min": 0,
+    "max": 20
+   },
+   "behaviours": [
+    "defend_building",
+    "take_cover",
+    "peek_fire",
+    "reload_in_cover",
+    "cower",
+    "flee",
+    "surrender",
+    "fetch_law"
+   ],
+   "loadout": {
+    "primary": "kettleby_coach_gun",
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {
+     "kettleby_coach_gun": "g12_rock_salt"
+    },
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "anchor",
+   "bark_set": "civilian",
+   "quirk": "Rock salt only; never leaves the shop; ducks behind the counter between shots.",
+   "notes": ""
+  },
+  {
+   "id": "civilian_rancher",
+   "name": "Rancher",
+   "faction": "civilians",
+   "class": "civilian",
+   "personality": "Shoots coyotes and opinions on sight.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "suppressor"
+   ],
+   "combat": {
+    "accuracy_skill": 0.75,
+    "aim_settle_s": 0.9,
+    "reaction_s": 0.5,
+    "courage": 0.7,
+    "morale_start": 100,
+    "aggression": 0.35,
+    "discipline": 0.3,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "civilian",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 40,
+    "min": 8,
+    "max": 120
+   },
+   "behaviours": [
+    "engage",
+    "take_cover",
+    "peek_fire",
+    "reload_in_cover",
+    "flee",
+    "surrender",
+    "fetch_law",
+    "intervene"
+   ],
+   "loadout": {
+    "primary": "thackeray_m66_brassback",
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "rifleman",
+   "bark_set": "civilian",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "civilian_townsfolk",
+   "name": "Townsfolk",
+   "faction": "civilians",
+   "class": "civilian",
+   "personality": "Came to town for flour. Leaving with a story.",
+   "health": {
+    "hp": 90,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [],
+   "combat": {
+    "accuracy_skill": 0.4,
+    "aim_settle_s": 1.5,
+    "reaction_s": 0.7,
+    "courage": 0.3,
+    "morale_start": 100,
+    "aggression": 0.0,
+    "discipline": 0.0,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": true,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.6
+   },
+   "perception": {
+    "profile": "civilian",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 0,
+    "min": 0,
+    "max": 0
+   },
+   "behaviours": [
+    "flee",
+    "cower",
+    "gawk",
+    "fetch_law",
+    "loot",
+    "surrender"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "civilian",
+   "bark_set": "civilian",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_courier",
+   "name": "Plunkett Courier",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Delivers invitations through gunfire without creasing them.",
+   "health": {
+    "hp": 120,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "talker"
+   ],
+   "combat": {
+    "accuracy_skill": 0.0,
+    "aim_settle_s": 1.0,
+    "reaction_s": 0.5,
+    "courage": 0.6,
+    "morale_start": 100,
+    "aggression": 0.0,
+    "discipline": 0.9,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 3,
+    "min": 1,
+    "max": 10
+   },
+   "behaviours": [
+    "deliver_invitation",
+    "follow_politely",
+    "take_cover",
+    "flee",
+    "plunkett_regroup"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": [
+     "engraved_invitation"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "civilian",
+   "bark_set": "plunkett_polite",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_netman",
+   "name": "Plunkett Netman",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Has netted a bear, a bishop and a prize hog. Considers the heir a step up.",
+   "health": {
+    "hp": 120,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "netter",
+    "corraller"
+   ],
+   "combat": {
+    "accuracy_skill": 0.8,
+    "aim_settle_s": 0.7,
+    "reaction_s": 0.4,
+    "courage": 0.65,
+    "morale_start": 100,
+    "aggression": 0.6,
+    "discipline": 0.85,
+    "move_speed_mult": 1.0,
+    "aim_bias": "legs",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 7,
+    "min": 3,
+    "max": 20
+   },
+   "behaviours": [
+    "capture_approach",
+    "capture_net",
+    "capture_corral",
+    "capture_pincer",
+    "capture_catch_pole",
+    "take_cover",
+    "peek_fire",
+    "reload_in_cover",
+    "drag_wounded",
+    "plunkett_regroup",
+    "plunkett_lethal_response",
+    "retrieve_hat",
+    "hogtie_player"
+   ],
+   "loadout": {
+    "primary": "plunkett_parcel_gun",
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {
+     "bellweather_arbiter": "c45_colt_wax"
+    },
+    "tools": [
+     "throw_net",
+     "catch_pole"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "capture",
+   "bark_set": "plunkett_polite",
+   "quirk": "Always works in pairs: one talks, one nets. Windup glows bright brass.",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_roper",
+   "name": "Plunkett Roper",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Ropes a moving target at a gallop and apologises to the horse.",
+   "health": {
+    "hp": 120,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "roper",
+    "rider"
+   ],
+   "combat": {
+    "accuracy_skill": 0.85,
+    "aim_settle_s": 0.6,
+    "reaction_s": 0.35,
+    "courage": 0.65,
+    "morale_start": 100,
+    "aggression": 0.6,
+    "discipline": 0.85,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 11,
+    "min": 5,
+    "max": 14
+   },
+   "behaviours": [
+    "capture_approach",
+    "capture_lasso",
+    "mounted_chase",
+    "capture_corral",
+    "take_cover",
+    "plunkett_regroup",
+    "plunkett_lethal_response",
+    "grab_reins"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {
+     "bellweather_arbiter": "c45_colt_wax"
+    },
+    "tools": [
+     "big_lonesome_lariat"
+    ]
+   },
+   "mounted": true,
+   "cover_profile": "capture",
+   "bark_set": "plunkett_polite",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_bolas_man",
+   "name": "Plunkett Bolas Man",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Learned the bolas at a Buenos Aires finishing school. Mentions it.",
+   "health": {
+    "hp": 120,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "overwatch",
+    "flanker"
+   ],
+   "combat": {
+    "accuracy_skill": 0.85,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.55,
+    "morale_start": 100,
+    "aggression": 0.4,
+    "discipline": 0.85,
+    "move_speed_mult": 1.0,
+    "aim_bias": "legs",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 18,
+    "min": 8,
+    "max": 25
+   },
+   "behaviours": [
+    "capture_bolas",
+    "capture_corral",
+    "take_cover",
+    "relocate",
+    "plunkett_regroup",
+    "plunkett_lethal_response"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": "kettleby_coach_gun",
+    "thrown": null,
+    "ammo_overrides": {
+     "kettleby_coach_gun": "g12_rock_salt"
+    },
+    "tools": [
+     "bolas"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "marksman",
+   "bark_set": "plunkett_polite",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_chaperone",
+   "name": "Plunkett Chaperone",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Raised four governors and a senator. You will be no trouble at all.",
+   "health": {
+    "hp": 220,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": false
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "minder",
+    "shield_bearer"
+   ],
+   "combat": {
+    "accuracy_skill": 0.0,
+    "aim_settle_s": 1.0,
+    "reaction_s": 0.45,
+    "courage": 1.0,
+    "morale_start": 200,
+    "aggression": 0.8,
+    "discipline": 0.9,
+    "move_speed_mult": 0.57,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.0
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 1,
+    "min": 0,
+    "max": 6
+   },
+   "behaviours": [
+    "capture_grapple",
+    "capture_corral",
+    "carry_trunk_shield",
+    "plunkett_lethal_response",
+    "drag_wounded"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": [
+     "steamer_trunk_shield"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "capture",
+   "bark_set": "plunkett_polite",
+   "quirk": "Walks at 4 m/s, never runs, never stops. Carries a boiler-plated steamer trunk as a mobile shield for the team.",
+   "notes": "HP 220 is our proposal (systems gives no HP; gunplay table lists agents at 120). Daze-immune above 50 HP (systems 9.4)."
+  },
+  {
+   "id": "plunkett_valet",
+   "name": "Plunkett Valet",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Sir's inseam has not been measured since 1889. This is an emergency.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "minder"
+   ],
+   "combat": {
+    "accuracy_skill": 0.0,
+    "aim_settle_s": 1.0,
+    "reaction_s": 0.35,
+    "courage": 0.5,
+    "morale_start": 100,
+    "aggression": 0.7,
+    "discipline": 0.8,
+    "move_speed_mult": 1.1,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 1,
+    "min": 0,
+    "max": 4
+   },
+   "behaviours": [
+    "capture_fitting",
+    "capture_corral",
+    "take_cover",
+    "plunkett_regroup",
+    "flee"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": [
+     "tape_measure",
+     "chloroform_kerchief"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "capture",
+   "bark_set": "plunkett_polite",
+   "quirk": "Darts in for 'a quick fitting' (Snare +15 per touch); easy to shove.",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_photographer",
+   "name": "Plunkett Photographer",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Needs you to hold still for three seconds. Just three. Thank you.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "overwatch"
+   ],
+   "combat": {
+    "accuracy_skill": 0.0,
+    "aim_settle_s": 1.0,
+    "reaction_s": 0.5,
+    "courage": 0.4,
+    "morale_start": 100,
+    "aggression": 0.2,
+    "discipline": 0.8,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "keen",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 20,
+    "min": 10,
+    "max": 35
+   },
+   "behaviours": [
+    "capture_photograph",
+    "relocate",
+    "take_cover",
+    "flee",
+    "plunkett_regroup"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": [
+     "field_camera"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "marksman",
+   "bark_set": "plunkett_polite",
+   "quirk": "Flash-powder tray is raised for the full 3 s exposure; the flash reveals her position.",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_bloodhound_handler",
+   "name": "Plunkett Bloodhound Handler",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "The dogs do the work. He does the apologising.",
+   "health": {
+    "hp": 120,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "tracker",
+    "corraller"
+   ],
+   "combat": {
+    "accuracy_skill": 0.7,
+    "aim_settle_s": 0.8,
+    "reaction_s": 0.4,
+    "courage": 0.6,
+    "morale_start": 100,
+    "aggression": 0.5,
+    "discipline": 0.8,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 15,
+    "min": 5,
+    "max": 40
+   },
+   "behaviours": [
+    "track_scent",
+    "release_dogs",
+    "capture_corral",
+    "take_cover",
+    "plunkett_regroup",
+    "plunkett_lethal_response"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {
+     "bellweather_arbiter": "c45_colt_wax"
+    },
+    "tools": [
+     "bloodhound_pair",
+     "monogrammed_handkerchief"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "capture",
+   "bark_set": "plunkett_polite",
+   "quirk": "",
+   "notes": ""
+  },
+  {
+   "id": "plunkett_apothecary",
+   "name": "Plunkett Apothecary",
+   "faction": "plunkett_agency",
+   "class": "agent",
+   "personality": "Measures the dose by eye. The eye is excellent.",
+   "health": {
+    "hp": 100,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "nonlethal",
+   "roles": [
+    "grenadier"
+   ],
+   "combat": {
+    "accuracy_skill": 0.7,
+    "aim_settle_s": 0.9,
+    "reaction_s": 0.45,
+    "courage": 0.45,
+    "morale_start": 100,
+    "aggression": 0.4,
+    "discipline": 0.85,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": true,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 12,
+    "min": 6,
+    "max": 18
+   },
+   "behaviours": [
+    "dose_drink",
+    "throw_draught_phial",
+    "take_cover",
+    "relocate",
+    "plunkett_regroup",
+    "flee"
+   ],
+   "loadout": {
+    "primary": null,
+    "secondary": null,
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": [
+     "sleeping_draught_phial"
+    ]
+   },
+   "mounted": false,
+   "cover_profile": "grenadier",
+   "bark_set": "plunkett_polite",
+   "quirk": "Normally unseen (systems 9.4); in a live fight lobs corked phials that burst into a 2 m drowsy cloud.",
+   "notes": ""
+  },
+  {
+   "id": "companion_gang_member",
+   "name": "Gang Member (template)",
+   "faction": "player_gang",
+   "class": "companion",
+   "personality": "Family, in the way that matters and the way that is loud.",
+   "health": {
+    "hp": 150,
+    "torso_armour_mult": 1.0,
+    "downed_allowed": true
+   },
+   "lethality": "lethal",
+   "roles": [
+    "companion"
+   ],
+   "combat": {
+    "accuracy_skill": 0.85,
+    "aim_settle_s": 0.6,
+    "reaction_s": 0.35,
+    "courage": 0.75,
+    "morale_start": 120,
+    "aggression": 0.55,
+    "discipline": 0.9,
+    "move_speed_mult": 1.0,
+    "aim_bias": "torso",
+    "targets_horses": false,
+    "peek_exposure_s": [
+     1.2,
+     2.2
+    ],
+    "hide_s": [
+     1.0,
+     2.5
+    ],
+    "can_surrender": false,
+    "can_flee": false,
+    "fake_surrender": false,
+    "hat_chase_chance": 0.3
+   },
+   "perception": {
+    "profile": "standard",
+    "sight_mult": 1.0,
+    "hearing_mult": 1.0
+   },
+   "ranges_m": {
+    "preferred": 20,
+    "min": 4,
+    "max": 100
+   },
+   "behaviours": [
+    "companion_follow",
+    "take_cover",
+    "peek_fire",
+    "suppress",
+    "reload_in_cover",
+    "companion_call_target",
+    "companion_revive",
+    "companion_cut_free",
+    "flank",
+    "advance",
+    "regroup",
+    "drag_wounded",
+    "retrieve_hat"
+   ],
+   "loadout": {
+    "primary": "thackeray_m73_homesteader",
+    "secondary": "bellweather_arbiter",
+    "thrown": null,
+    "ammo_overrides": {},
+    "tools": []
+   },
+   "mounted": false,
+   "cover_profile": "companion",
+   "bark_set": "companion",
+   "quirk": "",
+   "notes": "Story supplies individual members as overrides of this template (loadout, bark voice, personality)."
+  }
+ ]
+}

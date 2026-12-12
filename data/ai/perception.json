@@ -1,0 +1,93 @@
+{
+ "schema_version": 1,
+ "file": "data/ai/perception.json",
+ "owner": "ai",
+ "doc": "design/ai.md",
+ "notes": "Combat perception. The awareness meter, its 0-100 scale, the state thresholds and the witness ranges are systems-owned (law.json perception); this file extends them for combat (alerted and engaged ranges, body-part visibility, light, weather, hearing by surface). All times are world time (scaled by the Gilded Hour).",
+ "awareness": {
+  "source": "data/systems/law.json#perception",
+  "states": [
+   {"id": "unaware", "min": 0},
+   {"id": "suspicious", "min": 30},
+   {"id": "alerted", "min": 70},
+   {"id": "engaged", "min": 100}
+  ],
+  "fill_at_5m_per_s": 60,
+  "fill_at_edge_per_s": 10,
+  "drain_per_s": 15,
+  "drain_delay_s": 1.0,
+  "engaged_on": ["hit_by_projectile", "near_miss_within_1_5m", "ally_killed_in_view", "saw_weapon_fired_at_ally", "told_with_position"],
+  "hold_engaged_after_contact_lost_s": 8.0
+ },
+ "sight": {
+  "notice_range_m": {"day": 45, "dusk": 32, "night_moon": 20, "night_dark": 15, "night_target_lit": 30},
+  "alerted_range_mult": 2.0,
+  "engaged_track_range_m": {"day": 350, "dusk": 220, "night_moon": 90, "night_dark": 60, "night_target_lit": 150},
+  "cones_deg_half": {"focus": 30, "main": 55, "peripheral": 110},
+  "cone_mult": {"focus": 1.0, "main": 0.7, "peripheral": 0.35},
+  "peripheral_max_range_m": {"day": 10, "night": 5},
+  "eye_height_m": {"standing": 1.62, "crouched": 1.05, "mounted": 2.65},
+  "light_mult": {"day": 1.0, "dusk": 0.7, "night_moon": 0.45, "night_dark": 0.3, "target_lantern_or_lit": 1.0, "interior_lit": 0.9, "interior_dark": 0.35, "muzzle_flash_reveal_s": 1.5},
+  "weather_range_mult": {"clear": 1.0, "rain": 0.75, "heavy_rain": 0.55, "fog": 0.4, "snow": 0.7, "dust_storm": 0.45},
+  "stance_mult": {"standing": 1.0, "crouched": 0.6, "in_cover_hidden": 0.0, "in_cover_peeking": 0.5, "swimming": 0.3, "underwater": 0.0},
+  "motion_mult": {"still": 0.6, "walk": 1.0, "run": 1.4, "sprint": 1.8, "mounted_walk": 1.2, "mounted_trot": 1.5, "mounted_gallop": 2.0},
+  "target_size_mult": {"on_foot": 1.0, "mounted": 1.5, "wagon": 2.0},
+  "foliage_mult_crouched": 0.5,
+  "smoke_transmission_per_puff": 0.4,
+  "body_parts": [
+   {"id": "head", "weight": 0.15, "sample_offset_m": [0, 1.66, 0]},
+   {"id": "torso", "weight": 0.35, "sample_offset_m": [0, 1.15, 0]},
+   {"id": "arm_l", "weight": 0.10, "sample_offset_m": [-0.27, 1.15, 0]},
+   {"id": "arm_r", "weight": 0.10, "sample_offset_m": [0.27, 1.15, 0]},
+   {"id": "leg_l", "weight": 0.15, "sample_offset_m": [-0.1, 0.45, 0]},
+   {"id": "leg_r", "weight": 0.15, "sample_offset_m": [0.1, 0.45, 0]}
+  ],
+  "rays_per_update": {"near_lt_30m": 3, "far": 2},
+  "update_interval_s": {"engaged": 0.1, "alerted": 0.25, "unaware_near": 0.5, "unaware_far": 1.0},
+  "visible_threshold": 0.15
+ },
+ "hearing": {
+  "gunshot": {"radius_source": "weapons.json noise_radius_m", "indoor_to_outdoor_mult": 0.35, "through_walls_cap_m": 40, "suspicious_beyond_frac": 0.5, "alert_within_frac": 0.5, "position_error_frac_of_distance": 0.05},
+  "masking_mult": {"thunder": 0.5, "train_within_60m": 0.4, "heavy_rain": 0.7, "crowd_or_saloon_piano": 0.6, "river_rapids_within_20m": 0.6},
+  "footsteps_m": {"crouch_walk": 1.5, "walk": 4, "run": 10, "sprint": 16, "landing": 12, "slide": 8},
+  "surface_mult": {"grass": 0.7, "dirt": 1.0, "gravel": 1.25, "boardwalk": 1.5, "interior_wood": 1.4, "stone": 1.2, "snow": 0.6, "mud": 0.8, "sand": 0.7, "water_shallow": 1.6, "rail_ballast": 1.3},
+  "horse_m": {"walk": 12, "trot": 25, "canter": 35, "gallop": 50},
+  "event_m": {"reload_clicks": 6, "lever_cycle": 8, "hammer_cock": 5, "fuse_hiss": 15, "door": 10, "glass_break": 25, "body_fall": 12, "bark_shout": 35, "whistle": 120, "town_bell": 400, "scream": 40, "spur_jingle": 15, "bowstring_creak": 20, "crank_gun_spinup": 60, "flash_powder": 60},
+  "occlusion": {"same_building_room_mult": 1.0, "different_room_mult": 0.5, "inside_vs_outside_mult": 0.35, "ridge_block_mult": 0.6, "ridge_test": "one heightfield sample at the midpoint; blocked if terrain is more than 2 m above the straight line"}
+ },
+ "memory": {
+  "target_slots": 4,
+  "lkp_uncertainty_m": {"start": 1.0, "growth_mps": 3.0, "cap": 30.0},
+  "confidence_tau_s": 8.0,
+  "velocity_ema_tau_s": 0.25,
+  "forget_to_search_s": 12.0,
+  "search_duration_s": [30.0, 60.0],
+  "search_radius_m": {"start": 5.0, "end": 25.0},
+  "return_to_calm_s": 120.0,
+  "peek_spot_memory_s": 6.0,
+  "peek_spot_radius_m": 0.8
+ },
+ "communication": {
+  "shout_radius_m": {"outdoor": 35, "indoor_same_room": 20, "indoor_other_room": 12},
+  "share_delay_s": [0.5, 0.9],
+  "shared_fields": ["target_id", "lkp", "lkp_time", "threat_level", "player_in_cover"],
+  "requires_bark": true,
+  "leader_whistle_radius_m": 120,
+  "alarm": {"hop_delay_s": 0.8, "hop_radius_m": 40, "bell_radius_m": 400, "telegraph_to_town_s": 60}
+ },
+ "profiles": {
+  "standard": {"sight_mult": 1.0, "hearing_mult": 1.0, "fill_mult": 1.0},
+  "keen": {"sight_mult": 1.25, "hearing_mult": 1.1, "fill_mult": 1.2, "binoculars": true, "binocular_range_mult": 2.0, "binocular_cone_half_deg": 8},
+  "dull": {"sight_mult": 0.8, "hearing_mult": 0.8, "fill_mult": 0.7},
+  "civilian": {"sight_mult": 1.0, "hearing_mult": 1.0, "fill_mult": 0.8},
+  "sentry": {"sight_mult": 1.3, "hearing_mult": 1.2, "fill_mult": 1.25, "binoculars": true, "binocular_range_mult": 2.0, "binocular_cone_half_deg": 8},
+  "dog": {"sight_mult": 0.6, "hearing_mult": 1.5, "fill_mult": 1.0, "scent": true, "scent_range_m": 60, "scent_trail_age_max_game_min": 120}
+ },
+ "gilded_hour": {
+  "ai_time": "world",
+  "perception_fill": "world_dt",
+  "think_schedule": "world_time",
+  "telegraphs_and_reactions": "world_time",
+  "note": "At world scale 0.4 a 0.6 s telegraph lasts 1.5 real seconds. Accuracy is unchanged (gunplay F.1)."
+ }
+}

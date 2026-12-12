@@ -78,7 +78,7 @@ export function generateScatterTile(terrain: Terrain, x0: number, z0: number, si
         terrain.sample(x, z, sample);
         const h = sample.height;
         if (h < sea + (kind === ScatterKind.Grass ? 0.3 : 0.8)) continue;
-        if (sample.road > 0.05 || sample.rail > 0.05 || sample.river > 0.05) continue;
+        if (sample.road > 0.05 || sample.rail > 0.05 || sample.river > 0.05 || sample.lake > 0.05) continue;
         // slope estimate
         const e = 1.5;
         const hx = terrain.height(x + e, z) - h, hz = terrain.height(x, z + e) - h;

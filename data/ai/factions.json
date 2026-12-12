@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "file": "data/ai/factions.json",
+ "owner": "ai",
+ "doc": "design/ai.md",
+ "notes": "relations[row][col] = how members of `row` treat members of `col`. Stances are resolved once per think from the static matrix plus the dynamic rules below. 'self' entries are always ally. Systems owns the meters the dynamic rules read (Response Tier, Trail, encounters); AI only reads them.",
+ "stances": {
+  "ally": {"fire": "never", "friendly_fire_check": true, "shares_memory": true, "helps": true},
+  "friendly": {"fire": "never", "friendly_fire_check": true, "shares_memory": false, "helps": true},
+  "neutral": {"fire": "never", "friendly_fire_check": true, "shares_memory": false, "helps": false},
+  "wary": {"fire": "only_if_fired_upon", "friendly_fire_check": true, "shares_memory": false, "helps": false, "watch_target": true},
+  "hostile": {"fire": "lethal", "friendly_fire_check": false, "shares_memory": false, "helps": false},
+  "hostile_alive": {"fire": "lethal_prefer_limbs", "limb_bias": 0.5, "capture_when_downed": true, "friendly_fire_check": false, "shares_memory": false, "helps": false},
+  "capture": {"fire": "nonlethal_only", "limb_bias": 1.0, "damage_floor_hp": 1, "overflow_to_snare": true, "friendly_fire_check": true, "shares_memory": false, "helps": false},
+  "prey": {"fire": "hunt_if_hungry_or_armed", "friendly_fire_check": true, "shares_memory": false, "helps": false},
+  "predator_threat": {"fire": "lethal_if_within_threat_radius", "threat_radius_m": 30, "friendly_fire_check": false, "shares_memory": false, "helps": false}
+ },
+ "factions": [
+  {"id": "player", "name": "Cash Calloway", "lethal_default": true},
+  {"id": "player_gang", "name": "The gang (companions)", "lethal_default": true},
+  {"id": "outlaw_rival", "name": "Generic outlaws", "lethal_default": true},
+  {"id": "rival_gang", "name": "Rival gang (story names it)", "lethal_default": true},
+  {"id": "lawmen", "name": "Sheriffs, deputies, marshals, posses", "lethal_default": true},
+  {"id": "railroad_guards", "name": "Harrowgate Transcontinental guards", "lethal_default": true},
+  {"id": "town_security", "name": "Bank and private guards", "lethal_default": true},
+  {"id": "company_police", "name": "Mine-company constables", "lethal_default": true},
+  {"id": "bounty_hunters", "name": "Bounty hunters", "lethal_default": true},
+  {"id": "plunkett_agency", "name": "Plunkett National Detective Agency", "lethal_default": false},
+  {"id": "civilians", "name": "Townsfolk, ranchers, travellers", "lethal_default": false},
+  {"id": "wildlife_predator", "name": "Predators (nature agent)", "lethal_default": true},
+  {"id": "wildlife_prey", "name": "Prey animals (nature agent)", "lethal_default": false},
+  {"id": "livestock", "name": "Cattle, horses, mules", "lethal_default": false}
+ ],
+ "columns": ["player", "player_gang", "outlaw_rival", "rival_gang", "lawmen", "railroad_guards", "town_security", "company_police", "bounty_hunters", "plunkett_agency", "civilians", "wildlife_predator", "wildlife_prey", "livestock"],
+ "relations": {
+  "player":           ["ally",    "ally",    "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice", "dyn:player_choice"],
+  "player_gang":      ["ally",    "ally",    "hostile", "hostile", "dyn:gang_vs_law", "dyn:gang_vs_law", "dyn:gang_vs_law", "dyn:gang_vs_law", "dyn:gang_vs_hunters", "wary",   "neutral", "predator_threat", "prey",  "neutral"],
+  "outlaw_rival":     ["dyn:encounter_hostile", "hostile", "ally", "wary", "hostile", "hostile", "hostile", "hostile", "wary", "neutral", "neutral", "predator_threat", "prey", "neutral"],
+  "rival_gang":       ["hostile", "hostile", "wary",  "ally",   "hostile", "hostile", "hostile", "hostile", "wary", "neutral", "neutral", "predator_threat", "prey", "neutral"],
+  "lawmen":           ["dyn:law_tier", "dyn:law_tier_gang", "hostile", "hostile", "ally", "friendly", "friendly", "friendly", "neutral", "neutral", "friendly", "predator_threat", "neutral", "neutral"],
+  "railroad_guards":  ["dyn:ht_guard", "dyn:ht_guard", "hostile", "hostile", "friendly", "ally", "friendly", "neutral", "neutral", "neutral", "neutral", "predator_threat", "neutral", "neutral"],
+  "town_security":    ["dyn:law_tier", "dyn:law_tier_gang", "hostile", "hostile", "friendly", "friendly", "ally", "neutral", "neutral", "neutral", "friendly", "predator_threat", "neutral", "neutral"],
+  "company_police":   ["dyn:law_tier", "dyn:law_tier_gang", "hostile", "hostile", "friendly", "neutral", "neutral", "ally", "neutral", "neutral", "wary", "predator_threat", "neutral", "neutral"],
+  "bounty_hunters":   ["dyn:hunter_contract", "hostile", "wary", "wary", "neutral", "neutral", "neutral", "neutral", "ally", "neutral", "neutral", "predator_threat", "prey", "neutral"],
+  "plunkett_agency":  ["capture", "dyn:agency_vs_gang", "wary", "wary", "friendly", "friendly", "friendly", "neutral", "wary", "ally", "friendly", "predator_threat", "neutral", "neutral"],
+  "civilians":        ["dyn:civilian_reaction", "dyn:civilian_reaction", "wary", "wary", "friendly", "friendly", "friendly", "neutral", "wary", "neutral", "ally", "predator_threat", "neutral", "neutral"],
+  "wildlife_predator":["predator_threat", "predator_threat", "predator_threat", "predator_threat", "predator_threat", "predator_threat", "predator_threat", "predator_threat", "predator_threat", "predator_threat", "predator_threat", "ally", "prey", "prey"],
+  "wildlife_prey":    ["neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "ally", "neutral"],
+  "livestock":        ["neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "neutral", "ally"]
+ },
+ "dynamic_rules": {
+  "player_choice": {"desc": "The player is not an AI; this row exists only so tools can show who the player has fired on. Value = hostile toward any faction the player has hit with lethal intent in the last 120 s, else neutral."},
+  "encounter_hostile": {"desc": "Outlaws are hostile to the player during a hostile encounter or mission, or after the player draws within 10 m, else wary.", "draw_trigger_m": 10},
+  "law_tier": {"desc": "Reads systems Response Tier for the current region.", "by_tier": {"0": "neutral", "1": "wary", "2": "hostile", "3": "hostile", "4": "hostile"}, "surrendered_player": "neutral", "tier1_behaviour": "warn_and_arrest"},
+  "law_tier_gang": {"desc": "Gang companions inherit the player's Tier when within 30 m of him or when they fired at law.", "inherit_radius_m": 30},
+  "ht_guard": {"desc": "Hostile while the player is robbing or boarding an H.T. train without a ticket or while the on-train Tier >= 1; else neutral. Guards do not know who he is (story to confirm)."},
+  "gang_vs_law": {"desc": "Companions are hostile to a law faction only while that faction is hostile to the player."},
+  "gang_vs_hunters": {"desc": "Companions are hostile to bounty hunters while a hunter encounter targets the player."},
+  "hunter_contract": {"desc": "hostile_alive while a systems bounty-hunter encounter is active against the player; else neutral."},
+  "agency_vs_gang": {"desc": "Agents avoid engaging while >= 2 gang members are within 40 m of the player (systems 9.7). If engaged anyway they use capture stance on gang members: nets and lassos only, never lethal (story agent to confirm)."},
+  "civilian_reaction": {"desc": "Systems 3.5 reaction FSM. HOSTILE state with an armed archetype maps to hostile (lethal or rock salt per loadout); every other state is neutral."}
+ },
+ "friendly_fire": {
+  "check_ray_every_shot": true,
+  "ally_clearance_m": 0.8,
+  "hold_fire_if_ally_within_deg": 4.0,
+  "companion_player_clearance_deg": 6.0
+ }
+}

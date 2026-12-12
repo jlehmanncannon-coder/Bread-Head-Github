@@ -11,7 +11,7 @@ export type BottleKind = 'round' | 'square' | 'jug';
 
 /** A bottle standing on `base`. About 0.25 m tall. ~30 triangles. */
 export function bottle(pb: PartBuilder, base: Vec3, rng: Rng, kind?: BottleKind): void {
-  const k = kind ?? rng.pick<BottleKind>(['round', 'round', 'square', 'jug']);
+  const k = kind ?? rng.pick<BottleKind>(['round', 'round', 'round', 'square', 'square', 'jug']);
   const glass = vary(rng, rng.pick([PP.bottleGreen, PP.bottleBrown, PP.bottleClear, PP.bottleGreen, PP.bottleBlue]), 0.05);
   const [x, y, z] = base;
   if (k === 'square') {

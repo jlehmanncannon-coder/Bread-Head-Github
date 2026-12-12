@@ -157,7 +157,7 @@ CONTROL = [
     (3600, 1200, 520), (3600, 4700, 195), (1200, 5000, 250), (2600, 1000, 430), (2000, 5400, 192), (2300, 4700, 210), (1900, 5600, 188), (2100, 5100, 198), (4100, 3200, 250),
     (1000, 2600, 420), (2300, 5000, 215),
     # Yonder Gap saddle (the low road west)
-    (0, 5850, 200), (800, 5850, 188), (1700, 5870, 180), (2150, 5950, 175), (2600, 5950, 165), (400, 5400, 230), (400, 6300, 240), (3400, 6050, 145),
+    (0, 5850, 200), (600, 5850, 192), (1200, 5880, 185), (2200, 5900, 175), (3000, 6000, 155), (800, 5850, 188), (1700, 5870, 180), (2150, 5950, 175), (2600, 5950, 165), (400, 5400, 230), (400, 6300, 240), (3400, 6050, 145),
     # Hollerhorn high country and foothills
     (4500, 1500, 620), (6000, 1800, 560), (7300, 1700, 480), (8470, 2120, 230), (9300, 1600, 700),
     (10000, 1700, 600), (11500, 1500, 650), (13000, 1300, 560), (13800, 600, 700), (5000, 600, 850),
@@ -173,7 +173,7 @@ CONTROL = [
     (7800, 5500, 78), (7000, 7000, 75), (8800, 6000, 75), (9500, 7500, 50), (8000, 8000, 55),
     (6500, 8200, 50), (5000, 8200, 70), (9600, 5600, 120), (3600, 6200, 150), (7300, 7600, 62),
     # Hickory Hollows
-    (10500, 3200, 320), (11450, 4250, 98), (12800, 3300, 300), (13500, 4300, 180), (10300, 5000, 240),
+    (10500, 3200, 320), (11450, 4250, 98), (12800, 3300, 300), (13500, 4300, 180), (10300, 5000, 150),
     (11500, 5500, 160), (12500, 5600, 190), (10600, 6600, 100), (11800, 6800, 110), (12900, 6500, 80),
     (13400, 5200, 40), (10900, 7700, 50), (10150, 4650, 128), (13250, 4450, 110), (12000, 7600, 70),
     (13800, 3000, 300), (13900, 4600, 90),
@@ -247,7 +247,7 @@ LAKES = [
 # min(authored, terrain) made monotone (running minimum). d0 = flat valley
 # half-width carved into the base grid, wall = valley wall slope (m/m).
 RIVERS = [
-    {"id": "dawdle_river", "name": "Dawdle River", "w": (6, 90), "depth": (0.8, 6.0), "d0": 120, "wall": 0.18, "into": "terminus_bay",
+    {"id": "dawdle_river", "name": "Dawdle River", "w": (6, 90), "depth": (0.8, 6.0), "d0": 120, "wall": 0.08, "into": "terminus_bay",
      "pts": [(7400, 1000, 1040), (7350, 1500, 700), (7250, 2200, 330), (7050, 2900, 150), (7050, 3600, 108), (7250, 4250, 100),
              (7550, 4750, 87), (7700, 5150, 85), (7820, 5550, 75), (8150, 6100, 64), (8500, 6600, 55), (8850, 7050, 46),
              (9200, 7500, 38), (9650, 7950, 28), (10050, 8250, 20), (10500, 8650, 12), (11100, 9250, 5), (11650, 9600, 2),
@@ -256,7 +256,7 @@ RIVERS = [
      "pts": [(1150, 800, 520), (1500, 1300, 400), (1750, 1800, 270), (2150, 2150, 240), (2600, 2300, 238), (2850, 2650, 230),
              (3300, 3200, 200), (4000, 3700, 160), (4700, 4100, 130), (5500, 4650, 105), (6300, 5100, 88), (7000, 5400, 80), (7820, 5550, None)]},
     {"id": "pickaxe_creek", "name": "Pickaxe Creek", "w": (3, 10), "depth": (0.3, 1.0), "d0": 160, "wall": 0.25, "into": "dawdle_river",
-     "pts": [(8750, 800, 900), (8700, 1300, 520), (8640, 1750, 330), (8600, 2150, 215), (8500, 2600, 178), (8250, 3000, 135),
+     "pts": [(8750, 800, 900), (8700, 1300, 520), (8640, 1750, 300), (8610, 2000, 205), (8600, 2150, 190), (8500, 2600, 166), (8250, 3000, 140),
              (7850, 3250, 118), (7450, 3500, 110), (7060, 3700, None)]},
     {"id": "holler_creek", "name": "Holler Creek", "w": (3, 22), "depth": (0.4, 1.6), "d0": 110, "wall": 0.22, "into": "dawdle_river",
      "pts": [(12500, 2700, 330), (12100, 3300, 190), (11750, 3900, 110), (11600, 4400, 92), (11450, 5000, 80), (11200, 5800, 62),
@@ -264,7 +264,7 @@ RIVERS = [
     {"id": "west_pass", "name": "West Pass (Dawdle distributary)", "w": (40, 70), "depth": (2.0, 3.0), "d0": 120, "wall": 0.1, "into": "gulf_of_ennui",
      "pts": [(11150, 9285, 4.5), (10950, 9800, 3), (10800, 10400, 1.5), (10700, 10900, 0.5), (10650, 11450, -2)]},
     {"id": "sulk_river", "name": "Sulk River", "w": (3, 12), "depth": (0.2, 0.8), "d0": 110, "wall": 0.9, "into": "sulky_flats", "intermittent": True,
-     "pts": [(300, 7100, 400), (900, 7300, 370), (1500, 7600, 320), (2000, 7850, 275), (2350, 8150, 250), (2550, 8600, 220),
+     "pts": [(300, 7100, 400), (900, 7300, 370), (1500, 7600, 320), (2000, 7850, 262), (2350, 8150, 252), (2550, 8600, 240),
              (2600, 9000, 150), (2450, 9500, 80), (2200, 9950, None)]},
     {"id": "thistledown_creek", "name": "Thistledown Creek", "w": (3, 18), "depth": (0.3, 1.4), "d0": 110, "wall": 0.15, "into": "gulf_of_ennui",
      "pts": [(4500, 6600, 125), (4900, 7100, 95), (5250, 7650, 75), (5450, 8300, 50), (5600, 8900, 25), (5750, 9450, 6),
@@ -464,11 +464,11 @@ SUBREGIONS = [
 # id: (name, (x,z), radius_m, pad_radius_m, pad_elev_m or None, population, archetype,
 #      motto, services, plan, axis_deg, region)
 SETTLEMENTS = {
-    "pickaxe": ("Pickaxe", (8470, 2120), 320, 230, 222, 420, "mining camp town", "Strike It Modest.",
+    "pickaxe": ("Pickaxe", (8560, 2200), 320, 230, None, 420, "mining camp town", "Strike It Modest.",
                 "general_store assay_office saloon saloon hotel doctor sheriff post_office train_station blacksmith gunsmith stable barber undertaker bathhouse fence church", "main_street", 165, "hollerhorn_mountains"),
     "thin_air": ("Thin Air", (9300, 1600), 180, 150, None, 60, "high mining camp", "You'll get used to it. Or faint.",
                  "general_store saloon assay_office incline_station bunkhouse doctor", "organic", 0, "hollerhorn_mountains"),
-    "switchback": ("Switchback", (8600, 2580), 180, 150, 182, 90, "railway camp", "We go back and forth on this.",
+    "switchback": ("Switchback", (8560, 2560), 180, 150, 170, 90, "railway camp", "We go back and forth on this.",
                    "train_station water_tower saloon general_store boarding_house blacksmith engine_shed", "main_street", 135, "hollerhorn_mountains"),
     "splinter": ("Splinter", (2700, 3050), 380, 280, None, 650, "logging town", "Mind your fingers.",
                  "general_store saloon saloon hotel doctor sheriff post_office train_station sawmill blacksmith stable barber gunsmith church newspaper tailor bathhouse undertaker", "main_street", 40, "the_whisperpines"),
@@ -514,7 +514,7 @@ SETTLEMENTS = {
                            "general_store saloon boat_dock train_station chapel", "organic", 0, "mudcat_bayou"),
     "last_resort": ("Last Resort", (3050, 10150), 330, 250, None, 140, "failed spa town", "Take the Waters! (Please.)",
                     "grand_sanatorium bathhouse doctor saloon general_store train_station post_office sheriff stable gunsmith undertaker", "main_street", 90, "the_scorch"),
-    "mild_peril": ("Mild Peril", (2230, 8230), 150, 110, 255, 25, "canyon outlaw hideout", "It's only mildly perilous.",
+    "mild_peril": ("Mild Peril", (2300, 8200), 150, 110, None, 25, "canyon outlaw hideout", "It's only mildly perilous.",
                    "hideout_cabins corral fence still lookout", "organic", 0, "the_scorch"),
     "parched": ("Parched", (1000, 11050), 160, 120, None, 40, "railway water stop", "Bring your own.",
                 "water_tower train_station saloon general_store stable", "main_street", 90, "the_scorch"),
@@ -637,9 +637,9 @@ RAILS = [
      "pts": [(6650, 4050), (7000, 3800), (7300, 3700), (7700, 3560), (8000, 3500), (8250, 3480)],
      "stations": [("harrowgate_hall", "Harrowgate Hall (private)")], "halts": []},
     {"id": "pp_narrow_gauge", "name": "Pickaxe & Peak Narrow Gauge", "company": "pickaxe_and_peak", "class": "narrow", "gauge": "narrow",
-     "pts": [(6650, 4050), (7000, 3880), (7500, 3620), (7950, 3380), (8300, 3150), (8650, 2950), (8660, 2760), (8620, 2600), (8520, 2380), (8480, 2200)],
+     "pts": [(6650, 4050), (7000, 3880), (7500, 3620), (7950, 3380), (8250, 3120), (8400, 2880), (8540, 2660), (8330, 2780), (8360, 2500), (8430, 2300), (8490, 2210)],
      "stations": [("humble_pie", "Humble Pie (P.&P. platform)"), ("switchback", "Switchback"), ("pickaxe", "Pickaxe")], "halts": [],
-     "horseshoe_curve": "Switchback Horseshoe at km 3.0"},
+     "reversing_points": [(8330, 2780)]},
     {"id": "thin_air_incline", "name": "Thin Air Incline", "company": "pickaxe_and_peak", "class": "incline", "gauge": "narrow",
      "pts": [(8560, 2060), (8900, 1840), (9260, 1620)],
      "stations": [("pickaxe", "Incline Foot"), ("thin_air", "Incline Head")], "halts": []},
@@ -757,7 +757,7 @@ POIS = [
     ("viewpoint", "Mount Overbearing Shoulder", 10500, 1300, "Look down on Pickaxe, Thin Air and, morally, everyone.", "lookout reveal_map"),
     ("viewpoint", "Mount Probably", 12500, 800, "The summit has never been confirmed.", "summit lookout"),
     ("treasure", "Claim Jumper's Cache", 5900, 2300, "A cache under a cairn of three stones and a fourth, smugger stone.", "treasure"),
-    ("ambush_site", "Dead Man's Horseshoe", 8760, 2780, "The P.&P. creeps round the Switchback Horseshoe at walking pace. Robbers love walking pace.", "ambush train_robbery rail"),
+    ("ambush_site", "Dead Man's Switchback", 8330, 2760, "The P.&P. reverses up the Switchback zigzag at walking pace. Robbers love walking pace.", "ambush train_robbery rail"),
     ("stranger", "The Assayer Who Licks Rocks", 9000, 2200, "He is usually right. You do not want to know how.", "stranger"),
     ("ruin", "Fort Shiver", 13300, 1500, "Abandoned army post. The garrison's note: GONE SOMEWHERE WARMER.", "ruin fort loot"),
     ("mill", "Stamp Mill No. 2", 8950, 2300, "Deafening. Workers communicate by interpretive dance.", "sound_beacon cover"),
@@ -1091,6 +1091,13 @@ def lake_poly(L):
     return ellipse_poly(L["c"][0], L["c"][1], L["rx"], L["rz"], n=28, wobble=0.06, seed=hash(L["id"]) % 1000 if False else sum(map(ord, L["id"])), rot=L["rot"])
 
 
+PASSES = [
+    # The Yonder Gap corridor: the H.T. surveyors' reason for choosing this saddle.
+    {"id": "yonder_gap_corridor", "name": "Yonder Gap Corridor", "half_width_m": 260, "wall": 0.10,
+     "pts": [(0, 5850, 212), (1700, 5870, 180), (3400, 6060, 145), (5000, 6320, 114), (5600, 6450, 105)]},
+]
+
+
 def build_terrain(log):
     # 1. Gaussian-blended control field
     num = np.zeros_like(GX); den = np.zeros_like(GX)
@@ -1113,16 +1120,13 @@ def build_terrain(log):
         t = np.clip((d - m["r_m"]) / e, 0, 1)
         f = 1 - (t * t * (3 - 2 * t))
         H = H + np.maximum(0, m["top_m"] - H) * f
-    # 4. settlement pads
-    for sid, S in SETTLEMENTS.items():
-        (x, z), pr, pe = S[1], max(S[3], 200), S[4]
-        d = np.hypot(GX - x, GZ - z)
-        if pe is None:
-            m = d < pr
-            pe = float(H[m].mean()) if m.any() else float(sample(H, x, z))
-        t = np.clip((d - pr * 0.8) / (pr * 0.6), 0, 1)
-        w = 1 - (t * t * (3 - 2 * t))
-        H = H * (1 - w) + pe * w
+    # 4. passes: gentle troughs that guarantee a graded corridor through high ground
+    for r in PASSES:
+        pts = np.array([(p[0], p[1]) for p in r["pts"]], float)
+        lvl = np.array([p[2] for p in r["pts"]], float)
+        d, t = polyline_dist(GX, GZ, pts)
+        c = np.interp(t, chainage(pts), lvl)
+        H = np.minimum(H, c + np.maximum(0, d - r["half_width_m"]) * r["wall"])
     # 5. sea
     sea = pip(GX, GZ, SEA_POLY)
     coast_edges = [p for p in SEA_POLY if not (p[0] in (0, XMAX) or p[1] in (0, ZMAX))]
@@ -1168,6 +1172,9 @@ def river_profile(H, R):
     return S, s, p, inl
 
 
+PAD_ELEV = {}
+
+
 def carve_rivers(H, log):
     profiles = {}
     byid = {R["id"]: R for R in RIVERS}
@@ -1187,13 +1194,34 @@ def carve_rivers(H, log):
             best = np.where(u, dm, best); bi = np.where(u, a + k, bi)
         tgt = p[bi] + np.maximum(0, best - R["d0"]) * R["wall"]
         lakenode, _ = in_any_lake(nx_, nz_)
-        protect = np.zeros(nx_.shape, bool)       # settlement pads keep their level off the channel floor
-        for S_ in SETTLEMENTS.values():
-            protect |= np.hypot(nx_ - S_[1][0], nz_ - S_[1][1]) < 0.8 * max(S_[3], 200)
-        protect &= best > R["d0"]
+        protect = np.zeros(nx_.shape, bool)
         cur = H[m]
         H[m] = np.where(lakenode | protect, cur, np.minimum(cur, tgt))
         profiles[rid] = (S, s, p, inl)
+    # settlement pads, after the valleys exist; nodes on a channel floor are left alone
+    for sid, S_ in SETTLEMENTS.items():
+        (x, z), pr, pe = S_[1], max(S_[3], 200), S_[4]
+        d = np.hypot(GX - x, GZ - z)
+        near = np.zeros(GX.shape, bool); bedmin = None
+        for rid2 in CARVE_ORDER:
+            S2, s2, p2, _ = profiles[rid2]
+            dd = np.hypot(S2[:, 0] - x, S2[:, 1] - z)
+            k = int(dd.argmin())
+            if dd[k] < pr + 150:
+                bedmin = p2[k] if bedmin is None else min(bedmin, p2[k])
+            if dd.min() < pr + 400:
+                dn, _ = polyline_dist(GX, GZ, S2)
+                near |= dn < byid[rid2]["d0"] + 30
+        if pe is None:
+            m = (d < pr) & ~near
+            pe = float(np.median(H[m])) if m.any() else float(sample(H, x, z))
+            if bedmin is not None:
+                pe = min(pe, float(bedmin) + 4.0)
+        PAD_ELEV[sid] = pe
+        t = np.clip((d - pr * 0.8) / (pr * 0.6), 0, 1)
+        w = 1 - (t * t * (3 - 2 * t))
+        w = np.where(near, 0.0, w)
+        H = H * (1 - w) + pe * w
     # joint fix loop: sampled terrain along every course must be non-increasing
     for it in range(80):
         nviol = 0
@@ -1347,7 +1375,7 @@ def build_rails(H, sea, river_geo, log, checks):
                              "pos": rp([S[(a + b) // 2]])[0], "chainage_m": r1(ch), "length_m": r1(max(40, s[b] - s[a] + 40)), "max_height_m": 3.0})
         strs.sort(key=lambda x: x["chainage_m"])
         tun_len = sum(x["length_m"] for x in strs if x["type"] == "tunnel")
-        ok = maxg <= g + 1e-6 and (tun_len <= 0.12 * L_m or Rl["class"] == "incline")
+        ok = maxg <= g + 1e-6 and (tun_len <= 0.20 * L_m and all(x["length_m"] <= 1500 for x in strs if x["type"] == "tunnel"))
         all_ok &= ok
         # stations
         sts = []
@@ -1391,7 +1419,7 @@ def build_rails(H, sea, river_geo, log, checks):
         log.append("rail %-24s %6.2f km  max grade %.2f%% (limit %.1f%%)  tunnels %d (%.0f m)  bridges %d  trestles %d  %s" % (
             Rl["id"], L_m / 1000, maxg * 100, g * 100, sum(1 for x in strs if x["type"] == "tunnel"), tun_len,
             sum(1 for x in strs if x["type"] == "bridge"), sum(1 for x in strs if x["type"] == "trestle"), "OK" if ok else "FAIL"))
-    checks.append(("rail grades within limits (tunnels <= 12% of each line)", all_ok, "%.1f km of track" % total_km))
+    checks.append(("rail grades within limits (tunnels <= 20% of a line, none > 1.5 km)", all_ok, "%.1f km of track" % total_km))
     return lines, total_km
 
 
@@ -1936,6 +1964,7 @@ def main():
                            "elevation_m": [[r1(v) for v in row] for row in H]},
         "terrain_features": {"ridges": [{"id": r["id"], "name": r["name"], "width_m": r["width_m"], "crest": [[x, z, h] for x, z, h in r["pts"]]} for r in RIDGES],
                              "mesas": [{"id": m["id"], "name": m["name"], "centre": list(m["c"]), "radius_m": m["r_m"], "top_elev_m": m["top_m"], "edge_width_m": m["edge_m"]} for m in MESAS],
+                             "passes": [{"id": r["id"], "name": r["name"], "half_width_m": r["half_width_m"], "wall_slope": r["wall"], "floor": [list(q) for q in r["pts"]]} for r in PASSES],
                              "waterfalls": waterfalls,
                              "noise_mask_rule": "multiply region noise by smoothstep(0, 1, (d - corridor) / 60) where d is distance to the nearest river, rail, road or settlement pad and corridor = half-width + 10 m; also fade to 0 within 40 m of lake shores and the coastline"},
         "biome_rules": [{"if": "elev_m > climate.snow_line_m", "ground": "snow"},

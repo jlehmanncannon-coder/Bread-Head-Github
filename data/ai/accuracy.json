@@ -1,0 +1,70 @@
+{
+ "schema_version": 1,
+ "file": "data/ai/accuracy.json",
+ "owner": "ai",
+ "doc": "design/ai.md",
+ "notes": "Hit-intent model. Extends gunplay K.3 (P_base, m_move, m_cover, m_visibility, m_flinch, m_diff are gunplay's and repeated here read-only). Every shot is a real projectile; the roll only decides whether the NPC aims at the target's exposed volume or at a visible near-miss point.",
+ "p_base": {"amplitude": 0.55, "r0_m_per_effective_m": 0.8889, "r0_note": "R0 = 40 m x effective_range_m / 45 (gunplay K.3)"},
+ "gunplay_multipliers": {
+  "m_move_target": {"standing": 1.0, "crouched_still": 1.0, "walking": 0.75, "running": 0.5, "sprinting": 0.5, "sliding": 0.5, "mounted_walk": 0.85, "mounted_trot": 0.7, "mounted_canter": 0.6, "mounted_gallop": 0.5},
+  "m_cover_target": {"full_cover": 0.0, "peeking": 0.35, "leaning": 0.35, "blind_firing": 0.15},
+  "m_visibility": {"clear": 1.0, "smoke": 0.4, "night_unlit": 0.5},
+  "m_flinch": {"after_hit": {"mult": 0.5, "s": 0.5}, "after_near_miss": {"mult": 0.8, "s": 0.3}}
+ },
+ "ai_multipliers": {
+  "m_track": {"formula": "1 - 0.5 * exp(-t_track / (aim_settle_s * diff.aim_settle_mult))", "reset_on_lost_los_s": 0.5, "keep_frac_on_reacquire_within_s": {"s": 3.0, "frac": 0.5}},
+  "m_first": {"value": 0.6, "applies": "first hit-intent shot after (re)acquiring this target, and the first after the target leaves full cover"},
+  "m_occlusion": {"formula": "clamp(0.25 + 0.75 * vis_frac, 0.25, 1)", "applies": "target not in a cover state but partly hidden (fence, grass, window frame)"},
+  "m_suppressed": {"formula": "1 - 0.5 * suppression"},
+  "m_wound": {"arm_wing": 0.5, "limp": 0.85, "downed": 0.3, "bleeding_per_stack": 0.95, "disarmed_backup": 0.85},
+  "m_self_move": {"still": 1.0, "walking": 0.7, "running": 0.4, "sprinting": 0.0},
+  "m_mount_self": {"standing": 1.0, "walk": 0.85, "trot": 0.55, "canter": 0.45, "gallop": 0.35, "stride_apex_bonus": 1.3},
+  "m_skill": "archetype.combat.accuracy_skill",
+  "m_peek_spot": {"add": "difficulty.peek_spot_punish_add", "applies": "target peeks within peek_spot_radius_m of its previous peek point within peek_spot_memory_s"},
+  "m_mercy": "difficulty.last_stand_mercy.p_hit_mult while active",
+  "m_npc_vs_npc": {"m_diff": 1.0, "p_cap": 0.8, "damage_scale": 1.0, "companion_vs_enemy_damage_scale": 0.75}
+ },
+ "cap": "difficulty.p_hit_cap",
+ "hit_shot": {"aim_error_deg": 0.2, "zone_weights_default": {"torso": 0.55, "head": 0.10, "arm": 0.15, "leg": 0.20}, "zone_weights_legs_bias": {"torso": 0.25, "head": 0.0, "arm": 0.15, "leg": 0.60}, "zone_weights_nonlethal": {"torso": 0.2, "head": 0.0, "arm": 0.1, "leg": 0.7}},
+ "miss_shot": {
+  "near_miss_m": [0.5, 2.0],
+  "drama_near_miss_m": [0.6, 1.0],
+  "min_clearance_from_hitboxes_m": 0.5,
+  "candidates": ["ground_in_front", "player_cover_face", "surface_behind_in_view", "air_whizz"],
+  "candidate_weights": {"ground_in_front": 0.4, "player_cover_face": 0.35, "surface_behind_in_view": 0.2, "air_whizz": 0.05},
+  "prefer_in_player_frustum": true,
+  "pass_within_m_for_player_suppression": 1.5
+ },
+ "lead": {
+  "solver_iterations": 2,
+  "use_ballistic_table": true,
+  "table_step_m": 5,
+  "table_max_m": 800,
+  "target_velocity_estimate": "EMA with perception.memory.velocity_ema_tau_s",
+  "lead_skill_default": 1.0,
+  "mounted_shooter_lead_skill": 0.9
+ },
+ "reaction": {
+  "formula": "t_react = archetype.reaction_s * diff.reaction_mult + peripheral_add + surprise_add + 0.2 * suppression",
+  "peripheral_add_s": 0.15,
+  "surprise_add_s": 0.3,
+  "min_s": 0.18,
+  "suppression_shot_raise_s": 0.25
+ },
+ "fire_cadence": {
+  "hit_intent_interval_s": "difficulty.hit_intent_interval_s",
+  "reaim_s": [0.3, 0.9],
+  "suppression_shot_interval_s": [0.8, 1.6],
+  "max_burst_shots": {"revolver": 3, "repeater": 3, "single_shot": 1, "shotgun": 2, "crank_gun": 12, "bow": 1, "thrown": 1}
+ },
+ "reference_table": {
+  "conditions": "Standard, clear day, target in the open, aim settled (t_track = 2 s), no flinch, shooter still. 'first' = first hit-intent shot right after the 0.6 s telegraph (t_track = 0.6 s, m_first 0.6).",
+  "ranges_m": [10, 25, 50, 100],
+  "rows": [
+   {"archetype": "outlaw_greenhorn", "weapon": "ironbark_navy_conversion (eff 45 m)", "standing": [0.25, 0.17, 0.09, 0.03], "running": [0.13, 0.09, 0.05, 0.01], "peeking": [0.09, 0.06, 0.03, 0.01], "first": [0.12, 0.08, 0.04, 0.01]},
+   {"archetype": "outlaw_gunhand", "weapon": "thackeray_m73_homesteader (eff 120 m)", "standing": [0.41, 0.36, 0.28, 0.18], "running": [0.21, 0.18, 0.14, 0.09], "peeking": [0.14, 0.13, 0.10, 0.06], "first": [0.20, 0.17, 0.14, 0.09]},
+   {"archetype": "outlaw_sharpshooter", "weapon": "vandermeer_hide_rifle (eff 600 m)", "standing": [0.50, 0.49, 0.47, 0.43], "running": [0.25, 0.24, 0.23, 0.21], "peeking": [0.18, 0.17, 0.16, 0.15], "first": [0.23, 0.23, 0.22, 0.20]}
+  ],
+  "tolerance": 0.01
+ }
+}

@@ -25,7 +25,7 @@ const WAIT_MS = Number(process.env.SMOKE_WAIT_MS || 240000);
 const LOCATIONS = [
   { name: 'plains_to_mountains', x: 7150, z: 6050, yaw: 0, pitch: -8, cam: 'tp' },
   { name: 'scorch_mesas', x: 2200, z: 9200, yaw: 75, pitch: -4, cam: 'tp' },
-  { name: 'hollerhorn_overlook', x: 6200, z: 3600, yaw: 20, pitch: -12, cam: 'fly', h: 140 },
+  { name: 'whisperpines_lake', x: 2300, z: 2700, yaw: 0, pitch: -20, cam: 'fly', h: 150 },
 ];
 const TIMES = [{ name: 'noon', hours: 12.5 }, { name: 'dusk', hours: 17.7 }];
 

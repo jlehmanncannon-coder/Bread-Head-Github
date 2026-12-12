@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ModelBuilder, PAL, PartBuilder, shade } from '../../core';
+import { ModelBuilder, PAL, PartBuilder, Rng, drawText, hashString, shade } from '../../core';
 import type { ColorInput, KitModel, Vec3 } from '../../core';
 
 /**
@@ -504,4 +504,23 @@ export function boxBed(pb: PartBuilder, w: number, len: number, h: number, y0: n
     const z = z0 + ((i + 1) * len) / (n + 1);
     for (const s of [-1, 1]) pb.box([0.03, h + 0.04, 0.07], [s * (w / 2 + 0.01), y0 + h / 2 + 0.06, z], trim);
   }
+}
+
+/** Per-entry random stream, so entries built with the same seed still get different paint. */
+export function vrng(id: string, seed: number): Rng {
+  return new Rng((hashString(id) ^ Math.imul(seed >>> 0, 0x9e3779b1)) >>> 0);
+}
+
+/**
+ * Lettering on a side wall: side +1 reads from +X (the right side), -1 from -X.
+ * `x` is the wall's outer face; text is placed 5 mm proud of it.
+ */
+export function sideText(pb: PartBuilder, text: string, side: 1 | -1, x: number, y: number, z: number, height: number, color: ColorInput, maxWidth?: number): number {
+  const wx = x + side * 0.006;
+  pb.push([0, 0, 0], [0, -side * Math.PI / 2, 0]);
+  // local -> world: for side +1, world x = -lz, world z = lx; for side -1, world x = lz, world z = -lx
+  const center: Vec3 = side > 0 ? [z, y, -wx] : [-z, y, wx];
+  const w = drawText(pb, text, { height, center, color, maxWidth });
+  pb.pop();
+  return w;
 }

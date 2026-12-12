@@ -59,7 +59,7 @@ function scatterFrom(veg: unknown[], biome: string): RegionScatter {
     trees_per_ha: Math.min(40, trees * 0.4),
     conifer_ratio: trees > 0 ? conifer / trees : 0.5,
     rocks_per_ha: Math.min(6, rocks * 0.3 + (/mountain|alpine|mesa|desert|canyon/.test(biome) ? 1.5 : 0.3)),
-    cacti_per_ha: Math.min(12, cacti * 0.25),
+    cacti_per_ha: Math.min(6, cacti * 0.2),
     shrubs_per_ha: Math.min(20, shrubs * 0.08),
     grass_per_ha: Math.min(160, grass * 0.06),
   };

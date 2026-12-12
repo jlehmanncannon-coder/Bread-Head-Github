@@ -248,79 +248,90 @@ export function bottle(b: PartBuilder, base: Vec3, kind: 'whiskey' | 'wine' | 'b
   }
 }
 
-/** Generic shop goods on a shelf from x0 to x1 at height y, set back to z, at most hMax tall. */
-export type Stock = 'general' | 'grocery' | 'hardware' | 'tailor' | 'apothecary' | 'saloon';
-export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: number, y: number, z: number, depth: number, hMax: number): void {
-  let x = x0 + 0.02;
+/** Cheap shelf bottle, about 18 triangles: body with a label-coloured front, neck. */
+export function bottleLo(b: PartBuilder, base: Vec3, col: number, label: number = PAL.paintCream, w = 0.07, h = 0.17): void {
+  const [x, y, z] = base;
+  bx(b, [w, h, w], [x, y + h / 2, z], col, { skip: 'bk', fc: { f: label } });
+  bx(b, [w * 0.35, h * 0.45, w * 0.35], [x, y + h * 1.22, z], col, { skip: 'bk' });
+}
+
+/** Shop goods on a shelf from x0 to x1 at height y, shelf front edge at z, depth d, at most hMax tall. */
+export type Stock = 'general' | 'grocery' | 'hardware' | 'tailor' | 'apothecary' | 'saloon' | 'ammo';
+export const STOCKS: Stock[] = ['general', 'grocery', 'hardware', 'tailor', 'apothecary', 'saloon', 'ammo'];
+export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: number, y: number, z: number, d: number, hMax: number): void {
   const kinds: Record<Stock, string[]> = {
-    general: ['tin', 'jar', 'box', 'cloth', 'tin', 'box', 'sack'],
-    grocery: ['tin', 'tin', 'jar', 'sack', 'box', 'tin'],
-    hardware: ['box', 'box', 'coil', 'tin', 'lamp'],
+    general: ['tin', 'jar', 'box', 'cloth', 'tin', 'box', 'sack', 'bottle'],
+    grocery: ['tin', 'tin', 'jar', 'sack', 'box', 'tin', 'jar'],
+    hardware: ['box', 'box', 'coil', 'tin', 'lamp', 'box'],
     tailor: ['cloth', 'cloth', 'cloth', 'box', 'hat'],
     apothecary: ['phial', 'phial', 'jar', 'phial', 'box'],
-    saloon: ['whiskey', 'wine', 'whiskey', 'tonic', 'glass'],
+    saloon: ['bottle', 'bottle', 'bottle', 'glass'],
+    ammo: ['ammo', 'ammo', 'ammo', 'box'],
   };
-  while (x < x1 - 0.06) {
+  const labelCols = [PAL.signRed, PAL.paintBlue, PAL.paintMustard, PAL.paintGreen, PAL.paintCream];
+  const zc = z + d * 0.45;
+  let x = x0 + 0.02;
+  const sk = { skip: 'bk' };
+  while (x < x1 - 0.08) {
     const k = rng.pick(kinds[stock]);
-    const zc = z + depth * 0.45;
     let w = 0.1;
+    const room = x1 - x;
     if (k === 'tin') {
-      const n = rng.int(2, 3);
-      const col = rng.pick([PAL.signRed, PAL.paintBlue, PAL.paintMustard, PAL.paintGreen]);
-      for (let i = 0; i < n; i++) {
-        cyl(b, 0.038, 0.1, 5, [x + 0.04 + i * 0.085, y, zc], col, { cap: PAL.tin });
-        bx(b, [0.05, 0.04, 0.004], [x + 0.04 + i * 0.085, y + 0.05, zc - 0.036], PAL.paintCream, { skip: 'k' });
-      }
-      w = n * 0.085;
+      const n = Math.min(rng.int(2, 4), Math.floor(room / 0.08));
+      const lab = rng.pick(labelCols);
+      for (let i = 0; i < n; i++) bx(b, [0.07, 0.1, 0.07], [x + 0.035 + i * 0.075, y + 0.05, zc], PAL.tin, { ...sk, fc: { f: lab, t: PAL.tin } });
+      if (n >= 3 && hMax > 0.22) bx(b, [0.07, 0.1, 0.07], [x + 0.11, y + 0.15, zc], PAL.tin, { skip: 'k', fc: { f: lab } });
+      w = n * 0.075;
     } else if (k === 'jar' || k === 'phial') {
       const big = k === 'jar';
-      const col = big ? rng.pick([0xc98a3a, 0xa24b3a, 0x7a9a4a]) : rng.pick([0x4f79a8, 0x6b4a22, 0x7a4a6a, 0x3f8f8a]);
       const n = big ? 2 : 3;
       for (let i = 0; i < n; i++) {
-        const xx = x + 0.045 + i * (big ? 0.1 : 0.07);
+        const col = big ? rng.pick([0xc98a3a, 0xa24b3a, 0x7a9a4a, 0xd8c070]) : rng.pick([0x4f79a8, 0x6b4a22, 0x7a4a6a, 0x3f8f8a]);
+        const xx = x + (big ? 0.05 : 0.03) + i * (big ? 0.1 : 0.065);
         if (big) {
-          bx(b, [0.08, Math.min(0.13, hMax), 0.08], [xx, y + Math.min(0.13, hMax) / 2, zc], col);
-          bx(b, [0.085, 0.025, 0.085], [xx, y + Math.min(0.13, hMax) + 0.012, zc], PAL.tin);
-        } else {
-          bx(b, [0.05, 0.1, 0.05], [xx, y + 0.05, zc], col);
-          bx(b, [0.02, 0.04, 0.02], [xx, y + 0.12, zc], PAL.woodDark);
-        }
+          const h = Math.min(0.14, hMax - 0.03);
+          bx(b, [0.085, h, 0.085], [xx, y + h / 2, zc], col, sk);
+          bx(b, [0.09, 0.025, 0.09], [xx, y + h + 0.012, zc], PAL.tin, { skip: 'k' });
+        } else bottleLo(b, [xx, y, zc], col, PAL.paintWhite, 0.05, 0.1);
       }
-      w = big ? 0.2 : 0.21;
-    } else if (k === 'box') {
-      w = rng.range(0.14, 0.26);
-      const h = Math.min(hMax, rng.range(0.1, 0.2));
-      const col = rng.pick([PAL.canvas, PAL.woodPale, PAL.paintCream, PAL.paintRed, PAL.paintSage]);
-      bx(b, [w - 0.01, h, depth * 0.8], [x + w / 2, y + h / 2, zc], col, { skip: 'k' });
-      bx(b, [w * 0.6, h * 0.35, 0.004], [x + w / 2, y + h * 0.55, zc - depth * 0.4 - 0.003], shade(col, -0.35), { skip: 'k' });
+      w = big ? 0.2 : 0.19;
+    } else if (k === 'box' || k === 'ammo') {
+      const ammo = k === 'ammo';
+      w = Math.min(room, ammo ? 0.3 : rng.range(0.14, 0.26));
+      const col = ammo ? rng.pick([PAL.signRed, PAL.paintGreen, PAL.paintMustard, PAL.paintBlue]) : rng.pick([PAL.canvas, PAL.woodPale, PAL.paintCream, PAL.paintRed, PAL.paintSage]);
+      if (ammo) {
+        const rows = Math.max(1, Math.min(3, Math.floor(hMax / 0.07)));
+        for (let r = 0; r < rows; r++) bx(b, [0.13, 0.06, 0.09], [x + 0.07 + (r % 2) * 0.12, y + 0.03 + Math.floor(r / 2) * 0.062, zc], col, { ...sk, fc: { f: PAL.paintCream } });
+      } else {
+        const h = Math.min(hMax, rng.range(0.1, 0.2));
+        bx(b, [w - 0.01, h, d * 0.8], [x + w / 2, y + h / 2, zc], col, { ...sk, fc: { f: shade(col, -0.2) } });
+      }
     } else if (k === 'cloth') {
       w = 0.22;
       const n = Math.max(1, Math.min(3, Math.floor(hMax / 0.07)));
-      for (let i = 0; i < n; i++) {
-        bx(b, [0.2, 0.065, depth * 0.85], [x + 0.11, y + 0.033 + i * 0.068, zc], vary(rng, rng.pick(PAINTS), 0.1), { skip: 'k' });
-      }
+      for (let i = 0; i < n; i++) bx(b, [0.2, 0.065, d * 0.85], [x + 0.11, y + 0.033 + i * 0.068, zc], vary(rng, rng.pick(PAINTS), 0.1), sk);
     } else if (k === 'sack') {
       w = 0.2;
       const h = Math.min(hMax, 0.22);
-      bx(b, [0.18, h, depth * 0.7], [x + 0.1, y + h / 2, zc], PAL.canvas, { skip: 'k' });
-      bx(b, [0.12, 0.04, depth * 0.5], [x + 0.1, y + h + 0.02, zc], shade(PAL.canvas, -0.1));
+      bx(b, [0.18, h, d * 0.7], [x + 0.1, y + h / 2, zc], PAL.canvas, { ...sk, fc: { f: shade(PAL.canvas, -0.05) } });
+      bx(b, [0.1, 0.04, d * 0.4], [x + 0.1, y + h + 0.02, zc], shade(PAL.canvas, -0.15), { skip: 'bk' });
     } else if (k === 'coil') {
       w = 0.2;
       cyl(b, 0.09, 0.06, 6, [x + 0.1, y, zc], PAL.rope, { cap: shade(PAL.rope, -0.2) });
     } else if (k === 'lamp') {
-      w = 0.14;
-      cyl(b, 0.05, 0.05, 6, [x + 0.07, y, zc], PAL.brass);
-      cyl(b, 0.03, Math.min(0.12, hMax - 0.05), 6, [x + 0.07, y + 0.05, zc], PAL.glass);
+      w = 0.13;
+      bx(b, [0.09, 0.05, 0.09], [x + 0.065, y + 0.025, zc], PAL.brass, sk);
+      bx(b, [0.06, Math.min(0.11, hMax - 0.06), 0.06], [x + 0.065, y + 0.05 + Math.min(0.11, hMax - 0.06) / 2, zc], PAL.glass, sk);
     } else if (k === 'hat') {
       w = 0.26;
-      cyl(b, 0.12, 0.02, 8, [x + 0.13, y, zc], PAL.ink);
-      cyl(b, 0.07, Math.min(0.1, hMax - 0.02), 6, [x + 0.13, y + 0.02, zc], PAL.ink);
+      bx(b, [0.24, 0.02, 0.2], [x + 0.13, y + 0.01, zc], PAL.ink, sk);
+      bx(b, [0.13, Math.min(0.1, hMax - 0.02), 0.11], [x + 0.13, y + 0.02 + Math.min(0.1, hMax - 0.02) / 2, zc], PAL.ink, sk);
     } else if (k === 'glass') {
       w = 0.18;
-      for (let i = 0; i < 3; i++) cyl(b, 0.025, 0.08, 5, [x + 0.03 + i * 0.06, y, zc], PAL.glass);
+      for (let i = 0; i < 3; i++) bx(b, [0.045, 0.08, 0.045], [x + 0.03 + i * 0.06, y + 0.04, zc], PAL.glass, sk);
     } else {
-      w = 0.1;
-      bottle(b, [x + 0.05, y, zc], k as 'whiskey');
+      w = 0.09;
+      bottleLo(b, [x + 0.045, y, zc], rng.pick([0x8a5a2a, 0x3e5a35, 0x6b4a22, 0x4f79a8]), rng.pick([PAL.paintCream, PAL.chalk, PAL.signGold]));
     }
     x += w + rng.range(0.01, 0.05);
   }

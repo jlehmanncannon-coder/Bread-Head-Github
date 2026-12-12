@@ -121,7 +121,9 @@ export class Game {
     g.world.addSystem(new AvatarSystem());
 
     const sx = params.x ?? DEFAULT_SPAWN.x, sz = params.z ?? DEFAULT_SPAWN.z;
-    g.origin.set(sx, sz);
+    const shift0 = g.origin.set(sx, sz);
+    // nothing is streamed yet, but static meshes (rivers, lakes) must follow the spawn origin
+    g.events.emit('origin:rebased', { ...shift0, originX: g.origin.x, originZ: g.origin.z });
     physics.updateTiles(sx, sz, Infinity);
     g.player = spawnPlayer(g, { x: sx, y: terrain.height(sx, sz) + 0.05, z: sz });
     physics.refresh();
@@ -164,6 +166,8 @@ export class Game {
       this.physics.refresh();
       const m = e.components.motor!;
       m.vel.x = m.vel.y = m.vel.z = 0;
+      m.facing = this.cameraRig.yaw; // arrive facing the view direction
+      e.transform.yaw = e.transform.prevYaw = m.facing;
       e.transform.pos = { ...feet };
       e.transform.prevPos = { ...feet };
     }

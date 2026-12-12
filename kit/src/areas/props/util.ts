@@ -276,9 +276,6 @@ export function coverTag(height: number): 'cover_low' | 'cover_high' {
 
 export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
-/** Re-usable bits of kit. */
-export const KIT = { PAL, shade };
-
 /** Deterministic numeric option with a default and clamp. */
 export function num(v: number | undefined, def: number, lo: number, hi: number): number {
   return clamp(typeof v === 'number' && Number.isFinite(v) ? v : def, lo, hi);
