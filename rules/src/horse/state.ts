@@ -277,7 +277,7 @@ export interface HorseState {
   ambleEnabled: boolean;
 
   skidT: number;
-  /** Minimum time before another skid can trigger (avoids chatter). */
+  /** 1 after a skid until the player's turn request comes back inside the grip cap (one skid per over-ask). */
   skidCooldown: number;
   action: ActionState;
   /** Distance travelled since the last landing or refusal (auto-jump run-up). */

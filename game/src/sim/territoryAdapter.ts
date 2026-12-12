@@ -115,6 +115,8 @@ export function adaptTerritoryWorld(src: unknown, source = 'world.json'): WorldD
         ...(typeof pal.snow === 'string' && Number.isFinite(snowLine) ? { snow: pal.snow as string, snow_from_m: snowLine } : {}),
       },
       scatter: scatterFrom(arr(r.vegetation), biome),
+      ground_palette: Object.fromEntries(Object.entries(pal).filter(([, v]) => typeof v === 'string' && HEX.test(v))) as Record<string, string>,
+      biome,
     });
   }
   if (!regions.length) issues.push('regions: no entries with level "region"');

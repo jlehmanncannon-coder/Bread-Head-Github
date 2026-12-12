@@ -55,6 +55,11 @@ export interface MissionConfig {
   /** How many missions of each class can be ACTIVE at once. */
   max_active: { scripted: number; systemic: number; capture: number };
   journal_max: number;
+  /**
+   * Region -> chapter it opens (DECISIONS D51; build it with `regionOpenChapters`). A mission whose meta.region
+   * is not open yet stays LOCKED, and `region_open(id)` reads this table. Empty = every region open.
+   */
+  region_open: Record<string, number>;
 }
 
 export const DEFAULT_MISSION_CONFIG: MissionConfig = {
@@ -66,6 +71,7 @@ export const DEFAULT_MISSION_CONFIG: MissionConfig = {
   dime_novel_at: 2,
   max_active: { scripted: 1, systemic: 8, capture: 1 },
   journal_max: 500,
+  region_open: {},
 };
 
 export interface MissionHost {
@@ -311,20 +317,27 @@ export class MissionManager {
       const ok = this.requirementsMet(m);
       if (ok && rec.status === 'locked') {
         this.setStatus(id, 'available');
-        this.host.bus?.emit('mission_available', m.start.at ? { missionId: id, at: m.start.at } : { missionId: id });
+        this.host.bus?.emit('mission.available', m.start.at ? { mission_id: id, at: m.start.at } : { mission_id: id });
         if (m.start.at) this.host.director.setMarker(id, 'start', m.start.at);
         this.journalAdd(id, 'available', { textId: m.meta.title_id });
       } else if (!ok && rec.status === 'available') {
         this.setStatus(id, 'locked');
         if (m.start.at) this.host.director.setMarker(id, 'start', null);
-        this.host.bus?.emit('mission_locked', { missionId: id });
+        this.host.bus?.emit('mission.locked', { mission_id: id });
       }
     }
   }
 
   requirementsMet(m: MissionData): boolean {
     if (this.config.chapter_gate && this.host.world.chapter() < m.meta.chapter) return false;
+    if (m.meta.region && !this.regionOpen(m.meta.region)) return false;
     return (m.requirements ?? []).every((r) => this.testFor(null, r));
+  }
+
+  /** Region gate (D51): open when story.chapter has reached the region's opening chapter. */
+  regionOpen(regionId: string): boolean {
+    const ch = this.config.region_open[regionId];
+    return ch === undefined || this.host.world.chapter() >= ch;
   }
 
   /** Why a mission cannot start now, or null if it can. */
@@ -391,7 +404,7 @@ export class MissionManager {
     }
     if (m.meta.music) this.host.director.music(m.meta.music);
     const first = m.stages[0]!;
-    this.host.bus?.emit('mission_started', { missionId: id, replay, stageId: first.id });
+    this.host.bus?.emit('mission.started', { mission_id: id, replay, stage_id: first.id });
     this.journalAdd(id, 'started', { textId: m.meta.title_id, replay });
     // Implicit checkpoint at the start: a failure before any checkpoint restarts the mission.
     this.takeCheckpoint(run, first.id, null);
@@ -409,7 +422,7 @@ export class MissionManager {
     this.cleanup(run);
     this.state.runs = this.state.runs.filter((r) => r !== run);
     if (!run.replay) this.setStatus(id, 'available');
-    this.host.bus?.emit('mission_abandoned', { missionId: id });
+    this.host.bus?.emit('mission.abandoned', { mission_id: id });
     this.journalAdd(id, 'abandoned', {});
   }
 
@@ -470,6 +483,15 @@ export class MissionManager {
     if (!run) throw new MissionError(`"${missionId}" is not active`);
     run.reports[objectiveId] = status;
     this.evaluate(run);
+  }
+
+  /**
+   * The world reports an activity's result (minigames: Keep It Down, poker, baking...). Fires the event
+   * "activity:<id>:<result>", which completes `minigame` objectives whose params.win (default "won") matches.
+   */
+  reportActivity(missionId: string, activityId: string, result: string): void {
+    if (!this.run(missionId)) throw new MissionError(`"${missionId}" is not active`);
+    this.notifyEvent(`activity:${activityId}:${result}`);
   }
 
   // ---------------------------------------------------------------- dialogue control (client)
@@ -537,7 +559,7 @@ export class MissionManager {
     const inst: EncounterInstance = { instanceId: `enc_${++this.state.encounterSeq}`, templateId, status: 'active', agency };
     this.state.encounters.push(inst);
     this.host.director.startEncounter(templateId, undefined, undefined);
-    this.host.bus?.emit('encounter_started', { instanceId: inst.instanceId, templateId, agency });
+    this.host.bus?.emit('encounter.started', { instance_id: inst.instanceId, template_id: templateId, agency });
     return inst;
   }
 
@@ -549,7 +571,7 @@ export class MissionManager {
     for (const e of r.effects) this.host.sink.apply(e);
     inst.status = 'resolved';
     inst.outcome = outcome;
-    this.host.bus?.emit('encounter_resolved', { instanceId, templateId: t.id, outcome, effects: r.effects });
+    this.host.bus?.emit('encounter.resolved', { instance_id: instanceId, template_id: t.id, outcome, effects: r.effects });
     return r.effects;
   }
 
@@ -658,7 +680,7 @@ export class MissionManager {
     if (st.checkpoint && run.stageId !== null) this.takeCheckpoint(run, stageId, null);
     run.stageId = stageId;
     run.objectives = st.objectives.map((o) => ({ id: o.id, status: 'inactive', optional: !!o.optional, elapsed_s: 0, timer_left_s: null }));
-    this.host.bus?.emit('mission_stage_entered', { missionId: run.id, stageId });
+    this.host.bus?.emit('mission.stage', { mission_id: run.id, stage_id: stageId });
     this.activateObjectives(run);
     this.runActions(run, st.on_enter ?? [], null);
   }
@@ -681,11 +703,12 @@ export class MissionManager {
       o.elapsed_s = 0;
       o.timer_left_s = spec.timer_s ? spec.timer_s : null;
       this.marker(run, o, true);
+      if (spec.type === 'minigame' && typeof spec.params?.activity_id === 'string') this.host.director.startActivity(spec.params.activity_id, { ...spec.params }, run.id);
     } else this.marker(run, o, false);
     if (status === 'done' && !run.doneObjectives.includes(o.id)) run.doneObjectives.push(o.id);
-    const ev: { missionId: string; stageId: string; objectiveId: string; status: ObjectiveStatus; optional: boolean; hudTextId?: string } = { missionId: run.id, stageId: run.stageId ?? '', objectiveId: o.id, status, optional: o.optional };
-    if (spec.hud_text_id) ev.hudTextId = spec.hud_text_id;
-    this.host.bus?.emit('mission_objective_changed', ev);
+    const ev: { mission_id: string; stage_id: string; objective_id: string; status: ObjectiveStatus; optional: boolean; hud_text_id?: string } = { mission_id: run.id, stage_id: run.stageId ?? '', objective_id: o.id, status, optional: o.optional };
+    if (spec.hud_text_id) ev.hud_text_id = spec.hud_text_id;
+    this.host.bus?.emit('mission.objective', ev);
     const extra: Partial<JournalEntry> = { objectiveId: o.id, status };
     if (spec.hud_text_id) extra.textId = spec.hud_text_id;
     this.journalAdd(run.id, 'objective', extra);
@@ -816,7 +839,7 @@ export class MissionManager {
         }
         const line = deliverLine({ speakerRole: str('role')!, lineId: str('line_id')! }, opts);
         d.playLine(line, run.id);
-        this.host.bus?.emit('dialogue_line_started', { dialogueId: `say:${run.id}`, line, missionId: run.id });
+        this.host.bus?.emit('dialogue.line', { dialogue_id: `say:${run.id}`, line, mission_id: run.id });
         return 'ok';
       }
       case 'scene':
@@ -949,6 +972,7 @@ export class MissionManager {
       sink: this.runSink(run),
       setFlag: (f) => this.setFlag(run, f),
       onLine: (line) => this.host.director.playLine(line, run.id),
+      coverRetired: () => truthy(w.flag('global.cover_retired')),
       missionId: run.id,
     };
     if (this.host.bus) env.bus = this.host.bus;
@@ -1064,7 +1088,7 @@ export class MissionManager {
     run.checkpoint = snap;
     const stageId = reenter ?? run.stageId ?? '';
     if (run.stageId !== null) {
-      this.host.bus?.emit('mission_checkpoint', { missionId: run.id, stageId, restart: false });
+      this.host.bus?.emit('mission.checkpoint', { mission_id: run.id, stage_id: stageId, restart: false });
       this.journalAdd(run.id, 'checkpoint', { status: stageId });
     }
   }
@@ -1083,7 +1107,7 @@ export class MissionManager {
     run.completeRequested = false;
     run.attempts++;
     if (snap.world !== null) this.host.director.restoreSnapshot?.(missionId, snap.world);
-    this.host.bus?.emit('mission_checkpoint', { missionId, stageId: snap.reenter ?? run.stageId ?? '', restart: true });
+    this.host.bus?.emit('mission.checkpoint', { mission_id: missionId, stage_id: snap.reenter ?? run.stageId ?? '', restart: true });
     if (snap.reenter) {
       // Re-enter the stage exactly as the first time; the checkpoint is re-taken with identical state.
       run.stageId = s.stageId;
@@ -1100,7 +1124,7 @@ export class MissionManager {
     for (const o of run.objectives) if (o.status === 'active') this.marker(run, o, false);
     run.stageId = stageId;
     run.objectives = st.objectives.map((o) => ({ id: o.id, status: 'inactive', optional: !!o.optional, elapsed_s: 0, timer_left_s: null }));
-    this.host.bus?.emit('mission_stage_entered', { missionId: run.id, stageId });
+    this.host.bus?.emit('mission.stage', { mission_id: run.id, stage_id: stageId });
     this.activateObjectives(run);
     this.runActions(run, st.on_enter ?? [], null);
   }
@@ -1112,7 +1136,7 @@ export class MissionManager {
     run.dialogues = [];
     run.pending = [];
     this.host.director.failCard(textId, run.id);
-    this.host.bus?.emit('mission_failed', { missionId: run.id, failId, failTextId: textId, stageId: run.stageId });
+    this.host.bus?.emit('mission.failed', { mission_id: run.id, fail_id: failId, fail_text_id: textId, stage_id: run.stageId });
     this.journalAdd(run.id, 'failed', { textId, status: failId });
   }
 
@@ -1167,7 +1191,7 @@ export class MissionManager {
     this.cleanup(run);
     this.state.runs = this.state.runs.filter((r) => r !== run);
     const rating = run.earned.length;
-    this.host.bus?.emit('mission_completed', { missionId: run.id, replay: run.replay, embellishments: [...run.earned], rating, dimeNovel: rec.dimeNovel, effects });
+    this.host.bus?.emit('mission.complete', { mission_id: run.id, replay: run.replay, embellishments: [...run.earned], rating, dime_novel: rec.dimeNovel, effects });
     this.journalAdd(run.id, 'completed', { textId: m.meta.title_id, status: `${rating}/3`, replay: run.replay });
     this.refreshAvailability();
   }
@@ -1185,7 +1209,7 @@ export class MissionManager {
     const from = rec.status;
     if (from === to) return;
     rec.status = to;
-    this.host.bus?.emit('mission_status_changed', { missionId: id, from, to });
+    this.host.bus?.emit('mission.status', { mission_id: id, from, to });
   }
 
   private warn(run: MissionRun, msg: string): void {
@@ -1197,7 +1221,7 @@ export class MissionManager {
     const e: JournalEntry = { missionId, kind, day: t.day, hour: Math.round(t.hour * 100) / 100, ...extra };
     this.state.journal.push(e);
     if (this.state.journal.length > this.config.journal_max) this.state.journal.splice(0, this.state.journal.length - this.config.journal_max);
-    this.host.bus?.emit('mission_journal', e);
+    this.host.bus?.emit('mission.journal', e);
   }
 
   // ---------------------------------------------------------------- conditions and objectives
@@ -1230,6 +1254,7 @@ export class MissionManager {
     const scope: ConditionScope = {
       event: (n) => this.eventsNow.includes(n),
       missionStatus: (id) => this.state.records[id]?.status,
+      regionOpen: (id) => this.regionOpen(id),
     };
     if (run) {
       scope.missionId = run.id;
@@ -1340,6 +1365,14 @@ export class MissionManager {
         const targets = Array.isArray(p.targets) ? (p.targets as string[]) : s('target') ? [s('target')!] : [];
         return targets.length && targets.every((t) => !w.isAlive(t, run.id)) ? 'done' : null;
       }
+      case 'minigame': {
+        const id = s('activity_id');
+        if (!id) return null;
+        const win = s('win') ?? 'won';
+        const ev = this.eventsNow.find((e) => e.startsWith(`activity:${id}:`));
+        if (!ev) return null;
+        return ev === `activity:${id}:${win}` ? 'done' : 'failed';
+      }
       case 'reflex': {
         const slip = s('slip_id') ?? '';
         if (this.eventsNow.includes('reflex_stifled') || this.eventsNow.includes(`reflex_stifled:${slip}`)) return 'done';
@@ -1347,7 +1380,7 @@ export class MissionManager {
         return null;
       }
       default:
-        return null; // follow, escort, palaver, deliver, subdue, minigame: the world reports them
+        return null; // follow, escort, palaver, deliver, subdue: the world reports them
     }
   }
 }

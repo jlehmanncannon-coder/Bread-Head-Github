@@ -485,7 +485,7 @@ const HATS: HatDef[] = [
     draw: (c) => {
       const col0 = c.crown;
       const cr = crownLoft(c, CB(), rr(0.36, 0.34, 0.08), -0.05, 0.06);
-      c.pb.box([0.42, 0.24, 0.035], [0, -0.13, 0.2], col0); // back of the head
+      c.pb.box([0.42, 0.24, 0.035], [0, -0.13, 0.235], col0); // back of the head (clears an under-hat bun)
       for (const s of [-1, 1]) c.pb.box([0.03, 0.27, 0.34], [s * 0.215, -0.12, -0.03], col0); // sides down to the jaw
       // the poke: a stiff brim flaring forward around the face
       c.pb.box([0.46, 0.025, 0.12], [0, 0.04, -0.235], shade(col0, 0.08), { rot: [0.35, 0, 0] });
@@ -510,8 +510,8 @@ const HATS: HatDef[] = [
       }
       for (let i = 0; i < 4; i++) c.pb.box([0.462, 0.008, 0.012], [0, 0.077 - 0.0, -0.18 - i * 0.05], shade(c.crown, -0.18), { rot: [0.12, 0, 0] });
       // neck curtain
-      c.pb.box([0.44, 0.3, 0.03], [0, -0.17, 0.215], c.crown, { rot: [-0.12, 0, 0] });
-      for (let i = 0; i < 3; i++) c.pb.box([0.012, 0.3, 0.008], [-0.12 + i * 0.12, -0.17, 0.234], shade(c.crown, -0.18), { rot: [-0.12, 0, 0] });
+      c.pb.box([0.44, 0.3, 0.03], [0, -0.17, 0.24], c.crown, { rot: [-0.12, 0, 0] });
+      for (let i = 0; i < 3; i++) c.pb.box([0.012, 0.3, 0.008], [-0.12 + i * 0.12, -0.17, 0.259], shade(c.crown, -0.18), { rot: [-0.12, 0, 0] });
       strap(c.pb, [0.2, -0.27, -0.1], [0.04, -0.39, -0.17], 0.03, 0.008, c.band, [1, 0, -0.5]);
       extras(c, cr, -0.02);
     },

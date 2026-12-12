@@ -380,10 +380,11 @@ export function shell(B: Bld, o: ShellOpts): void {
       const zo = sf.side === 'front' ? -d / 2 - ext / 2 : d / 2 + ext / 2;
       for (const sx of [-1, 1]) {
         for (let k = 0; k * logH < H - 0.05; k++) {
-          const yy = y0 + k * logH + logH / 2;
+          const lh = Math.min(logH, H - k * logH);
+          const yy = y0 + k * logH + lh / 2;
           const col = shade(o.color, ((k * 5) % 3) * 0.06 - 0.02);
-          if (k % 2 === 0) B.b.box([ext, logH - 0.03, t + 0.04], [sx * (w / 2 + ext / 2), yy, zc], col);
-          else B.b.box([t + 0.04, logH - 0.03, ext], [sx * (w / 2 - t / 2), yy, zo], col);
+          if (k % 2 === 0) B.b.box([ext, lh - 0.03, t + 0.04], [sx * (w / 2 + ext / 2), yy, zc], col);
+          else B.b.box([t + 0.04, lh - 0.03, ext], [sx * (w / 2 - t / 2), yy, zo], col);
         }
       }
     }

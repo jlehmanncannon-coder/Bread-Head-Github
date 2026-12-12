@@ -37,6 +37,7 @@ function applyMag(w: WeaponState, k: K, chamberToo: boolean): void {
 
 function startMag(w: WeaponState, k: K, auto: boolean): void {
   consumeReload(w);
+  w.fireBufUntil = -1;
   const tactical = w.chambers[0]!.r === 'L';
   w.reloading = true;
   w.rl = { stage: 'item', kind: tactical ? 'mag_tactical' : 'mag_empty', order: [], pos: 0, holding: null, target: -1, stopAfterItem: false, auto };
@@ -125,6 +126,7 @@ export const semiauto: Family = {
         return;
       }
       case 'chamber':
+        cue(w, k, 'action_close');
         if (w.tube.length) w.chambers[0] = { r: 'L', a: w.tube.shift()! };
         w.needsCycle = false;
         rest(w);

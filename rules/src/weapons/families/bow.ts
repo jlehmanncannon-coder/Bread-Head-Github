@@ -95,6 +95,7 @@ export const bow: Family = {
       const a = w.ammoId;
       if (a && k.supply.take(a, 1) > 0) {
         w.chambers[0] = { r: 'L', a };
+        cue(w, k, 'nock', 'done');
         event(k, { type: 'round_loaded', count: 1, ammoId: a });
       }
       rest(w, w.chambers[0]!.r === 'L' ? 'idle' : 'empty');

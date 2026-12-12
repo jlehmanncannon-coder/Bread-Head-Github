@@ -38,6 +38,17 @@ export interface Shot {
   impulse_ns: number;
   weapon_category: string;
   flags: ShotFlags;
+  /**
+   * Bridge to ballistics.fireShot (ShotRequest), which samples spread itself: pass `aimDir`, `spread_deg`,
+   * `seed`, `velocity_mult`, `launch_speed_mult`, `pattern_mult`, `pellet_count_mult`. Use EITHER that OR the
+   * pre-perturbed `projectiles` above, never both, or spread is applied twice.
+   */
+  seed: number;
+  velocity_mult: number;
+  launch_speed_mult: number;
+  pattern_mult: number;
+  pellet_count_mult: number;
+  fuse_s?: number;
 }
 
 export interface ShotFlags {

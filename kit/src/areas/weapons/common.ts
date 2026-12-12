@@ -40,6 +40,7 @@ export function finishGun(g: Gun, w: WeaponData, extra: Record<string, unknown>)
       capacity: w.capacity ?? null,
       finish: o.finish,
       sights: o.sights,
+      engraving: o.engraving,
       barrel_option: o.barrel,
       condition: o.condition,
       upgrades: o.upgrades,

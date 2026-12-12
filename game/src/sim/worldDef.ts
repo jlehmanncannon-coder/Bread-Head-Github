@@ -86,6 +86,10 @@ export interface RegionDef {
   noise: RegionNoise;
   palette: RegionPalette;
   scatter: RegionScatter;
+  /** Optional: the world data's full named ground palette ("grass", "rock", "sand", ... -> "#rrggbb"), for surface painting. */
+  ground_palette?: Record<string, string>;
+  /** Optional: biome keyword from the world data (e.g. "desert_mesa"). */
+  biome?: string;
 }
 
 export type SplineKind = 'river' | 'road' | 'rail';

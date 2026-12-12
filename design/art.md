@@ -163,9 +163,9 @@ Sun sets in the west (-X); `yaw=0` looks north, `yaw=90` west, `yaw=-90` east, `
 | 11 | 11_dawdle_river | big_lonesome | a river through the plain, water and banks | `x=8250&z=6450&time=15&cam=fly&h=25&yaw=-20&pitch=-10` |
 | 12 | 12_adequate_night | big_lonesome | town site at night: blue, readable, lamps | `x=5600&z=6550&time=22&cam=tp&yaw=0&pitch=-2` |
 
-Sets: `screenshots/look/before/` (captured at the start of the art pass, bare engine),
-`screenshots/look/after/`, and reviews with everyone's features loaded (`--features all` or
-the list in the review).
+The art director's sets live in `screenshots/look/art/<set>/` (`before` = bare engine at the
+start of the art pass, `after`, `review1`, ...). Put yours in `screenshots/look/<your-area>/`
+and use the same file names so sets compare side by side.
 
 ## 7. Shared hooks (for terrain, vegetation, water, dressing, settlements, materials)
 

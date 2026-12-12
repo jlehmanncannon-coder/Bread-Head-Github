@@ -12,7 +12,7 @@ import { m1 } from '../types';
 import * as T from '../tuning';
 import { reserve } from './common';
 
-type Step = 'open' | 'insert' | 'close' | 'cock' | null;
+type Step = 'open' | 'blk_insert' | 'close' | 'cock' | null;
 
 function nextStep(w: WeaponState): Step {
   const ch = w.chambers[0]!;
@@ -21,7 +21,7 @@ function nextStep(w: WeaponState): Step {
     return 'open';
   }
   if (ch.r === 'L') return 'close';
-  return 'insert';
+  return 'blk_insert';
 }
 
 const cockS = (k: K): number => (k.def.reload.cock_s ?? 0) * m1(k.mods.reload_time_mult);
@@ -32,7 +32,7 @@ function startStep(w: WeaponState, k: K, s: Exclude<Step, null>): boolean {
       startAct(w, 'open', startS(k.def, k.mods));
       cue(w, k, 'action_open');
       return true;
-    case 'insert': {
+    case 'blk_insert': {
       const a = w.ammoId;
       const got = a ? k.supply.take(a, 1) : 0;
       if (!got) {
@@ -40,7 +40,7 @@ function startStep(w: WeaponState, k: K, s: Exclude<Step, null>): boolean {
         return false;
       }
       w.rl!.holding = a;
-      startAct(w, 'insert', perRoundS(k.def, k.mods));
+      startAct(w, 'blk_insert', perRoundS(k.def, k.mods));
       return true;
     }
     case 'close':
@@ -61,7 +61,7 @@ function begin(w: WeaponState, k: K, fireStarted: boolean): void {
     event(k, { type: 'reload_started', kind: 'block' });
   }
   if (k.ctx.gilded?.valet) {
-    startAct(w, 'valet', 0.2);
+    startAct(w, 'blk_valet', 0.2);
     cue(w, k, 'valet');
     return;
   }
@@ -87,7 +87,7 @@ export const block: Family = {
   react(w, k) {
     if (w.reloading) {
       // fire during the sequence arms a shot for when it is ready (there is nothing to fire before)
-      if (wantFire(w) && w.act !== 'valet') {
+      if (wantFire(w) && w.act !== 'blk_valet') {
         consumeFire(w);
         if (w.rl) w.rl.auto = true;
       }
@@ -155,7 +155,7 @@ export const block: Family = {
         advance(w, k);
         return;
       }
-      case 'insert': {
+      case 'blk_insert': {
         const a = w.rl?.holding ?? w.ammoId;
         w.chambers[0] = { r: 'L', a };
         if (w.rl) w.rl.holding = null;
@@ -172,9 +172,10 @@ export const block: Family = {
         return;
       case 'cock':
         w.hammer = 1;
+        cue(w, k, 'hammer_cock', 'done');
         advance(w, k);
         return;
-      case 'valet': {
+      case 'blk_valet': {
         const a = w.ammoId;
         if (w.chambers[0]!.r !== 'L' && a && k.supply.take(a, 1) > 0) w.chambers[0] = { r: 'L', a };
         w.open = false;
@@ -207,7 +208,7 @@ export const block: Family = {
   },
 
   interrupt(w, k, reason) {
-    if (w.act === 'insert' && w.rl?.holding) {
+    if (w.act === 'blk_insert' && w.rl?.holding) {
       if (progress(w) >= commitFrac(k.def)) w.chambers[0] = { r: 'L', a: w.rl.holding };
       else k.supply.give(w.rl.holding, 1);
       w.rl.holding = null;

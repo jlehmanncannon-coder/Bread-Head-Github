@@ -81,6 +81,11 @@ export interface HorseRecord {
   training: TrainingState;
   condition: HorseCondition;
   bond_xp: number;
+  /**
+   * Shine 0..1 (§f, DECISIONS D31): (0.35 + 0.65 [metallic]) x cleanliness/100, x1.1 while Glossy, cap 1.
+   * A cached condition value (not genetics) for the Cover system; refresh with updateShine() when cleanliness changes.
+   */
+  shine?: number;
   favourite_treat: Treat;
   /** e.g. 'sport' (visible coat mutation), 'stolen', 'raised_by_player'. */
   flags: string[];
@@ -124,4 +129,9 @@ export function bondLevel(xp: number): number {
     if (xp >= thr) lvl = i;
   });
   return lvl;
+}
+
+/** Shine (§f): (0.35 + 0.65 x [finish == metallic]) x cleanliness / 100, x1.1 while Glossy, capped at 1. */
+export function shineValue(metallic: boolean, cleanliness: number, glossy = false): number {
+  return Math.min(1, (0.35 + (metallic ? 0.65 : 0)) * (cleanliness / 100) * (glossy ? 1.1 : 1));
 }

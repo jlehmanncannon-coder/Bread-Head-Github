@@ -23,7 +23,7 @@ function startPhase(w: WeaponState, k: K): void {
 }
 
 function toEnd(w: WeaponState, k: K): void {
-  startAct(w, 'reload_end', k.def.reload.end_s * m1(k.mods.reload_time_mult));
+  startAct(w, 'ml_end', k.def.reload.end_s * m1(k.mods.reload_time_mult));
 }
 
 function begin(w: WeaponState, k: K, auto: boolean): void {
@@ -33,11 +33,11 @@ function begin(w: WeaponState, k: K, auto: boolean): void {
   w.muzzle!.paused = false;
   event(k, { type: 'reload_started', kind: 'muzzle' });
   if (k.ctx.gilded?.valet) {
-    startAct(w, 'valet', 0.2);
+    startAct(w, 'ml_valet', 0.2);
     cue(w, k, 'valet');
     return;
   }
-  startAct(w, 'reload_start', k.def.reload.start_s * m1(k.mods.reload_time_mult));
+  startAct(w, 'ml_start', k.def.reload.start_s * m1(k.mods.reload_time_mult));
 }
 
 export const muzzle: Family = {
@@ -89,7 +89,7 @@ export const muzzle: Family = {
   complete(w, k) {
     const m = w.muzzle!;
     switch (w.act) {
-      case 'reload_start':
+      case 'ml_start':
         startPhase(w, k);
         return;
       case 'phase': {
@@ -117,11 +117,12 @@ export const muzzle: Family = {
         }
         return;
       }
-      case 'reload_end':
+      case 'ml_end':
+        cue(w, k, 'action_close');
         rest(w);
         finishReload(w, k, m.phase < phases(k).length, m.phase < phases(k).length ? 'paused' : undefined);
         return;
-      case 'valet': {
+      case 'ml_valet': {
         const a = w.ammoId;
         if (m.phase < 2 && a) k.supply.take(a, 1);
         m.phase = phases(k).length;

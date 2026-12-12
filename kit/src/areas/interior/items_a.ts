@@ -10,6 +10,7 @@ const bottles = (['whiskey', 'beer', 'champagne', 'tonic'] as const).map((k) =>
     name: `${k[0]!.toUpperCase()}${k.slice(1)} bottle`,
     kind: 'drink',
     material: 'glass',
+    over: k === 'tonic' ? 'Lettered TONIC label is geometry.' : undefined,
     mass_kg: { whiskey: 1.2, beer: 0.6, champagne: 1.6, tonic: 0.4 }[k],
     interact: 'drink',
     grip: [0, k === 'beer' ? 0.17 : 0.2, 0],
@@ -189,7 +190,8 @@ const sugarCube = item({
 });
 
 const cannedFood = item({
-  id: 'item_canned_food', name: 'Canned food (lettered)', kind: 'food', material: 'metal', mass_kg: 0.45, interact: 'eat', grip: [0, 0.055, 0],
+  id: 'item_canned_food', name: 'Canned food (lettered)', kind: 'food',
+  over: 'Label lettering is geometry; long labels run past 150 triangles.', material: 'metal', mass_kg: 0.45, interact: 'eat', grip: [0, 0.055, 0],
   defaults: { label: 'BEANS' },
   variants: [{ id: 'peaches', name: 'Peaches', options: { label: 'PEACHES' } }, { id: 'tomatoes', name: 'Tomatoes', options: { label: 'TOMATO' } }],
   draw(b, rng, o) {
@@ -212,12 +214,11 @@ const lantern = item({
     cyl(b, 0.05, 0.13, 6, [0, 0.06, 0], o.lit ? PAL.lampGlow : PAL.glass, { rt: 0.045 });
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      bx(b, [0.008, 0.14, 0.008], [Math.sin(a) * 0.06, 0.13, Math.cos(a) * 0.06], PAL.ironDark);
+      bx(b, [0.008, 0.14, 0.008], [Math.sin(a) * 0.06, 0.13, Math.cos(a) * 0.06], PAL.ironDark, { skip: 'tb' });
     }
     cyl(b, 0.07, 0.04, 6, [0, 0.19, 0], c, { rt: 0.03 });
-    cyl(b, 0.02, 0.03, 4, [0, 0.23, 0], c);
-    for (const sx of [-1, 1]) bx(b, [0.008, 0.12, 0.008], [sx * 0.065, 0.27, 0], PAL.ironDark, { rot: [0, 0, -sx * 0.4] });
-    bx(b, [0.05, 0.01, 0.01], [0, 0.335, 0], PAL.ironDark);
+    for (const sx of [-1, 1]) bx(b, [0.008, 0.12, 0.008], [sx * 0.05, 0.27, 0], PAL.ironDark, { rot: [0, 0, sx * 0.35] });
+    bx(b, [0.07, 0.012, 0.012], [0, 0.33, 0], PAL.ironDark);
     m.anchor('light', [0, 0.12, 0]);
     return { lit: o.lit, light_radius_m: 6, note: 'Throwable: shatters into a small fire.' };
   },

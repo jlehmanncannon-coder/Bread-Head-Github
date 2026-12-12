@@ -19,6 +19,26 @@ export interface ConditionScope {
   timerExpired?(id: string): boolean;
   chance?(p: number): boolean;
   missionStatus?(id: string): MissionStatus | undefined;
+  /** Is a region open in the current chapter (DECISIONS D51)? */
+  regionOpen?(regionId: string): boolean;
+}
+
+/** Chapter number used for the epilogue in gate tables. */
+export const EPILOGUE_CHAPTER = 8;
+
+/**
+ * Region -> chapter it opens, from progression.json `chapter_unlocks.region_gates` (gate id -> chapter or
+ * "epilogue") and world.json `region_gates_proposal` (gate id -> region). Regions not listed are open from the start.
+ */
+export function regionOpenChapters(gates: Record<string, number | string>, proposal: readonly { id: string; region: string }[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const g of proposal) {
+    const v = gates[g.id];
+    if (v === undefined) continue;
+    const ch = v === 'epilogue' ? EPILOGUE_CHAPTER : Number(v);
+    out[g.region] = Math.min(out[g.region] ?? Infinity, ch);
+  }
+  return out;
 }
 
 export class ConditionError extends Error {
@@ -80,10 +100,16 @@ export function worldDslEnv(w: WorldFacts, scope: ConditionScope = {}): DslEnv {
         case 'event':
           return scope.event ? scope.event(a0) : false;
         case 'flag': {
-          if (a0.startsWith('global.')) return truthy(w.flag(a0.slice(7)));
+          // Story-wide flags carry the "global." prefix in the world (INTERFACES.md 3). An unprefixed name is
+          // the mission's own flag first, then the story flag of that name (writers' flags are unprefixed).
+          if (a0.startsWith('global.')) return truthy(w.flag(a0));
           const local = scope.missionFlag?.(a0);
-          return local !== undefined ? local : truthy(w.flag(a0));
+          if (local !== undefined) return local;
+          const g = w.flag(`global.${a0}`);
+          return truthy(g !== undefined ? g : w.flag(a0));
         }
+        case 'region_open':
+          return need(scope.regionOpen, 'region_open() (needs the region gate table)')(a0);
         case 'chose':
           return need(scope.chose, 'chose()')(a0, String(args[1]));
         case 'timer_expired':

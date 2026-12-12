@@ -62,6 +62,7 @@ function tubeSwapReady(w: WeaponState): boolean {
 
 function startTubeSwap(w: WeaponState, k: K, auto: boolean): void {
   consumeReload(w);
+  w.fireBufUntil = -1;
   w.reloading = true;
   w.rl = { stage: 'item', kind: 'tube_swap', order: [], pos: 0, holding: null, target: -1, stopAfterItem: false, auto };
   event(k, { type: 'reload_started', kind: 'tube_swap' });
@@ -174,6 +175,7 @@ export const repeater: Family = {
         rest(w);
         return;
       case 'hammer':
+        cue(w, k, 'hammer_cock', 'done');
         rest(w);
         return;
       case 'toggle':

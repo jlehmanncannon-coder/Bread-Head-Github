@@ -72,6 +72,8 @@ export interface ProjectileHitEvent {
   blockDamage: number;
   /** blockHp was given and blockDamage >= blockHp. */
   blockDestroyed: boolean;
+  /** The load's parsed effects (shared, read-only): `entangle_s`, `drowsy_s`, `lure_radius_m`, ... for data-driven props. */
+  effects: Readonly<Record<string, number>>;
   /** Ropes (C.6): 1 for a bullet, 1/3 for a pellet; a rope is cut when its total reaches 1. 0 otherwise. */
   ropeCutWeight: number;
   timeS: number;
@@ -179,8 +181,26 @@ export interface ProjectileNettedEvent {
   timeS: number;
 }
 
+/** INTERFACES.md 2 / gunplay K.12 contract payloads. */
+export interface GunplayNearMissEvent {
+  projectile_id: number;
+  shooter: number;
+  target: number;
+  pos: Vec3;
+  closest_m: number;
+}
+export interface GunplayBlockDestroyedEvent {
+  /** The block's collider id. */
+  block_id: number;
+  pos: Vec3;
+  /** Shooter id. */
+  by: number;
+}
+
 declare module '../core/events' {
   interface RuleEvents {
+    'gunplay.near_miss': GunplayNearMissEvent;
+    'gunplay.block_destroyed': GunplayBlockDestroyedEvent;
     projectile_spawned: ProjectileSpawnedEvent;
     projectile_hit: ProjectileHitEvent;
     projectile_penetrated: ProjectilePenetratedEvent;

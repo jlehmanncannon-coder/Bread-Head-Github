@@ -13,19 +13,23 @@ export interface HerdDef {
   respawn_days: number;
   /** All-male bachelor band. */
   bachelor?: boolean;
+  /** World `wild_horse_range` POI the herd anchors on (DECISIONS D34), if any. */
+  poi?: string;
 }
 
 /** §d.9 wild herd placement. Donkey herds use the donkey founder (no colour genetics in v1). */
 export const WILD_HERDS: HerdDef[] = [
-  { id: 'herd_lonesome_main', region: 'big_lonesome', pool: { mustang: 0.7, paint_horse: 0.2, quarter_horse: 0.1 }, size: [10, 14], respawn_days: 2 },
-  { id: 'herd_lonesome_bachelors', region: 'big_lonesome', pool: { mustang: 1 }, size: [3, 5], respawn_days: 2, bachelor: true },
-  { id: 'herd_scorch_duns', region: 'the_scorch', pool: { mustang: 1 }, size: [5, 8], respawn_days: 3 },
-  { id: 'herd_scorch_painted', region: 'the_scorch', pool: { paint_horse: 0.6, mustang: 0.4 }, size: [5, 7], respawn_days: 3 },
-  { id: 'herd_hollerhorn_spotted', region: 'hollerhorn_mountains', pool: { appaloosa: 0.6, canadian_horse: 0.4 }, size: [4, 6], respawn_days: 3 },
-  { id: 'herd_whisperpines_north', region: 'the_whisperpines', pool: { canadian_horse: 0.5, mustang: 0.5 }, size: [4, 7], respawn_days: 3 },
-  { id: 'herd_bayou_crackers', region: 'mudcat_bayou', pool: { florida_cracker: 1 }, size: [4, 6], respawn_days: 3 },
-  { id: 'herd_hollows_strays', region: 'hickory_hollows', pool: { morgan: 0.5, mustang: 0.5 }, size: [3, 5], respawn_days: 4 },
+  { id: 'herd_lonesome_main', region: 'big_lonesome', pool: { mustang: 0.7, paint_horse: 0.2, quarter_horse: 0.1 }, size: [10, 14], respawn_days: 2, poi: 'lonesome_mustang_range' },
+  { id: 'herd_lonesome_bachelors', region: 'big_lonesome', pool: { mustang: 0.6, quarter_horse: 0.4 }, size: [3, 5], respawn_days: 2, bachelor: true, poi: 'thumb_meadows_range' },
+  { id: 'herd_scorch_duns', region: 'the_scorch', pool: { mustang: 1 }, size: [5, 8], respawn_days: 3, poi: 'sulky_flats_mustang_range' },
+  { id: 'herd_scorch_painted', region: 'the_scorch', pool: { paint_horse: 0.6, mustang: 0.4 }, size: [5, 7], respawn_days: 3, poi: 'bluster_bench_range' },
+  { id: 'herd_hollerhorn_spotted', region: 'hollerhorn_mountains', pool: { appaloosa: 0.6, canadian_horse: 0.4 }, size: [4, 6], respawn_days: 3, poi: 'high_meadow_range' },
+  { id: 'herd_whisperpines_north', region: 'the_whisperpines', pool: { canadian_horse: 0.5, mustang: 0.5 }, size: [4, 7], respawn_days: 3, poi: 'pine_shadow_range' },
+  { id: 'herd_bayou_crackers', region: 'mudcat_bayou', pool: { florida_cracker: 1 }, size: [4, 6], respawn_days: 3, poi: 'marsh_pony_range' },
+  { id: 'herd_hollows_strays', region: 'hickory_hollows', pool: { morgan: 0.5, mustang: 0.5 }, size: [3, 5], respawn_days: 4, poi: 'ridge_runner_range' },
   { id: 'herd_scorch_burros', region: 'the_scorch', pool: { donkey: 1 }, size: [3, 5], respawn_days: 2 },
+  { id: 'herd_buttermilk_carriage', region: 'buttermilk_valley', pool: { standardbred: 0.5, american_saddlebred: 0.3, morgan: 0.2 }, size: [4, 7], respawn_days: 3, poi: 'runaway_carriage_horse_range' },
+  { id: 'herd_delta_isle_ponies', region: 'the_gilded_delta', pool: { florida_cracker: 0.7, shetland_pony: 0.3 }, size: [5, 8], respawn_days: 3, poi: 'barrier_isle_ponies' },
 ];
 
 export interface LegendDef {
@@ -188,3 +192,58 @@ export const DOCTOR_SERVICES: DoctorService[] = [
 ];
 /** Loci revealed by the health panel (frame, kit, leopard, and the two deleterious specials). */
 export const HEALTH_PANEL_LOCI = ['frame', 'kit', 'leopard', 'wobble', 'glass_wind'];
+
+/**
+ * A story horse template for `grant_horse(template_id)` (§i.2). The rest of the genome is drawn from the breed's
+ * founder frequencies with key `template|{id}`. Proposed data home: data/horses/templates.json (an array of these);
+ * story owns the choices, horses owns the format (DECISIONS gaps).
+ */
+export interface HorseTemplate {
+  id: string;
+  name: string;
+  /** Registered name on the papers, if any. */
+  registered_name?: string;
+  breed: string;
+  sex: 'male' | 'female';
+  papered: boolean;
+  /** Age in game days when granted (Biscuit: 21, about 8 years). */
+  age_days: number;
+  /** Fixed genotypes (locus id -> two allele ids). Loci listed in `plain` get their no-effect allele. */
+  fixed: Record<string, [string, string]>;
+  plain?: string[];
+  /** Polygenic G constraints (exact or minimum plus-allele count). */
+  poly?: Record<string, { exact?: number; min?: number }>;
+  /** Exact genetic scores (0..100), reached by setting the stored z_env (e.g. courage 55). */
+  scores?: Record<string, number>;
+  /** Required birth face / leg markings; white_marking is set to hit them. */
+  face?: string;
+  legs?: string;
+  bond_level?: number;
+  favourite_treat?: string;
+}
+
+/** Biscuit, the starter horse (DECISIONS D31, §i.2). */
+export const HORSE_TEMPLATES: HorseTemplate[] = [
+  {
+    id: 'horse_biscuit',
+    name: 'Biscuit',
+    registered_name: "Harrowgate's Imperial Consequence",
+    breed: 'akhal_teke',
+    sex: 'female',
+    papered: true,
+    age_days: 21,
+    fixed: {
+      extension: ['extension_red', 'extension_red'],
+      cream: ['cream_cream', 'cream_none'],
+      sheen: ['sheen_r', 'sheen_r'],
+      grey: ['grey_none', 'grey_none'],
+    },
+    plain: ['dun', 'champagne', 'tobiano', 'frame', 'kit', 'splash', 'leopard', 'roan'],
+    poly: { speed: { min: 15 }, stamina: { min: 16 } },
+    scores: { courage: 55, calmness: 35 },
+    face: 'star',
+    legs: 'none',
+    bond_level: 3,
+    favourite_treat: 'sugar_cube',
+  },
+];

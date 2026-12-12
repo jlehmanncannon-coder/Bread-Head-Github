@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EventBus, type Effect } from '../../src/core';
+import { EventBus } from '../../src/core';
 import {
   blockToGraph,
   chooseOption,
@@ -77,7 +77,7 @@ describe('Chapter 1 choice blocks', () => {
         const fx = writerEffectsToCore(o.effects, b.witnesses, { reason: `choice:${b.id}/${o.key}` });
         const kinds = fx.map((e) => e.kind);
         const e = o.effects;
-        expect(kinds.includes('cover')).toBe(!!e.cover && b.witnesses.length > 0);
+        expect(fx.filter((x) => x.kind === 'hunch').length).toBe(e.cover ? b.witnesses.length : 0);
         expect(kinds.includes('decency')).toBe(!!e.honor);
         expect(kinds.includes('money')).toBe(!!e.money_usd);
         expect(fx.filter((x) => x.kind === 'flag').length).toBe(e.flags_set?.length ?? 0);
@@ -97,7 +97,7 @@ describe('Chapter 1 choice blocks', () => {
       { kind: 'decency', delta: 2 },
       { kind: 'money', cents: -20 },
       { kind: 'loyalty', member: 'chr_pip', delta: 2 },
-      { kind: 'flag', key: 'pip_slingshot', value: true },
+      { kind: 'flag', key: 'global.pip_slingshot', value: true },
     ]);
     const keep = allBlocks.find((b) => b.id === 'ch1_wages_of_sin.wages')!.options[2]!;
     const c = convertWriterEffects(keep.effects);
@@ -122,7 +122,7 @@ describe('Chapter 1 choice blocks', () => {
         const sink = new RecordingSink(w);
         const bus = new EventBus();
         const made: unknown[] = [];
-        bus.on('dialogue_choice_made', (p) => made.push(p));
+        bus.on('choice.made', (p) => made.push(p));
         const env = envFor(w, sink, { bus });
         const s = startDialogue(g, env);
         expect(s.phase).toBe('choice');
@@ -162,7 +162,11 @@ describe('Chapter 1 choice blocks', () => {
     w.absent.clear();
     const sink2 = new RecordingSink(w);
     runDialogue(g, envFor(w, sink2), () => 'b');
-    expect(sink2.effects).toEqual([{ kind: 'cover', delta: -5, reason: 'choice:ch1_wages_of_sin.uncle/b' }]);
+    expect(sink2.effects).toEqual([{ kind: 'hunch', member: 'chr_captain', delta: 5, reason: 'choice:ch1_wages_of_sin.uncle/b' }]);
+    // The bare-meter mode is still available.
+    const sink3 = new RecordingSink(w);
+    runDialogue(g, envFor(w, sink3, { coverMode: 'meter' }), () => 'b');
+    expect(sink3.effects).toEqual([{ kind: 'cover', delta: -5, reason: 'choice:ch1_wages_of_sin.uncle/b' }]);
   });
 
   it('block and option conditions hide what they should', () => {
@@ -187,8 +191,8 @@ describe('Chapter 1 choice blocks', () => {
     const w = worldFor(b);
     const sink = new RecordingSink(w);
     const bus = new EventBus();
-    const made: { optionKey: string; timedOut: boolean; effects: Effect[] }[] = [];
-    bus.on('dialogue_choice_made', (p) => made.push(p));
+    const made: unknown[] = [];
+    bus.on('choice.made', (p) => made.push(p));
     const env = envFor(w, sink, { bus });
     const s = startDialogue(g, env);
     expect(s.choice!.timer_s).toBe(4);
@@ -196,7 +200,8 @@ describe('Chapter 1 choice blocks', () => {
     tickDialogue(s, g, env, 3.99);
     expect(s.phase).toBe('choice');
     tickDialogue(s, g, env, 0.02);
-    expect(made).toEqual([{ dialogueId: b.id, choiceId: b.id, optionKey: 'c', timedOut: true, effects: [{ kind: 'cover', delta: -5, reason: 'choice:ch1_wages_of_sin.stop_the_coach/c' }], flags: [], witnessesPresent: ['chr_captain', 'chr_lettie', 'chr_deacon', 'chr_hen'] }]);
+    const wit = ['chr_captain', 'chr_lettie', 'chr_deacon', 'chr_hen'];
+    expect(made).toEqual([{ choice_id: b.id, option_key: 'c', dialogue_id: b.id, timed_out: true, effects: wit.map((member) => ({ kind: 'hunch', member, delta: 5, reason: 'choice:ch1_wages_of_sin.stop_the_coach/c' })), flags: [], witnesses_present: wit }]);
   });
 
   it('caps spending at the cash on hand (ledger note in ch1_where_have_you_been)', () => {

@@ -26,6 +26,50 @@ export interface TrapDef {
   gates: { polish_min?: number; grime_min?: number; tier_min?: number; cover_risk?: string };
 }
 
+/** One agency tool (agency.json `tools`, DECISIONS D45). Values are Snare points / seconds. */
+export interface ToolDef {
+  id: string;
+  name?: string;
+  archetypes: string[];
+  /** Snare on hit. */
+  snare?: number;
+  /** Timed restraint (net, parcel gun). */
+  restrain_s?: number;
+  /** Timed trip / prone (bolas). */
+  trip_s?: number;
+  /** Extra Snare per second while the tool holds him (catch-pole). */
+  snare_per_s_held?: number;
+  /** Snare per second while applied (Chaperone's embrace). */
+  snare_per_s?: number;
+  /** Drowsy seconds (draught, chloroform). */
+  drowsy_s?: number;
+  snare_per_s_while_drowsy?: number;
+  /** Area tools (phial cloud): Snare per second inside. */
+  snare_per_s_inside?: number;
+  cloud_s?: number;
+  polish?: number;
+  [k: string]: unknown;
+}
+
+/**
+ * Chapter each region opens (DECISIONS D51; progression.json keys its gates by gate id, not region).
+ * 8 = the epilogue. Agency "every region" sources only reach regions that are open.
+ */
+export const REGION_OPENS_CHAPTER: Record<string, number> = {
+  big_lonesome: 1,
+  buttermilk_valley: 1,
+  the_whisperpines: 3,
+  hollerhorn_mountains: 4,
+  the_scorch: 5,
+  mudcat_bayou: 6,
+  the_gilded_delta: 7,
+  hickory_hollows: 8,
+};
+
+export function regionOpen(region: string, chapter: number): boolean {
+  return chapter >= (REGION_OPENS_CHAPTER[canonicalRegion(region)] ?? 1);
+}
+
 export interface RouteDef {
   id: string;
   [k: string]: unknown;
@@ -95,6 +139,7 @@ export interface AgencyData {
     hard_retreat_m: number;
   };
   traps: TrapDef[];
+  tools: Record<string, ToolDef>;
   capture: {
     time_to_arrival_real_min: { min: number; max: number };
     agents_max: number;
@@ -137,6 +182,45 @@ export interface NormalisedAgencyData {
 
 /** Chapters in the story (docs/BRIEF.md section 10): seven and an epilogue (treated as chapter 8). */
 export const STORY_CHAPTERS = 7;
+
+/** Old tool names used in archetypes and callers, mapped to `tools` ids. */
+export const TOOL_ALIASES: Record<string, string> = {
+  net: 'throw_net',
+  dogs: 'bloodhound_pair',
+  grapple: 'chaperone_grapple',
+  camera: 'field_camera',
+  valet_touch: 'tape_measure',
+  grapple_start: 'chaperone_grapple',
+  phial: 'sleeping_draught_phial',
+  chloroform: 'chloroform_kerchief',
+};
+
+function normaliseTools(raw: any, archetypes: Record<string, ArchetypeDef>, fixes: string[]): Record<string, ToolDef> {
+  const out: Record<string, ToolDef> = {};
+  for (const t of (raw.tools ?? []) as ToolDef[]) out[t.id] = { ...t, archetypes: [...(t.archetypes ?? [])] };
+  if (!raw.tools) {
+    // Older data: derive tools from the archetypes' inline numbers.
+    fixes.push('agency.json has no `tools` list (DECISIONS D45): tools derived from archetypes');
+    const a = (id: string) => archetypes[id] ?? ({} as ArchetypeDef);
+    out['throw_net'] = { id: 'throw_net', archetypes: ['netman'], snare: Number(a('netman')['snare'] ?? 60), restrain_s: Number(a('netman')['restrain_s'] ?? 2.5) };
+    out['lasso'] = { id: 'lasso', archetypes: ['roper'], snare: Number(a('roper')['snare'] ?? 40) };
+    out['bolas'] = { id: 'bolas', archetypes: ['bolas_man'], snare: Number(a('bolas_man')['snare'] ?? 35), trip_s: Number(a('bolas_man')['prone_s'] ?? 1.5) };
+    out['bloodhound_pair'] = { id: 'bloodhound_pair', archetypes: ['bloodhound_handler'], snare: Number(a('bloodhound_handler')['dog_snare'] ?? 25) };
+    out['chaperone_grapple'] = { id: 'chaperone_grapple', archetypes: ['chaperone'], snare_per_s: Number(a('chaperone')['snare_per_s'] ?? 20) };
+    out['tape_measure'] = { id: 'tape_measure', archetypes: ['valet'], snare: Number(a('valet')['snare_per_touch'] ?? 15), polish: Number(a('valet')['polish_per_touch'] ?? 5) };
+    out['sleeping_draught'] = { id: 'sleeping_draught', archetypes: ['apothecary'], drowsy_s: Number(a('apothecary')['drowsy_s'] ?? 10), snare_per_s_while_drowsy: Number(a('apothecary')['drowsy_snare_per_s'] ?? 8) };
+  }
+  // Archetype records that still name a tool by an old name.
+  for (const arch of Object.values(archetypes)) {
+    const t = arch.tool;
+    if (t && !out[t] && TOOL_ALIASES[t] && out[TOOL_ALIASES[t]!]) fixes.push(`agency.json archetypes.${arch.id}.tool "${t}" is not a tools id; read as "${TOOL_ALIASES[t]}"`);
+  }
+  return out;
+}
+
+export function toolId(data: AgencyData, id: string): string {
+  return data.tools[id] ? id : TOOL_ALIASES[id] ?? id;
+}
 
 /**
  * Normalise agency.json. `trains` is economy.json's `trains` block (optional).
@@ -190,6 +274,7 @@ export function normaliseAgencyData(raw: any, trains?: any): NormalisedAgencyDat
     snare: raw.snare,
     talk_options: raw.talk_options,
     traps: raw.traps,
+    tools: normaliseTools(raw, archetypes, fixes),
     capture: { ...raw.capture, routes },
     trains: {
       snatch_team_chance_tier3: trains?.snatch_team_chance_tier3 ?? 0.2,

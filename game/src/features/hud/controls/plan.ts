@@ -66,7 +66,6 @@ export const actionLabel = (id: string): string =>
   LABELS[id] ?? ENGINE_ONLY[id]?.label ?? id.replace(/_(\d)$/, ' $1').split('_').map((w, i) => (i ? w : w[0]!.toUpperCase() + w.slice(1))).join(' ');
 
 const g = (inputs: Binding[], mode: Mode = 'press', extra: Partial<Gesture> = {}): Gesture => ({ inputs, mode, text: extra.text ?? '', ...extra });
-const key = (k: string): Binding => ({ key: k });
 const pick = (gs: Gesture[], pred: (b: Binding) => boolean): Gesture[] => gs.filter((x) => x.inputs.length === 1 && pred(x.inputs[0]!));
 const isKey = (k: string) => (b: Binding) => 'key' in b && b.key === k;
 const isPadBtn = (n: number) => (b: Binding) => 'padButton' in b && b.padButton === n;

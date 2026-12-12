@@ -7,9 +7,10 @@
  */
 import type { Rng } from '../core';
 import { breedAlleleFreqs, breedPlusFreqs, mixFreqs, type BreedsData, type GeneticsTables } from './data';
-import { DONKEY_PLUS_FREQ, LEGENDS, WILD_HERDS, type HerdDef, type LegendDef } from './doc_tables';
-import { partOf, plainAllele, polySlot, traitG, type AllelePair, type Genome } from './genome';
-import { emptyRecords, emptyTraining, freshCondition, TREATS, type HorseOrigin, type HorseRecord, type Sex, type Species } from './horse';
+import { DONKEY_PLUS_FREQ, HORSE_TEMPLATES, LEGENDS, WILD_HERDS, type HerdDef, type HorseTemplate, type LegendDef } from './doc_tables';
+import { genotypeMap, partOf, plainAllele, polySlot, traitG, type AllelePair, type Genome } from './genome';
+import { BOND_THRESHOLDS, emptyRecords, emptyTraining, freshCondition, TREATS, type HorseOrigin, type HorseRecord, type Sex, type Species, type Treat } from './horse';
+import { colourParts, markings } from './phenotype';
 import { legendKey, rngForKey, wildKey } from './prng';
 
 /**
@@ -180,20 +181,72 @@ export function createLegendary(t: GeneticsTables, breeds: BreedsData, o: Legend
     origin: { kind: 'legendary', bloodline_id: def.id, papered: false },
     ...(def.sex ? { sex: def.sex } : {}),
   });
-  for (const id of def.plain) {
+  setAlleles(t, h.genome, { ...def.look_fixed, ...def.fixed }, def.plain, def.id);
+  const prng = rngForKey(`${key}|poly`);
+  for (const [trait, target] of Object.entries(def.poly)) constrainTraitG(h.genome, t.traitIndex[trait]!, target, prng);
+  return h;
+}
+
+function setAlleles(t: GeneticsTables, g: Genome, fixed: Record<string, [string, string]>, plain: string[] = [], who = 'template'): void {
+  for (const id of plain) {
     const L = t.locus[id]!;
     const p = plainAllele(t, L);
-    partOf(h.genome, L)[L.index] = [p, p];
+    partOf(g, L)[L.index] = [p, p];
   }
-  for (const [id, pair] of Object.entries({ ...def.look_fixed, ...def.fixed })) {
-    const L = t.locus[id]!;
-    partOf(h.genome, L)[L.index] = pair.map((a) => {
+  for (const [id, pair] of Object.entries(fixed)) {
+    const L = t.locus[id];
+    if (!L) throw new Error(`${who}: unknown locus ${id}`);
+    partOf(g, L)[L.index] = pair.map((a) => {
       const i = L.alleles.indexOf(a);
-      if (i < 0) throw new Error(`legend ${def.id}: unknown allele ${a}`);
+      if (i < 0) throw new Error(`${who}: unknown allele ${a}`);
       return i;
     }) as AllelePair;
   }
+}
+
+/** Set z_env so a trait's genetic score is exactly `score` (given its current G). */
+export function setGeneticScore(t: GeneticsTables, g: Genome, trait: string, score: number): void {
+  const ti = t.traitIndex[trait]!;
+  const tr = t.traits[ti]!;
+  g.z_env[ti] = (score / tr.score_points_per_plus_allele - traitG(g, ti)) / tr.environment_sd_allele_units;
+}
+
+/**
+ * A story horse from a template (`grant_horse(template_id)`, §i.2): breed founder drawn with key `template|{id}`,
+ * then fixed genes, polygenic floors, exact scores and markings applied. Same template, same horse.
+ */
+export function fromTemplate(t: GeneticsTables, breeds: BreedsData, templateId: string, o: { uid: string; nowDay: number; templates?: HorseTemplate[] }): HorseRecord {
+  const tpl = (o.templates ?? HORSE_TEMPLATES).find((x) => x.id === templateId);
+  if (!tpl) throw new Error(`unknown horse template ${templateId}`);
+  const key = `template|${tpl.id}`;
+  const h = createFounder(t, breeds, {
+    uid: o.uid,
+    name: tpl.name,
+    key,
+    breedId: tpl.breed,
+    sex: tpl.sex,
+    birthDay: o.nowDay - tpl.age_days,
+    origin: { kind: 'reward', papered: tpl.papered },
+  });
+  setAlleles(t, h.genome, tpl.fixed, tpl.plain, tpl.id);
   const prng = rngForKey(`${key}|poly`);
-  for (const [trait, target] of Object.entries(def.poly)) constrainTraitG(h.genome, t.traitIndex[trait]!, target, prng);
+  for (const [trait, target] of Object.entries(tpl.poly ?? {})) constrainTraitG(h.genome, t.traitIndex[trait]!, target, prng);
+  for (const [trait, score] of Object.entries(tpl.scores ?? {})) setGeneticScore(t, h.genome, trait, score);
+  if (tpl.face || tpl.legs) {
+    const gm = genotypeMap(t, h.genome);
+    const rules = t.gen.phenotype_rules;
+    const base = colourParts(rules, gm).base;
+    const ok: number[] = [];
+    for (let w = 0; w <= 100; w += 0.5) {
+      const m = markings(rules, gm, base, 'none', w);
+      if ((!tpl.face || m.face === tpl.face) && (!tpl.legs || m.legs === tpl.legs)) ok.push(w);
+    }
+    if (!ok.length) throw new Error(`${tpl.id}: no white_marking score gives face ${tpl.face} legs ${tpl.legs}`);
+    setGeneticScore(t, h.genome, 'white_marking', (ok[0]! + ok[ok.length - 1]!) / 2);
+  }
+  if (tpl.bond_level !== undefined) h.bond_xp = BOND_THRESHOLDS[tpl.bond_level] ?? 0;
+  if (tpl.favourite_treat) h.favourite_treat = tpl.favourite_treat as Treat;
+  if (tpl.registered_name) h.flags.push(`registered:${tpl.registered_name}`);
+  h.flags.push(`template:${tpl.id}`);
   return h;
 }

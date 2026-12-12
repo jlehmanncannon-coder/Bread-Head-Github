@@ -70,8 +70,29 @@ export interface ZoneEffectEvent {
   dir: Vec3 | null;
 }
 
+/** INTERFACES.md 2 / gunplay K.12: the contract event for any damaging (or zero-damage zone) hit. */
+export interface GunplayHitEvent {
+  target: number;
+  zone: string | null;
+  damage: number;
+  nonlethal: boolean;
+  shooter: number;
+  weapon_id: string | null;
+}
+
+/** INTERFACES.md 2 / gunplay K.12: style events (Nerve gains, Feats, AI morale). */
+export type TrickKind = 'hat' | 'disarm' | 'buckle' | 'rope' | 'ricochet' | 'cigar';
+export interface GunplayTrickEvent {
+  kind: TrickKind;
+  target: number;
+  /** Who did it (extra field beyond the contract). */
+  by: number;
+}
+
 declare module '../core/events' {
   interface RuleEvents {
+    'gunplay.hit': GunplayHitEvent;
+    'gunplay.trick': GunplayTrickEvent;
     /** A figure, horse or animal took damage (or a hit that dealt 0, such as a hat). */
     damage_dealt: DamageDealtEvent;
     /** A limb effect, state change or comedy hook triggered (C.3, C.4, C.6). */

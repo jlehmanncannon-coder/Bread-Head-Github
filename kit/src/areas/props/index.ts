@@ -1,6 +1,7 @@
 import type { KitArea } from '../../core';
 import { campEntries } from './camp';
 import { camp2Entries } from './camp2';
+import { demoEntries } from './demo';
 import { fenceEntries } from './fence';
 import { lootEntries } from './loot';
 import { yardEntries } from './yard';
@@ -19,4 +20,5 @@ export const entries: KitArea['entries'] = [
   ...lootEntries,
   ...yardEntries,
   ...yard2Entries,
+  ...demoEntries,
 ];

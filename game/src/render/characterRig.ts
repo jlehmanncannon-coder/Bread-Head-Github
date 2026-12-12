@@ -207,7 +207,8 @@ export class CharacterRig {
   applyPose(p: Pose): void {
     const b = this.bones;
     b.hips.position.y = RIG_DIMS.hipsY + p.hipsY;
-    b.hips.rotation.set(0, p.hipsTwist, 0);
+    // bodyPitch / bodyRoll (optional) tip the whole figure about the hips: swimming, rolls, tumbles, vaults
+    b.hips.rotation.set(-(p.bodyPitch ?? 0), p.hipsTwist, p.bodyRoll ?? 0);
     b.torso.rotation.set(-p.torsoPitch, p.torsoTwist, p.torsoRoll);
     b.neck.rotation.set(-p.headPitch, p.headYaw, 0);
     b.armL.rotation.set(p.armL.swing, 0, -p.armL.spread);

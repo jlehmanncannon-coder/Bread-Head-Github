@@ -686,9 +686,14 @@ function emitHit(sim: BallisticsSim, slot: number, load: ProjectileLoad, hit: Wo
     moraleHitAdd: load.moraleHitAdd,
     blockDamage,
     blockDestroyed: hit.blockHp >= 0 && blockDamage >= hit.blockHp,
+    effects: load.effects,
     ropeCutWeight,
     timeS: simTimeS(sim),
   });
+  if (hit.blockHp >= 0 && blockDamage >= hit.blockHp) {
+    bus.emit('gunplay.block_destroyed', { block_id: hit.colliderId, pos: { x: hit.px, y: hit.py, z: hit.pz }, by: s.ownerId[slot]! });
+  }
+  if (ropeCutWeight >= 1) bus.emit('gunplay.trick', { kind: 'rope', target: hit.colliderId, by: s.ownerId[slot]! });
 }
 
 function emitIgnite(sim: BallisticsSim, slot: number, hit: WorldHit, ctx: StepContext, cause: 'incendiary' | 'firebomb' | 'lantern' | 'oil_lamp', strength: number, radiusM: number, durationS: number): void {
@@ -734,7 +739,7 @@ function interact(sim: BallisticsSim, slot: number, load: ProjectileLoad, hit: W
   /* ---------- figures (rig zones) ---------- */
   if (hit.targetId >= 0 && hit.zone) {
     const info = zoneInfo(hit.zone);
-    if (kind === 'net') {
+    if (load.entangleS > 0) {
       emitHit(sim, slot, load, hit, mat, dx, dy, dz, speed, 'stopped', ctx, 0, 0);
       bus?.emit('projectile_netted', { id: s.id[slot]!, ownerId: s.ownerId[slot]!, pos: { x: hit.px, y: hit.py, z: hit.pz }, targetId: hit.targetId, radiusM: load.netRadiusM, entangleS: load.entangleS, timeS: simTimeS(sim) });
       NEXT.reason = 'netted';
@@ -748,10 +753,10 @@ function interact(sim: BallisticsSim, slot: number, load: ProjectileLoad, hit: W
       NEXT.speed = speed * Math.sqrt(info.passEnergyFrac);
       return Act.Continue;
     }
-    if (load.ignite > 0) emitIgnite(sim, slot, hit, ctx, 'incendiary', load.ignite, 0, load.fireDurationS);
+    if (load.ignite > 0 && !load.shatterOnImpact) emitIgnite(sim, slot, hit, ctx, 'incendiary', load.ignite, 0, load.fireDurationS);
     if (load.shatterOnImpact) {
       emitHit(sim, slot, load, hit, mat, dx, dy, dz, speed, 'shattered', ctx, 0, 0);
-      emitIgnite(sim, slot, hit, ctx, 'firebomb', load.ignite || 1, load.fireRadiusM, load.fireDurationS);
+      if (load.ignite > 0 || load.fireRadiusM > 0) emitIgnite(sim, slot, hit, ctx, 'firebomb', load.ignite || 1, load.fireRadiusM, load.fireDurationS);
       NEXT.reason = 'shattered';
       return Act.Stop;
     }
@@ -792,7 +797,7 @@ function interact(sim: BallisticsSim, slot: number, load: ProjectileLoad, hit: W
     s.ignoreTtl[slot] = 2;
     return Act.Continue;
   }
-  if (kind === 'net') {
+  if (load.entangleS > 0) {
     emitHit(sim, slot, load, hit, mat, dx, dy, dz, speed, 'stopped', ctx, 0, 0);
     bus?.emit('projectile_netted', { id: s.id[slot]!, ownerId: s.ownerId[slot]!, pos: { x: hit.px, y: hit.py, z: hit.pz }, targetId: -1, radiusM: load.netRadiusM, entangleS: load.entangleS, timeS: simTimeS(sim) });
     NEXT.reason = 'netted';
@@ -800,7 +805,7 @@ function interact(sim: BallisticsSim, slot: number, load: ProjectileLoad, hit: W
   }
   if (load.shatterOnImpact) {
     emitHit(sim, slot, load, hit, mat, dx, dy, dz, speed, 'shattered', ctx, blockDamage, 0);
-    emitIgnite(sim, slot, hit, ctx, 'firebomb', load.ignite || 1, load.fireRadiusM, load.fireDurationS);
+    if (load.ignite > 0 || load.fireRadiusM > 0) emitIgnite(sim, slot, hit, ctx, 'firebomb', load.ignite || 1, load.fireRadiusM, load.fireDurationS);
     NEXT.reason = 'shattered';
     return Act.Stop;
   }
@@ -1000,6 +1005,7 @@ function nearMisses(sim: BallisticsSim, slot: number, load: ProjectileLoad, ctx:
       ammoId: load.ammoId,
       timeS: simTimeS(sim),
     });
+    ctx.bus!.emit('gunplay.near_miss', { projectile_id: s.id[slot]!, shooter: s.ownerId[slot]!, target: f.id, pos: { x: ax + dx * t, y: ay + dy * t, z: az + dz * t }, closest_m: d });
   }
 }
 

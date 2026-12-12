@@ -158,10 +158,10 @@ export const accents: KitEntry<WearOptions>[] = [
       const z = chestZ(o, 'coat') - 0.012;
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2;
-        pb.box([0.024, 0.024, 0.014], [-0.12 + Math.sin(a) * 0.014, 0.13 + Math.cos(a) * 0.014, z], c, { rot: [0, 0, a] });
+        pb.box([0.024, 0.024, 0.014], [-0.095 + Math.sin(a) * 0.014, 0.165 + Math.cos(a) * 0.014, z], c, { rot: [0, 0, a] });
       }
-      pb.box([0.014, 0.014, 0.014], [-0.12, 0.13, z - 0.008], col(o.accent, TRIM.flowerYellow));
-      pb.box([0.035, 0.014, 0.006], [-0.105, 0.105, z + 0.004], TRIM.leafGreen, { rot: [0, 0, -0.7] });
+      pb.box([0.014, 0.014, 0.014], [-0.095, 0.165, z - 0.008], col(o.accent, TRIM.flowerYellow));
+      pb.box([0.035, 0.014, 0.006], [-0.08, 0.14, z + 0.004], TRIM.leafGreen, { rot: [0, 0, -0.7] });
     },
   }),
   accent({

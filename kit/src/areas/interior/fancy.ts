@@ -140,7 +140,7 @@ const grandPiano = def({
       extrude(p, outline.map(([x, z]) => [x, z] as [number, number]), 0.03, [0, 0, 0.015], shade(lac, 0.08));
       p.pop();
     });
-    lid.rotation.z = o.lidOpen * 0.6;
+    lid.rotation.z = -o.lidOpen * 0.6;
     if (o.lidOpen > 0) bx(b, [0.025, 0.85, 0.025], [-0.25, y0 + Hc + 0.35, -0.2], lac, { rot: [0, 0, -0.75] });
     // bench
     bx(b, [0.8, 0.08, 0.36], [0, 0.48, -1.6], lac);
@@ -151,7 +151,7 @@ const grandPiano = def({
     m.collider([0, 0.26, -1.6], [0.8, 0.52, 0.36], 'prop');
     return {
       material: 'wood', breakable: true, destructible_hits: 25, interact: 'play', footprint_m: [1.5, 2.8],
-      parts_note: 'lid hinges about Z on the +X edge; 0.6 rad is fully propped.',
+      parts_note: 'lid hinges about Z on the +X edge; -0.6 rad is fully propped.',
     };
   },
 });

@@ -18,6 +18,7 @@ function cd(k: K) {
 
 function startHopper(w: WeaponState, k: K, auto: boolean): void {
   consumeReload(w);
+  w.fireBufUntil = -1;
   w.reloading = true;
   w.rl = { stage: 'item', kind: 'hopper', order: [], pos: 0, holding: null, target: -1, stopAfterItem: false, auto };
   event(k, { type: 'reload_started', kind: 'hopper' });
@@ -54,6 +55,7 @@ export const crank: Family = {
         const got = a ? k.supply.take(a, cap - w.tube.length) : 0;
         for (let i = 0; i < got; i++) w.tube.push(a!);
         event(k, { type: 'round_loaded', count: got, ammoId: a ?? '' });
+        cue(w, k, 'mag_in');
         rest(w);
         finishReload(w, k, false);
         return;

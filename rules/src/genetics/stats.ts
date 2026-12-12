@@ -6,7 +6,7 @@
 import { clamp } from '../core';
 import type { GeneticsTables, OtherMountDef, TackData, TackItem } from './data';
 import { countAllele, genotypeKey, pairAt } from './genome';
-import { ageDays, bondLevel, growthStage, type HorseRecord, type Species } from './horse';
+import { ageDays, bondLevel, growthStage, shineValue, type HorseRecord, type Species } from './horse';
 import { ageYears } from './phenotype';
 import { geneticScores, inbreedingPenalty, TRAIT_IDS, type TraitId, type TraitScores } from './polygenic';
 import { stackTack, tackAdd, tackMult, type TackStack } from './tack';
@@ -87,7 +87,7 @@ export interface HorseStats {
   /** Tack spook multiplier (blinkers 0.85) x species fear multiplier (mule 0.7, donkey 0.6). */
   spook_fear_mult: number;
   rider_throw_resist_add: number;
-  /** Bond and training XP multiplier: (0.7 + 0.006 willingness) x tack bond_gain_mult. */
+  /** Bond XP multiplier: (0.7 + 0.006 willingness) x tack bond_gain_mult x condition (0.9 + 0.1 c). */
   bond_gain_mult: number;
   training_rate_mult: number;
   temperament: Temperament;
@@ -103,6 +103,8 @@ export interface HorseStats {
   /** Health conditions in effect: 'mcoa', 'csnb', 'grey_melanoma'. */
   health_conditions: string[];
   rider_allowed: boolean;
+  /** Shine 0..1 (Cover hook): metallic finish and cleanliness (x1.1 while Glossy). */
+  shine: number;
   tack: TackStack;
 }
 
@@ -117,6 +119,8 @@ export interface StatsInput {
   tackCaps?: TackData['loadout_caps'];
   /** breeds.json other_mounts, for mule / hinny / donkey modifiers. */
   otherMounts?: OtherMountDef[];
+  /** The Glossy care buff (shine x1.1). */
+  glossy?: boolean;
 }
 
 /** Stat maturity multiplier (§f): 0.80 before day 5, rising to 1.00 at day 8; veteran decline for speed/accel/stamina. */
@@ -312,7 +316,7 @@ export function deriveStats(t: GeneticsTables, input: StatsInput): HorseStats {
     gunfire_fear_mult: special('gunfire_fear_mult'),
     spook_fear_mult: tackMult(tack, 'spook_fear_mult') * (mount?.modifiers.fear_mult ?? 1),
     rider_throw_resist_add: tackAdd(tack, 'rider_throw_resist_add'),
-    bond_gain_mult: willingnessMult * tackMult(tack, 'bond_gain_mult'),
+    bond_gain_mult: willingnessMult * tackMult(tack, 'bond_gain_mult') * (0.9 + 0.1 * condition),
     training_rate_mult: willingnessMult,
     temperament: temperamentLabel(s.courage, s.calmness, s.willingness),
     hoof_wear_mult: (1.2 - 0.004 * s.conformation) * special('hoof_wear_mult') * tackMult(tack, 'hoof_wear_mult'),
@@ -324,6 +328,14 @@ export function deriveStats(t: GeneticsTables, input: StatsInput): HorseStats {
     special_traits: expressed,
     health_conditions: health,
     rider_allowed: tack.rider_allowed,
+    shine: shineValue(has('sheen'), h.condition.clean, input.glossy),
     tack,
   };
+}
+
+/** Refresh the cached `shine` on a record (call after cleanliness changes or the Glossy buff toggles). */
+export function updateShine(t: GeneticsTables, h: HorseRecord, glossy = false): number {
+  const metallic = countAllele(t, h.genome, 'sheen', 'sheen_r') === 2;
+  h.shine = shineValue(metallic, h.condition.clean, glossy);
+  return h.shine;
 }

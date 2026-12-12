@@ -43,13 +43,23 @@ export const BUDGETS = { weapon: 600, weapon_large: 900, gear: 150 } as const;
  * Known exceptions, with the reason. Everything else must fit its budget.
  * Ids are entry ids; a ':variant' suffix limits the exception to one variant.
  */
-export const BUDGET_EXCEPTIONS: Record<string, { limit: number; why: string }> = {};
+export const BUDGET_EXCEPTIONS: Record<string, { limit: number; why: string }> = {
+  weapon_ht_presentation_arbiter: {
+    limit: 820,
+    why: 'the gilded presentation piece: full-coverage engraving on both sides, an H.T. monogram in raised letters, gold medallions and rubies on the ivory, and a silk tassel. Embarrassment costs triangles.',
+  },
+};
 
-export function budgetFor(entryId: string, weaponId: string | null, options: { sights?: string } = {}): number {
+export function budgetFor(entryId: string, weaponId: string | null, options: { sights?: string; engraving?: string } = {}): number {
   const exc = BUDGET_EXCEPTIONS[entryId];
-  if (exc) return exc.limit;
+  // engraved lettering (the Nickname engraving) is real geometry: allow it on top of the gun's budget
+  const lettering = options.engraving === 'nickname' ? NICKNAME_ALLOWANCE : 0;
+  if (exc) return exc.limit + lettering;
   if (weaponId === null) return BUDGETS.gear;
-  if (weaponId === 'crankworth_battery_gun') return BUDGETS.weapon_large;
-  if (options.sights === 'scope_short' || options.sights === 'scope_long') return BUDGETS.weapon_large;
-  return BUDGETS.weapon;
+  if (weaponId === 'crankworth_battery_gun') return BUDGETS.weapon_large + lettering;
+  if (options.sights === 'scope_short' || options.sights === 'scope_long') return BUDGETS.weapon_large + lettering;
+  return BUDGETS.weapon + lettering;
 }
+
+/** Extra triangles allowed for the Nickname engraving's raised letters (about 70 for "CASH"). */
+export const NICKNAME_ALLOWANCE = 90;

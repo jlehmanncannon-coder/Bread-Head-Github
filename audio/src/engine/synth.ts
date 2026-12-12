@@ -164,6 +164,7 @@ export class Synth {
   /** Latest local end time of any layer. */
   end = 0;
   private sources: AudioScheduledSourceNode[] = [];
+  private subs: SoundHandle[] = [];
   private stopped = false;
 
   constructor(ctx: BaseAudioContext, dest: AudioNode, params: SoundParams, rng: Rng) {
@@ -432,6 +433,33 @@ export class Synth {
     return end;
   }
 
+  /** A gain node whose gain is modulated by an LFO (tremolo for noise beds, insect buzz). */
+  lfoGain(o: { at: number; end: number; rate: number; depth: number; type?: OscillatorType; dest?: AudioNode }): GainNode {
+    const g = this.ctx.createGain();
+    g.gain.value = 1 - o.depth / 2;
+    const lfo = this.ctx.createOscillator();
+    lfo.type = o.type ?? 'sine';
+    lfo.frequency.value = o.rate * this.rate;
+    const lg = this.ctx.createGain();
+    lg.gain.value = o.depth / 2;
+    lfo.connect(lg).connect(g.gain);
+    g.connect(o.dest ?? this.out);
+    lfo.start(this.T(o.at));
+    lfo.stop(this.T(o.end) + 0.02);
+    this.sources.push(lfo);
+    return g;
+  }
+
+  /** Run another SoundFn inside this one at local time `at` (ambience events, composites). */
+  sub(fn: import('./types').SoundFn, at: number, params: SoundParams = {}, dest?: AudioNode): number {
+    const h = fn(this.ctx, dest ?? this.out, { ...params, when: this.T(at), rate: this.rate }, this.rng.fork(Math.floor(at * 1000) + 17));
+    h.tick?.(h.endTime === Infinity ? this.T(at + 30) : h.endTime);
+    const end = Number.isFinite(h.endTime) ? this.L(h.endTime) : at;
+    this.mark(end);
+    this.subs.push(h);
+    return end;
+  }
+
   /** Short noise click (mechanisms): bandpassed burst of `ms` milliseconds. */
   click(at: number, hz: number, gain: number, ms = 3, q = 3): number {
     return this.noise({ at, env: { a: 0.0003, d: ms / 1000 }, gain, filters: [{ type: 'bandpass', f: hz, q }] });
@@ -456,6 +484,7 @@ export class Synth {
         g.cancelScheduledValues(t);
         g.setValueAtTime(g.value, t);
         g.linearRampToValueAtTime(0, t + 0.04);
+        for (const h of self.subs) h.stop(t);
         for (const s of self.sources) {
           try {
             s.stop(t + 0.05);

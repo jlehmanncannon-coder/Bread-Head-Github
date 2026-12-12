@@ -120,7 +120,7 @@ function nextLine(s: DialogueSession, graph: DialogueGraph, env: DialogueEnv): v
     s.lineElapsed_s = 0;
     s.transcript.push({ t: s.elapsed_s, kind: 'line', line });
     env.onLine?.(line);
-    env.bus?.emit('dialogue_line_started', env.missionId ? { dialogueId: s.dialogueId, line, missionId: env.missionId } : { dialogueId: s.dialogueId, line });
+    env.bus?.emit('dialogue.line', env.missionId ? { dialogue_id: s.dialogueId, line, mission_id: env.missionId } : { dialogue_id: s.dialogueId, line });
     return;
   }
   s.current = null;
@@ -165,7 +165,7 @@ function presentChoice(s: DialogueSession, graph: DialogueGraph, env: DialogueEn
   s.choice = presented;
   s.choiceElapsed_s = 0;
   s.transcript.push({ t: s.elapsed_s, kind: 'choice_presented', choiceId: c.id, visible: visible.map((o) => o.key), hidden });
-  env.bus?.emit('dialogue_choice_presented', presented);
+  env.bus?.emit('choice.presented', env.missionId ? { dialogue_id: s.dialogueId, choice_id: c.id, choice: presented, mission_id: env.missionId } : { dialogue_id: s.dialogueId, choice_id: c.id, choice: presented });
 }
 
 function currentChoice(s: DialogueSession, graph: DialogueGraph): ChoiceSpec {
@@ -259,8 +259,8 @@ function applyOption(s: DialogueSession, graph: DialogueGraph, env: DialogueEnv,
   s.choices[c.id] = opt.key;
   if (opt.goto) s.goto = opt.goto;
   s.transcript.push({ t: s.elapsed_s, kind: 'choice', choiceId: c.id, key: opt.key, timedOut, effects: emitted, flags: [...opt.consequences.flags], witnessesPresent });
-  const made = { dialogueId: s.dialogueId, choiceId: c.id, optionKey: opt.key, timedOut, effects: emitted, flags: [...opt.consequences.flags], witnessesPresent };
-  env.bus?.emit('dialogue_choice_made', env.missionId ? { ...made, missionId: env.missionId } : made);
+  const made = { choice_id: c.id, option_key: opt.key, dialogue_id: s.dialogueId, timed_out: timedOut, effects: emitted, flags: [...opt.consequences.flags], witnesses_present: witnessesPresent };
+  env.bus?.emit('choice.made', env.missionId ? { ...made, mission_id: env.missionId } : made);
   s.choice = null;
   s.choiceElapsed_s = 0;
   const lines: QueuedLine[] = [];
@@ -281,8 +281,8 @@ function end(s: DialogueSession, _graph: DialogueGraph, env: DialogueEnv): void 
   s.choice = null;
   s.queue = [];
   s.then = null;
-  const p = { dialogueId: s.dialogueId, goto: s.goto };
-  env.bus?.emit('dialogue_ended', env.missionId ? { ...p, missionId: env.missionId } : p);
+  const p = { dialogue_id: s.dialogueId, goto: s.goto };
+  env.bus?.emit('dialogue.ended', env.missionId ? { ...p, mission_id: env.missionId } : p);
 }
 
 /** The client finished (or skipped) the current line. */

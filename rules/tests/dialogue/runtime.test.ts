@@ -142,7 +142,7 @@ describe('dialogue trees from the mission schema', () => {
     const sink = new RecordingSink(w);
     const bus = new EventBus();
     const seen: string[] = [];
-    bus.on('dialogue_choice_presented', (c) => seen.push(...c.options.map((o) => o.key)));
+    bus.on('choice.presented', (c) => seen.push(...c.choice.options.map((o) => o.key)));
     const e = env(w, sink, { bus });
     const s = startDialogue(g, e);
     tickDialogue(s, g, e, s.current!.duration_s);

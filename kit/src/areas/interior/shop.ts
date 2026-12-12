@@ -798,7 +798,7 @@ const feedBins = def({
         p.box([bw + 0.02, 0.04, D + 0.03], [0, 0.02, -D / 2 - 0.01], shade(wood, 0.08));
         p.box([0.12, 0.03, 0.03], [0, 0.03, -D - 0.02], PAL.iron);
       });
-      lid.rotation.x = -o.open * 1.3;
+      lid.rotation.x = o.open * 1.3;
     }
     m.anchor('stand', [0, 0, -0.65], [0, Math.PI, 0]);
     m.collider([0, H / 2, 0], [3 * bw + 0.04, H, D], 'cover_low');

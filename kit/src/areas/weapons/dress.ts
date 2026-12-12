@@ -209,7 +209,6 @@ export function sling(g: Gun, pb: PartBuilder, a: Vec3, b: Vec3, sag = 0.09): vo
   const mid: YZ = [Math.min(a[1], b[1]) - sag, (a[2] + b[2]) / 2];
   const pts = curve([a[1], a[2]], mid, [b[1], b[2]], 4);
   g.chain(pb, pts, 0.02, 0.004, 'leather', -0.004);
-  for (const p of [a, b]) g.box(pb, [0.004, 0.012, 0.012], [p[0], p[1] + 0.004, p[2]], 'trim');
 }
 
 export interface WrapRegion {
@@ -229,7 +228,10 @@ export function wrap(g: Gun, pb: PartBuilder, r: WrapRegion): void {
   const len = r.z1 - r.z0;
   if (k === 'leather' || k === 'suede') {
     g.bar(pb, 0, r.y, r.z0, r.z1, r.hx * 2 + 0.004, r.h + 0.004, k === 'suede' ? 0x9a7656 : 'leather');
-    for (let i = 0; i < 4; i++) g.box(pb, [0.002, r.h * 0.2, 0.003], [r.hx + 0.002, r.y, r.z0 + (i + 0.5) * (len / 4)], 'leatherDark');
+    for (let i = 0; i < 4; i++) for (const s of [1, -1] as const) {
+      const z = r.z0 + (i + 0.5) * (len / 4);
+      line(pb, s * (r.hx + 0.0026), s, [r.y - r.h * 0.2, z - 0.004], [r.y + r.h * 0.2, z + 0.004], 0.003, g.paint.c('leatherDark'));
+    }
   } else if (n) {
     for (let i = 0; i < n; i++) {
       const z = r.z0 + (i + 0.5) * (len / n);

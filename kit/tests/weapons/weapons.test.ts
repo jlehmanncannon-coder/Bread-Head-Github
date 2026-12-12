@@ -90,7 +90,8 @@ describe('weapons: one entry per weapon in the data', () => {
         for (const v of all) {
           const m = e.build(v.options, 1);
           const sights = (m.meta.sights as string | undefined) ?? '';
-          const limit = budgetFor(e.id, w.id, { sights });
+          const engraving = (m.meta.engraving as string | undefined) ?? '';
+          const limit = budgetFor(e.id, w.id, { sights, engraving });
           expect(countTriangles(m.root), `${e.id}:${v.id}`).toBeLessThanOrEqual(limit);
         }
       });

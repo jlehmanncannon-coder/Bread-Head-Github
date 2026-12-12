@@ -353,7 +353,14 @@ export function discharge(w: WeaponState, k: K, spec: HangSpec, o: { speedMult?:
     impulse_ns: impulse,
     weapon_category: def.category,
     flags,
+    seed: k.rng.int(0, 0x7fffffff),
+    velocity_mult: (ammo?.velocity_mult ?? 1) * m1(mods.muzzle_velocity_mult),
+    launch_speed_mult: o.speedMult ?? 1,
+    pattern_mult: m1(mods.pellet_spread_mult),
+    pellet_count_mult: spec.pelletsMult,
   };
+  const fuse = (o.extraEffects ?? []).find((e) => e.startsWith('fuse_s:'));
+  if (fuse) shot.fuse_s = Number(fuse.slice(7));
   k.out.shots.push(shot);
   cue(w, k, 'shot');
   event(k, { type: 'shot_fired', shot });
@@ -385,6 +392,8 @@ export function emptyClick(w: WeaponState, k: K): void {
 
 export function beginReload(w: WeaponState, k: K, kind: string, auto: boolean): void {
   consumeReload(w);
+  w.fireBufUntil = -1; // a press from before the reload does not interrupt it
+
   w.reloading = true;
   w.rl = { stage: 'start', kind, order: [], pos: 0, holding: null, target: -1, stopAfterItem: false, auto };
   event(k, { type: 'reload_started', kind });

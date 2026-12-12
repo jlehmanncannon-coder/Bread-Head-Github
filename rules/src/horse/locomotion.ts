@@ -878,9 +878,9 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
     let omegaReq: number;
     const yawTarget = forcedYaw !== null ? forcedYaw + (intent.targetYaw !== null ? wrapAngle(intent.targetYaw - forcedYaw) * control : intent.steer * control * 0.5) : intent.targetYaw;
     if (yawTarget !== null) {
-      const err = wrapAngle(yawTarget - h.heading - h.yawRate * tau);
+      const err = wrapAngle(yawTarget - h.heading - h.yawRate * tau * 0.5);
       omegaPlayer = clamp(tun.headingGain * err, -omegaGait, omegaGait) * (forcedYaw !== null ? 1 : control);
-      const errAv = wrapAngle(yawTarget + h.avoidOffset - h.heading - h.yawRate * tau);
+      const errAv = wrapAngle(yawTarget + h.avoidOffset - h.heading - h.yawRate * tau * 0.5);
       omegaReq = clamp(tun.headingGain * errAv, -omegaGait, omegaGait) * (forcedYaw !== null ? 1 : control);
     } else {
       omegaPlayer = intent.steer * omegaGait * control;
@@ -892,8 +892,11 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
       omegaPlayer = 0;
     }
     // skid: the player's own request beyond the grip cap above 6 m/s
+    // one skid per over-ask: re-armed once the request comes back inside the cap (interpretation; see README)
+    if (Math.abs(omegaPlayer) <= omegaCap + 1e-6 && h.skidT <= 0) h.skidCooldown = 0;
     if (h.skidT <= 0 && Math.abs(omegaPlayer) > omegaCap + 1e-6 && Math.abs(h.speed) > tun.skid.minSpeed && !airborne && h.skidCooldown <= 0) {
       h.skidT = tun.skid.duration;
+      h.skidCooldown = 1;
       const cost = Math.max(0, tun.skid.staminaCost + tack.skidCostAdd);
       h.stamina = Math.max(0, h.stamina - cost);
       h.regenDelay = tun.stamina.regenDelay;
@@ -922,7 +925,6 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
     }
     if (h.speed < 0) h.velYaw = h.heading;
   }
-  h.skidCooldown = Math.max(0, h.skidCooldown - dt);
 
   // ---- lateral (sidestep, startle hop)
   if (act.kind === 'startle') {

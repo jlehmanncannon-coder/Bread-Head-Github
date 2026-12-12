@@ -2,7 +2,8 @@
  * Trail (per region, short-term) and Dossier (global ratchet) with the Tier it sets (design 9.1-9.3).
  */
 import { clamp, distance, gameDay } from '../core';
-import { canonicalRegion, type AgencyData } from './data';
+import { canonicalRegion, regionOpen, type AgencyData } from './data';
+import type { SpawnRequest } from './ports';
 import { emit, emptyAgencyResult, nextId, type AgencyContext, type AgencyResult, type AgencyState } from './state';
 
 const DAY = 86400;
@@ -93,6 +94,11 @@ export interface HeatArgs {
   telegraph?: { id: string; pos: { x: number; y: number; z: number } };
 }
 
+/** Regions open in the current chapter (DECISIONS D51): "every region" sources only reach these. */
+export function openRegions(s: AgencyState, ctx: AgencyContext): string[] {
+  return ctx.ports.world.regions().map(canonicalRegion).filter((r) => regionOpen(r, s.chapter));
+}
+
 /** Disguise kit worn: Trail gain x0.7 (9.3). */
 function gainMult(ctx: AgencyContext): number {
   return ctx.ports.player.disguise() !== 'none' ? ctx.data.reducers.disguise_trail_gain_mult : 1;
@@ -165,7 +171,7 @@ export function heat(s: AgencyState, ctx: AgencyContext, source: HeatSource, arg
       addDossier(s, ctx, hs.rob_ht_property.dossier);
       break;
     case 'newspaper_well_spoken_bandit':
-      for (const r of ctx.ports.world.regions()) addTrail(s, ctx, r, hs.newspaper_well_spoken_bandit.trail_all_regions * g, source);
+      for (const r of openRegions(s, ctx)) addTrail(s, ctx, r, hs.newspaper_well_spoken_bandit.trail_all_regions * g, source);
       addDossier(s, ctx, hs.newspaper_well_spoken_bandit.dossier);
       break;
     case 'escape_capture':
@@ -189,7 +195,7 @@ export function heat(s: AgencyState, ctx: AgencyContext, source: HeatSource, arg
       if ((args.horse_value_c ?? 0) >= hs.fine_horse_town_visit.horse_value_min_c) trail(hs.fine_horse_town_visit.trail);
       break;
     case 'family_lawyers':
-      for (const r of ctx.ports.world.regions()) addTrail(s, ctx, r, hs.family_lawyers.trail_all_regions, source);
+      for (const r of openRegions(s, ctx)) addTrail(s, ctx, r, hs.family_lawyers.trail_all_regions, source);
       addDossier(s, ctx, hs.family_lawyers.dossier);
       if (args.telegraph) dispatchFieldOffice(s, ctx, args.telegraph, 'family_lawyers');
       break;
@@ -207,12 +213,17 @@ export function dispatchFieldOffice(s: AgencyState, ctx: AgencyContext, telegrap
   const origins = ctx.ports.world.spawnOrigins(rid).filter((o) => distance(o.pos, player) >= 120 && !ctx.ports.perception.inPlayerView(o.pos));
   origins.sort((a, b) => distance(a.pos, telegraph.pos) - distance(b.pos, telegraph.pos));
   const o = origins[0];
-  const req = {
+  const req: SpawnRequest = {
     id: nextId(s, 'agency_field_office'),
-    faction: 'agency' as const,
+    faction: 'agency',
     region: rid,
     origin: o ? { id: o.id, kind: o.kind, pos: { ...o.pos } } : { id: 'off_map_rail', kind: 'rail_station', pos: { ...telegraph.pos } },
-    members: [{ role: 'netman', count: 2, mounted: false, tool: 'throw_net' }],
+    members: [
+      { role: 'netman', archetype: 'plunkett_netman', squad_role: 'talker', count: 1, mounted: false, tool: 'throw_net' },
+      { role: 'netman', archetype: 'plunkett_netman', squad_role: 'netter', count: 1, mounted: false, tool: 'throw_net' },
+    ],
+    squad_template: 'plunkett_netman_pair',
+    lethal: false,
     orders: { kind: 'collect_at_telegraph', target: { ...telegraph.pos }, nonlethal: true, hints: [why, 'polite'] },
     meta: { eta_s: FIELD_OFFICE_ETA_S, telegraph_id: telegraph.id, deferred_origin: !o },
   };

@@ -40,8 +40,8 @@ export interface WorldFacts {
   isAlive(role: string, missionId?: string): boolean;
   isDetectedBy(role: string, missionId?: string): boolean;
   seenByGang(): boolean;
-  /** Story-wide flag (no "global." prefix). */
-  flag(name: string): boolean | number | string | undefined;
+  /** A flag by its Effect key: story-wide flags carry the "global." prefix (global.cover_retired). */
+  flag(key: string): boolean | number | string | undefined;
   itemCount(itemId: string): number;
   isStashed(itemId: string): boolean;
   /**
@@ -77,6 +77,11 @@ export interface Director {
   slip(slipId: string, severity: string, witnessRoles: string[], missionId: string): void;
   lawAlert(tier: number, missionId: string): void;
   startEncounter(templateId: string, at: string | undefined, missionId: string | undefined): void;
+  /**
+   * Start an activity or minigame by id (activities.json; Keep It Down, baking, dance... once they exist).
+   * The world reports the result with MissionManager.reportActivity(missionId, activityId, result).
+   */
+  startActivity(activityId: string, params: Record<string, unknown>, missionId: string | undefined): void;
   /** The 2 s fail card. */
   failCard(textId: string, missionId: string): void;
   /** Opaque world snapshot for checkpoints (cast positions, loadout). Optional. */
@@ -114,6 +119,7 @@ export function nullDirector(): Director {
     slip: noop,
     lawAlert: noop,
     startEncounter: noop,
+    startActivity: noop,
     failCard: noop,
   };
 }

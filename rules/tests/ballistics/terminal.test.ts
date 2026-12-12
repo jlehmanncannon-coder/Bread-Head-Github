@@ -415,3 +415,51 @@ describe('despawn rules (B.8)', () => {
     expect(listProjectiles(s2).length).toBe(0);
   });
 });
+
+describe('INTERFACES.md contract events and generic nonlethal tools', () => {
+  it('emits gunplay.near_miss, gunplay.block_destroyed and the rope gunplay.trick with the contract payloads', () => {
+    const t = resolveLoadById(arsenal, 'nordvik_side_gate');
+    const world = new TestWorld();
+    world.figurePoints.push({ id: 9, x: 50, y: 1, z: 1.0, isPlayer: true });
+    world.colliders.push({ id: 50, capsule: { p0: { x: 30, y: 0, z: 0 }, p1: { x: 30, y: 3, z: 0 }, r: 0.05 }, material: 'rope', thicknessM: 0 });
+    world.wallX(60, 80, 0.025, 'pine', true, 20, 10);
+    const evs = run(createBallisticsSim(8), world, [level(t, { x: 0, y: 1, z: 0 })], { steps: 60 });
+    const extra = new EventBus();
+    void extra;
+    // run() records only projectile_* events; re-run with a contract listener.
+    const bus = new EventBus();
+    const got: Record<string, any[]> = {};
+    for (const k of ['gunplay.near_miss', 'gunplay.block_destroyed', 'gunplay.trick']) bus.on(k, (e: unknown) => (got[k] ??= []).push(e));
+    const sim = createBallisticsSim(8);
+    fireShot(sim, { ...level(t, { x: 0, y: 1, z: 0 }), ownerId: 1, seed: 1 }, { bus });
+    for (let i = 0; i < 60 && liveCount(sim); i++) stepBallistics(sim, 1 / 60, { world, bus });
+    expect(of(evs, 'projectile_near_miss').length).toBe(1);
+    expect(got['gunplay.near_miss']).toEqual([{ projectile_id: 1, shooter: 1, target: 9, pos: expect.any(Object), closest_m: expect.closeTo(1, 2) }]);
+    expect(got['gunplay.block_destroyed']).toEqual([{ block_id: 60, pos: expect.objectContaining({ x: expect.closeTo(80, 6) }), by: 1 }]);
+    expect(got['gunplay.trick']).toEqual([{ kind: 'rope', target: 50, by: 1 }]);
+  });
+
+  it('a future thrown net, bolas or phial works from data alone: nonlethal tag, entangle_s, shatter without fire', () => {
+    const thrownNet = { id: 'plunkett_thrown_net', category: 'thrown', caliber_id: 'thrown', default_ammo_id: 'x', compatible_ammo_ids: ['x'], tags: ['nonlethal'],
+      ballistics: { muzzle_velocity_mps: 12, sight_height_m: 0, zero_range_m: 8 }, damage: { wound_factor: 0 }, thrown: {} };
+    const netAmmo = { id: 'x', caliber_id: 'thrown', variant: 'self', projectiles_per_shot: 1, projectile_mass_kg: 1, projectile_diameter_m: 0.1, projectile_bc_g1: 0.1,
+      velocity_mult: 1, damage_mult: 0, penetration_mult: 0, spread_mult: 1, ricochet_mult: 0, effects: ['entangle_s:5', 'net_radius_m:1.2'] };
+    const load = resolveLoad(thrownNet, netAmmo);
+    expect(load.nonlethal).toBe(true);
+    const world = new TestWorld();
+    world.rigs.push(humanRig(5, { x: 6, y: 0, z: 0 }, -Math.PI / 2));
+    const evs = run(createBallisticsSim(8), world, [{ load, origin: { x: 0, y: 1.3, z: 0 }, aim: { x: 1, y: 0.05, z: 0 } }]);
+    expect(of(evs, 'projectile_netted')[0]).toMatchObject({ targetId: 5, entangleS: 5, radiusM: 1.2 });
+    const phial = { ...thrownNet, id: 'plunkett_phial', thrown: { shatter_on_impact: true } };
+    const phialAmmo = { ...netAmmo, effects: ['drowsy_s:20', 'cloud_radius_m:2'] };
+    const pl = resolveLoad(phial, phialAmmo);
+    const w2 = new TestWorld();
+    w2.ground = { y: 0, material: 'earth' };
+    const e2 = run(createBallisticsSim(8), w2, [{ load: pl, origin: { x: 0, y: 1.5, z: 0 }, aim: { x: 1, y: 0.2, z: 0 } }]);
+    const h = of(e2, 'projectile_hit')[0];
+    expect(h.outcome).toBe('shattered');
+    expect(h.effects).toMatchObject({ drowsy_s: 20, cloud_radius_m: 2 });
+    expect(h.nonlethal).toBe(true);
+    expect(of(e2, 'projectile_ignited').length).toBe(0);
+  });
+});

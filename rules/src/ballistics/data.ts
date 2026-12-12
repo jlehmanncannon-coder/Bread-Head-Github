@@ -27,6 +27,7 @@ export interface WeaponDef {
   thrown?: { bounce_restitution?: number; stick_chance?: number; shatter_on_impact?: boolean; fuse_s?: number } | null;
   secondary?: { caliber_id: string; default_ammo_id: string; muzzle_velocity_mps: number; pellet_spread_deg?: number | null } | null;
   effective_range_m?: number;
+  tags?: string[];
 }
 
 export interface AmmoDef {
@@ -148,7 +149,7 @@ export class ArsenalError extends Error {}
 function classify(weapon: WeaponDef, ammo: AmmoDef): ProjectileKind {
   if (weapon.category === 'bow' || ammo.caliber_id === 'arrow') return 'arrow';
   if (weapon.category === 'thrown' || ammo.caliber_id === 'thrown') return 'thrown';
-  if (ammo.variant === 'net') return 'net';
+  if (ammo.variant === 'net' || (weapon.category !== 'thrown' && ammo.effects.some((e) => e.startsWith('entangle_s')))) return 'net';
   if (ammo.variant === 'flare') return 'flare';
   return ammo.projectiles_per_shot > 1 ? 'pellet' : 'bullet';
 }
@@ -191,7 +192,8 @@ export function resolveLoad(weapon: WeaponDef, ammo: AmmoDef, secondary = false)
     despawnEnergyJ: kind === 'pellet' ? 20 : 0,
     sightHeightM: b.sight_height_m,
     zeroRangeM: b.zero_range_m,
-    nonlethal: (fx['nonlethal'] ?? 0) > 0,
+    // Generic nonlethal path: an ammo effect or a weapon tag (agency tools such as nets, bolas, phials).
+    nonlethal: (fx['nonlethal'] ?? 0) > 0 || (weapon.tags ?? []).includes('nonlethal'),
     nonlethalBeyondM: fx['nonlethal_vs_humans_beyond_m'] ?? -1,
     bleedChanceAdd: fx['bleed_chance_add'] ?? 0,
     staggerAdd: fx['stagger_add'] ?? 0,

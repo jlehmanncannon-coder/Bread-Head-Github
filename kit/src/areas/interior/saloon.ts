@@ -255,14 +255,14 @@ const uprightPiano = def({
     // bench
     bx(b, [0.8, 0.06, 0.34], [0, 0.47, -0.78], wood);
     for (const sx of [-1, 1]) bx(b, [0.06, 0.44, 0.28], [sx * 0.34, 0.22, -0.78], shade(wood, -0.1), { skip: 't' });
-    part(m, 'lid', [0, 1.28, 0.31], (p) => p.box([W, 0.03, 0.42], [0, 0.015, -0.21], shade(wood, 0.05))).rotation.x = -o.lidOpen * 1.2;
+    part(m, 'lid', [0, 1.28, 0.31], (p) => p.box([W, 0.03, 0.42], [0, 0.015, -0.21], shade(wood, 0.05))).rotation.x = o.lidOpen * 1.2;
     const cover = part(m, 'key_cover', [0, 0.755, -0.12], (p) => p.box([W - 0.2, 0.02, 0.17], [0, 0.01, -0.085], wood));
-    cover.rotation.x = -o.coverOpen * 1.5;
+    cover.rotation.x = o.coverOpen * 1.5;
     m.anchor('seat', [0, 0.5, -0.78], [0, Math.PI, 0]);
     m.anchor('stand', [0, 0, -0.75]);
     m.collider([0, 0.65, 0.03], [W, 1.3, 0.56], 'cover_low');
     m.collider([0, 0.25, -0.78], [0.8, 0.5, 0.34], 'prop');
-    return { material: 'wood', breakable: true, destructible_hits: 20, interact: 'play', footprint_m: [W, 1.0], parts_note: 'lid rotates -X to open; key_cover rotates -X to fold up' };
+    return { material: 'wood', breakable: true, destructible_hits: 20, interact: 'play', footprint_m: [W, 1.0], parts_note: 'lid and key_cover rotate +X (about their back hinges) to open' };
   },
 });
 

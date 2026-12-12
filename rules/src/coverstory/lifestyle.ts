@@ -120,7 +120,7 @@ export function ostentationTick(ctx: CoverCtx, realDt: number, input: Ostentatio
     const w = v.view === 'clear' ? ctx.cfg.extras.gang_clear_weight : ctx.cfg.extras.gang_peripheral_weight;
     if (rate > 0) {
       m.showyCarry += rate * realDt * w * globalGainMult(ctx);
-      if (m.showyCarry >= 0.5) { addShowy(ctx, v.id, m.showyCarry, o.daily_cap); m.showyCarry = 0; }
+      if (m.showyCarry >= 0.1) { addShowy(ctx, v.id, m.showyCarry, o.daily_cap); m.showyCarry = 0; }
     }
   }
   refreshCover(ctx);

@@ -123,3 +123,25 @@ describe('generators stay within budget at their maximum size', () => {
     });
   }
 });
+
+describe('demos', () => {
+  const demos = entries.filter((e) => e.category.startsWith('demo/'));
+  it('there are three', () => expect(demos.length).toBe(3));
+  for (const e of demos) {
+    it(`${e.id}: every set piece is within 1,500 triangles`, () => {
+      const m = e.build();
+      expect(m.root.children.length).toBeGreaterThan(5);
+      for (const child of m.root.children) expect(countTriangles(child), child.name).toBeLessThanOrEqual(1500);
+    });
+  }
+  it('the range has a 1.8 m figure and targets out to 100 m', () => {
+    const m = entries.find((e) => e.id === 'demo_props_shooting_range')!.build();
+    m.root.updateWorldMatrix(true, true);
+    const fig = m.root.getObjectByName('scale_figure')!;
+    const h = new THREE.Box3().setFromObject(fig).getSize(new THREE.Vector3()).y;
+    expect(h).toBeGreaterThan(1.75);
+    expect(h).toBeLessThan(1.85);
+    const t100 = m.anchors.t100_centre!.getWorldPosition(new THREE.Vector3());
+    expect(t100.z).toBeCloseTo(-100, 0);
+  });
+});

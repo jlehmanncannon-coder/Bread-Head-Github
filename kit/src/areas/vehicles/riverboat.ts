@@ -85,7 +85,7 @@ const riverboat: KitEntry<RiverOpts> = {
     m.anchor('mast', [0, 1.45, -19.6]);
     // the landing stage: a long gangway on a derrick at the bow; rotation.x lowers it
     b.prism(0.14, 8.0, 6, [0, MAIN + 4.0, -16.6], PAL.woodPale, { radiusTop: 0.1 });
-    beam(b, [0, MAIN + 7.6, -16.6], [0, MAIN + 2.0, -23.0], 0.04, PAL.rope);
+    beam(b, [0, MAIN + 7.6, -16.6], [0, MAIN + 3.8, -23.4], 0.04, PAL.rope);
     const sg = new PartBuilder();
     const sL = 7.0;
     sg.box([1.6, 0.12, sL], [0, 0.06, -sL / 2], deckC);
@@ -94,7 +94,7 @@ const riverboat: KitEntry<RiverOpts> = {
       for (let i = 0; i < 5; i++) sg.box([0.05, 0.9, 0.05], [s * 0.78, 0.5, -0.3 - i * (sL - 0.6) / 4], white);
     }
     const stage = m.part('gangway', sg.build('gangway'), [0, MAIN + 0.05, -17.6]);
-    stage.rotation.x = options.stageDown ? 0.12 : -0.55;
+    stage.rotation.x = options.stageDown ? 0 : 0.55; // stowed: hoisted on the derrick, tip up
     m.anchor('gangway', [0, MAIN, -17.6], [0, Math.PI, 0]);
     m.anchor('gangway_end', [0, 0.12, -sL], [0, Math.PI, 0], stage);
 
@@ -305,7 +305,7 @@ const riverboat: KitEntry<RiverOpts> = {
     return finishVehicle(m, {
       kind: 'riverboat', team_size: 0, cargo_capacity_kg: 180000, ...boatMeta(st), freeboard_m: MAIN, propulsion: 'steam, stern wheel',
       deck_heights_m: { main: MAIN, boiler: BOIL, hurricane: HURR, texas_roof: TEXAS }, card_tables: tables.length, crew: 30,
-      passengers: 120, top_speed_mps: 4.0, boat_name: name, paddle_wheel_ahead_sign: -1,
+      passengers: 120, top_speed_mps: 4.0, boat_name: name, paddle_wheel_ahead_sign: -1, gangway_rot_x: { stowed: 0.55, down: 0 },
     });
   },
 };

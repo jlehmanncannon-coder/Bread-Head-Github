@@ -131,7 +131,7 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
     ? [[botY, tgFront - k(0.006)], [k(-0.06), tgFront - k(0.004)], [tgBot - k(0.002), k(-0.024)], [k(-0.064), k(-0.006)], [k(-0.052), k(-0.003)]]
     : [[botY, tgFront], [k(-0.06), tgFront + k(0.002)], [tgBot, k(-0.022)], [k(-0.062), k(-0.006)], [k(-0.05), k(-0.003)]];
   g.chain(body, guard, k(0.009), k(0.0055), gripFrameRole);
-  if (grapeshot) g.chain(body, [[tgBot, k(-0.02)], [tgBot - k(0.012), k(-0.008)], [tgBot - k(0.008), k(0.004)]], k(0.008), k(0.005), gripFrameRole);
+  if (grapeshot) g.seg(body, [tgBot, k(-0.02)], [tgBot - k(0.013), k(-0.006)], k(0.008), k(0.005), gripFrameRole);
 
   // ---------------------------------------------------------------- barrel group (static, or hinged on a break-top)
   const hinge: Vec3 = [0, botY + k(0.004), frontZ + k(0.004)];
@@ -175,8 +175,6 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
     g.tube(body, k(0.0115), frontZ + k(0.004), cz1 - shotLen, 0, cyY - k(0.004), 8, 'barrel', { phase: Math.PI / 8, cap0: null });
     discZ(body, 0, cyY - k(0.004), cz1 - shotLen - 0.0005, k(0.0075), PAL.ink, -1, 6);
     g.bar(body, 0, (cyY - k(0.004) + 0) / 2, frontZ - shotLen * 0.6, frontZ - shotLen * 0.7, k(0.012), Math.abs(cyY) + k(0.01), 'barrel');
-    // loading lever along the left side
-    g.bar(body, -k(0.01), cyY - k(0.012), frontZ, frontZ - shotLen * 0.85, k(0.004), k(0.005), 'trim');
   }
   // base pin head
   if (!swing && !breaktop) g.box(body, [k(0.006), k(0.006), k(0.004)], [0, cyY, frontZ - k(0.002)], 'trim');
@@ -231,10 +229,6 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
     // legendary: two little jingles on a pin through the spur
     for (const sd of [1, -1]) tubeZ(ham, k(0.006), k(0.032), k(0.029), sd * k(0.009), topY + k(0.012), 6, PAL.brass);
     ham.box([k(0.022), k(0.002), k(0.002)], [0, topY + k(0.012), k(0.0305)], PAL.steel);
-  }
-  if (grapeshot) {
-    // selector nose on the hammer (flips between the cylinder and the shot barrel)
-    g.box(ham, [k(0.004), k(0.008), k(0.006)], [0, topY - k(0.006), k(0.002)], 'trim');
   }
   rig.part('hammer', ham, hamPivot, rot('x', 0.72, 'cocked', { note: 'positive = spur back; half-cock (loading) is 0.35' }));
 
@@ -396,7 +390,7 @@ function gripDetails(g: Gun, pb: PartBuilder, cy: number, cz: number, hx: number
     }
   } else if (o.grip === 'pearl') {
     const r = g.rng.fork('pearl');
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       const y = cy + r.range(-0.028, 0.028) * s, z = cz + r.range(-0.012, 0.012) * s;
       for (const sd of [1, -1] as const) dot(pb, sd * x, sd, y, z, 0.006 * s, i % 2 ? 0xd6e6e2 : 0xf0dbe4, 6);
     }

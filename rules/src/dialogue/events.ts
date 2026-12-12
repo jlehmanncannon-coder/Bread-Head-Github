@@ -31,20 +31,24 @@ export interface PresentedChoice {
   missionId?: string;
 }
 
+/**
+ * Event names follow docs/INTERFACES.md section 2 (`choice.made` with `{choice_id, option_key}`); payload keys are
+ * snake_case like the names INTERFACES.md gives. Extra keys are additions.
+ */
 declare module '../core/events' {
   interface RuleEvents {
-    dialogue_line_started: { dialogueId: string; line: DeliveredLine; missionId?: string };
-    dialogue_choice_presented: PresentedChoice;
-    dialogue_choice_made: {
-      dialogueId: string;
-      choiceId: string;
-      optionKey: string;
-      timedOut: boolean;
+    'dialogue.line': { dialogue_id: string; line: DeliveredLine; mission_id?: string };
+    'choice.presented': { dialogue_id: string; choice_id: string; choice: PresentedChoice; mission_id?: string };
+    'choice.made': {
+      choice_id: string;
+      option_key: string;
+      dialogue_id: string;
+      timed_out: boolean;
       effects: Effect[];
       flags: FlagChange[];
-      witnessesPresent: string[];
-      missionId?: string;
+      witnesses_present: string[];
+      mission_id?: string;
     };
-    dialogue_ended: { dialogueId: string; goto: string | null; missionId?: string };
+    'dialogue.ended': { dialogue_id: string; goto: string | null; mission_id?: string };
   }
 }

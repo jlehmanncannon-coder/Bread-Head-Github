@@ -45,6 +45,10 @@ export interface AgencyEncounter {
   trap_id: string | null;
   /** Gang members saw something during this encounter (for one Cover deed per kind). */
   gang_saw: string[];
+  /** Agents downed or killed (AI j.4: withdraw after 2, then return). */
+  downed: number;
+  /** Seconds without progress in the snatch (D50: agents give up after 180 s). */
+  stalemate_s: number;
 }
 
 export interface TrapSite {
@@ -58,17 +62,22 @@ export interface TrapSite {
   armed_real_s: number;
 }
 
-export type RestraintKind = 'net' | 'lasso' | 'bolas' | 'grapple' | 'dogs';
+/** A restraint is named by the tool id that applied it (agency.json `tools`). */
+export type RestraintKind = string;
 
 export interface SnareState {
   value: number;
   /** Active restraint; `left_s` null = until released (lasso, grapple). */
   restraint: { kind: RestraintKind; left_s: number | null } | null;
   drowsy_left_s: number;
+  /** Snare per second while Drowsy (from the tool that caused it). */
+  drowsy_rate: number;
   /** Bagged animation running (s left), or null. */
   bagged_left_s: number | null;
   last_struggle_real_s: number;
   knife_ready_real_s: number;
+  /** No new restraint may start until then (AI j.4: 1.0 s of immunity after any restraint ends). */
+  restraint_immune_until_real_s: number;
   last_emitted: number;
 }
 
@@ -207,7 +216,7 @@ export function createAgencyState(seed: number, chapter = 1): AgencyState {
     director: { next_check_real_s: null, last_end_real_s: null, last_type: null, last_trap: null, accountant_due: false, encounters_started: 0 },
     encounter: null,
     trap: null,
-    snare: { value: 0, restraint: null, drowsy_left_s: 0, bagged_left_s: null, last_struggle_real_s: -1e9, knife_ready_real_s: -1e9, last_emitted: 0 },
+    snare: { value: 0, restraint: null, drowsy_left_s: 0, drowsy_rate: 8, bagged_left_s: null, last_struggle_real_s: -1e9, knife_ready_real_s: -1e9, restraint_immune_until_real_s: -1e9, last_emitted: 0 },
     capture_count: 0,
     sympathy: 0,
     last_complications: [],

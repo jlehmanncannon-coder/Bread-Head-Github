@@ -71,6 +71,7 @@ function fanStroke(w: WeaponState, k: K): void {
 
 function startCylinderSwap(w: WeaponState, k: K): void {
   consumeReload(w);
+  w.fireBufUntil = -1;
   w.reloading = true;
   w.rl = { stage: 'item', kind: 'cylinder_swap', order: [], pos: 0, holding: null, target: -1, stopAfterItem: false, auto: false };
   event(k, { type: 'reload_started', kind: 'cylinder_swap' });

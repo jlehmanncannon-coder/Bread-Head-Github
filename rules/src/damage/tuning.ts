@@ -52,7 +52,9 @@ export const PELT_EXTRA_HIT_PENALTY = 0.2;
 export const PELT_PELLET_PENALTY = 0.3;
 
 /** C.1 health table (proposal; systems owns final values). */
+/** BRIEF 10: base 150; the Hide habit raises the cap to 180 (DECISIONS D37). Systems owns the pool. */
 export const PLAYER_HP = 150;
+export const PLAYER_HP_CAP = 180;
 export const NPC_HP = {
   thug: 90,
   outlaw: 100,
@@ -68,9 +70,10 @@ export const COAT_TORSO_ARMOUR_MULT = 0.9;
 /** C.1: no single NPC body hit may deal more than this to the player. */
 export const NPC_BODY_HIT_CAP_VS_PLAYER = 149;
 
-/** K.3 NPC damage to the player by difficulty. */
-export type Difficulty = 'relaxed' | 'standard' | 'hard' | 'legend';
-export const NPC_DAMAGE_SCALE: Readonly<Record<Difficulty, number>> = { relaxed: 0.35, standard: 0.5, hard: 0.75, legend: 1.0 };
+/**
+ * K.3 NPC damage to the player is per difficulty preset (Greenhorn, Hand, Old Hand, Purist; ids owned by systems).
+ * Never hard-code preset names: read the scale from data with `npcDamageScale` (hitroll.ts).
+ */
 
 /** C.3 limb effects and states. */
 export const FLINCH_S = 0.5;

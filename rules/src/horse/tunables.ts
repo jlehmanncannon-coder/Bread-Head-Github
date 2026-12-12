@@ -87,7 +87,7 @@ export const HORSE_TUNABLES = {
   /** Camera-relative steering: "more than 135° from heading at walk or faster means slow down". */
   cameraReverseDeg: 135,
   /** Heading controller gain for camera-relative steering (1/s), with lag compensation by yawTau. */
-  headingGain: 9.0,
+  headingGain: 25.0,
   // §b.4 slopes
   slope: {
     uphillStart: 0.05,

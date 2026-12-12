@@ -82,6 +82,7 @@ export const RAIL_DSL: DslSpec = {
     stashed: { args: ['string'], returns: 'boolean', extension: true },
     mission_done: { args: ['string'], returns: 'boolean', extension: true },
     mission_state: { args: ['string'], returns: 'string', extension: true },
+    region_open: { args: ['string'], returns: 'boolean', extension: true },
   },
   writerAliases: { outfit: 'player.outfit' },
 };
@@ -307,6 +308,14 @@ class Parser {
         }
         this.expectOp(')', `to close the call to ${t.v}(`);
         return { k: 'call', name: t.v, args, pos: t.pos };
+      }
+      if (this.isOp('.') && this.writer && !this.spec.roots[t.v]) {
+        // Writer mode: a dotted bare word such as global.cover_retired is a symbol.
+        this.take();
+        const f = this.take();
+        if (f.t !== 'id') throw new DslError(`expected a name after "${t.v}."`, this.src, f.pos);
+        this.symbols.push(`${t.v}.${f.v}`);
+        return { k: 'lit', v: `${t.v}.${f.v}`, pos: t.pos };
       }
       if (this.isOp('.')) {
         this.take();

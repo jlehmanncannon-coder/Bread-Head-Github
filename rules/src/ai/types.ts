@@ -354,6 +354,9 @@ export interface NpcState {
   /** Peek side memory (e.4): -1 left, 1 right, 0 over. */
   peekSide: number;
   hitWhilePeekingSide: number;
+  /** General alarm without a known target (0..100): heard an ally's shot, a bell, a relay. */
+  alarm: number;
+  alarmHoldUntil: number;
   /** Perception: tick of the next hearing/alarm relay, -1 none. */
   alarmRelayTick: number;
   awarenessState: AwarenessState;

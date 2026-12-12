@@ -2,7 +2,7 @@
  * Per-figure damage state (humans, horses, animals) and the rules that change it (C.1–C.6, D.12, D.13).
  * State is plain serialisable data. Randomness comes from the Rng the caller passes in.
  */
-import type { EventBus, Rng, Vec3 } from '../core';
+import type { EffectSink, EventBus, Rng, Vec3 } from '../core';
 import { baseImpactDamage, blastDamageAt, zoneMultiplier, type ImpactDamageInput } from './formula';
 import type { DamageSource, ZoneEffectKind } from './events';
 import './events';
@@ -210,6 +210,11 @@ export interface DamageContext {
   difficultyMult?: number;
   /** Set when an NPC hit the player: applies the 149 body-hit cap (C.1). Defaults to `state.isPlayer`. */
   npcVsPlayer?: boolean;
+  /**
+   * Systems owns the player's health pool (INTERFACES.md 1): when the target is the player, HP lost is also sent here
+   * as a `health` Effect (negative delta). The local state still tracks HP so the rules stay self-consistent.
+   */
+  effects?: EffectSink;
 }
 
 export interface HitOutcome {
@@ -309,6 +314,11 @@ function applyAmount(s: FigureDamageState, dmg: number, o: ApplyOpts, ctx: { bus
     }
   }
   if (o.sourceId >= 0) s.lastSourceId = o.sourceId;
+  const hpLost = hpBefore - s.hp;
+  if (s.isPlayer && hpLost > 0) (ctx as DamageContext | undefined)?.effects?.apply({ kind: 'health', delta: -hpLost });
+  if (o.source === 'projectile' || o.source === 'melee') {
+    ctx?.bus?.emit('gunplay.hit', { target: s.id, zone: o.zone?.id ?? null, damage: dmg, nonlethal: o.nonlethal, shooter: o.sourceId, weapon_id: o.weaponId });
+  }
   ctx?.bus?.emit('damage_dealt', {
     targetId: s.id,
     sourceId: o.sourceId,
@@ -329,7 +339,11 @@ function applyAmount(s: FigureDamageState, dmg: number, o: ApplyOpts, ctx: { bus
     point: o.point,
     marker: killed ? 'kill' : dmg <= 0 && !absorbed ? 'none' : isHead ? 'head' : 'body',
   });
-  return { hpLost: hpBefore - s.hp, killed, downed };
+  return { hpLost, killed, downed };
+}
+
+function trick(s: FigureDamageState, ctx: { bus?: EventBus } | undefined, kind: 'hat' | 'disarm' | 'buckle' | 'ricochet', by: number): void {
+  ctx?.bus?.emit('gunplay.trick', { kind, target: s.id, by });
 }
 
 function applyStagger(s: FigureDamageState, dmg: number, staggerAdd: number, impulseNs: number, o: ApplyOpts, ctx: DamageContext | undefined, out: ZoneEffectKind[], allowPlayer: boolean): void {
@@ -345,6 +359,7 @@ function disarm(s: FigureDamageState, o: ApplyOpts, ctx: DamageContext | undefin
   if (!s.holdsWeapon || s.isPlayer) return; // pillar 1: the player never loses their gun to a hit
   s.holdsWeapon = false;
   effect(s, ctx, out, kind, o, 0, MORALE.disarmed);
+  trick(s, ctx, 'disarm', o.sourceId);
 }
 
 function hatOff(s: FigureDamageState, o: ApplyOpts, ctx: DamageContext | undefined, out: ZoneEffectKind[]): void {
@@ -353,6 +368,7 @@ function hatOff(s: FigureDamageState, o: ApplyOpts, ctx: DamageContext | undefin
   const stop = s.isPlayer ? 0 : HAT_STOP_S;
   if (stop > 0) s.stunS = Math.max(s.stunS, stop);
   effect(s, ctx, out, 'hat_off', o, stop, s.isPlayer ? 0 : MORALE.hatOff);
+  if (!s.isPlayer) trick(s, ctx, 'hat', o.sourceId);
 }
 
 function addBleed(s: FigureDamageState, o: ApplyOpts, ctx: DamageContext | undefined, out: ZoneEffectKind[]): void {
@@ -429,6 +445,7 @@ export function applyProjectileHit(s: FigureDamageState, hit: ProjectileHitInput
     s.trousersDown = true;
     s.stunS = Math.max(s.stunS, TROUSERS_STUN_S);
     effect(s, ctx, out.effects, 'trousers_down', o, TROUSERS_STUN_S, MORALE.trousers);
+    trick(s, ctx, 'buckle', o.sourceId);
   }
 
   // Armour plates absorb torso hits until gone.
@@ -453,6 +470,8 @@ export function applyProjectileHit(s: FigureDamageState, hit: ProjectileHitInput
   out.hpLost = r.hpLost;
   out.killed = r.killed;
   out.downed = r.downed;
+  // B.7: a ricochet kill is a style event.
+  if (r.killed && hit.ricocheted) trick(s, ctx, 'ricochet', o.sourceId);
 
   if (s.status === 'alive' && !absorbed) {
     applyStagger(s, dmg, hit.staggerAdd ?? 0, hit.impulseNs ?? 0, o, ctx, out.effects, false);

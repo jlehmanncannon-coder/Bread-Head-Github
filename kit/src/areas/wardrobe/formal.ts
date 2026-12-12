@@ -47,7 +47,11 @@ export const formalSet: KitEntry<WearOptions>[] = [
       pb.box([0.5, 0.05, 0.3], [0, 0.07, 0], c);
       for (const s of [-1, 1]) {
         pb.push([0, 0, 0], [0, 0, 0], [s, 1, 1]);
-        plate(pb, [[-0.07, 0.0], [0.07, 0.0], [0.06, -0.55], [-0.03, -0.66]], [0.075, 0.07, 0.152], 0.014, c, [-0.1, 0, 0]);
+        plate(pb, [[-0.07, 0.0], [0.07, 0.0], [0.06, -0.55], [-0.03, -0.66]], [0.075, 0.07, 0.152], 0.014, c, [-0.16, 0, 0]);
+        pb.push([0.075, 0.07, 0.152], [-0.16, 0, 0]);
+        pb.box([0.008, 0.56, 0.016], [0.066, -0.28, 0.001], col(o.accent, 0x3a3640), { rot: [0, 0, -0.018] });
+        pb.box([0.008, 0.6, 0.016], [-0.055, -0.33, 0.001], col(o.accent, 0x3a3640), { rot: [0, 0, 0.08] });
+        pb.pop();
         pb.box([0.02, 0.02, 0.006], [0.07, 0.03, 0.162], 0x3a3640);
         pb.pop();
       }
@@ -80,10 +84,10 @@ export const formalSet: KitEntry<WearOptions>[] = [
       const z = LAYER_Z.coat + 0.125 - 0.014;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        pb.box([0.026, 0.026, 0.018], [-0.125 + Math.sin(a) * 0.017, 0.135 + Math.cos(a) * 0.017, z - (i % 2) * 0.004], i % 2 ? c : shade(c, -0.08), { rot: [0.3, 0.3, a] });
+        pb.box([0.026, 0.026, 0.018], [-0.095 + Math.sin(a) * 0.017, 0.17 + Math.cos(a) * 0.017, z - (i % 2) * 0.004], i % 2 ? c : shade(c, -0.08), { rot: [0.3, 0.3, a] });
       }
-      pb.box([0.02, 0.02, 0.02], [-0.125, 0.135, z - 0.01], c);
-      pb.box([0.04, 0.012, 0.006], [-0.105, 0.11, z + 0.006], TRIM.leafGreen, { rot: [0, 0, -0.7] });
+      pb.box([0.02, 0.02, 0.02], [-0.095, 0.17, z - 0.01], c);
+      pb.box([0.04, 0.012, 0.006], [-0.075, 0.145, z + 0.006], TRIM.leafGreen, { rot: [0, 0, -0.7] });
     },
   }),
   formal({
@@ -120,9 +124,9 @@ export const formalSet: KitEntry<WearOptions>[] = [
     draw: (pb, o) => {
       const c = col(o.color, PEARL);
       const z = LAYER_Z.coat + 0.125 - 0.009;
-      for (const [x, r] of [[-0.15, 0.3], [-0.125, 0.0], [-0.1, -0.3]] as const) pb.box([0.03, 0.05, 0.012], [x, 0.12, z], c, { rot: [0, 0, r] });
-      pb.box([0.11, 0.032, 0.008], [-0.125, 0.087, z - 0.004], c);
-      drawText(pb, 'C.P.H. IV', { height: 0.012, center: [-0.125, 0.087, z - 0.0085], color: col(o.accent, PAL.gold), maxWidth: 0.1 });
+      for (const [x, r] of [[-0.165, 0.3], [-0.14, 0.0], [-0.115, -0.3]] as const) pb.box([0.03, 0.045, 0.012], [x, 0.1, z], c, { rot: [0, 0, r] });
+      pb.box([0.11, 0.032, 0.008], [-0.14, 0.07, z - 0.004], c);
+      drawText(pb, 'C.P.H. IV', { height: 0.012, center: [-0.14, 0.07, z - 0.0085], color: col(o.accent, PAL.gold), maxWidth: 0.1 });
       return { cover_hazard: true, cover_note: 'Embroidered with his real initials. Anyone who reads it learns everything.', monogram: 'C.P.H. IV' };
     },
   }),

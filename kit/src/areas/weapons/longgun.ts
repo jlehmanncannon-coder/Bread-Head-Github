@@ -217,7 +217,7 @@ export function longCommon(g: Gun, pb: PartBuilder, f: LongFinish, slingPb: Part
 /** Sling swivel loops, visible when a sling is fitted. */
 export function swivel(g: Gun, pb: PartBuilder, p: Vec3): void {
   if (!g.o.sling) return;
-  tubeX(pb, 0.006, -0.002, 0.002, p[1] - 0.004, p[2], 6, g.paint.c('trim'));
+  tubeX(pb, 0.006, -0.002, 0.002, p[1] - 0.004, p[2], 6, g.paint.c('trim'), { cap0: null, cap1: null });
 }
 
 /** A trigger (part) and a trigger guard loop under the action. Set triggers add a second blade. */

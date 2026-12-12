@@ -232,16 +232,16 @@ function lint(m: MissionData, ctx: LintContext, errors: ValidationIssue[], warni
     for (const { fn, values } of c.refs.args) {
       const a0 = values[0];
       if (typeof a0 !== 'string') continue;
-      if ((fn === 'alive' || fn === 'detected' || fn === 'hunch') && !roles.has(a0)) err(path, `${fn}("${a0}"): "${a0}" is not a cast role`);
-      if (fn === 'objective_done' && !objectiveIds.has(a0)) err(path, `objective_done("${a0}"): no such objective`);
-      if (fn === 'stage_is' && !stageIds.has(a0)) err(path, `stage_is("${a0}"): no such stage`);
-      if (fn === 'timer_expired' && !timerIds.has(a0)) err(path, `timer_expired("${a0}"): no timer_start or timed objective with that id`);
+      if ((fn === 'alive' || fn === 'detected' || fn === 'hunch') && !roles.has(a0)) err(path, `condition "${src}": ${fn}("${a0}"): "${a0}" is not a cast role`);
+      if (fn === 'objective_done' && !objectiveIds.has(a0)) err(path, `condition "${src}": objective_done("${a0}"): no such objective`);
+      if (fn === 'stage_is' && !stageIds.has(a0)) err(path, `condition "${src}": stage_is("${a0}"): no such stage`);
+      if (fn === 'timer_expired' && !timerIds.has(a0)) err(path, `condition "${src}": timer_expired("${a0}"): no timer_start or timed objective with that id`);
       if (fn === 'chose') {
         const opts = choiceOptions.get(a0);
-        if (!opts) err(path, `chose("${a0}", ...): no such choice`);
-        else if (typeof values[1] === 'string' && !opts.has(values[1])) err(path, `chose("${a0}", "${values[1]}"): no such option`);
+        if (!opts) err(path, `condition "${src}": chose("${a0}", ...): no such choice`);
+        else if (typeof values[1] === 'string' && !opts.has(values[1])) err(path, `condition "${src}": chose("${a0}", "${values[1]}"): no such option`);
       }
-      if (fn === 'mission_done' && ctx.missionIds && !ctx.missionIds.includes(a0)) warn(path, `mission_done("${a0}"): unknown mission`);
+      if (fn === 'mission_done' && ctx.missionIds && !ctx.missionIds.includes(a0)) warn(path, `condition "${src}": mission_done("${a0}"): unknown mission`);
     }
     return c;
   }

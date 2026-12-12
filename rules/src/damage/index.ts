@@ -9,3 +9,4 @@ export * from './formula';
 export * from './events';
 export * from './state';
 export * from './animals';
+export * from './hitroll';
