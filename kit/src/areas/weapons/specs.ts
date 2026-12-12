@@ -74,7 +74,7 @@ export const BLOCKS: Record<string, BlockSpec> = {
 
 export const BOLTS: Record<string, BoltSpec> = {
   thackeray_bolt_repeater: { kind: 'bolt', model: 'hotchkiss', rb: 0.0125, stock: { style: 'straight', butt: 'crescent', forend: 'half', forendLen: 0.34, cap: 'metal', bands: 1 }, defaults: { finish: 'blued', wood: 'walnut' } },
-  nordvik_side_gate: { kind: 'bolt', model: 'side_gate', rb: 0.0118, stock: { style: 'straight', butt: 'flat', forend: 'full', forendLen: 0.1, cap: 'band', bands: 2, ramrod: true }, defaults: { finish: 'blued', wood: 'army', sling: true } },
+  nordvik_side_gate: { kind: 'bolt', model: 'side_gate', rb: 0.0118, stock: { style: 'straight', butt: 'flat', forend: 'full', forendLen: 0.1, cap: 'band', bands: 2, ramrod: false }, defaults: { finish: 'blued', wood: 'army', sling: true } },
 };
 
 export const PUMPS: Record<string, PumpSpec> = {

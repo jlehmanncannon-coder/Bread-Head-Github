@@ -57,6 +57,7 @@ export function proveLegend(ctx: CoverCtx, id: string, present: string[]): Actio
   for (const m of present) addHunch(ctx, m, ctx.cfg.data.lower_sources.legend_proof, { noRefresh: true });
   refreshCover(ctx);
   ctx.bus?.emit('legend_advanced', { legend: id, stage: 'proved' });
+  ctx.bus?.emit('legend_proved', { legend: id });
   return { ok: true, effects: [] };
 }
 

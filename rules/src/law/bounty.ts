@@ -75,7 +75,7 @@ export function posterStep(s: LawState, ctx: LawContext, now: GameTime): void {
         const band = ctx.ports.player.decencyBand();
         const m = bandMult(ctx.data, band);
         r.poster = { region: r.region, printed_at: now, bounty_c: r.bounty_c, doodle: m.poster, polite_notice: band >= 7 };
-        emit(ctx, 'law:poster_printed', { region: r.region, bounty_c: r.bounty_c, doodle: m.poster, polite_notice: band >= 7 });
+        emit(ctx, 'law.poster_printed', { region: r.region, bounty_c: r.bounty_c, doodle: m.poster, polite_notice: band >= 7 });
       }
     }
   }
@@ -118,7 +118,7 @@ export function linkMasked(s: LawState, ctx: LawContext, rid: string, text: stri
     const take = Math.min(moved, r.masked_c);
     changeBounty(s, ctx, r.region, -take, 'linked', true, false);
     changeBounty(s, ctx, r.region, take, 'linked', false, true);
-    emit(ctx, 'law:link', { region: r.region, text, bounty_c: take, kind: 'masked' });
+    emit(ctx, 'law.link', { region: r.region, text, bounty_c: take, kind: 'masked' });
   }
   return moved;
 }
@@ -139,7 +139,7 @@ export function onRecognisedCrime(s: LawState, ctx: LawContext, rid: string, des
     if (rngNext() < ctx.data.reporting.investigation_link_chance) {
       e.linked = true;
       changeBounty(s, ctx, e.region, e.bounty_c, 'linked');
-      emit(ctx, 'law:link', { region: e.region, text: `The sheriff connects you to the ${e.crime.replace(/_/g, ' ')} under investigation.`, bounty_c: e.bounty_c, kind: 'investigation' });
+      emit(ctx, 'law.link', { region: e.region, text: `The sheriff connects you to the ${e.crime.replace(/_/g, ' ')} under investigation.`, bounty_c: e.bounty_c, kind: 'investigation' });
     }
   }
 }
@@ -151,7 +151,7 @@ export function discoverEvidence(s: LawState, ctx: LawContext, evidenceId: strin
   const now = ctx.ports.clock.now();
   e.found_t = now;
   e.investigation_until = now + ctx.data.reporting.investigation_game_days * DAY;
-  emit(ctx, 'law:investigation_started', { evidence_id: e.id, region: e.region, crime: e.crime, until: e.investigation_until });
+  emit(ctx, 'law.investigation_started', { evidence_id: e.id, region: e.region, crime: e.crime, until: e.investigation_until });
   return true;
 }
 

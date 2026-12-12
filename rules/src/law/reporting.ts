@@ -113,7 +113,7 @@ export function lawOnDeed(s: LawState, ctx: LawContext, deed: Deed, witnesses: W
     if (warned === undefined || nowReal - warned > TRESPASS_WARNING_MEMORY_S) {
       if (witnesses.some((w) => canReport(data.perception, w))) {
         s.trespass_warned[key] = nowReal;
-        emit(ctx, 'law:trespass_warning', { key, warning_s: data.trespass_warning_s });
+        emit(ctx, 'law.trespass_warning', { key, warning_s: data.trespass_warning_s });
       }
       return res;
     }
@@ -153,13 +153,13 @@ export function lawOnDeed(s: LawState, ctx: LawContext, deed: Deed, witnesses: W
     return res;
   }
   s.incidents.push(incident);
-  emit(ctx, 'law:crime_witnessed', { incident_id: incident.id, crime: crime.id, region: rid, witnesses: incident.witnesses, identified });
+  emit(ctx, 'law.crime_witnessed', { incident_id: incident.id, crime: crime.id, region: rid, witnesses: incident.witnesses, identified });
 
   // The first accidental hit on any NPC opens a 3 s "Sorry!" window.
   if (cls.accidental && deed.target && !s.sorry_used_on.includes(deed.target)) {
     incident.status = 'sorry_window';
     incident.sorry_until_real_s = nowReal + data.accidents.sorry_window_s;
-    emit(ctx, 'law:sorry_window', { incident_id: incident.id, target: deed.target, window_s: data.accidents.sorry_window_s });
+    emit(ctx, 'law.sorry_window', { incident_id: incident.id, target: deed.target, window_s: data.accidents.sorry_window_s });
     return res;
   }
   startReporters(s, ctx, incident);
@@ -239,7 +239,7 @@ export function saySorry(s: LawState, ctx: LawContext): LawResult {
     if (i.status !== 'sorry_window' || (i.sorry_until_real_s ?? 0) < nowReal) continue;
     i.status = 'forgiven';
     if (i.deed.target) s.sorry_used_on.push(i.deed.target);
-    emit(ctx, 'law:forgiven', { incident_id: i.id, reason: 'sorry' });
+    emit(ctx, 'law.forgiven', { incident_id: i.id, reason: 'sorry' });
     res.deeds.push({ deed_type: 'sorry_accident', target: i.deed.target, pos: ctx.ports.player.pos(), tags: [] });
   }
   return res;
@@ -264,7 +264,7 @@ function decide(s: LawState, ctx: LawContext, r: Reporter, incident: Incident): 
   }
   if (npc.courage > 0.7 && npc.armed) {
     r.state = 'confronting';
-    emit(ctx, 'law:witness_confronts', { npc_id: npc.id, incident_id: incident.id });
+    emit(ctx, 'law.witness_confronts', { npc_id: npc.id, incident_id: incident.id });
     return;
   }
   if (npc.civic > 0.5) {
@@ -284,7 +284,7 @@ function beginRun(_s: LawState, ctx: LawContext, r: Reporter, incident: Incident
   r.speed_mps = npc.mounted ? data.reporting.ride_mps : data.reporting.run_mps;
   r.speed_mult = reportSpeedMult(data, incident.region, ports.player.decencyBand(), lawMult(ctx)) * (r.talked_down_failed ? data.reporting.stop_methods.talk_down.fail_speed_mult : 1);
   r.start = { ...npc.pos };
-  emit(ctx, 'law:reporter_started', {
+  emit(ctx, 'law.reporter_started', {
     reporter_id: r.id,
     npc_id: r.npc_id,
     incident_id: incident.id,
@@ -381,7 +381,7 @@ export function stopReporter(s: LawState, ctx: LawContext, reporterId: string, m
     r.talked_down_failed = true;
     r.speed_mult *= m.talk_down.fail_speed_mult;
   }
-  emit(ctx, 'law:reporter_stopped', { reporter_id: r.id, npc_id: r.npc_id, method, success: ok });
+  emit(ctx, 'law.reporter_stopped', { reporter_id: r.id, npc_id: r.npc_id, method, success: ok });
   if (ok) settleIncident(s, ctx, incident);
   return { ok, result: res };
 }
@@ -422,8 +422,8 @@ export function fileReport(s: LawState, ctx: LawContext, incident: Incident, set
     changeBounty(s, ctx, r.region, incident.bounty_c, 'report', !incident.identified);
     if (incident.identified && r.poster_due_t === null) r.poster_due_t = now + data.reporting.posters_print_game_days * DAY;
   }
-  emit(ctx, 'law:report_filed', { incident_id: incident.id, crime: incident.crime, region: r.region, settlement, identified: incident.identified, bounty_c: incident.bounty_c });
   raiseTierOnReport(s, ctx, r.region, incident.tier_added, settlement ?? incident.settlement, incident.deed.pos);
+  emit(ctx, 'law.report_arrived', { region: r.region, tier: r.tier, bounty_c: r.bounty_c, incident_id: incident.id, crime: incident.crime, settlement, identified: incident.identified, crime_bounty_c: incident.bounty_c });
   if (incident.identified) withRng(s, (rng) => onRecognisedCrime(s, ctx, r.region, incident.description, now, () => rng.next()));
 }
 

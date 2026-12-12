@@ -37,22 +37,22 @@ describe('slip table', () => {
 
 describe('Slip Director (doc 6.5.1)', () => {
   it('rate = base x (0.5 + Polish/50) x chapter x difficulty x bias', () => {
-    const { ctx, env } = makeWorld();
+    const { ctx, env } = makeWorld({ startingHunch: 30 });
     ctx.state.polish = 35;
     expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * (0.5 + 35 / 50) * 0.7, 12);
     env.chapter = 4;
-    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 40; // on target: bias 1
+    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 48; // on target (D22): bias 1
     expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * 1.2 * 1.1, 12);
     env.difficulty = 'old_hand';
     expect(slipRatePerRealMin(ctx)).toBeCloseTo(0.04 * 1.2 * 1.1 * 1.4, 12);
   });
   it('director bias: 1.3 and a tier up when 15+ below target; 0.6 and a strong excuse when 15+ above', () => {
     const { ctx, env } = makeWorld();
-    env.chapter = 3; // target 32
-    expect(directorBias(ctx)).toMatchObject({ bias: 1.3, tierUp: 1 });
-    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 50;
+    env.chapter = 3; // target 42 (D22)
+    expect(directorBias(ctx)).toMatchObject({ bias: 1.3, tierUp: 1, target: 42 });
+    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 57;
     expect(directorBias(ctx)).toMatchObject({ bias: 0.6, strongExcuse: true });
-    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 30;
+    for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 40;
     expect(directorBias(ctx).bias).toBe(1);
   });
   it('eligibility: audience, no action, cooldown, daily max, objective change', () => {
@@ -95,7 +95,7 @@ describe('Slip Director (doc 6.5.1)', () => {
       env.reflexMode = 'auto_stifle';
       env.view = clear('chr_hob');
       env.chapter = 3;
-      for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 32; // on target: bias 1
+      for (const id of ctx.state.order) ctx.state.members[id]!.hunch = 42; // on target: bias 1
       let n = 0;
       const hours = 100;
       for (let s = 0; s < hours * 3600; s++) {
@@ -279,10 +279,11 @@ describe('the Fib window (doc 6.5.3)', () => {
     env.view = clear('chr_pip', 'chr_captain');
     addHunch(ctx, 'chr_pip', 10);
     addHunch(ctx, 'chr_captain', 10);
+    for (const id of ['chr_pip', 'chr_captain']) ctx.state.members[id]!.excuseUses.travelling_show = 1; // so the generic slot offers the rough one
     triggerSlip(ctx, 'i_say');
     reflexIndulge(ctx);
     const g = { ...ctx.state.fib!.gains };
-    chooseFib(ctx, 'make_something');
+    expect(chooseFib(ctx, 'make_something').ok).toBe(true);
     expect(ctx.state.members.chr_pip!.hunch).toBeCloseTo(10 + g.chr_pip! * (1 - 0.3 * (1.1 - 0.03)) - 1, 9);
     expect(ctx.state.members.chr_captain!.hunch).toBeCloseTo(10 + g.chr_captain! * (1 - 0.3 * (1.1 - 0.24)) + 2, 9);
   });

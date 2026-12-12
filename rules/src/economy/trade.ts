@@ -188,9 +188,13 @@ export function buy(rules: EconomyRules, state: EconomyState, inv: InventoryStat
   const watching = ports.gangWatching?.() ?? [];
   const reason = `buy:${shop.type}:${item.category}:${itemId}`;
   if (payWith === 'signet') {
-    if (!shop.signet_eligible) return fail('not_signet_shop');
+    if (!shop.signet_eligible && !(shop.type === 'stable' && item.signet_eligible)) return fail('not_signet_shop');
     if (total > SIGNET_MAX_C) return fail('signet_limit');
     effects.push(...signetEffects(shop, total, watching));
+    // "On the Account" (D13): billed to the family, not the wallet; the ledger still shows it, net zero.
+    credit(inv.wallet, total, `on_the_account:${shop.type}:${item.category}:${itemId}`, ports);
+    debit(inv.wallet, total, `on_the_account:${shop.type}:${item.category}:${itemId}`, ports);
+    effects.push({ kind: 'custom', type: 'fortune_drawn', data: { amount_c: total } });
     state.signet_log.push({ t: ports.now(), shop: shopId, item: itemId, price_c: total });
   } else if (payWith === 'notes') {
     if (!debit(inv.wallet, total, reason, ports, 'notes')) return fail('cannot_afford');

@@ -56,6 +56,8 @@ export const COVER_DEED_TYPES: Record<string, { category: string; severity?: Sev
   // Formal wear seen (doc 6.3, 10.7): 12 flat per witness. Scrubbed status seen (bible 6.1/6.4).
   formal_wear_seen: { category: 'formal_wear', tags: ['posh'] },
   scrubbed_seen: { category: 'formal_wear', tags: ['posh'] },
+  // D31: the horse's shine noticed in camp.
+  horse_shine_seen: { category: 'taste', severity: 'minor', tags: ['posh'] },
   // Shared danger (doc 6.4): a hostile downed in a member's view on a job.
   hostile_downed: { category: 'rough', tags: ['violent', 'rough', 'gang_business'] },
 };

@@ -51,7 +51,7 @@ export function buildCrank(w: WeaponData, options: Partial<WeaponOptions>, seed:
   g.bar(el, 0, trunY - 0.07, -0.05, casZ0 + 0.01, 0.07, 0.03, 'frame');
   // maker's plate (our own maker)
   el.push([0.1005, trunY + 0.02, (casZ0 + casZ1) / 2], [0, -Math.PI / 2, 0]);
-  drawText(el, 'CRANKWORTH', { height: 0.022, center: [0, 0, 0], color: shade(PAL.brass, -0.55), maxWidth: 0.26 });
+  drawText(el, 'NO.3', { height: 0.03, center: [0, 0, 0], color: shade(PAL.brass, -0.55), maxWidth: 0.2 });
   el.pop();
   rig.part('elevation', el, ep, rot('x', 0.44, 'elevate_25deg', { rest: 0, note: 'positive raises the muzzles; design range -0.26 to +0.44 rad' }), 'yoke');
   // ------------------------------------------------ barrel cluster (spins about its axis)
@@ -66,7 +66,7 @@ export function buildCrank(w: WeaponData, options: Partial<WeaponOptions>, seed:
     tubeZ(cl, rb, z0, z1, x, y, 6, g.paint.c('barrel'), { cap1: PAL.ink, cap0: null });
   }
   tubeZ(cl, 0.016, z0, z1 + 0.02, 0, ax, 8, g.paint.c('trim'));
-  for (const z of [z0 - 0.02, z0 - B * 0.55, z1 + 0.03]) tubeZ(cl, R + rb + 0.008, z, z - 0.025, 0, ax, 10, g.paint.c('furn'));
+  for (const z of [z0 - 0.02, z0 - B * 0.55, z1 + 0.03]) tubeZ(cl, R + rb + 0.008, z, z - 0.025, 0, ax, 10, g.paint.c('furn'), { cap0: z === z0 - 0.02 ? null : undefined });
   rig.part('barrel_cluster', cl, cp, { type: 'spin', axis: 'z', rest: 0, limit: Math.PI * 2, at_limit: 'one_turn', step: (Math.PI * 2) / n, count: n, note: 'one shot per barrel; 1 crank turn = 1 cluster turn in this model' }, 'elevation');
   // ------------------------------------------------ crank on the right
   const kp: Vec3 = [0.1, trunY + 0.01, casZ1 - 0.08];

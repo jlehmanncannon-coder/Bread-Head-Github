@@ -2,9 +2,10 @@
 import type { EventBus, Vec3 } from '../core';
 import type { WeaponStepOutput } from './output';
 
+/** INTERFACES.md: `{pos, weapon_id, weapon_category, noise_radius_m, impulse_Ns, shooter}` plus extras. */
 export interface ShotFiredEvent {
   shooter: string;
-  weaponId: string;
+  weapon_id: string;
   ammoId: string;
   shotId: string;
   pos: Vec3;
@@ -29,6 +30,8 @@ declare module '../core/events' {
     'gunplay.weapon_swapped': { shooter: string; from: string | null; to: string | null; dual: boolean };
     'gunplay.jam': { shooter: string; weaponId: string; cause: 'jam' | 'misfire' | 'overheat' };
     'gunplay.thrown_cooked_off': { shooter: string; weaponId: string; pos: Vec3 };
+    'gunplay.lasso_attach': { target: string; by: string };
+    'gunplay.lasso_release': { target: string; by: string };
   }
 }
 
@@ -38,7 +41,7 @@ export function emitWeaponEvents(bus: EventBus, shooter: string, weaponId: strin
       case 'shot_fired':
         bus.emit('gunplay.shot_fired', {
           shooter,
-          weaponId,
+          weapon_id: weaponId,
           ammoId: e.shot.ammoId,
           shotId: e.shot.id,
           pos: e.shot.origin,
@@ -68,6 +71,12 @@ export function emitWeaponEvents(bus: EventBus, shooter: string, weaponId: strin
       }
       case 'jam':
         bus.emit('gunplay.jam', { shooter, weaponId, cause: e.cause });
+        break;
+      case 'lasso_attach':
+        bus.emit('gunplay.lasso_attach', { target: e.target, by: shooter });
+        break;
+      case 'lasso_release':
+        bus.emit('gunplay.lasso_release', { target: e.target, by: shooter });
         break;
       case 'thrown_cooked_off':
         bus.emit('gunplay.thrown_cooked_off', { shooter, weaponId, pos });

@@ -327,4 +327,8 @@ export interface HorseState {
   lastStamina: number;
   /** Annoyance timer for pinned ears with a new rider (s). */
   annoyedT: number;
+  /** Agent holding the reins (AI reins_grabbed), cleared when the hold ends. */
+  heldBy: string | null;
+  /** Where the horse is boarded (systems board_at), if anywhere. */
+  boardedAt: { stableId: string; paidBy: string } | null;
 }

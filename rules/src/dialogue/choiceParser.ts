@@ -74,8 +74,10 @@ export interface ChoiceParseOptions {
   missionId?: string;
   /** Compile-check a condition; return an error message or null. Wire the missions DSL here (writer mode). */
   checkCondition?: (expr: string) => string | null;
-  /** Known character ids (e.g. from story/characters.md); unknown witnesses or loyalty ids are reported. */
+  /** Known character ids (story/characters.md); unknown witnesses or loyalty ids are errors (as in tools/check_consistency.py). */
   knownCharacters?: readonly string[];
+  /** Known mission ids (story/plot.md); a script whose id is not listed is an error. */
+  knownMissions?: readonly string[];
 }
 
 export interface ChoiceParseResult {
@@ -155,7 +157,7 @@ export function parseChoiceBlock(raw: RawChoiceBlock, opts: ChoiceParseOptions):
       if (typeof w !== 'string' || !ID_RE.test(w)) err(`witness ${JSON.stringify(w)} must be a snake_case character id`);
       else {
         if (!w.startsWith('chr_')) warn(`witness "${w}" does not look like a character id (chr_...)`);
-        if (opts.knownCharacters && !opts.knownCharacters.includes(w)) warn(`witness "${w}" is not a known character`);
+        if (opts.knownCharacters && !opts.knownCharacters.includes(w)) err(`witness "${w}" is not in characters.md`);
         if (witnesses.includes(w)) warn(`witness "${w}" is listed twice`);
         else witnesses.push(w);
       }
@@ -361,7 +363,7 @@ function validateEffects(e: Record<string, unknown>, bad: (m: string) => void, c
         else if (typeof v !== 'number' || !Number.isInteger(v)) fail(`loyalty for ${m} must be an integer (got ${JSON.stringify(v)})`);
         else {
           loy[m] = v;
-          if (c.known && !c.known.includes(m)) c.warn(`${name}: loyalty member "${m}" is not a known character`);
+          if (c.known && !c.known.includes(m)) fail(`loyalty member "${m}" is not in characters.md`);
         }
       }
       out.loyalty = loy;
@@ -387,6 +389,8 @@ export function parseScriptChoices(markdown: string, opts: ChoiceParseOptions): 
   const { blocks: raws, problems } = extractChoiceBlocks(markdown);
   const out: ScriptChoices = { file: opts.file, missionId, blocks: [], errors: [], warnings: [], leniencies: [], found: raws.length };
   for (const p of problems) out.errors.push(`${opts.file}:${p.line}: ${p.message}`);
+  if (opts.knownMissions && !opts.knownMissions.includes(missionId)) out.errors.push(`${opts.file}: mission id "${missionId}" is not in plot.md`);
+  if (!raws.length) out.errors.push(`${opts.file}: no choice block (every mission needs at least one)`);
   const ids = new Set<string>();
   for (const raw of raws) {
     const r = parseChoiceBlock(raw, { ...opts, missionId });
@@ -409,15 +413,23 @@ export function parseScriptChoicesStrict(markdown: string, opts: ChoiceParseOpti
   return r.blocks;
 }
 
-/** Strip an optional "global." prefix: writers' flags are story-wide. */
+/** Strip an optional "global." prefix. */
 export function globalFlagName(name: string): string {
   return name.startsWith('global.') ? name.slice(7) : name;
 }
 
 /**
+ * The Effect key of a story-wide flag: always "global.<name>" (docs/INTERFACES.md section 3).
+ * Writers' `flags_set` names are unprefixed but are read across missions, so they are story-wide.
+ */
+export function storyFlag(name: string): string {
+  return `global.${globalFlagName(name)}`;
+}
+
+/**
  * Convert a writers' effects map into consequences: cover stays witness-gated, the rest become core Effects.
  *   honor -> decency, money_usd -> money (integer cents), loyalty -> one loyalty Effect per member, trust -> trust,
- *   flags_set -> global flag changes (writers' flags are read across missions).
+ *   flags_set -> story-wide flag changes keyed "global.<name>" (writers' flags are read across missions).
  */
 export function convertWriterEffects(e: WriterEffects, reason?: string): OptionConsequences {
   const effects: Effect[] = [];
@@ -428,7 +440,7 @@ export function convertWriterEffects(e: WriterEffects, reason?: string): OptionC
   }
   if (e.trust) effects.push({ kind: 'trust', delta: e.trust });
   for (const [member, delta] of Object.entries(e.loyalty ?? {})) if (delta) effects.push({ kind: 'loyalty', member, delta });
-  const flags: FlagChange[] = (e.flags_set ?? []).map((f) => ({ name: globalFlagName(f), value: true, scope: 'global' }));
+  const flags: FlagChange[] = (e.flags_set ?? []).map((f) => ({ name: storyFlag(f), value: true, scope: 'global' }));
   const out: OptionConsequences = { effects, flags };
   if (e.cover) out.cover = e.cover;
   return out;
@@ -436,13 +448,14 @@ export function convertWriterEffects(e: WriterEffects, reason?: string): OptionC
 
 /**
  * Every Effect an option would emit, assuming its witnesses are present.
- * coverMode "meter" emits one `cover` Effect; "hunch" emits a `hunch` Effect per witness (delta = -cover).
+ * coverMode "hunch" (default, DECISIONS D21) emits a `hunch` Effect per listed witness with delta = -cover;
+ * "meter" emits one bare `cover` Effect (which the Cover system spreads over every active member).
  */
 export function writerEffectsToCore(e: WriterEffects, witnesses: readonly string[], opts: { reason?: string; coverMode?: 'meter' | 'hunch' } = {}): Effect[] {
   const c = convertWriterEffects(e, opts.reason);
   const out: Effect[] = [];
   if (c.cover && witnesses.length) {
-    if ((opts.coverMode ?? 'meter') === 'meter') out.push(opts.reason ? { kind: 'cover', delta: c.cover, reason: opts.reason } : { kind: 'cover', delta: c.cover });
+    if ((opts.coverMode ?? 'hunch') === 'meter') out.push(opts.reason ? { kind: 'cover', delta: c.cover, reason: opts.reason } : { kind: 'cover', delta: c.cover });
     else for (const w of witnesses) out.push(opts.reason ? { kind: 'hunch', member: w, delta: -c.cover, reason: opts.reason } : { kind: 'hunch', member: w, delta: -c.cover });
   }
   out.push(...c.effects);

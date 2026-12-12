@@ -64,7 +64,7 @@ export function coverDaily(ctx: CoverCtx): Effect[] {
   const t = now(ctx);
   const day = today(ctx);
   // Sample Cover for the Trust computation (average across chapters 1..5).
-  if (!s.revealed && chapter(ctx) <= ctx.cfg.extras.trust.last_cover_chapter) {
+  if (!s.revealed && chapter(ctx) <= ctx.cfg.extras.trust_last_cover_chapter) {
     s.coverSamples.sum += s.cover;
     s.coverSamples.n += 1;
   }

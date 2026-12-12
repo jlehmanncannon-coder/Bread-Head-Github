@@ -217,19 +217,21 @@ export function resolveConsequences(opt: OptionSpec, c: ChoiceSpec, env: Dialogu
   const member = (id: string) => (env.memberFor ? env.memberFor(id) : id);
   const reason = `choice:${c.id}/${opt.key}`;
   const witnessesPresent = (c.witnesses ?? []).filter((w) => isPresent(env, w));
-  if (cons.cover) {
+  const retired = env.coverRetired ? env.coverRetired() : null;
+  if (cons.cover && retired !== true) {
     if (witnessesPresent.length) {
-      if ((env.coverMode ?? 'meter') === 'meter') out.push({ kind: 'cover', delta: cons.cover, reason });
+      if ((env.coverMode ?? 'hunch') === 'meter') out.push({ kind: 'cover', delta: cons.cover, reason });
       else for (const w of witnessesPresent) out.push({ kind: 'hunch', member: member(w), delta: -cons.cover, reason });
     }
   }
   const playerRole = env.playerRole ?? 'player';
-  for (const [role, delta] of Object.entries(cons.hunch ?? {})) {
+  for (const [role, delta] of Object.entries(retired === true ? {} : cons.hunch ?? {})) {
     if (!delta || role === playerRole) continue;
     // Members who are not present get nothing directly (6.2).
     if (isPresent(env, role)) out.push({ kind: 'hunch', member: member(role), delta, reason });
   }
   for (const e of cons.effects) {
+    if (e.kind === 'trust' && retired === false) continue; // Trust is live only after the reveal (D26)
     if (e.kind === 'loyalty') out.push({ ...e, member: member(e.member) });
     else if (e.kind === 'money' && e.cents < 0 && env.cash_c) {
       const cents = Math.max(e.cents, -Math.max(0, env.cash_c()));

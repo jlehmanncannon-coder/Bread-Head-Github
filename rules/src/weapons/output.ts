@@ -186,7 +186,9 @@ export type WeaponEvent =
   | { type: 'reload_finished'; cancelled: boolean; reason?: string }
   | { type: 'jam'; cause: 'jam' | 'misfire' | 'overheat' }
   | { type: 'thrown_cooked_off' }
-  | { type: 'lasso_thrown' };
+  | { type: 'lasso_thrown' }
+  | { type: 'lasso_attach'; target: string }
+  | { type: 'lasso_release'; target: string; reason: 'released' | 'cut' | 'hogtied' };
 
 export interface WeaponStepOutput {
   shots: Shot[];

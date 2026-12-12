@@ -129,6 +129,8 @@ export function createHorse(o: CreateHorseOptions): HorseState {
     cinematicRecover: false,
     lastStamina: sMax,
     annoyedT: 0,
+    heldBy: null,
+    boardedAt: null,
   };
 }
 
@@ -164,7 +166,18 @@ export function stepHorseInPlace(h: HorseState, input: HorseInput, dt: number, c
   const d = derive(ctx.stats, tack, h.care, h.bond.level, tun);
   const out = buildOutput(h, d, tack, tun, cues, s0, dt);
   h.lastStamina = h.stamina;
+  if (h.action.kind !== 'refuse') h.heldBy = null;
   emitCues(ctx.bus, h.id, cues);
+  ctx.bus?.emit('horse.tick_state', {
+    uid: h.id,
+    gait: out.gait,
+    mount_sway: out.mountSway,
+    stride_phase: out.stridePhase,
+    stride_hz: out.strideHz,
+    suspension: out.suspension,
+    airborne: out.airborne,
+    yaw_rate_dps: (out.yawRate * 180) / Math.PI,
+  });
   return out;
 }
 
@@ -442,7 +455,8 @@ function goDown(h: HorseState, env: Env, ctx: HorseContext, cues: HorseCue[]): v
   if (h.rider.phase === 'mounted' || h.rider.phase === 'mounting') throwRider(h, env, 'downed');
   h.speed = 0;
   h.cruise = false;
-  if (h.owned && !ctx.hardcore) {
+  // Owned horses are downed, never killed, in the first version (coordinator ruling; Hardcore Horses is deferred).
+  if (h.owned) {
     setMode(h, 'downed');
     h.brain.downedT = env.tun.downed.windowS;
     cues.push({ type: 'downed' });
@@ -458,14 +472,9 @@ function downedTick(h: HorseState, ctx: HorseContext, dt: number, cues: HorseCue
     b.downedT -= dt;
     const far = ctx.player ? Math.hypot(ctx.player.pos.x - h.pos.x, ctx.player.pos.z - h.pos.z) > tun.downed.leaveM : false;
     if (b.downedT <= 0 || far) {
-      if (ctx.hardcore) {
-        setMode(h, 'dead');
-        cues.push({ type: 'dead' });
-      } else {
-        setMode(h, 'carted');
-        b.cartedT = tun.downed.cartedFetchS;
-        cues.push({ type: 'carted' });
-      }
+      setMode(h, 'carted');
+      b.cartedT = tun.downed.cartedFetchS;
+      cues.push({ type: 'carted' });
     }
   } else if (b.mode === 'carted') {
     b.cartedT = Math.max(0, b.cartedT - dt);

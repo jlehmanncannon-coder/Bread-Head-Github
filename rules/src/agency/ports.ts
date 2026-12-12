@@ -100,7 +100,12 @@ export interface AgencyPlayerPort {
 }
 
 export interface SpawnMember {
+  /** Flavour id (regional law force, hunter tier, agency archetype) for barks and loadouts. */
   role: string;
+  /** AI archetype id from data/ai/archetypes.json (law_sheriff, plunkett_netman, guard_train ...). */
+  archetype: string;
+  /** Squad role from data/ai/squads.json (leader, talker, netter, minder, tracker ...). */
+  squad_role?: string;
   count: number;
   mounted: boolean;
   hp?: number;
@@ -123,6 +128,10 @@ export interface SpawnRequest {
   region: string;
   origin: { id: string; kind: string; pos: Vec3 };
   members: SpawnMember[];
+  /** Squad template id from data/ai/squads.json, when one fits. */
+  squad_template?: string;
+  /** Lethal force allowed. Plunkett: always false. */
+  lethal: boolean;
   orders: Orders;
   tell?: string;
   meta?: Record<string, unknown>;

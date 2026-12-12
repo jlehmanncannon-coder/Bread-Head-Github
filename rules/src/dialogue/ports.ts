@@ -26,10 +26,15 @@ export interface DialogueEnv {
   lineText?(lineId: string): { text: string; speaker?: string } | undefined;
   timing?: LineTiming;
   /**
-   * How a writers' `cover` delta leaves: "meter" (one `cover` Effect, default) or "hunch"
-   * (one `hunch` Effect per present witness, delta = -cover).
+   * How a writers' `cover` delta leaves: "hunch" (default, DECISIONS D21: one `hunch` Effect per present
+   * witness, delta = -cover) or "meter" (one bare `cover` Effect).
    */
   coverMode?: 'meter' | 'hunch';
+  /**
+   * True once the story flag `global.cover_retired` is set (end of Chapter 5). Then Cover and Hunch deltas are
+   * dropped and `trust` deltas apply; before it, `trust` deltas are dropped. Omit to apply everything.
+   */
+  coverRetired?(): boolean;
   /** Writers' tag to dial tone. */
   tagTones?: Record<WriterTag, Tone>;
   /** honor.json interaction.hard_dwell_s. */

@@ -96,18 +96,20 @@ function dispatchHunters(s: LawState, ctx: LawContext, rid: string, bountyC: num
   if (tier.lasso) hints.push('flank_in_pairs', 'lasso_and_hogtie');
   if (tier.dogs) hints.push('dogs', 'named_boss_intro_line');
   if (plan.agencyHired) hints.push('wanted_alive_unharmed_well_rested', 'deliver_to_grand_terminus');
-  const members = tier.leader_hp
-    ? [
-        { role: `hunter_${tier.id}_leader`, count: 1, mounted: true, hp: tier.leader_hp },
-        { role: `hunter_${tier.id}`, count: Math.max(0, plan.count - 1), mounted: true, hp: tier.hp },
-      ]
-    : [{ role: `hunter_${tier.id}`, count: plan.count, mounted: true, hp: tier.hp }];
+  // AI archetypes: bounty_hunter_leader / _tracker / _heavy (HP is the AI's, DECISIONS 46; ours is a hint).
+  const heavy = Math.floor((plan.count - 1) / 2);
+  const members = [
+    { role: `hunter_${tier.id}_leader`, archetype: 'bounty_hunter_leader', squad_role: 'leader', count: 1, mounted: true, hp: tier.leader_hp ?? tier.hp },
+    { role: `hunter_${tier.id}`, archetype: 'bounty_hunter_tracker', squad_role: 'flanker', count: plan.count - 1 - heavy, mounted: true, hp: tier.hp },
+    { role: `hunter_${tier.id}`, archetype: 'bounty_hunter_heavy', squad_role: 'suppressor', count: heavy, mounted: true, hp: tier.hp },
+  ];
   const req: SpawnRequest = {
     id: nextId(s, 'hunters'),
     faction: 'bounty_hunter',
     region: rid,
     origin: { id: 'route_ahead', kind: 'road', pos: { ...spot } },
     members: members.filter((m) => m.count > 0),
+    lethal: shoot,
     orders: { kind: shoot ? 'shoot_on_sight' : 'ambush_alive', target: { ...spot }, nonlethal: !shoot, hints },
     tell: plan.tell,
     meta: { tier: tier.id, tell_s: data.bounty_hunters.tell_s, agency_hired: plan.agencyHired, bounty_c: bountyC },
@@ -117,7 +119,7 @@ function dispatchHunters(s: LawState, ctx: LawContext, rid: string, bountyC: num
   h.active = { id: req.id, region: rid, tier: tier.id, started_real_s: nowReal, agency_hired: plan.agencyHired };
   h.starts_real_s = [...h.starts_real_s.filter((t) => nowReal - t < 3600), nowReal];
   h.scheduled_real_s = null;
-  emit(ctx, 'law:hunters_dispatched', { region: rid, tier: tier.id, request: req, agency_hired: plan.agencyHired });
+  emit(ctx, 'law.hunters_dispatched', { region: rid, tier: tier.id, request: req, agency_hired: plan.agencyHired });
 }
 
 export type HunterOutcome = 'deliver' | 'let_go' | 'killed' | 'player_escaped' | 'player_captured';
@@ -149,7 +151,7 @@ export function hunterOutcome(s: LawState, ctx: LawContext, groupId: string, out
     if (g.agency_hired) res.effects.push({ kind: 'custom', type: 'agency_capture', data: { reason: 'hunters_agency_hired', region: g.region } });
     else h.cart = { group_id: g.id, region: g.region, next_struggle_real_s: nowReal + ctx.data.bounty_hunters.capture.struggle_every_s };
   }
-  emit(ctx, 'law:hunters_resolved', { group_id: groupId, outcome });
+  emit(ctx, 'law.hunters_resolved', { group_id: groupId, outcome });
   return res;
 }
 

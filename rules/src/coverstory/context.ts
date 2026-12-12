@@ -2,7 +2,7 @@
  * The runtime context every Cover function takes: state (saved), config (data), ports (live reads), the deed log and
  * pipeline hook, an event bus and the `slips` Rng stream. Only `state` is saved; the rest is wiring.
  */
-import { gameDay, type EventBus, type GameTime, type Rng } from '../core';
+import { clamp, gameDay, type EventBus, type GameTime, type Rng } from '../core';
 import { appendDeed, type Deed, type DeedDraft, type DeedLogState, type Witness } from '../deeds';
 import type { CoverConfig } from './config';
 import type { CoverPorts, Difficulty, MemberTraits } from './ports';
@@ -37,7 +37,7 @@ export function hardQuestionsEligible(ctx: CoverCtx, id: string): boolean {
 }
 
 /** Full traits for a member (roster values over cover.json defaults). */
-export function traitsOf(ctx: CoverCtx, id: string): Required<Omit<MemberTraits, 'closest'>> & { closest?: string } {
+export function traitsOf(ctx: CoverCtx, id: string): Required<Omit<MemberTraits, 'closest' | 'hard_questions_eligible' | 'start_hunch'>> & { closest?: string } {
   const d = ctx.cfg.data.member_defaults;
   const r = ctx.ports.roster.roster().find((m) => m.id === id);
   return {
@@ -75,6 +75,12 @@ export function newMemberState(id: string, hunch = 0): MemberState {
   };
 }
 
+/** Change a member's fondness (Effect `loyalty`, D21). */
+export function addFondness(ctx: CoverCtx, id: string, delta: number): void {
+  const m = ensureMember(ctx, id);
+  m.fondness = clamp(traitsOf(ctx, id).fondness + delta, 0, 100);
+}
+
 /** Get (creating on first sight) a member's state. New members join at Hunch 0. */
 export function ensureMember(ctx: CoverCtx, id: string): MemberState {
   let m = ctx.state.members[id];
@@ -95,6 +101,7 @@ export function recordDeed(ctx: CoverCtx, draft: DeedDraft, witnesses: Witness[]
   if (ctx.emitDeed) return ctx.emitDeed(draft, witnesses);
   const d = appendDeed(ctx.log, draft, witnesses, ctx.cfg.catalog);
   ctx.bus?.emit('deed_recorded', { deed: d });
+  ctx.bus?.emit('deed', d);
   onDeed(ctx, d);
   return d;
 }

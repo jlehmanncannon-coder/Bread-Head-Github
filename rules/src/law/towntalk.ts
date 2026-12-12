@@ -145,5 +145,5 @@ export function prealertStep(s: LawState, ctx: LawContext): void {
   const here = ctx.ports.world.settlementAt(ctx.ports.player.pos());
   if (here === s.prealert_in) return;
   s.prealert_in = here;
-  if (here && townTalkSummary(s, ctx.data, here, ctx.ports.clock.now()).prealert) emit(ctx, 'law:prealert', { settlement: here });
+  if (here && townTalkSummary(s, ctx.data, here, ctx.ports.clock.now()).prealert) emit(ctx, 'law.prealert', { settlement: here });
 }

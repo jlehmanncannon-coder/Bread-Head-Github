@@ -33,7 +33,7 @@ function prep(h: HorseState, c: ApiCtx): { s: HorseState; tack: TackEffects; tun
 }
 
 function tended(c: ApiCtx, id: string, action: string): void {
-  c.bus?.emit('horse_tended', { horseId: id, action });
+  c.bus?.emit('horse.care', { uid: id, action });
 }
 
 /** Derived values for the HUD, fitting screen and other systems. */
@@ -48,7 +48,7 @@ export function whistleHorse(h: HorseState, ctx: HorseContext): { state: HorseSt
   const tun = ctx.tunables ?? HORSE_TUNABLES;
   const d = derive(ctx.stats, ctx.tack ?? neutralTack(), s.care, s.bond.level, tun);
   const outcome = brain.whistle(s, ctx, d, tun);
-  if (outcome.result !== 'cooldown') ctx.bus?.emit('horse_whistle_answered', { horseId: s.id, result: outcome.result, arrivalS: outcome.arrivalS });
+  if (outcome.result !== 'cooldown') ctx.bus?.emit('horse.whistle_answered', { uid: s.id, result: outcome.result, arrivalS: outcome.arrivalS });
   return { state: s, outcome };
 }
 
@@ -147,7 +147,7 @@ export function awardBondXp(h: HorseState, source: bond.BondSource, c: ApiCtx, b
 export function abuseHorse(h: HorseState, reason: string, xpLoss: number, c: ApiCtx): { state: HorseState; from: number; to: number } {
   const { s, tun } = prep(h, c);
   const r = bond.abuse(s, xpLoss, tun);
-  c.bus?.emit('horse_abused', { horseId: s.id, reason, xpLost: xpLoss });
+  c.bus?.emit('horse.abused', { uid: s.id, reason, xpLost: xpLoss });
   return { state: s, ...r };
 }
 
@@ -173,7 +173,7 @@ export function reviveWithTonic(h: HorseState, c: ApiCtx): { state: HorseState; 
   s.stamina = Math.min(d.sMax, s.stamina + 20);
   s.injuries.bleeding = false;
   brain.setMode(s, 'waiting');
-  c.bus?.emit('horse_revived', { horseId: s.id, hpFrac: tun.downed.tonicHpFrac });
+  c.bus?.emit('horse.revived', { uid: s.id, hpFrac: tun.downed.tonicHpFrac });
   return { state: s, ok: true };
 }
 
@@ -195,7 +195,7 @@ export function fetchHorse(h: HorseState, at: Vec3, heading: number, c: ApiCtx, 
     s.hp = d.hpMax * tun.downed.returnHpFrac;
     s.care.energy = tun.downed.returnEnergy;
     s.injuries = bond.newInjuries();
-    c.bus?.emit('horse_revived', { horseId: s.id, hpFrac: tun.downed.returnHpFrac });
+    c.bus?.emit('horse.revived', { uid: s.id, hpFrac: tun.downed.returnHpFrac });
   } else if (s.brain.mode !== 'stabled') return { state: s, ok: false };
   s.pos = { ...at };
   s.heading = heading;
@@ -295,4 +295,118 @@ export function distinctiveness(h: HorseState, c: ApiCtx): number {
   if (bond.isGlossy(h.care, c.gameTime)) x += 0.05;
   if (c.stats.height_m >= 1.75 || c.stats.height_m <= 1.1) x += 0.1;
   return Math.max(0, Math.min(1, x));
+}
+
+// ---- systems hooks (docs/INTERFACES.md: shine, value_c, cargo_slots, bond_resist, reins_grabbed, board_at, on_rider_respawn)
+
+/** `shine` 0..1 (§f, DECISIONS D31): (0.35 + 0.65 × metallic) × cleanliness / 100, × 1.1 while Glossy, cap 1. */
+export function shine(h: HorseState, c: ApiCtx): number {
+  const metallic = c.stats.coat_finish === 'metallic' ? 1 : 0;
+  let x = ((0.35 + 0.65 * metallic) * h.care.cleanliness) / 100;
+  if (bond.isGlossy(h.care, c.gameTime)) x *= 1.1;
+  return Math.max(0, Math.min(1, x));
+}
+
+/** Market value in integer cents (INTERFACES: money is `_c` in code). */
+export function valueC(c: ApiCtx): number {
+  return Math.round((c.stats.market_value_usd ?? 0) * 100);
+}
+
+/** Extra inventory slots the horse's saddlebags add (systems inventory `cargo_slots`). */
+export function cargoSlots(c: ApiCtx): number {
+  return (c.tack ?? neutralTack()).inventorySlots;
+}
+
+/**
+ * `bond_resist` 0..1 for the agency Roper's pull-off chance (systems §1171): throw resist R / 30 (rear severity),
+ * so a rider the horse would keep seated on a rear (R ≥ 30) is never pulled off. systems multiplies its chance by (1 − bond_resist).
+ */
+export function bondResist(h: HorseState, c: ApiCtx): number {
+  const tun = c.tunables ?? HORSE_TUNABLES;
+  const tack = c.tack ?? neutralTack();
+  const R = tack.throwResistAdd + tun.rider.throwResistPerBond * h.bond.level;
+  return Math.max(0, Math.min(1, R / tun.rider.rearSeverity));
+}
+
+export function horseFlags(h: HorseState): string[] {
+  const f: string[] = [];
+  if (h.brain.mode === 'downed') f.push('downed');
+  if (h.brain.mode === 'carted') f.push('carted');
+  if (h.brain.mode === 'stabled') f.push('stabled');
+  if (h.brain.mode === 'hitched') f.push('hitched');
+  if (h.injuries.lame) f.push('lame');
+  if (h.injuries.bleeding) f.push('bleeding');
+  if (h.cargo.stowed) f.push('body_stowed');
+  if (h.boardedAt) f.push('boarded');
+  return f;
+}
+
+/** The `horse.state` payload; emit it on change or at a low rate (the client decides when). */
+export function horseStatePayload(h: HorseState, c: ApiCtx): {
+  uid: string; hp: number; stamina: number; winded: boolean; shine: number; coat_id: string | null; distinctiveness: number; value_c: number; flags: string[];
+} {
+  return {
+    uid: h.id,
+    hp: h.hp,
+    stamina: h.stamina,
+    winded: h.windedT > 0,
+    shine: shine(h, c),
+    coat_id: c.stats.coat_id ?? null,
+    distinctiveness: distinctiveness(h, c),
+    value_c: valueC(c),
+    flags: horseFlags(h),
+  };
+}
+
+export function emitHorseState(h: HorseState, c: ApiCtx): void {
+  c.bus?.emit('horse.state', horseStatePayload(h, c));
+}
+
+/**
+ * An agency agent grabs the reins (AI §1092): the horse is brought to a stop and held (no injury, no fear spike
+ * beyond a startle). The hold lasts `holdS` seconds; the rider stays seated (getting pulled off is the lasso's rule).
+ */
+export function reinsGrabbed(h: HorseState, agentId: string, holdS = 2.0): HorseState {
+  const s = cloneHorse(h);
+  s.cruise = false;
+  s.action = { kind: 'refuse', t: 0, dur: holdS };
+  s.heldBy = agentId;
+  return s;
+}
+
+/** Bolas tangle the legs: the horse stops, no injury (AI §1092). */
+export function legsTangled(h: HorseState, holdS = 3.0): HorseState {
+  const s = cloneHorse(h);
+  s.cruise = false;
+  s.action = { kind: 'stagger', t: 0, dur: holdS };
+  s.speed = Math.min(s.speed, 2);
+  return s;
+}
+
+/** Board the horse at a stable (systems §1307: the agency boards it free after a capture). Nothing is lost. */
+export function boardAt(h: HorseState, stableId: string, paidBy: string): HorseState {
+  const s = cloneHorse(h);
+  if (s.rider.phase !== 'none') s.rider.phase = 'none';
+  brain.setMode(s, 'stabled');
+  s.boardedAt = { stableId, paidBy };
+  s.speed = 0;
+  return s;
+}
+
+/**
+ * The rider respawned at `pos` (systems §326): an alive horse waits where it is if the whistle could reach it from
+ * there, otherwise it is boarded at `nearestStableId` (the client resolves the stable).
+ */
+export function onRiderRespawn(h: HorseState, pos: Vec3, nearestStableId: string, c: ApiCtx): HorseState {
+  const tun = c.tunables ?? HORSE_TUNABLES;
+  const m = h.brain.mode;
+  if (m === 'downed' || m === 'carted' || m === 'stabled' || m === 'dead') return cloneHorse(h);
+  const dist = Math.hypot(pos.x - h.pos.x, pos.z - h.pos.z);
+  if (dist <= brain.recallRange(h.bond.level, tun)) {
+    const s = cloneHorse(h);
+    if (s.rider.phase !== 'none') s.rider.phase = 'none';
+    if (m === 'ridden' || m === 'returning' || m === 'called' || m === 'following' || m === 'led' || m === 'sheltering' || m === 'fleeing') brain.setMode(s, 'waiting');
+    return s;
+  }
+  return boardAt(h, nearestStableId, 'player');
 }

@@ -485,3 +485,50 @@ export function tube(b: PartBuilder, r: number, h: number, sides: number, base: 
     );
   }
 }
+
+export interface ItemSpec<O> {
+  id: string;
+  name: string;
+  /** item/<kind> */
+  kind: string;
+  material: Material;
+  mass_kg: number;
+  hold?: 'one_hand' | 'two_hand';
+  breakable?: boolean;
+  interact?: Interact;
+  /** Where the hand grips, relative to the base-centre origin. Rotation: anchor -Z points the item's business end. */
+  grip: Vec3;
+  gripRot?: Vec3;
+  defaults?: O;
+  variants?: KitVariant<O>[];
+  over?: string;
+  draw(b: PartBuilder, rng: Rng, o: O, m: ModelBuilder): Record<string, unknown> | void;
+}
+
+/**
+ * Small hand-sized item. Origin at the base centre (so it sits on a table with no offset);
+ * the `grip` anchor marks where a hand holds it. No colliders: the game uses a bounds box or a small sphere.
+ */
+export function item<O extends object = Record<string, never>>(s: ItemSpec<O>): KitEntry<O> {
+  return def<O>({
+    id: s.id,
+    name: s.name,
+    category: `item/${s.kind}`,
+    defaults: (s.defaults ?? {}) as O,
+    variants: s.variants,
+    over: s.over,
+    build({ o, rng, m, b }) {
+      const extra = s.draw(b, rng, o, m) ?? {};
+      m.anchor('grip', s.grip, s.gripRot ?? [0, 0, 0]);
+      return {
+        material: s.material,
+        breakable: s.breakable ?? (s.material === 'glass' || s.material === 'paper' || s.material === 'food'),
+        interact: s.interact ?? 'use',
+        mass_kg: s.mass_kg,
+        hold: s.hold ?? 'one_hand',
+        origin: 'base_centre',
+        ...extra,
+      };
+    },
+  });
+}

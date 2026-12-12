@@ -112,10 +112,8 @@ describe('B.6 penetration', () => {
       expect(stop).toBeTruthy();
       // Deflection angle from the exit point to the next impact.
       const d = { x: stop.point.x - pen.exit.x, y: stop.point.y - pen.exit.y, z: stop.point.z - pen.exit.z };
-      const lateral = Math.hypot(d.z, d.y - (stop.point.y - pen.exit.y)) / d.x; // z only (y has gravity)
       const angleDeg = (Math.atan(Math.abs(d.z) / d.x) * 180) / Math.PI;
       expect(angleDeg).toBeLessThanOrEqual(1 + (3 * C) / P + 0.01);
-      expect(lateral).toBeGreaterThanOrEqual(0);
     }
   });
 
@@ -277,7 +275,7 @@ describe('figures: zones, over-penetration, hats', () => {
       const load = resolveLoadById(arsenal, 'whisperpine_self_bow', 'arrow_broadhead');
       const world = new TestWorld();
       world.rigs.push(humanRig(5, { x: 10, y: 0, z: 0 }, -Math.PI / 2));
-      return { hits: of(run(createBallisticsSim(8), world, [{ load, origin: { x: 0, y: 1.15, z: 0 }, aim: { x: 1, y: 0, z: 0 }, ownerId: 1 }]), 'projectile_hit'), load };
+      return { hits: of(run(createBallisticsSim(8), world, [{ load, origin: { x: 0, y: 1.15, z: 0 }, aim: { x: 1, y: 0, z: 0 } }]), 'projectile_hit'), load };
     })() };
     expect(hits[0].outcome).toBe('stuck');
     expect(hits[0].woundFactor).toBe(4);

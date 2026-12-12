@@ -331,6 +331,9 @@ export function attachProgression(bus: EventBus, data: ProgressionJson, s: Progr
   const offs = [
     bus.on('progression_activity', (a) => recordActivity(data, s, a, p)),
     bus.on('camp_upgraded', (e) => advanceFeats(data, s, 'camp_upgrade_bought', 1, e.upgrade, p)),
+    // INTERFACES.md 2 names these; their payload types belong to gunplay and agency, so we subscribe untyped.
+    bus.on('gunplay.gilded_hour_start', () => recordActivity(data, s, { type: 'focus_used' }, p)),
+    bus.on('agency.escaped', () => recordActivity(data, s, { type: 'agency_escape', kind: 'capture' }, p)),
   ];
   return () => offs.forEach((o) => o());
 }

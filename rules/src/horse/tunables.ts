@@ -381,10 +381,10 @@ export const HORSE_TUNABLES = {
 
 export type HorseTunables = typeof HORSE_TUNABLES;
 
-/** Feed and remedy items (§e.3). Prices are hooks for systems. */
+/** Feed and remedy items (§e.3). Prices (integer cents, DECISIONS D33) are hooks for systems. */
 export interface CareItem {
   id: string;
-  price_usd: number;
+  price_c: number;
   hunger: number;
   /** Stamina restored, or 'full'. */
   stamina: number | 'full';
@@ -392,18 +392,18 @@ export interface CareItem {
   treat?: boolean;
 }
 export const CARE_ITEMS: Record<string, CareItem> = {
-  hay: { id: 'hay', price_usd: 1, hunger: 40, stamina: 10, hp: 0 },
-  oats: { id: 'oats', price_usd: 2, hunger: 30, stamina: 30, hp: 0 },
-  apple: { id: 'apple', price_usd: 0, hunger: 15, stamina: 15, hp: 10, treat: true },
-  carrot: { id: 'carrot', price_usd: 0, hunger: 15, stamina: 15, hp: 10, treat: true },
-  sugar_cube: { id: 'sugar_cube', price_usd: 3, hunger: 5, stamina: 50, hp: 0, treat: true },
-  peppermint: { id: 'peppermint', price_usd: 3, hunger: 5, stamina: 50, hp: 0, treat: true },
+  hay: { id: 'hay', price_c: 10, hunger: 40, stamina: 10, hp: 0 },
+  oats: { id: 'oats', price_c: 15, hunger: 30, stamina: 30, hp: 0 },
+  apple: { id: 'apple', price_c: 0, hunger: 15, stamina: 15, hp: 10, treat: true },
+  carrot: { id: 'carrot', price_c: 0, hunger: 15, stamina: 15, hp: 10, treat: true },
+  sugar_cube: { id: 'sugar_cube', price_c: 5, hunger: 5, stamina: 50, hp: 0, treat: true },
+  peppermint: { id: 'peppermint', price_c: 5, hunger: 5, stamina: 50, hp: 0, treat: true },
   // oat cake and molasses lick are favourite-treat ids in §e.2 with no feed row; treated like oats (assumption).
-  oat_cake: { id: 'oat_cake', price_usd: 2, hunger: 30, stamina: 30, hp: 0, treat: true },
-  molasses_lick: { id: 'molasses_lick', price_usd: 3, hunger: 5, stamina: 50, hp: 0, treat: true },
-  horse_tonic: { id: 'horse_tonic', price_usd: 6, hunger: 0, stamina: 'full', hp: 0 },
-  liniment: { id: 'liniment', price_usd: 8, hunger: 0, stamina: 0, hp: 100 },
-  bandage: { id: 'bandage', price_usd: 2, hunger: 0, stamina: 0, hp: 0 },
-  snakebite_poultice: { id: 'snakebite_poultice', price_usd: 5, hunger: 0, stamina: 0, hp: 0 },
-  get_up_tonic: { id: 'get_up_tonic', price_usd: 15, hunger: 0, stamina: 20, hp: 0 },
+  oat_cake: { id: 'oat_cake', price_c: 15, hunger: 30, stamina: 30, hp: 0, treat: true },
+  molasses_lick: { id: 'molasses_lick', price_c: 5, hunger: 5, stamina: 50, hp: 0, treat: true },
+  horse_tonic: { id: 'horse_tonic', price_c: 100, hunger: 0, stamina: 'full', hp: 0 },
+  liniment: { id: 'liniment', price_c: 150, hunger: 0, stamina: 0, hp: 100 },
+  bandage: { id: 'bandage', price_c: 25, hunger: 0, stamina: 0, hp: 0 },
+  snakebite_poultice: { id: 'snakebite_poultice', price_c: 75, hunger: 0, stamina: 0, hp: 0 },
+  get_up_tonic: { id: 'get_up_tonic', price_c: 300, hunger: 0, stamina: 20, hp: 0 },
 };

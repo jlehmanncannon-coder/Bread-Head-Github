@@ -26,7 +26,8 @@ export type ShopType =
   | 'costumer'
   | 'bookseller'
   | 'photographer_studio'
-  | 'stable';
+  | 'stable'
+  | 'land_office';
 
 export interface ShopDef {
   id: string;
@@ -108,6 +109,7 @@ const SERVICE_MAP: Record<string, ShopType> = {
   fence: 'fence',
   stable: 'stable',
   livery: 'stable',
+  land_office: 'land_office',
 };
 
 const UPPER_SIGNET: Partial<Record<ShopType, boolean>> = { jeweller: true, bookseller: true };
@@ -176,7 +178,7 @@ export function buildShopWorld(src: EconomySources, cat: Catalogue): ShopWorld {
         (type === 'outfitter' && (services.includes('tailor') || services.includes('department_store'))) ||
         (type === 'hotel' && (GRAND_HOTEL_TOWNS.includes(sid) || services.includes('grand_hotel') || services.includes('grand_sanatorium'))) ||
         !!UPPER_SIGNET[type];
-      const sells = [...(d?.sells ?? (type === 'stable' ? ['tack', 'horses'] : []))];
+      const sells = [...(d?.sells ?? (type === 'stable' ? ['tack', 'horses'] : type === 'land_office' ? ['ranch'] : []))];
       if (type === 'outfitter' && upper) sells.push('outfits_tailor');
       if (type === 'hotel' && upper) sells.push('rooms_grand');
       if (type === 'butcher') sells.push('food');

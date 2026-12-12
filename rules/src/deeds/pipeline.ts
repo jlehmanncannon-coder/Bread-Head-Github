@@ -12,6 +12,8 @@ declare module '../core/events' {
   interface RuleEvents {
     /** A deed was recorded (after perception, before consumers run). */
     deed_recorded: { deed: Deed };
+    /** INTERFACES.md name for the same moment: the recorded deed itself (fields `type`, `actor`, ... see deeds/types.ts). */
+    deed: Deed;
   }
 }
 
@@ -52,6 +54,7 @@ export function emitDeed(p: DeedPipeline, draft: DeedDraft, witnesses?: Witness[
   const ws = witnesses ?? p.perception?.witnessesOf(draft) ?? [];
   const deed = appendDeed(p.log, draft, ws, p.catalog);
   p.bus?.emit('deed_recorded', { deed });
+  p.bus?.emit('deed', deed);
   for (const c of [...p.consumers]) c.handler(deed);
   return deed;
 }

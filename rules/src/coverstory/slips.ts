@@ -39,7 +39,7 @@ export function slipRatePerRealMin(ctx: CoverCtx): number {
 export function slipIneligibleReason(ctx: CoverCtx): string | null {
   const s = ctx.state;
   const sd = ctx.cfg.data.slip_director;
-  if (s.revealed) return 'revealed';
+  if (s.revealed || s.flags['global.cover_retired']) return 'cover_retired';
   if (s.reflex || s.fib || s.squint || s.trial) return 'busy';
   const sit = ctx.ports.situation?.slipSituation();
   if (!sit) return 'no_situation';
@@ -174,7 +174,7 @@ export function indulgeRewardEffects(reward: string, witnesses: string[]): Effec
   if ((m = reward.match(/nerve_(\d+)$/))) return [{ kind: 'nerve', delta: Number(m[1]) }];
   if ((m = reward.match(/_(\d+)c$/))) return [{ kind: 'money', cents: Number(m[1]), reason: `slip_reward:${reward}` }];
   if ((m = reward.match(/^decency_(\d+)$/))) return [{ kind: 'decency', delta: Number(m[1]), reason: 'slip_reward' }];
-  if ((m = reward.match(/^fondness_(\d+)$/))) return witnesses.map((w) => ({ kind: 'custom', type: 'fondness', data: { member: w, delta: Number(m![1]) } }) as Effect);
+  if ((m = reward.match(/^fondness_(\d+)$/))) return witnesses.map((w) => ({ kind: 'loyalty', member: w, delta: Number(m![1]) }) as Effect);
   return [{ kind: 'custom', type: 'slip_reward', data: { reward } }];
 }
 

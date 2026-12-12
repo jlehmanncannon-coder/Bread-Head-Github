@@ -164,6 +164,8 @@ export interface HorseStats {
   /** Market value in dollars (vet bill hooks), and rarity of the coat for the distinctiveness hook. */
   market_value_usd?: number;
   coat_id?: string;
+  /** Coat finish from the phenotype key: 'metallic' (sheen, Akhal-Teke) or 'matte'. Drives `shine`. */
+  coat_finish?: 'metallic' | 'matte';
   coat_rarity_bits?: number;
   /** Seeded favourite treat id (§e.2). */
   favourite_treat?: TreatId;

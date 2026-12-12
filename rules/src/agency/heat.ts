@@ -33,7 +33,7 @@ function refreshTier(s: AgencyState, ctx: AgencyContext): void {
   if (next !== s.tier) {
     const prev = s.tier;
     s.tier = next;
-    emit(ctx, 'agency:tier_changed', { tier: next, previous: prev, dossier: s.dossier, chapter: s.chapter });
+    emit(ctx, 'agency.tier_changed', { tier: next, previous: prev, dossier: s.dossier, chapter: s.chapter });
   }
 }
 
@@ -61,7 +61,7 @@ export function addTrail(s: AgencyState, ctx: AgencyContext, region: string, del
   const before = s.trail[rid] ?? 0;
   const after = clamp(before + delta, min, max);
   s.trail[rid] = after;
-  if (after !== before) emit(ctx, 'agency:trail_changed', { region: rid, trail: after, delta: after - before, source });
+  if (after !== before) emit(ctx, 'agency.trail_changed', { region: rid, trail: after, delta: after - before, source });
   return after - before;
 }
 
@@ -130,7 +130,7 @@ export function heat(s: AgencyState, ctx: AgencyContext, source: HeatSource, arg
       const need = Number(ctx.data.archetypes['accountant']?.['trigger_ledger_marks'] ?? 3);
       if (s.ledger_marks.length >= need && !s.director.accountant_due) {
         s.director.accountant_due = true;
-        emit(ctx, 'agency:accountant_due', { region: rid });
+        emit(ctx, 'agency.accountant_due', { region: rid });
       }
       break;
     }
@@ -217,7 +217,7 @@ export function dispatchFieldOffice(s: AgencyState, ctx: AgencyContext, telegrap
     meta: { eta_s: FIELD_OFFICE_ETA_S, telegraph_id: telegraph.id, deferred_origin: !o },
   };
   ctx.ports.spawn.request(req);
-  emit(ctx, 'agency:field_office_dispatched', { request: req, eta_s: FIELD_OFFICE_ETA_S });
+  emit(ctx, 'agency.field_office_dispatched', { request: req, eta_s: FIELD_OFFICE_ETA_S });
 }
 
 /**

@@ -29,7 +29,7 @@ function announce(s: AgencyState, ctx: AgencyContext, force = false): void {
   const v = Math.round(sn.value);
   if (force || v !== sn.last_emitted) {
     sn.last_emitted = v;
-    emit(ctx, 'agency:snare_changed', { value: v, restraint: sn.restraint?.kind ?? null, drowsy: sn.drowsy_left_s > 0, bagged: sn.bagged_left_s !== null });
+    emit(ctx, 'agency.snare_changed', { value: v, restraint: sn.restraint?.kind ?? null, drowsy: sn.drowsy_left_s > 0, bagged: sn.bagged_left_s !== null });
   }
 }
 
@@ -39,7 +39,7 @@ function add(s: AgencyState, ctx: AgencyContext, delta: number): void {
   sn.value = clamp(sn.value + delta, ctx.data.snare.min, ctx.data.snare.max);
   if (sn.value >= ctx.data.snare.max) {
     sn.bagged_left_s = ctx.data.snare.bagged_anim_s;
-    emit(ctx, 'agency:bagged', { region: ctx.ports.world.regionAt(ctx.ports.player.pos()) });
+    emit(ctx, 'agency.plunketted', { region: ctx.ports.world.regionAt(ctx.ports.player.pos()) });
   }
 }
 

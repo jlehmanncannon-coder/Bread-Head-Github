@@ -137,7 +137,10 @@ export interface DeliveredLine {
   ref?: string;
 }
 
-/** A flag change requested by an option. Scope "mission" stays inside the mission; "global" leaves as an Effect. */
+/**
+ * A flag change requested by an option. Scope "mission" stays inside the mission; "global" leaves as a `flag`
+ * Effect whose key is `name`, which always starts with "global." (docs/INTERFACES.md section 3).
+ */
 export interface FlagChange {
   name: string;
   value: boolean;

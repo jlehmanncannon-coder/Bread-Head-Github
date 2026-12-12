@@ -34,6 +34,7 @@ export const lasso: Family = {
       if (res.caught) {
         L.stage = 'roped';
         L.target = res.caught;
+        k.out.events.push({ type: 'lasso_attach', target: res.caught });
         L.pulled = false;
         L.t = 0;
         rest(w, 'roped');
@@ -48,6 +49,7 @@ export const lasso: Family = {
     if (L.stage === 'roped') {
       if (res?.cut || take(k, 'altPressed')) {
         cue(w, k, 'lasso_release');
+        k.out.events.push({ type: 'lasso_release', target: L.target ?? '', reason: res?.cut ? 'cut' : 'released' });
         L.stage = 'ready';
         L.target = null;
         rest(w);
@@ -92,6 +94,7 @@ export const lasso: Family = {
         return;
       case 'hogtie':
         cue(w, k, 'lasso_hogtied');
+        k.out.events.push({ type: 'lasso_release', target: L.target ?? '', reason: 'hogtied' });
         L.stage = 'ready';
         L.target = null;
         rest(w);

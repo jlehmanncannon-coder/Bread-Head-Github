@@ -323,7 +323,7 @@ export function changeBounty(s: LawState, ctx: LawContext, rid: string, deltaC: 
     if (after === 0) r.bounty_base_c = 0;
   }
   if (after !== before) {
-    emit(ctx, 'law:bounty_changed', { region: r.region, bounty_c: r.bounty_c, masked_c: r.masked_c, delta_c: after - before, reason });
+    emit(ctx, 'law.bounty_changed', { region: r.region, bounty_c: r.bounty_c, masked_c: r.masked_c, delta_c: after - before, reason });
   }
   return after - before;
 }
@@ -346,13 +346,13 @@ export function setTier(s: LawState, ctx: LawContext, rid: string, tier: number,
     if (r.chase) {
       for (const g of r.chase.groups) {
         ctx.ports.spawn.dismiss(g.request_id, reason);
-        emit(ctx, 'law:responders_dismissed', { region: r.region, request_id: g.request_id, reason });
+        emit(ctx, 'law.responders_dismissed', { region: r.region, request_id: g.request_id, reason });
       }
     }
     r.chase = null;
     if (s.surrender.region === r.region) s.surrender = { hold_s: 0, region: null, offered: false, fine_c: 0 };
   }
-  emit(ctx, 'law:wanted_changed', { region: r.region, tier: next, previous: prev, reason, scope: r.tier_scope, settlement: r.tier_settlement });
+  emit(ctx, 'law.tier_changed', { region: r.region, tier: next, bounty_c: r.bounty_c, previous: prev, reason, scope: r.tier_scope, settlement: r.tier_settlement });
 }
 
 export function currentDescription(ports: LawPorts): Description {

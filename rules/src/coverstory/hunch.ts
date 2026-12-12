@@ -3,7 +3,7 @@
  */
 import { clamp } from '../core';
 import type { CoverData } from './config';
-import { activeMembers, chapter, now, type CoverCtx } from './context';
+import { activeMembers, chapter, hardQuestionsEligible, now, type CoverCtx } from './context';
 import type { CoverBand, MemberBand, MemberState } from './types';
 
 /** Member band for a Hunch value (cover.json `member_bands`). */
@@ -64,6 +64,21 @@ export function refreshCover(ctx: CoverCtx): void {
     const from = s.band;
     s.band = band;
     ctx.bus?.emit('cover_threshold_crossed', { from, to: band, cover });
+  }
+  // Hard Questions also fires when Cover falls below 20: the eligible member with the highest Hunch (D15).
+  const lowLine = ctx.cfg.data.cover_display.bands.find((b) => b.id === 'threadbare')?.min ?? 20;
+  if (cover >= lowLine) s.lowCoverSquintArmed = true;
+  else if (s.lowCoverSquintArmed && (ctx.cfg.data.squint.triggers ?? ['cover_below_20_highest_eligible_member']).includes('cover_below_20_highest_eligible_member')) {
+    const cand = activeMembers(ctx)
+      .filter((m) => m.status === 'active' && hardQuestionsEligible(ctx, m.id))
+      .sort((a, b) => b.hunch - a.hunch || s.order.indexOf(a.id) - s.order.indexOf(b.id))[0];
+    if (cand) {
+      s.lowCoverSquintArmed = false;
+      if (!cand.squintPending && s.squint?.member !== cand.id) {
+        cand.squintPending = true;
+        ctx.bus?.emit('squint_ready', { member: cand.id });
+      }
+    }
   }
   if (unmasked && !s.unmasked) {
     s.unmasked = true;
@@ -150,9 +165,10 @@ function setHunchRaw(ctx: CoverCtx, m: MemberState, next: number, opts: HunchOpt
     const from = m.band;
     m.band = band;
     ctx.bus?.emit('hunch_threshold_crossed', { member: m.id, from, to: band, hunch: next });
+    ctx.bus?.emit('cover_band_changed', { member: m.id, band });
   }
   if (next < data.hunch.max) m.squintArmed = true;
-  if (next >= data.hunch.max && m.squintArmed && m.status !== 'hostile_knower') {
+  if (next >= data.hunch.max && m.squintArmed && m.status === 'active' && hardQuestionsEligible(ctx, m.id)) {
     m.squintArmed = false;
     m.squintPending = true;
     ctx.bus?.emit('squint_ready', { member: m.id });

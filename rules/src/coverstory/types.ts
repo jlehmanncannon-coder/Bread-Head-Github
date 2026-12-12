@@ -280,7 +280,7 @@ declare module '../core/events' {
     /** Story hook `squint_ready(member)`: Hunch hit 100; the Squint fires at the next calm moment. */
     squint_ready: { member: string };
     squint_started: { member: string; claims: SquintState['claims'] };
-    squint_resolved: { member: string; outcome: 'denied' | 'deny_failed' | 'confided' | 'bought' | 'blustered' };
+    squint_resolved: { member: string; outcome: 'denied' | 'deny_failed' | 'deny_failed_in_the_know' | 'confided' | 'bought' | 'blustered' };
     /** Story hook `confidant_added(member)`; the member is now In the Know. */
     confidant_added: { member: string; scripted: boolean };
     /** Story hook `cover_unmasked(chapter)`. `deferred` when the story handles it. */

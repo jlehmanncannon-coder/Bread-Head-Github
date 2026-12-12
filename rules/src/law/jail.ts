@@ -34,7 +34,7 @@ export function arrest(s: LawState, ctx: LawContext, rid: string, settlement: st
       // The agents pay the bounty; he wakes in the private car.
       if (r.bounty_c) changeBounty(s, ctx, r.region, -r.bounty_c, 'agency');
       setTier(s, ctx, r.region, 0, 'capture');
-      emit(ctx, 'law:agency_interception', { region: r.region, settlement });
+      emit(ctx, 'law.agency_interception', { region: r.region, settlement });
       const result = emptyResult();
       result.effects.push({ kind: 'custom', type: 'agency_capture', data: { reason: 'jail_interception', region: r.region, settlement } });
       return { kind: 'agency_interception', result };
@@ -45,7 +45,7 @@ export function arrest(s: LawState, ctx: LawContext, rid: string, settlement: st
   const cost = jailCashCostC(ctx);
   setTier(s, ctx, r.region, 0, 'jailed');
   s.surrender = { hold_s: 0, region: null, offered: false, fine_c: 0 };
-  emit(ctx, 'law:jailed', { region: r.region, settlement, cash_cost_c: cost, game_days: j.time_game_days, options });
+  emit(ctx, 'law.jailed', { region: r.region, settlement, cash_cost_c: cost, game_days: j.time_game_days, options });
   return { kind: 'jail', options, cash_cost_c: cost, result: emptyResult() };
 }
 

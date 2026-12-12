@@ -174,7 +174,7 @@ export const accents: KitEntry<WearOptions>[] = [
         pb.box([0.03, 0.04, 0.006], [x, 0.1, z], r);
         pb.quad([x + 0.004, 0.08, z - 0.0035], [x - 0.004, 0.08, z - 0.0035], [x - 0.004, 0.12, z - 0.0035], [x + 0.004, 0.12, z - 0.0035], PAL.paintWhite);
         if (i === 1) star(pb, [x, 0.06, z - 0.002], 5, 0.02, 0.009, 0.006, PAL.gold);
-        else pb.prism(0.015, 0.006, 6, [x, 0.062, z - 0.002], i === 2 ? PAL.nickel : PAL.copper, { rot: [Math.PI / 2, 0, 0] });
+        else pb.prism(0.015, 0.006, 5, [x, 0.062, z - 0.002], i === 2 ? PAL.nickel : PAL.copper, { rot: [Math.PI / 2, 0, 0] });
       });
       return { note: 'Awarded for something. Possibly.' };
     },

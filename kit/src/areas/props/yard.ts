@@ -38,8 +38,8 @@ export function extrude(pb: PartBuilder, pts: [number, number][], y0: number, y1
     const [ax, az] = pts[0]!;
     const [bx, bz] = pts[i]!;
     const [cx, cz] = pts[i + 1]!;
-    pb.tri([ax, y1, az], [cx, y1, cz], [bx, y1, bz], top);
-    if (bottom) pb.tri([ax, y0, az], [bx, y0, bz], [cx, y0, cz], shade(color, -0.2));
+    pb.tri([ax, y1, az], [bx, y1, bz], [cx, y1, cz], top);
+    if (bottom) pb.tri([ax, y0, az], [cx, y0, cz], [bx, y0, bz], shade(color, -0.2));
   }
 }
 
@@ -136,7 +136,7 @@ const headstone = prop<{ shape: HeadstoneShape; epitaph: string }>({
         textW = w - 0.1;
       }
       if (shape !== 'board') {
-        const fz = shape === 'obelisk' ? -0.22 : -t / 2 - 0.002;
+        const fz = shape === 'obelisk' ? -0.157 : -t / 2 - 0.002;
         const lh = shape === 'obelisk' ? 0.045 : 0.06;
         lines.forEach((l, i) => {
           const fitted = Math.min(textW, measureText(l, lh));
@@ -146,8 +146,9 @@ const headstone = prop<{ shape: HeadstoneShape; epitaph: string }>({
       // a little grave mound, unless it's an obelisk
       if (shape !== 'obelisk') {
         const dirt = vary(rng, PP.dirt, 0.06);
-        block(pb, [0.75, 0.12, 1.7], [0, 0.06, 1.0], dirt, { top: shade(dirt, 0.06) });
-        block(pb, [0.6, 0.06, 1.5], [0, 0.15, 1.0], shade(dirt, 0.04));
+        // the grave lies in front of the stone, where the mourner stands
+        block(pb, [0.75, 0.12, 1.7], [0, 0.06, -1.0], dirt, { top: shade(dirt, 0.06) });
+        block(pb, [0.6, 0.06, 1.5], [0, 0.15, -1.0], shade(dirt, 0.04));
       }
     });
     colMinMax(m, [-w / 2, 0, -0.08], [w / 2, h, 0.08], h < 1.3 ? 'cover_low' : 'cover_high');
@@ -185,8 +186,8 @@ const woodCross = prop<{ hat: boolean }>({
       }
       pb.pop();
       const dirt = vary(rng, PP.dirt, 0.06);
-      block(pb, [0.7, 0.14, 1.7], [0, 0.07, 1.0], dirt, { top: shade(dirt, 0.06) });
-      for (let i = 0; i < 4; i++) stone(pb, [rng.range(-0.3, 0.3), 0.1, rng.range(0.3, 1.7)], 0.1, rng);
+      block(pb, [0.7, 0.14, 1.7], [0, 0.07, -1.0], dirt, { top: shade(dirt, 0.06) });
+      for (let i = 0; i < 4; i++) stone(pb, [rng.range(-0.3, 0.3), 0.1, -rng.range(0.3, 1.7)], 0.1, rng);
     });
     colMinMax(m, [-0.25, 0, -0.04], [0.25, 1.15, 0.04], 'prop');
     return { material: 'wood', breakable: true, footprint_m: [0.7, 1.85] };
@@ -405,11 +406,13 @@ const ropeBridge = prop<{ length: number; sag: number }>({
     const sag = num(o.sag, L * 0.06, 0, 2);
     const W = 1.0;
     const wood = woodTone(rng, true);
-    const yAt = (x: number) => -sag * (1 - (2 * x / L) ** 2);
+    // ends sit sag + 0.3 m up, so the lowest plank clears the ground the bridge stands on
+    const y0 = sag + 0.3;
+    const yAt = (x: number) => y0 - sag * (1 - (2 * x / L) ** 2);
     const n = Math.round(L / 0.34);
     addBody(m, (pb) => {
       // end posts on each bank
-      for (const s of [-1, 1]) for (const z of [-W / 2 - 0.05, W / 2 + 0.05]) post(pb, (s * L) / 2, z, 1.2, 0.12, shade(wood, -0.12));
+      for (const s of [-1, 1]) for (const z of [-W / 2 - 0.05, W / 2 + 0.05]) post(pb, (s * L) / 2, z, y0 + 1.2, 0.12, shade(wood, -0.12));
       for (let i = 0; i < n; i++) {
         const x = -L / 2 + (L * (i + 0.5)) / n;
         if (rng.chance(0.06) && i > 1 && i < n - 2) continue; // a missing plank, for nerves
@@ -423,8 +426,8 @@ const ropeBridge = prop<{ length: number; sag: number }>({
           const x0 = -L / 2 + (L * i) / seg;
           const x1 = -L / 2 + (L * (i + 1)) / seg;
           cord(pb, [x0, yAt(x0) - 0.03, z], [x1, yAt(x1) - 0.03, z], PAL.rope, 0.03);
-          const h0 = i === 0 ? 1.15 : yAt(x0) + 0.95;
-          const h1 = i === seg - 1 ? 1.15 : yAt(x1) + 0.95;
+          const h0 = i === 0 ? y0 + 1.15 : yAt(x0) + 0.95;
+          const h1 = i === seg - 1 ? y0 + 1.15 : yAt(x1) + 0.95;
           cord(pb, [x0, h0, z], [x1, h1, z], PAL.rope, 0.03);
           if (i > 0) cord(pb, [x0, yAt(x0) - 0.03, z], [x0, h0, z], shade(PAL.rope, -0.1), 0.02);
         }
@@ -438,9 +441,9 @@ const ropeBridge = prop<{ length: number; sag: number }>({
       const y = (yAt(x0) + yAt(x1)) / 2;
       colMinMax(m, [x0, y - 0.08, -W / 2], [x1, y, W / 2], 'floor');
     }
-    m.anchor('start', [-L / 2, 0, 0]);
-    m.anchor('end', [L / 2, 0, 0]);
-    return { material: 'wood', breakable: false, walkable: true, sway: true, length_m: L, sag_m: +sag.toFixed(2), deck_width_m: W, footprint_m: [L, W + 0.2] };
+    m.anchor('start', [-L / 2, y0, 0]);
+    m.anchor('end', [L / 2, y0, 0]);
+    return { material: 'wood', breakable: false, walkable: true, sway: true, deck_end_height_m: +y0.toFixed(2), length_m: L, sag_m: +sag.toFixed(2), deck_width_m: W, footprint_m: [L, W + 0.2] };
   },
 });
 

@@ -82,7 +82,7 @@ export function makeWorld(opts: { seed?: number; roster?: MemberTraits[]; t?: Ga
     'legend_advanced', 'cover_retired',
   ]) bus.on(type, (payload: unknown) => events.push({ type, payload }));
   const ctx: CoverCtx = {
-    state: createCoverState(cfg, roster.map((r) => r.id), { t: env.t, startingHunch: opts.startingHunch }),
+    state: createCoverState(cfg, roster.map((r) => r.id), { t: env.t, startingHunch: opts.startingHunch ?? 0 }),
     cfg,
     log: createDeedLog(),
     bus,

@@ -2,7 +2,7 @@
  * Normalise both authoring formats into one DialogueGraph, and convert systems-doc deltas to core Effects.
  */
 import type { Effect } from '../core';
-import { convertWriterEffects, globalFlagName } from './choiceParser';
+import { convertWriterEffects } from './choiceParser';
 import { parseScriptLine } from './lines';
 import type {
   ChoiceSpec,
@@ -74,9 +74,9 @@ export function deltasToEffects(d: Deltas | undefined, ctx: DeltaContext = {}): 
   return out;
 }
 
-/** Mission flags: unprefixed names are mission-scoped, `global.` names are story-wide (17.6). */
+/** Mission flags: unprefixed names are mission-scoped, `global.` names are story-wide and keep the prefix (17.6). */
 export function treeFlag(name: string, value: boolean): FlagChange {
-  return name.startsWith('global.') ? { name: globalFlagName(name), value, scope: 'global' } : { name, value, scope: 'mission' };
+  return name.startsWith('global.') ? { name, value, scope: 'global' } : { name, value, scope: 'mission' };
 }
 
 function treeLine(l: TreeLine): LineSpec {

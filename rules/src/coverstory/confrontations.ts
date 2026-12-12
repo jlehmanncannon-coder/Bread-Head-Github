@@ -15,6 +15,11 @@ export function confidants(ctx: CoverCtx): string[] {
   return ctx.state.order.filter((id) => ctx.state.members[id]?.status === 'confidant');
 }
 
+/** Confidants that count toward the cap of 3 (story-scripted ones do not, D15). */
+export function cappedConfidants(ctx: CoverCtx): string[] {
+  return confidants(ctx).filter((id) => !ctx.state.members[id]!.scriptedKnow);
+}
+
 /** Is this member In the Know (keeps the secret)? Missions read this through the `in_the_know.<id>` flag too. */
 export function isInTheKnow(ctx: CoverCtx, id: string): boolean {
   return !!ctx.state.members[id]?.inTheKnow;
@@ -29,8 +34,9 @@ export function makeConfidant(ctx: CoverCtx, id: string, scripted = false): Acti
   if (!m) return { ok: false, reason: 'unknown_member', effects: [] };
   if (!scripted) {
     if (!traitsOf(ctx, id).can_confide) return { ok: false, reason: 'cannot_confide', effects: [] };
-    if (confidants(ctx).length >= ctx.cfg.data.squint.confide_max_confidants) return { ok: false, reason: 'max_confidants', effects: [] };
+    if (cappedConfidants(ctx).length >= ctx.cfg.data.squint.confide_max_confidants) return { ok: false, reason: 'max_confidants', effects: [] };
   }
+  m.scriptedKnow = scripted;
   m.status = 'active';
   setHunch(ctx, id, 0, { noRefresh: true });
   m.status = 'confidant';
@@ -79,7 +85,7 @@ export function squintOptions(ctx: CoverCtx, member: string): SquintOptions {
   const m = ctx.state.members[member];
   const restricted = !!m?.squintRestricted;
   const cost = sq.buy_cost_c_per_chapter * chapter(ctx);
-  const confide = !!m && traitsOf(ctx, member).can_confide && confidants(ctx).length < sq.confide_max_confidants;
+  const confide = !!m && traitsOf(ctx, member).can_confide && cappedConfidants(ctx).length < sq.confide_max_confidants;
   const cash = ctx.ports.player?.cashC() ?? 0;
   const dec = ctx.ports.player?.decency() ?? 0;
   return {
@@ -102,7 +108,7 @@ export function startSquint(ctx: CoverCtx, member: string): SquintState | null {
   return s.squint;
 }
 
-function endSquint(ctx: CoverCtx, outcome: 'denied' | 'deny_failed' | 'confided' | 'bought' | 'blustered'): void {
+function endSquint(ctx: CoverCtx, outcome: 'denied' | 'deny_failed' | 'deny_failed_in_the_know' | 'confided' | 'bought' | 'blustered'): void {
   const s = ctx.state;
   const member = s.squint!.member;
   s.squint = null;
@@ -138,9 +144,14 @@ export function squintDenyRound(ctx: CoverCtx, excuseId: string): ActionResult &
     return { ok: true, effects: [], done: true, value };
   }
   if (losses > cfg.deny_rounds - cfg.deny_wins_needed) {
-    m.status = 'hostile_knower';
-    endSquint(ctx, 'deny_failed');
-    return { ok: true, effects: [], done: true, value };
+    // D15: a member who can confide keeps the secret (In the Know); otherwise a Hostile Knower at Hunch 100.
+    const know = traitsOf(ctx, sq.member).can_confide ? makeConfidant(ctx, sq.member) : null;
+    if (!know?.ok) {
+      setHunch(ctx, sq.member, ctx.cfg.data.hunch.max, { noRefresh: true });
+      m.status = 'hostile_knower';
+    }
+    endSquint(ctx, know?.ok ? 'deny_failed_in_the_know' : 'deny_failed');
+    return { ok: true, effects: know?.ok ? know.effects : [], done: true, value };
   }
   return { ok: true, effects: [], done: false, value };
 }

@@ -207,7 +207,7 @@ export function scope(g: Gun, pb: PartBuilder, s: LongSightSpec, long: boolean):
 /** A leather sling hanging between two points, with swivels. */
 export function sling(g: Gun, pb: PartBuilder, a: Vec3, b: Vec3, sag = 0.09): void {
   const mid: YZ = [Math.min(a[1], b[1]) - sag, (a[2] + b[2]) / 2];
-  const pts = curve([a[1], a[2]], mid, [b[1], b[2]], 6);
+  const pts = curve([a[1], a[2]], mid, [b[1], b[2]], 4);
   g.chain(pb, pts, 0.02, 0.004, 'leather', -0.004);
   for (const p of [a, b]) g.box(pb, [0.004, 0.012, 0.012], [p[0], p[1] + 0.004, p[2]], 'trim');
 }

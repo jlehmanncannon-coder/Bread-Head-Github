@@ -368,11 +368,12 @@ const HATS: HatDef[] = [
   },
   {
     id: 'wear_hat_slouch', name: 'Slouch hat', mass: 0.15, crown: FELT.feltBrown, band: FELT.feltChocolate, tags: ['western'],
+    drapes: 'the soft brim droops 4 cm over the brow and the back of the neck',
     draw: (c) => {
       const cr = crownLoft(c, CB(), rr(0.38, 0.34, 0.1), -0.05, 0.1, { shift: [0.01, -0.01, 0] });
       c.pb.box([0.08, 0.02, 0.2], [0, 0.1, 0], shade(c.crown, -0.15));
       band(c, cr, -0.04, -0.01);
-      brim(c, { w: 0.7, d: 0.66, t: 0.018, droopF: 0.35, droopB: 0.25, flap: 0.15, curl: -0.18, curlW: 0.12 });
+      brim(c, { w: 0.7, d: 0.66, t: 0.018, droopF: 0.3, droopB: 0.22, flap: 0.15, curl: -0.18, curlW: 0.12 });
       extras(c, cr, -0.025);
     },
   },
@@ -382,7 +383,7 @@ const HATS: HatDef[] = [
     draw: (c) => {
       const cr = crownLoft(c, CB(), rr(0.22, 0.2, 0.06), -0.05, 0.24, { shift: [-0.02, 0, 0.01] });
       band(c, cr, -0.04, -0.01);
-      brim(c, { w: 0.68, d: 0.62, t: 0.018, droopF: 0.3, flap: 0.14, curl: 0.05, curlW: 0.12 });
+      brim(c, { w: 0.68, d: 0.62, y: -0.03, t: 0.018, droopF: 0.12, flap: 0.12, curl: 0.05, curlW: 0.12 });
       extras(c, cr, -0.025);
     },
   },
@@ -404,7 +405,7 @@ const HATS: HatDef[] = [
       band(c, cr, -0.05, -0.01, shade(c.crown, -0.15), 0.004);
       c.pb.box([0.3, 0.012, 0.012], [0, -0.022, -0.21], PAL.leatherDark);
       c.pb.box([0.03, 0.035, 0.008], [0, 0.04, frontZ(cr, 0.04) - 0.006], c.trim, { rot: [-0.3, 0, 0] });
-      c.pb.box([0.28, 0.012, 0.09], [0, -0.05, -0.235], PAL.leatherDark, { rot: [-0.32, 0, 0] });
+      c.pb.box([0.28, 0.012, 0.09], [0, -0.035, -0.235], PAL.leatherDark, { rot: [-0.3, 0, 0] });
       extras(c, cr, -0.03);
     },
   },
@@ -415,7 +416,7 @@ const HATS: HatDef[] = [
       const cr = crownLoft(c, CB(), mid, -0.05, 0.06, { capTop: false });
       loft(c.pb, mid, rr(0.36, 0.3, 0.07), 0.06, 0.14, c.crown, { topShift: [0, -0.03, -0.1], capBottom: false });
       band(c, cr, -0.05, -0.015, c.band, 0.004);
-      c.pb.box([0.28, 0.012, 0.085], [0, -0.05, -0.235], PAL.leatherDark, { rot: [-0.3, 0, 0] });
+      c.pb.box([0.28, 0.012, 0.085], [0, -0.035, -0.235], PAL.leatherDark, { rot: [-0.3, 0, 0] });
       c.pb.box([0.035, 0.025, 0.008], [0, 0.02, frontZ(cr, 0.02) - 0.006], c.trim);
       extras(c, cr, -0.03);
     },
@@ -520,7 +521,7 @@ const HATS: HatDef[] = [
     draw: (c) => {
       const cr = crownLoft(c, CB(), rr(0.34, 0.31, 0.08), -0.05, 0.085);
       band(c, cr, -0.04, 0.02);
-      brim(c, { w: 0.78, d: 0.72, c: 0.24, t: 0.016, droopF: 0.12, flap: 0.12, droopB: -0.15 });
+      brim(c, { w: 0.78, d: 0.72, c: 0.24, y: -0.035, t: 0.016, droopF: 0.1, flap: 0.12, droopB: -0.15 });
       const fl: [number, number, number, number][] = [
         [-0.14, 0.04, -0.17, TRIM.flowerRed], [-0.2, 0.03, -0.1, TRIM.flowerWhite], [-0.09, 0.05, -0.2, TRIM.flowerYellow],
         [-0.22, 0.035, -0.17, TRIM.flowerBlue], [-0.17, 0.08, -0.15, TRIM.flowerRed],
@@ -595,7 +596,7 @@ const HATS: HatDef[] = [
     draw: (c) => {
       const cr = crownLoft(c, CB(), rr(0.43, 0.41, 0.05), -0.05, 0.11);
       band(c, cr, -0.04, -0.015);
-      c.pb.box([0.3, 0.012, 0.09], [0, -0.048, -0.24], 0x1a1a1e, { rot: [-0.3, 0, 0] });
+      c.pb.box([0.3, 0.012, 0.09], [0, -0.035, -0.24], 0x1a1a1e, { rot: [-0.3, 0, 0] });
       const fz = frontZ(cr, 0.04) - 0.006;
       c.pb.box([0.11, 0.04, 0.008], [0, 0.035, fz], c.trim);
       drawText(c.pb, String(c.o.text ?? 'H.T.'), { height: 0.026, center: [0, 0.035, fz - 0.0045], color: CLOTH.navyWool, maxWidth: 0.1 });
@@ -621,8 +622,8 @@ const HATS: HatDef[] = [
       const cr = crownLoft(c, CB(), rr(0.32, 0.3, 0.08), -0.05, 0.1, { capTop: false });
       loft(c.pb, rr(0.32, 0.3, 0.08), rr(0.15, 0.14, 0.05), 0.1, 0.2, c.band, { topShift: [0.08, 0, 0], capBottom: false });
       strap(c.pb, [0.12, 0.2, 0], [0.26, 0.13, 0.02], 0.1, 0.09, c.crown, [0, 0, -1]);
-      strap(c.pb, [0.26, 0.13, 0.02], [0.31, 0.0, 0.03], 0.07, 0.065, c.band, [0, 0, -1]);
-      c.pb.box([0.07, 0.07, 0.07], [0.315, -0.035, 0.03], c.crown, { rot: [0.4, 0.3, 0.2] });
+      strap(c.pb, [0.26, 0.13, 0.02], [0.31, 0.04, 0.03], 0.07, 0.065, c.band, [0, 0, -1]);
+      c.pb.box([0.07, 0.07, 0.07], [0.315, 0.01, 0.03], c.crown, { rot: [0.4, 0.3, 0.2] });
       band(c, cr, -0.05, -0.01, c.band, 0.008);
       extras(c, cr, -0.03);
     },

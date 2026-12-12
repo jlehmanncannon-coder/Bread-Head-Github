@@ -90,7 +90,7 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   if (spec.topStrap && !breaktop) {
     g.bar(body, 0, topY - k(0.0035), cz0 + k(0.004), cz1, k(0.019), k(0.007), 'frame');
     // rear sight groove
-    g.bar(body, 0, topY + 0.0003, k(0.004), k(-0.006), k(0.004), 0.0008, 'bore');
+    body.quad([k(0.002), topY + 0.0004, k(-0.006)], [-k(0.002), topY + 0.0004, k(-0.006)], [-k(0.002), topY + 0.0004, k(0.004)], [k(0.002), topY + 0.0004, k(0.004)], PAL.ink);
   }
   if (breaktop) {
     // the latch hump at the top of the frame, in front of the hammer
@@ -129,7 +129,7 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   const tgFront = k(-0.038), tgBot = k(-0.067);
   const guard: YZ[] = spec.doubleAction
     ? [[botY, tgFront - k(0.006)], [k(-0.06), tgFront - k(0.004)], [tgBot - k(0.002), k(-0.024)], [k(-0.064), k(-0.006)], [k(-0.052), k(-0.003)]]
-    : [[botY, tgFront], [k(-0.058), tgFront + k(0.001)], [tgBot, k(-0.028)], [tgBot, k(-0.014)], [k(-0.06), k(-0.004)], [k(-0.05), k(-0.003)]];
+    : [[botY, tgFront], [k(-0.06), tgFront + k(0.002)], [tgBot, k(-0.022)], [k(-0.062), k(-0.006)], [k(-0.05), k(-0.003)]];
   g.chain(body, guard, k(0.009), k(0.0055), gripFrameRole);
   if (grapeshot) g.chain(body, [[tgBot, k(-0.02)], [tgBot - k(0.012), k(-0.008)], [tgBot - k(0.008), k(0.004)]], k(0.008), k(0.005), gripFrameRole);
 
@@ -137,9 +137,9 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   const hinge: Vec3 = [0, botY + k(0.004), frontZ + k(0.004)];
   const bpb = breaktop ? rig.pb(hinge) : body;
   const sides = shape === 'octagon' ? 8 : 10;
-  g.tube(bpb, rb, cz1 - k(0.002), muzzleZ, 0, 0, sides, 'barrel', { phase: shape === 'octagon' ? Math.PI / 8 : 0, cap1: g.paint.c('barrel') });
+  g.tube(bpb, rb, cz1 - k(0.002), muzzleZ, 0, 0, sides, 'barrel', { phase: shape === 'octagon' ? Math.PI / 8 : 0, cap0: null, cap1: g.paint.c('barrel') });
   // muzzle bore (dark disc)
-  tubeZ(bpb, rb * 0.42, muzzleZ + 0.0005, muzzleZ - 0.0004, 0, 0, 6, PAL.ink);
+  discZ(bpb, 0, 0, muzzleZ - 0.0005, rb * 0.45, PAL.ink, -1, 6);
   // front sight blade
   const fsTop = rb + k(0.0072);
   const fsZ = muzzleZ + k(0.009);
@@ -172,8 +172,8 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   if (grapeshot) {
     // the shot barrel underneath: the cylinder's arbor carried forward as a smoothbore
     const shotLen = B * 0.68;
-    g.tube(body, k(0.0115), frontZ + k(0.004), cz1 - shotLen, 0, cyY - k(0.004), 10, 'barrel', { phase: 0 });
-    tubeZ(body, k(0.0075), cz1 - shotLen + 0.0005, cz1 - shotLen - 0.0004, 0, cyY - k(0.004), 6, PAL.ink);
+    g.tube(body, k(0.0115), frontZ + k(0.004), cz1 - shotLen, 0, cyY - k(0.004), 8, 'barrel', { phase: Math.PI / 8, cap0: null });
+    discZ(body, 0, cyY - k(0.004), cz1 - shotLen - 0.0005, k(0.0075), PAL.ink, -1, 6);
     g.bar(body, 0, (cyY - k(0.004) + 0) / 2, frontZ - shotLen * 0.6, frontZ - shotLen * 0.7, k(0.012), Math.abs(cyY) + k(0.01), 'barrel');
     // loading lever along the left side
     g.bar(body, -k(0.01), cyY - k(0.012), frontZ, frontZ - shotLen * 0.85, k(0.004), k(0.005), 'trim');
@@ -191,13 +191,13 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   }
   const cyl = rig.pb(cylPivot);
   const flute = (i: number) => (i % 2 === 1 ? shade(g.paint.c('barrel'), -0.32) : g.paint.c('barrel'));
-  tubeZ(cyl, cr, cz0 - k(0.001), cz1 + k(0.001), 0, cyY, chambers * 2, g.paint.c('barrel'), { sideColor: flute, phase: Math.PI / (chambers * 2) * 0, cap0: g.paint.c('barrel'), cap1: g.paint.c('barrel') });
+  tubeZ(cyl, cr, cz0 - k(0.001), cz1 + k(0.001), 0, cyY, chambers > 7 ? chambers : chambers * 2, g.paint.c('barrel'), { sideColor: chambers > 7 ? () => g.paint.c('barrel') : flute, phase: Math.PI / (chambers * 2) * 0, cap0: g.paint.c('barrel'), cap1: g.paint.c('barrel') });
   for (let i = 0; i < chambers; i++) {
     const a = (i / chambers) * Math.PI * 2 + Math.PI / chambers;
     const ry = cyY + Math.cos(a) * cr * 0.6, rz = Math.sin(a) * cr * 0.6;
-    discZ(cyl, rz, ry, cz1 - 0.0011, cr * 0.25, PAL.ink, -1, 6);
+    discZ(cyl, rz, ry, cz1 - 0.0011, cr * 0.25, PAL.ink, -1, 5);
     // cartridge heads at the back, brass
-    discZ(cyl, rz, ry, cz0 + 0.0011, cr * 0.27, PAL.brass, 1, 6);
+    discZ(cyl, rz, ry, cz0 + 0.0011, cr * 0.27, PAL.brass, 1, 4);
   }
   if (spec.frame === 'presentation') {
     // gold cylinder with engraved bands
@@ -300,9 +300,7 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   // ---------------------------------------------------------------- engraving
   const panels: Panel[] = [
     { x: hxF, y0: botY + k(0.003), y1: topY - k(0.004), z0: k(0.004), z1: k(0.018), main: true },
-    { x: hxF * 0.92, y0: botY + k(0.004), y1: cyY + cr * 0.5, z0: cz1 - k(0.001), z1: frontZ + k(0.001) },
     { x: rb * Math.cos(Math.PI / sides) - (spec.ejector === 'housing' ? 0 : 0), y0: -rb * 0.75, y1: rb * 0.75, z0: frontZ - k(0.005), z1: frontZ - Math.min(B * 0.55, k(0.09)), side: spec.ejector === 'housing' ? -1 : undefined },
-    { x: hxF, y0: botY + k(0.002), y1: botY + k(0.008), z0: cz0 - k(0.003), z1: frontZ + k(0.004) },
   ];
   engrave(g, body, panels);
   if (spec.frame === 'presentation') {
@@ -392,7 +390,7 @@ function gripDetails(g: Gun, pb: PartBuilder, cy: number, cz: number, hx: number
   const x = hx + 0.0005;
   if (o.grip === 'stag') {
     const r = g.rng.fork('stag');
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 4; i++) {
       const y = cy + r.range(-0.03, 0.03) * s, z = cz + r.range(-0.014, 0.014) * s;
       for (const sd of [1, -1] as const) dot(pb, sd * x, sd, y, z, 0.0022 * s, 0x7a6248, 5);
     }

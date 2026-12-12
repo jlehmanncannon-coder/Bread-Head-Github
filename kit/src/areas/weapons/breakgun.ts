@@ -66,11 +66,11 @@ export function buildBreak(w: WeaponData, spec: BreakSpec, options: Partial<Weap
   const bg = rig.pb(hinge);
   for (const x of xs) {
     if (parcel) {
-      g.tube(bg, rb, zB, muzzleZ + 0.09, x, boreY, 10, PAL.paintNavy);
-      g.tube(bg, rb * 1.05, muzzleZ + 0.09, muzzleZ, x, boreY, 10, 'brass', { r1: rb * 1.75, cap1: PAL.canvas });
-      for (const z of [zB - 0.02, muzzleZ + 0.13]) g.tube(bg, rb * 1.1, z, z - 0.018, x, boreY, 10, 'brass');
-      // the net, packed into the bell
-      tubeZ(bg, rb * 1.3, muzzleZ + 0.004, muzzleZ - 0.002, x, boreY, 8, 0xb8a27a);
+      g.tube(bg, rb, zB, muzzleZ + 0.09, x, boreY, 8, PAL.paintNavy, { cap0: null, cap1: null });
+      g.tube(bg, rb * 1.05, muzzleZ + 0.09, muzzleZ, x, boreY, 8, 'brass', { r1: rb * 1.75, cap0: null, cap1: 0xb8a27a });
+      for (const z of [muzzleZ + 0.13]) g.tube(bg, rb * 1.1, z, z - 0.018, x, boreY, 8, 'brass', { cap0: null });
+      // the net, bulging out of the bell
+      tubeZ(bg, rb * 1.2, muzzleZ, muzzleZ - 0.012, x, boreY, 6, 0xb8a27a, { r1: rb * 0.6, cap0: null });
       bg.push([x + rb + 0.0006, boreY, (zB + muzzleZ) / 2 + 0.03], [0, -Math.PI / 2, 0]);
       drawText(bg, 'PLUNKETT', { height: 0.013, center: [0, 0, 0], color: PAL.signGold, maxWidth: B * 0.55 });
       bg.pop();
@@ -140,11 +140,6 @@ export function buildBreak(w: WeaponData, spec: BreakSpec, options: Partial<Weap
 
   // ------------------------------------------------ dressing and anchors
   engrave(g, body, [{ x: hx * 0.98, y0: yb + 0.004, y1: boreY + rb * 0.4, z0: zR - 0.006, z1: zK + 0.008, main: true }]);
-  if (parcel) {
-    body.push([-(hx + 0.0006), -0.035, 0.17], [0, Math.PI / 2, 0]);
-    drawText(body, 'WE NEVER NAP', { height: 0.0085, center: [0, 0, 0], color: PAL.signGold, maxWidth: 0.16 });
-    body.pop();
-  }
   const slingFront: Vec3 = [0, boreY - rb - 0.006, spec.rifle ? muzzleZ + 0.15 : fz1 + 0.01];
   swivel(g, body, st.slingRear);
   const sl = longCommon(g, bg, {

@@ -172,8 +172,8 @@ describe('B.6 penetration budget examples and C.1 data references', () => {
       const E = 0.5 * load.massKg * load.muzzleVelocityMps ** 2;
       const n = load.projectilesPerShot;
       const dmg = DAMAGE_K * Math.sqrt(E) * load.woundFactor * load.damageMult * (n > 1 ? PELLET_DAMAGE_FACTOR * n : 1);
-      expect(Math.abs(E * n - (w.ballistics as { muzzle_energy_j: number }).muzzle_energy_j), w.id).toBeLessThanOrEqual(1.5);
-      expect(Math.abs(dmg - (w.damage as { muzzle_torso_damage_ref: number }).muzzle_torso_damage_ref), w.id).toBeLessThanOrEqual(0.2);
+      expect(Math.abs(E * n - (w.ballistics as unknown as { muzzle_energy_j: number }).muzzle_energy_j), w.id).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(dmg - (w.damage as unknown as { muzzle_torso_damage_ref: number }).muzzle_torso_damage_ref), w.id).toBeLessThanOrEqual(0.2);
     }
   });
 });

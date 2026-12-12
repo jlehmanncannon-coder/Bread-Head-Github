@@ -62,6 +62,16 @@ export class TerrainSample {
   riverWater = -Infinity;
   /** 0..1 inside a lake basin (or dry playa). */
   lake = 0;
+  /**
+   * Corridor geometry of the strongest road / rail at this point (for surface drawing; does not affect height).
+   * `roadAcross` is the signed distance from the centreline in half-widths (negative = left of travel), `roadClass`
+   * 0 footpath, 1 wagon trail, 2 main road (roads without a class count as main). Same for rail.
+   */
+  roadAcross = 9;
+  roadClass = 2;
+  railAcross = 9;
+  /** Natural height minus final height inside road/rail corridors: > 0 in a cutting, < 0 on an embankment, metres. */
+  corridorCut = 0;
   constructor(nRegions: number) { this.weights = new Float64Array(nRegions); }
 }
 
@@ -247,7 +257,10 @@ export class Terrain {
   /** Full sample: height with splines applied, region weights, surface overlays. */
   sample(x: number, z: number, out: TerrainSample): TerrainSample {
     let h = this.naturalHeight(x, z, out);
+    const natural = h;
     out.road = 0; out.rail = 0; out.river = 0; out.riverWater = -Infinity;
+    out.roadAcross = 9; out.roadClass = 2; out.railAcross = 9; out.corridorCut = 0;
+    let corridor = false;
     if (this.splines.length) {
       this.splineIndex.query(x, z, (sp, hit) => {
         const half = atHit(sp.half, hit);
@@ -263,11 +276,23 @@ export class Terrain {
           if (hit.dist < half + sp.def.falloff_m * 0.5) out.riverWater = Math.max(out.riverWater, atHit(sp.water, hit));
         } else {
           h = lerp(h, target, core);
+          corridor = true;
           const surf = smoothstep(half + 1, half * 0.6, hit.dist);
-          if (sp.def.kind === 'road') out.road = Math.max(out.road, surf);
-          else out.rail = Math.max(out.rail, surf);
+          const across = this.signedAcross(sp, hit, x, z) / Math.max(half, 0.5);
+          if (sp.def.kind === 'road') {
+            if (surf >= out.road && Math.abs(across) < Math.abs(out.roadAcross) + 0.5) {
+              out.roadAcross = across;
+              const c = sp.def.road_class;
+              out.roadClass = c === 'footpath' ? 0 : c === 'wagon_trail' ? 1 : 2;
+            }
+            out.road = Math.max(out.road, surf);
+          } else {
+            if (Math.abs(across) < Math.abs(out.railAcross)) out.railAcross = across;
+            out.rail = Math.max(out.rail, surf);
+          }
         }
       }, this.hits);
+      if (corridor) out.corridorCut = natural - h;
     }
     out.lake = 0;
     for (const l of this.lakes) {
@@ -285,6 +310,15 @@ export class Terrain {
     }
     out.height = h;
     return out;
+  }
+
+  /** Signed distance (m) from a spline's centreline at a hit: positive to the right of travel. */
+  private signedAcross(sp: BakedSpline, hit: SplineHit, x: number, z: number): number {
+    const i = hit.seg;
+    const ax = sp.xs[i], az = sp.zs[i];
+    const dx = sp.xs[i + 1] - ax, dz = sp.zs[i + 1] - az;
+    const cross = dx * (z - az) - dz * (x - ax);
+    return cross >= 0 ? hit.dist : -hit.dist;
   }
 
   /** Terrain height at (x,z), metres. */

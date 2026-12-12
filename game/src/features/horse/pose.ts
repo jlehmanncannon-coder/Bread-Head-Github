@@ -8,6 +8,62 @@
  */
 import { GAITS, type AnimGait, type GaitClock, type GaitDef, frac, isFore } from './gait';
 
+/** Where one hoof should be this frame, relative to its hip's rest spot (m). */
+export interface LegDrive {
+  /** Offset along travel from the hip (m, + = forward). */
+  along: number;
+  /** Hoof height above the ground (m). */
+  lift: number;
+  stance: boolean;
+  /** Leg's own phase 0..1 (0 = plant). */
+  phase: number;
+}
+
+/** Gait state of the stride (from the rules' anim frame, or a GaitClock). */
+export interface GaitDrive {
+  gait: AnimGait;
+  prevGait: AnimGait;
+  blend: number;
+  phase: number;
+  hz: number;
+}
+
+/**
+ * Hoof targets from a GaitClock (the client's own stride clock, used by the placeholder driver,
+ * the lab's speed slider and the footfall tests). The rules' anim frame gives the same numbers.
+ */
+export function legsFromClock(clock: GaitClock, speed: number, dims: HorseDims, out: LegDrive[]): LegDrive[] {
+  const s = dims.s;
+  const g = GAITS[clock.gait === 'halt' ? 'walk' : clock.gait];
+  const moving = clock.gait !== 'halt';
+  const speedAbs = Math.abs(speed);
+  const strideLen = clock.hz > 0 ? speedAbs / clock.hz : 0;
+  const fwdSign = speed < 0 ? -1 : 1;
+  for (let i = 0; i < 4; i++) {
+    const fore = isFore(i);
+    const L = dims.upper[i]! + dims.lower[i]! + dims.hoof[i]!;
+    const sweep = Math.min(strideLen * clock.duty, 1.15 * L);
+    const local = clock.local[i];
+    let f = 0, lift = 0;
+    const stance = !moving || local < clock.duty;
+    if (moving) {
+      if (stance) {
+        const u = local / Math.max(clock.duty, 1e-3);
+        f = (sweep / 2 - sweep * u) * fwdSign;
+      } else {
+        const u = (local - clock.duty) / Math.max(1 - clock.duty, 1e-3);
+        const reach = smooth(clamp((u - 0.1) / 0.85, 0, 1));
+        f = (-sweep / 2 + sweep * reach) * fwdSign;
+        lift = g.apex * s * Math.pow(Math.sin(Math.PI * clamp(u * 1.05, 0, 1)), fore ? 0.8 : 1.1);
+      }
+      f += (fore ? 0.05 : -0.03) * s * clamp(speedAbs / 10, 0, 1);
+    }
+    const o = out[i] ?? (out[i] = { along: 0, lift: 0, stance: true, phase: 0 });
+    o.along = f; o.lift = lift; o.stance = stance; o.phase = local;
+  }
+  return out;
+}
+
 /** Body build, from the breed: changes widths, head, feathering and ears. */
 export type Build = 'light' | 'stock' | 'draft' | 'pony' | 'donkey';
 
@@ -146,10 +202,10 @@ export interface PoseInput {
 }
 
 export const DEG = Math.PI / 180;
-const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
+function clamp(x: number, a: number, b: number): number { return x < a ? a : x > b ? b : x; }
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const damp = (tau: number, dt: number) => 1 - Math.exp(-dt / Math.max(1e-4, tau));
-const smooth = (t: number) => t * t * (3 - 2 * t);
+function smooth(t: number): number { return t * t * (3 - 2 * t); }
 const TAU = Math.PI * 2;
 
 /** Small seeded generator (mulberry32) for idle timers, so idle life is deterministic per horse. */
@@ -165,7 +221,7 @@ export class IdleRng {
 }
 
 /** Blended gait presentation values (between the previous and current gait during a swap). */
-function gaitBlend(clock: GaitClock): GaitDef {
+function gaitBlend(clock: GaitDrive): GaitDef {
   const a = GAITS[clock.prevGait === 'halt' ? 'walk' : clock.prevGait];
   const b = GAITS[clock.gait === 'halt' ? 'walk' : clock.gait];
   const k = smooth(clock.blend);
@@ -217,7 +273,7 @@ export class HorsePoser {
     this.nextEar = r.range(0.5, 3); this.nextLook = r.range(2, 6); this.nextTwitch = r.range(5, 20); this.nextSnort = r.range(8, 20);
   }
 
-  update(clock: GaitClock, inp: PoseInput): HorsePose {
+  update(clock: GaitDrive, legs: readonly LegDrive[], inp: PoseInput): HorsePose {
     const P = this.pose, d = this.dims, dt = inp.dt, s = d.s;
     this.t += dt;
     const g = gaitBlend(clock);
@@ -243,38 +299,17 @@ export class HorsePoser {
     bodyY -= 0.012 * s * this.cockK * (1 - mk);
     if (inp.swimming) bodyY -= 0.35 * s;
 
-    // ---------- legs ----------
-    const strideLen = clock.hz > 0 ? speedAbs / clock.hz : 0;
-    const legLen = (i: number) => d.upper[i] + d.lower[i] + d.hoof[i];
-    const fwdSign = inp.speed < 0 ? -1 : 1;
+    // ---------- legs: targets from the drive (rules LegFrame or legsFromClock) ----------
     const legTargets: [number, number][] = [];
     for (let i = 0; i < 4; i++) {
-      const fore = isFore(i);
-      const L = legLen(i);
-      const sweep = Math.min(strideLen * clock.duty, 1.15 * L) * mk;
-      const local = clock.local[i];
-      let f: number, lift: number;
-      if (!moving || inp.swimming && false) {
-        f = 0; lift = 0;
-      } else if (local < clock.duty) {
-        const u = local / Math.max(clock.duty, 1e-3);
-        f = (sweep / 2 - sweep * u) * fwdSign;
-        lift = 0;
-      } else {
-        const u = (local - clock.duty) / Math.max(1 - clock.duty, 1e-3);
-        // lift early (fold the leg up behind), reach forward late
-        const reach = smooth(clamp((u - 0.1) / 0.85, 0, 1));
-        f = (-sweep / 2 + sweep * reach) * fwdSign;
-        lift = g.apex * s * Math.pow(Math.sin(Math.PI * clamp(u * 1.05, 0, 1)), fore ? 0.8 : 1.1);
-      }
+      const L = legs[i]!;
+      let f = L.along, lift = L.lift;
       if (inp.swimming) { // paddle: legs cycle in a loop below the body
-        const a = TAU * (local);
+        const a = TAU * L.phase;
         f = Math.sin(a) * 0.25 * s; lift = (1 + Math.cos(a)) * 0.12 * s;
       }
-      // reach: fore legs land a little ahead of the shoulder at speed
-      f += (fore ? 0.05 : -0.03) * s * clamp(speedAbs / 10, 0, 1);
       // settle smoothly into a square stance when halting, and out of it when starting
-      const k = damp(moving ? 0.03 : 0.12, dt);
+      const k = damp(moving ? 0.02 : 0.12, dt);
       this.legF[i] = lerp(this.legF[i], f, k);
       this.legLift[i] = lerp(this.legLift[i], lift, moving ? 1 : k);
       legTargets.push([this.legF[i], this.legLift[i]]);
@@ -327,7 +362,7 @@ export class HorsePoser {
       let [tf, ty] = legTargets[i];
       ty += clamp(inp.ground[i], -0.25 * s, 0.35 * s);
       // fetlock target: above the hoof
-      let fx = tf - hipF; // fwd from hip
+      let fx = (-piv[2] + tf) - hipF; // fwd from the hip to the hoof (tf is relative to the hip's rest spot)
       let fy = py + sideY - (ty + d.hoof[i]); // down from hip
       // tuck for jumps: fold the legs up under the body; rear: fore paddle, hinds planted
       if (foreTuck > 0 && fore) { fy = lerp(fy, 0.42 * s, foreTuck); fx = lerp(fx, 0.12 * s, foreTuck); }
@@ -344,7 +379,7 @@ export class HorsePoser {
       const kx = a * Math.sin(t1), ky = a * Math.cos(t1);
       const t2 = Math.atan2(fx - kx, fy - ky);
       // hoof: flat on the ground in stance (follows the slope a little), curled in swing
-      const swingK = clamp(legTargets[i][1] / (g.apex * s + 1e-3), 0, 1);
+      const swingK = legs[i]!.stance ? 0 : clamp(legTargets[i][1] / (g.apex * s + 1e-3), 0, 1);
       let t3 = inp.groundPitch * 0.5;
       t3 -= (fore ? 1.6 : 0.7) * swingK * mk;
       if (foreTuck > 0 && fore) t3 -= 1.2 * foreTuck;

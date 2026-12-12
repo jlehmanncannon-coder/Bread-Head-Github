@@ -112,6 +112,8 @@ export interface SplineDef {
   widths_m?: number[];
   /** Optional per-point water depth for rivers, metres (water surface = bed + depth). */
   depths_m?: number[];
+  /** Roads only, optional: how the surface is drawn (packed main road, two-rut wagon trail, thin footpath). */
+  road_class?: 'main_road' | 'wagon_trail' | 'footpath';
 }
 
 /** A circular terrain feature: a flat-topped mesa (raise only) or a settlement pad (flatten). */

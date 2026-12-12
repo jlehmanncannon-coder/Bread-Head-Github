@@ -144,6 +144,7 @@ export interface HorseContext {
   /** The horse is in the loaded (streamed-in) area. Default true. */
   loaded?: boolean;
   /** Hardcore Horses setting (§d.8). */
+  /** Hardcore Horses (§d.8). Ignored in v1: owned horses are always downed, never killed (coordinator ruling). */
   hardcore?: boolean;
   /** The rider fired this step (own shot fear, gun-broke). */
   riderShots?: number;

@@ -194,6 +194,15 @@ export function localLikelihoods(t: GeneticsTables, obs: Observation, priors: nu
       lam[L.globalIndex] = L.genotypes.map(([a, b]) => ((a === 1 && b === 1) === expressed ? 1 : 0));
     }
   }
+  // living horses are viable: single-locus lethal genotypes are impossible even for horses never seen
+  for (const nvDef of t.gen.non_viable) {
+    const entries = Object.entries(nvDef.genotype);
+    if (entries.length !== 1) continue;
+    const [locusId, pair] = entries[0]!;
+    const L = t.locus[locusId]!;
+    const key = genotypeKey([L.alleles.indexOf(pair[0]), L.alleles.indexOf(pair[1])]);
+    L.genotypes.forEach((p, gi) => genotypeKey(p) === key && (lam[L.globalIndex]![gi] = 0));
+  }
   for (const [locusId, key] of Object.entries(tested)) {
     const L = t.locus[locusId];
     if (L) lam[L.globalIndex] = L.genotypes.map((p) => (genotypeKey(p) === key ? 1 : 0));

@@ -89,23 +89,91 @@ export function signOnFathersAccount(ctx: CoverCtx, amountC: number, region: str
   if (amountC <= 0 || amountC > sc.max_purchase_c) return { ok: false, reason: 'amount', effects: [] };
   if (t < s.purse.signetFrozenUntil) return { ok: false, reason: 'account_frozen', effects: [] };
   addPolish(ctx, sc.polish);
+  s.purse.fortuneDrawnC += amountC;
   const effects: Effect[] = [
     { kind: 'trail', region, delta: sc.trail_base + Math.floor(amountC / 1000) * sc.trail_per_1000c },
     { kind: 'dossier', delta: sc.dossier },
   ];
-  s.purse.ledgerMarks = s.purse.ledgerMarks.filter((m) => m > t - sc.ledger_window_game_days * 86400);
-  s.purse.ledgerMarks.push(t);
-  if (s.purse.ledgerMarks.length >= sc.ledger_marks_for_accountant) {
-    effects.push({ kind: 'custom', type: 'accountant_encounter', data: { region } });
-    s.purse.ledgerMarks = [];
-    if (sc.freeze_days_after_accountant) s.purse.signetFrozenUntil = t + sc.freeze_days_after_accountant * 86400;
-  }
+  effects.push(...addLedgerMark(ctx, region));
   if (gangNearby.length) {
     const ws = gangNearby.map((g) => gangWitness(g.id, g.view));
     recordDeed(ctx, { type: 'purchase', t, severity: 'major', tags: ['posh'], data: { amount_c: amountC, min_base: ctx.cfg.data.money_rules.purchase_ratio_steps[0]?.base ?? 3, signet: true } }, ws, onDeed);
     recordDeed(ctx, { type: 'recognition', t, severity: 'moderate', tags: ['posh'], data: { signet: true } }, ws, onDeed);
   }
   return { ok: true, effects };
+}
+
+/** One ledger mark; three within 7 game days -> an Accountant encounter (and the account freezes for 7 days). */
+function addLedgerMark(ctx: CoverCtx, region: string): Effect[] {
+  const s = ctx.state;
+  const sc = fp(ctx).signet_credit;
+  const t = now(ctx);
+  s.purse.ledgerMarks = s.purse.ledgerMarks.filter((m) => m > t - sc.ledger_window_game_days * 86400);
+  s.purse.ledgerMarks.push(t);
+  if (s.purse.ledgerMarks.length < sc.ledger_marks_for_accountant) return [];
+  s.purse.ledgerMarks = [];
+  if (sc.freeze_days_after_accountant) s.purse.signetFrozenUntil = t + sc.freeze_days_after_accountant * 86400;
+  return [{ kind: 'custom', type: 'accountant_encounter', data: { region } }];
+}
+
+// ---------------------------------------------------------------- On the Account: the Gilded Hour's tier 5 (D13)
+
+/** Is the per-second billing unlocked (story flag `global.on_the_account`)? */
+export function onTheAccountUnlocked(ctx: CoverCtx): boolean {
+  const f = fp(ctx).signet_credit.gilded_hour?.unlock_flag ?? 'global.on_the_account';
+  return !!ctx.state.flags[f];
+}
+
+/** Current billing rate in cents per real second: $2/s, doubling every 2 s, capped at $64/s. */
+export function onTheAccountRateC(ctx: CoverCtx, elapsedS: number): number {
+  const g = fp(ctx).signet_credit.gilded_hour ?? { start_c_per_s: 200, doubling_s: 2, cap_c_per_s: 6400 };
+  return Math.min(g.cap_c_per_s, g.start_c_per_s * Math.pow(2, Math.floor(elapsedS / g.doubling_s)));
+}
+
+/** Nerve hit 0 and the player keeps the Hour running on the family account. One ledger mark per activation. */
+export function onTheAccountStart(ctx: CoverCtx, region: string): ActionResult {
+  const s = ctx.state;
+  if (!onTheAccountUnlocked(ctx)) return { ok: false, reason: 'locked', effects: [] };
+  if (s.onTheAccount) return { ok: true, effects: [] };
+  if (now(ctx) < s.purse.signetFrozenUntil) return { ok: false, reason: 'account_frozen', effects: [] };
+  s.onTheAccount = { elapsedS: 0, billedC: 0, seenBy: [], region };
+  return { ok: true, effects: addLedgerMark(ctx, region) };
+}
+
+/**
+ * Bill one sim step. `gangInLos`: members within 30 m with line of sight; each gets one Major `money` deed per
+ * activation (coins visibly spilling from his pocket).
+ */
+export function onTheAccountTick(ctx: CoverCtx, realDt: number, gangInLos: GangView[] = []): void {
+  const a = ctx.state.onTheAccount;
+  if (!a) return;
+  a.billedC += onTheAccountRateC(ctx, a.elapsedS) * realDt;
+  a.elapsedS += realDt;
+  const fresh = gangInLos.filter((g) => !a.seenBy.includes(g.id));
+  if (fresh.length) {
+    a.seenBy.push(...fresh.map((g) => g.id));
+    recordDeed(ctx, { type: 'purchase', t: now(ctx), severity: 'major', tags: ['posh'], data: { amount_c: Math.round(a.billedC), min_base: ctx.cfg.data.money_rules.purchase_ratio_steps[0]?.base ?? 3, on_the_account: true } }, fresh.map((g) => gangWitness(g.id, g.view)), onDeed);
+  }
+}
+
+/** The Hour ends: the bill lands on the family. fortune_drawn += bill; Trail +20 + 1 per $10; Dossier +2; Polish +10. */
+export function onTheAccountEnd(ctx: CoverCtx): ActionResult & { billedC: number } {
+  const s = ctx.state;
+  const a = s.onTheAccount;
+  if (!a) return { ok: false, reason: 'not_running', effects: [], billedC: 0 };
+  s.onTheAccount = null;
+  const sc = fp(ctx).signet_credit;
+  const billed = Math.round(a.billedC);
+  s.purse.fortuneDrawnC += billed;
+  addPolish(ctx, sc.polish);
+  return {
+    ok: true,
+    billedC: billed,
+    effects: [
+      { kind: 'trail', region: a.region, delta: sc.trail_base + Math.floor(billed / 1000) * sc.trail_per_1000c },
+      { kind: 'dossier', delta: sc.dossier },
+    ],
+  };
 }
 
 /**

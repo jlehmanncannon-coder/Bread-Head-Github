@@ -84,8 +84,10 @@ describe('wardrobe area', () => {
       expect(m.meta.attach, e.id).toBe('head_top');
       expect(m.meta.mass_kg as number, e.id).toBeGreaterThan(0);
       const com = m.meta.com_m as number[];
-      expect(com[1]!, e.id).toBeGreaterThan(-0.06);
       const b = bounds(m.root);
+      // centre of mass inside the hat's bounds, and above the brim line unless it drapes
+      expect(com[1]!, e.id).toBeGreaterThan(m.meta.drapes ? b.min.y : -0.06);
+      expect(com[1]!, e.id).toBeLessThan(b.max.y);
       if (!m.meta.drapes) expect(b.min.y, e.id).toBeGreaterThanOrEqual(-0.06);
       else expect(typeof m.meta.drapes_reason, e.id).toBe('string');
       expect(b.max.y, e.id).toBeGreaterThan(0.03);
@@ -102,7 +104,7 @@ describe('wardrobe area', () => {
       let coats = 0;
       for (const ref of o.pieces) {
         const meta = PIECE_BY_ID.get(ref.id)!.build(ref.options ?? {}).meta;
-        if (meta.layer === 'coat' && meta.slot === 'torso' && !String(ref.id).includes('apron') && !String(ref.id).includes('shawl')) coats++;
+        if (meta.sleeve_color !== undefined) coats++; // coats report the sleeve colour
         if (meta.stackable) continue;
         const key = `${meta.slot}${meta.side ? '_' + meta.side : ''}`;
         expect(used.has(key), `${o.id}: ${ref.id} and ${used.get(key)} both in ${key}`).toBe(false);

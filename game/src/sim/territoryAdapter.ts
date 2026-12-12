@@ -151,7 +151,11 @@ export function adaptTerritoryWorld(src: unknown, source = 'world.json'): WorldD
     if (!isObj(r)) continue;
     const poly = arr(r.polyline) as number[][];
     if (poly.length < 2) continue;
-    splines.push({ id: String(r.id), kind: 'road', points_m: pts2(poly), width_m: numOr(r.width_m, 5), falloff_m: 14, smoothing_m: 160 });
+    const rc = String(r.type ?? '');
+    splines.push({
+      id: String(r.id), kind: 'road', points_m: pts2(poly), width_m: numOr(r.width_m, 5), falloff_m: 14, smoothing_m: 160,
+      ...(rc === 'main_road' || rc === 'wagon_trail' || rc === 'footpath' ? { road_class: rc } : {}),
+    });
   }
 
   const plateaus: NonNullable<WorldDef['plateaus']> = [];

@@ -103,14 +103,12 @@ export interface OstentationInput {
   weaponRisk: number;
   /** Number of tack items with `cover_leak_tag` (horses) visible while mounted. */
   tackLeaks: number;
-  /** Paying for the Gilded Hour "On the Account" this step (gunplay F.3 tier 5). */
-  onTheAccount: boolean;
 }
 
 /**
  * Ostentation (per sim step, real seconds): fancy finishes and tack shown to gang members in view add Hunch.
- * Rate = (weaponRisk + tackLeaks x 0.1) x 0.05 Hunch per real second, sharing the 6/day "too fine" cap;
- * On the Account adds 0.05 per second uncapped (the doc's `cover_risk 0.05` per second). See README for rationale.
+ * Rate = (weaponRisk + tackLeaks x 0.1) x 0.05 Hunch per real second, sharing the 6/day "too fine" cap.
+ * (Gilded Hour "On the Account" billing is purse.ts `onTheAccountTick`, D13.) See README for rationale.
  */
 export function ostentationTick(ctx: CoverCtx, realDt: number, input: OstentationInput, viewers: GangView[]): void {
   const o = ctx.cfg.extras.ostentation;
@@ -124,7 +122,6 @@ export function ostentationTick(ctx: CoverCtx, realDt: number, input: Ostentatio
       m.showyCarry += rate * realDt * w * globalGainMult(ctx);
       if (m.showyCarry >= 0.5) { addShowy(ctx, v.id, m.showyCarry, o.daily_cap); m.showyCarry = 0; }
     }
-    if (input.onTheAccount) addHunch(ctx, v.id, o.on_the_account_risk_per_s * realDt * w * globalGainMult(ctx), { firstHand: true, noRefresh: true });
   }
   refreshCover(ctx);
 }
@@ -246,35 +243,34 @@ export function externalGossip(ctx: CoverCtx, source: 'newspaper' | 'town_talk',
   else addGossip(ctx, lerp(g.town_talk_posh_gain_min, g.town_talk_posh_gain_max, clamp((townTalkWeight - 10) / 20, 0, 1)));
 }
 
-// ---------------------------------------------------------------- Habit Checks (story bible 6.3)
+// ---------------------------------------------------------------- Habit Checks (DECISIONS D20)
 
 /**
- * A scripted Habit Check: the refined action happens after ~2.5 s unless the rough input is given.
- * Pure step; `rough` true once the player pressed the rough action inside the window.
+ * A scripted `[HABIT CHECK: refined / rough | delta]` compiles to a forced slip with the normal Habit Check card
+ * (3.0 s gauge, hold = stifle = rough, tap = indulge = refined). Pass a cover.json slip id, or a category for an
+ * authored check (recorded as `cover_<category>`). Severity from the script's delta: -2 minor, -5 moderate, -10+ major.
  */
-export interface HabitCheck { id: string; category: string; severity: 'minor' | 'moderate'; t: number; windowS: number; done: boolean; rough: boolean }
-
-export function createHabitCheck(ctx: CoverCtx, id: string, category: string, severity: 'minor' | 'moderate' = 'minor'): HabitCheck {
-  return { id, category, severity, t: 0, windowS: ctx.cfg.extras.habit_check_window_s, done: false, rough: false };
+export function forceHabitCheck(ctx: CoverCtx, opts: { id: string; slipId?: string; category?: string; scriptDelta?: number; witnesses: GangView[] }): ReflexCard | null {
+  const sev = Math.abs(opts.scriptDelta ?? 2) >= 10 ? 3 : Math.abs(opts.scriptDelta ?? 2) >= 5 ? 2 : 1;
+  if (opts.slipId && ctx.cfg.slipById[opts.slipId]) {
+    const base = ctx.cfg.slipById[opts.slipId]!.tier;
+    return triggerSlip(ctx, opts.slipId, { witnesses: opts.witnesses, tierBonus: Math.max(0, sev - base) });
+  }
+  const category = opts.category ?? 'table';
+  return triggerSlip(ctx, `habit_${opts.id}`, { witnesses: opts.witnesses, category, deedType: `cover_${category}`, tierBonus: sev - 1 });
 }
 
-export function stepHabitCheck(h: HabitCheck, dt: number, roughPressed: boolean): HabitCheck {
-  if (h.done) return h;
-  const t = h.t + dt;
-  if (roughPressed) return { ...h, t, done: true, rough: true };
-  return { ...h, t, done: t >= h.windowS };
-}
-
-/**
- * Resolve a Habit Check. Rough = passed (no deed). Refined = a slip of the check's category happened in front of
- * `witnesses`: recorded as `cover_<category>` with the Fib window open, like a failed Stifle.
- */
-export function resolveHabitCheck(ctx: CoverCtx, h: HabitCheck, witnesses: GangView[]): ActionResult {
-  if (h.rough) return { ok: true, effects: [] };
-  const card = triggerSlip(ctx, `habit_${h.id}`, { witnesses, category: h.category, deedType: `cover_${h.category}`, tierBonus: (h.severity === 'moderate' ? 2 : 1) - 1 });
-  if (!card || !ctx.state.reflex) return { ok: true, effects: [] };
-  // No gauge for a Habit Check: the refined action already happened.
+/** Resolve the open card as "the refined action happened" (no gauge played, e.g. a cutscene). Opens the Fib window. */
+export function habitCheckHappened(ctx: CoverCtx): ActionResult {
   return forceSlipHappened(ctx) ?? { ok: true, effects: [] };
+}
+
+/** D31: the horse's `shine` (0..1) seen in camp at >= 0.6 is a Minor Cover deed, once per member per game day. */
+export function horseShineSeen(ctx: CoverCtx, shine: number, seenBy: GangView[]): void {
+  if (shine < ctx.cfg.extras.horse_shine_threshold) return;
+  const day = today(ctx);
+  const fresh = seenBy.filter((v) => { const m = ctx.state.members[v.id]; if (!m || m.shineDay === day) return false; m.shineDay = day; return true; });
+  if (fresh.length) recordDeed(ctx, { type: 'horse_shine_seen', t: now(ctx), severity: 'minor', tags: ['posh'], data: { shine } }, viewsToWitnesses(fresh), onDeed);
 }
 
 // ---------------------------------------------------------------- Recognition (doc 6.7)

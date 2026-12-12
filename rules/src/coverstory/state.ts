@@ -4,7 +4,7 @@
  */
 import { clamp, gameDay, type Effect, type GameTime } from '../core';
 import type { CoverConfig } from './config';
-import { activeMembers, ensureMember, newMemberState, now, type CoverCtx } from './context';
+import { activeMembers, addFondness, ensureMember, newMemberState, now, type CoverCtx } from './context';
 import { confidants, makeConfidant } from './confrontations';
 import { addGossip } from './gains';
 import { addHunch, coverBandOf, coverNow, effectiveHunch, memberBandOf, refreshCover } from './hunch';
@@ -17,13 +17,14 @@ import type { CoverBand, CoverState, MemberBand, MemberStatus } from './types';
  * (the bible starts Chapter 1 at Cover 70, i.e. Hunch 30 for everyone; the doc gives no start value, default 0).
  */
 export function createCoverState(cfg: CoverConfig, memberIds: string[], opts: { t?: GameTime; startingHunch?: number | Record<string, number> } = {}): CoverState {
+  const defStart = cfg.data.member_defaults.start_hunch ?? 0;
   const t = opts.t ?? 0;
   const members: CoverState['members'] = {};
   for (const id of memberIds) {
-    const h = typeof opts.startingHunch === 'number' ? opts.startingHunch : opts.startingHunch?.[id] ?? 0;
+    const h = typeof opts.startingHunch === 'number' ? opts.startingHunch : opts.startingHunch?.[id] ?? defStart;
     const m = newMemberState(id, h);
     m.band = memberBandOf(h, cfg.data);
-    for (const th of cfg.data.hunch.residue_thresholds) if (h >= th) m.crossed.push(th);
+    // A starting Hunch is not a crossing: no residue floor until they climb past a threshold themselves.
     members[id] = m;
   }
   const vals = memberIds.map((id) => members[id]!.hunch);
@@ -61,6 +62,9 @@ export function createCoverState(cfg: CoverConfig, memberIds: string[], opts: { 
     grimyInCampDay: -10,
     stories: [],
     purse: { wireReadyT: t, fortuneDrawnC: 0, pendingWires: [], ledgerMarks: [], signetFrozenUntil: t, lawyerUsesByChapter: {} },
+    lowCoverSquintArmed: true,
+    flags: {},
+    onTheAccount: null,
     revealed: false,
     trust: null,
     coverSamples: { sum: 0, n: 0 },
@@ -75,13 +79,14 @@ export function createCoverState(cfg: CoverConfig, memberIds: string[], opts: { 
 export function revealIdentity(ctx: CoverCtx): number {
   const s = ctx.state;
   if (s.revealed) return s.trust ?? 0;
-  const tr = ctx.cfg.extras.trust;
+  const tr = ctx.cfg.data.trust ?? { min: 0, max: 100, active_while_flag: 'global.cover_retired', start_base: 20, start_per_in_the_know: 5, start_bonus_if_avg_cover_ch1_5_above_60: 10, start_penalty_if_avg_cover_ch1_5_below_40: -10 };
   const know = ctx.state.order.filter((id) => ctx.state.members[id]?.inTheKnow);
   const avg = s.coverSamples.n ? s.coverSamples.sum / s.coverSamples.n : null;
-  let trust = tr.base + tr.per_in_the_know * know.length;
-  if (avg !== null && avg > tr.high_avg_cover) trust += tr.high_bonus;
-  if (avg !== null && avg < tr.low_avg_cover) trust += tr.low_penalty;
-  trust = clamp(trust, 0, 100);
+  let trust = tr.start_base + tr.start_per_in_the_know * know.length;
+  if (avg !== null && avg > 60) trust += tr.start_bonus_if_avg_cover_ch1_5_above_60;
+  if (avg !== null && avg < 40) trust += tr.start_penalty_if_avg_cover_ch1_5_below_40;
+  trust = clamp(trust, tr.min, tr.max);
+  s.flags[tr.active_while_flag] = true;
   s.revealed = true;
   s.trust = trust;
   s.reflex = null;
@@ -114,6 +119,9 @@ export function applyCoverEffect(ctx: CoverCtx, e: Effect): boolean {
       ensureMember(ctx, e.member);
       addHunch(ctx, e.member, e.delta, { firstHand: e.delta > 0 });
       return true;
+    case 'loyalty':
+      addFondness(ctx, e.member, e.delta);
+      return true;
     case 'trust':
       if (s.revealed && s.trust !== null) s.trust = clamp(s.trust + e.delta, 0, 100);
       return true;
@@ -122,6 +130,14 @@ export function applyCoverEffect(ctx: CoverCtx, e: Effect): boolean {
         const id = e.key.slice('in_the_know.'.length);
         ensureMember(ctx, id);
         makeConfidant(ctx, id, true);
+        return true;
+      }
+      if (e.key === 'global.cover_retired') {
+        if (e.value === true) revealIdentity(ctx);
+        return true;
+      }
+      if (e.key === 'global.on_the_account') {
+        s.flags[e.key] = e.value === true;
         return true;
       }
       if (e.key === 'status.scrubbed') {
@@ -142,6 +158,14 @@ export function applyCoverEffect(ctx: CoverCtx, e: Effect): boolean {
     default:
       return false;
   }
+}
+
+/**
+ * A story choice's `cover: N` (bible 10) with its `witnesses` list, as Effects (D21): Hunch -N on EACH listed witness.
+ * No witnesses: no effect. Missions / dialogue call this, then apply the result through `applyCoverEffect`.
+ */
+export function storyCoverEffects(delta: number, witnesses: string[], reason?: string): Effect[] {
+  return witnesses.map((member) => ({ kind: 'hunch', member, delta: -delta, ...(reason ? { reason } : {}) }) as Effect);
 }
 
 /** An EffectSink for Cover's own kinds (unhandled kinds are ignored). */

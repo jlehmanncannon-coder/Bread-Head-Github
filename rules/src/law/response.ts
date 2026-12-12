@@ -72,42 +72,80 @@ export function pickOrigin(
   return best;
 }
 
-/** Composition of a tier's response (before alive caps). */
-export function tierComposition(data: LawData, rid: string, tier: number, rngInt: (a: number, b: number) => number, lawDifficulty = 1): { members: SpawnMember[]; orders: Omit<Orders, 'target'>; roadblocks: number } {
-  const f = REGION_FORCES[canonicalRegion(rid)] ?? FALLBACK_FORCE;
-  const q = data.regions[canonicalRegion(rid)]?.quirks;
+/** A tier's response before alive caps, in the AI's vocabulary (data/ai/squads.json templates and archetypes). */
+export interface TierComposition {
+  members: SpawnMember[];
+  squad_template?: string;
+  lethal: boolean;
+  orders: Omit<Orders, 'target'>;
+  roadblocks: number;
+}
+
+/** Split `n` members into a leader plus the rest. */
+function leaderAnd(n: number, leader: Omit<SpawnMember, 'count'>, rest: Omit<SpawnMember, 'count'>): SpawnMember[] {
+  const out: SpawnMember[] = [{ ...leader, count: 1 }];
+  if (n > 1) out.push({ ...rest, count: n - 1 });
+  return out;
+}
+
+export function tierComposition(data: LawData, rid: string, tier: number, rngInt: (a: number, b: number) => number, lawDifficulty = 1): TierComposition {
+  const reg = canonicalRegion(rid);
+  const f = REGION_FORCES[reg] ?? FALLBACK_FORCE;
+  const q = data.regions[reg]?.quirks;
   const scale = (n: number) => Math.max(1, Math.round(n * lawDifficulty));
   const t = data.tiers[tier];
   const hints = [...f.hints];
   if (q?.marksmen_m) hints.push(`engage_from_${q.marksmen_m}m`);
   if (q?.rifle_teams_on_mesas) hints.push('hold_mesas');
   if (q?.snow_tracks_game_days) hints.push(`tracks_last_${q.snow_tracks_game_days}_game_days`);
+  const engage = q?.marksmen_m ?? undefined;
+  if (reg === 'ht_trains') {
+    // Railroad guards shoot to kill (DECISIONS 48).
+    return {
+      members: leaderAnd(scale(rngInt(3, 4)), { role: f.lawman, archetype: 'guard_train', squad_role: 'leader', mounted: false }, { role: f.lawman, archetype: 'guard_train', squad_role: 'anchor', mounted: false }),
+      squad_template: 'train_guard_detail',
+      lethal: true,
+      orders: { kind: 'arrest', search_radius_m: t?.search_radius_m, hints: ['defend_train', 'wire_next_station', ...hints] },
+      roadblocks: 0,
+    };
+  }
   switch (tier) {
     case 1:
-      return { members: [{ role: f.deputy, count: 1, mounted: false }], orders: { kind: 'talk', search_radius_m: t?.search_radius_m, hints: ['offer_fine_or_warning', ...hints] }, roadblocks: 0 };
+      return {
+        members: [{ role: f.deputy, archetype: 'law_town_deputy', squad_role: 'leader', count: 1, mounted: false }],
+        lethal: false,
+        orders: { kind: 'talk', search_radius_m: t?.search_radius_m, hints: ['warn_and_arrest', 'offer_fine_or_warning', ...hints] },
+        roadblocks: 0,
+      };
     case 2:
       return {
-        members: [{ role: f.lawman, count: scale(rngInt(3, 4)), mounted: false }],
-        orders: { kind: 'arrest', search_radius_m: t?.search_radius_m, engage_range_m: q?.marksmen_m ?? undefined, hints: ['armed_citizens_courage_0.7_may_join', ...hints] },
+        members: leaderAnd(scale(rngInt(3, 4)), { role: f.marshal, archetype: 'law_sheriff', squad_role: 'leader', mounted: false }, { role: f.lawman, archetype: 'law_town_deputy', squad_role: 'suppressor', mounted: false }),
+        squad_template: 'law_hue_and_cry',
+        lethal: true,
+        orders: { kind: 'arrest', search_radius_m: t?.search_radius_m, engage_range_m: engage, hints: ['warn_first', 'armed_citizens_courage_0.7_may_join', ...hints] },
         roadblocks: 0,
       };
     case 3:
       return {
-        members: [{ role: f.posse, count: scale(rngInt(6, 8)), mounted: true }],
-        orders: { kind: 'track', search_radius_m: t?.search_radius_m, engage_range_m: q?.marksmen_m ?? undefined, hints: ['track_hoofprints', ...hints] },
+        members: leaderAnd(scale(rngInt(6, 8)), { role: f.marshal, archetype: 'law_sheriff', squad_role: 'leader', mounted: true }, { role: f.posse, archetype: 'law_posse_rider', squad_role: 'rider', mounted: true }),
+        squad_template: 'law_posse',
+        lethal: true,
+        orders: { kind: 'track', search_radius_m: t?.search_radius_m, engage_range_m: engage, hints: ['track_hoofprints', ...hints] },
         roadblocks: 0,
       };
     case 4:
       return {
         members: [
-          { role: f.marshal, count: scale(rngInt(6, 8)), mounted: true },
-          { role: 'tracking_dog', count: 2, mounted: false },
+          ...leaderAnd(scale(rngInt(6, 8)), { role: f.marshal, archetype: 'law_territorial_marshal', squad_role: 'leader', mounted: true }, { role: f.posse, archetype: 'law_posse_rider', squad_role: 'rider', mounted: true }),
+          { role: 'tracking_dog', archetype: 'tracking_dog', squad_role: 'tracker', count: 2, mounted: false },
         ],
-        orders: { kind: 'track', search_radius_m: t?.search_radius_m, engage_range_m: q?.marksmen_m ?? undefined, hints: ['tracking_dogs', ...hints] },
+        squad_template: 'law_manhunt',
+        lethal: true,
+        orders: { kind: 'track', search_radius_m: t?.search_radius_m, engage_range_m: engage, hints: ['tracking_dogs', ...hints] },
         roadblocks: 2,
       };
     default:
-      return { members: [], orders: { kind: 'search' }, roadblocks: 0 };
+      return { members: [], lethal: false, orders: { kind: 'search' }, roadblocks: 0 };
   }
 }
 
@@ -197,6 +235,8 @@ export function dispatchStep(s: LawState, ctx: LawContext, r: RegionLawState): v
       region: r.region,
       origin: { id: origin.id, kind: origin.kind, pos: { ...origin.pos } },
       members,
+      squad_template: comp.squad_template,
+      lethal: comp.lethal,
       orders: { ...comp.orders, target: { ...c.lkp }, lantern: true },
       tell: members.some((m) => m.mounted) ? 'dust_cloud_or_lanterns' : 'lanterns',
       meta: { tier: r.tier, scope: r.tier_scope, settlement: r.tier_settlement },
@@ -204,7 +244,7 @@ export function dispatchStep(s: LawState, ctx: LawContext, r: RegionLawState): v
     ports.spawn.request(req);
     const count = members.reduce((a, m) => a + m.count, 0);
     c.groups.push({ request_id: req.id, role: members[0]!.role, alive: count, dispatched_real_s: nowReal });
-    emit(ctx, 'law:responders_dispatched', { region: r.region, tier: r.tier, request: req });
+    emit(ctx, 'law.responders_dispatched', { region: r.region, tier: r.tier, request: req });
     // Manhunt roadblocks on bridges and rail stations.
     for (let i = 0; i < comp.roadblocks && budget > 0; i++) {
       const rb = pickOrigin(
@@ -223,13 +263,14 @@ export function dispatchStep(s: LawState, ctx: LawContext, r: RegionLawState): v
         faction: 'law',
         region: r.region,
         origin: { id: rb.id, kind: rb.kind, pos: { ...rb.pos } },
-        members: [{ role: (REGION_FORCES[r.region] ?? FALLBACK_FORCE).marshal, count: n, mounted: false }],
+        members: [{ role: (REGION_FORCES[r.region] ?? FALLBACK_FORCE).marshal, archetype: 'law_territorial_marshal', squad_role: 'anchor', count: n, mounted: false }],
+        lethal: true,
         orders: { kind: 'roadblock', target: { ...rb.pos } },
         meta: { tier: r.tier },
       };
       ports.spawn.request(rreq);
       c.groups.push({ request_id: rreq.id, role: 'roadblock', alive: n, dispatched_real_s: nowReal });
-      emit(ctx, 'law:responders_dispatched', { region: r.region, tier: r.tier, request: rreq });
+      emit(ctx, 'law.responders_dispatched', { region: r.region, tier: r.tier, request: rreq });
     }
   }
   c.pending = keep;
@@ -295,7 +336,7 @@ export function chaseStep(s: LawState, ctx: LawContext, r: RegionLawState, dt: n
     }
   }
   if (seen) {
-    if (c.unseen_s > 0.5) emit(ctx, 'law:player_spotted', { region: r.region, pos: { ...pos } });
+    if (c.unseen_s > 0.5) emit(ctx, 'law.player_spotted', { region: r.region, pos: { ...pos } });
     c.unseen_s = 0;
     c.lkp = { ...pos };
   } else {
@@ -316,7 +357,7 @@ export function telegraphStep(_s: LawState, ctx: LawContext, r: RegionLawState):
     r.telegraph_due_real_s = null;
     if (r.tier > 0) {
       r.tier_scope = 'region';
-      emit(ctx, 'law:wanted_changed', { region: r.region, tier: r.tier, previous: r.tier, reason: 'telegraph', scope: 'region', settlement: r.tier_settlement });
+      emit(ctx, 'law.tier_changed', { region: r.region, tier: r.tier, bounty_c: r.bounty_c, previous: r.tier, reason: 'telegraph', scope: 'region', settlement: r.tier_settlement });
     }
   }
 }
@@ -336,12 +377,12 @@ export function surrenderInput(s: LawState, ctx: LawContext, held: boolean, dt: 
     return false;
   }
   s.surrender.hold_s += dt;
-  emit(ctx, 'law:surrender_progress', { held_s: s.surrender.hold_s, need_s: need });
+  emit(ctx, 'law.surrender_progress', { held_s: s.surrender.hold_s, need_s: need });
   if (s.surrender.hold_s + 1e-9 < need) return false;
   const fine = surrenderFineC(s, ctx, rid);
   const canFine = fine <= ctx.data.surrender.fine_max_c && ctx.ports.money.cashC() >= fine;
   s.surrender = { hold_s: s.surrender.hold_s, region: rid, offered: true, fine_c: fine };
-  emit(ctx, 'law:surrendered', { region: rid, tier: r.tier, ceasefire_s: ctx.data.surrender.ceasefire_s, options: canFine ? ['fine', 'jail'] : ['jail'], fine_c: fine });
+  emit(ctx, 'law.surrendered', { region: rid, tier: r.tier, ceasefire_s: ctx.data.surrender.ceasefire_s, options: canFine ? ['fine', 'jail'] : ['jail'], fine_c: fine });
   return true;
 }
 

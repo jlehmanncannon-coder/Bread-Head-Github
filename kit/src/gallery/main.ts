@@ -143,7 +143,7 @@ function frame(box: THREE.Box3, which: string): void {
     top: [0, 1, -0.001],
   };
   const d = new THREE.Vector3(...(dirs[which] ?? dirs.iso!)).normalize();
-  camera.position.copy(centre).addScaledVector(d, dist * 1.12);
+  camera.position.copy(centre).addScaledVector(d, dist * 0.8);
   camera.near = Math.max(dist / 200, 0.005);
   camera.far = dist * 20 + 100;
   camera.updateProjectionMatrix();

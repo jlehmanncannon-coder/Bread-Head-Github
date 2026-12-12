@@ -1,6 +1,6 @@
 import { PAL, shade } from '../../core';
 import type { PartBuilder, Vec3 } from '../../core';
-import { dot, line, tubeX, tubeY, tubeZ } from './geom';
+import { discZ, dot, line, tubeX, tubeY } from './geom';
 import type { YZ } from './geom';
 import { longSights, sightAnchors, sling, wrap } from './dress';
 import type { LongSightSpec, SightLine } from './dress';
@@ -100,8 +100,8 @@ export function stock(g: Gun, pb: PartBuilder, st: StockSpec): StockResult {
     const zc = buttZ - 0.1;
     const yc = (st.heelY + st.toeY) / 2 + 0.008;
     g.bar(pb, 0, yc, zc - 0.045, zc + 0.045, hx * 2.5, bh * 0.62, 'leather');
-    for (let i = 0; i < 5; i++) {
-      const z = zc - 0.032 + i * 0.016;
+    for (let i = 0; i < 4; i++) {
+      const z = zc - 0.024 + i * 0.016;
       g.box(pb, [0.012, 0.03, 0.011], [hx * 1.25 + 0.002, yc + 0.004, z], i % 2 ? PAL.brass : PAL.signRed);
     }
   }
@@ -118,18 +118,18 @@ export type BarrelShape = 'round' | 'octagon' | 'half_octagon' | 'hex';
 
 /** A barrel from z0 (breech) to z1 (muzzle) with a dark bore at the muzzle. */
 export function barrel(g: Gun, pb: PartBuilder, z0: number, z1: number, y: number, r: number, rMuzzle: number, shape: BarrelShape, x = 0, role = 'barrel'): void {
-  const sides = shape === 'octagon' ? 8 : shape === 'hex' ? 6 : 10;
+  const sides = shape === 'octagon' ? 8 : shape === 'hex' ? 6 : 8;
   const phase = shape === 'octagon' ? Math.PI / 8 : shape === 'hex' ? 0 : 0;
   if (shape === 'half_octagon') {
     const zm = z0 + (z1 - z0) * 0.35;
-    g.tube(pb, r, z0, zm, x, y, 8, role, { phase: Math.PI / 8 });
-    g.tube(pb, r * 0.95, zm, z1, x, y, 10, role, { r1: rMuzzle });
+    g.tube(pb, r, z0, zm, x, y, 8, role, { phase: Math.PI / 8, cap0: null, cap1: null });
+    g.tube(pb, r * 0.95, zm, z1, x, y, 8, role, { r1: rMuzzle, cap0: null });
   } else {
-    g.tube(pb, r, z0, z1, x, y, sides, role, { phase, r1: rMuzzle });
+    g.tube(pb, r, z0, z1, x, y, sides, role, { phase, r1: rMuzzle, cap0: null });
   }
-  tubeZ(pb, rMuzzle * (g.o.choke === 'cylinder' ? 0.72 : 0.6), z1 + 0.0006, z1 - 0.0006, x, y, 6, PAL.ink);
-  if (g.o.choke === 'full') g.tube(pb, rMuzzle * 1.12, z1 + 0.02, z1, x, y, 10, 'trim');
-  if (g.o.choke === 'cylinder') g.tube(pb, rMuzzle * 1.04, z1 + 0.006, z1, x, y, 10, 'bright');
+  discZ(pb, x, y, z1 - 0.0006, rMuzzle * (g.o.choke === 'cylinder' ? 0.72 : 0.6), PAL.ink, -1, 6);
+  if (g.o.choke === 'full') g.tube(pb, rMuzzle * 1.12, z1 + 0.02, z1, x, y, 8, 'trim', { cap0: null });
+  if (g.o.choke === 'cylinder') g.tube(pb, rMuzzle * 1.04, z1 + 0.006, z1, x, y, 8, 'bright', { cap0: null });
 }
 
 /** Effective barrel length after barrel options. */

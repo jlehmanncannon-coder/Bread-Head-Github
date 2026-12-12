@@ -80,6 +80,13 @@ export const SUPPLEMENT_ITEMS: Supplement[] = [
   { id: 'satchel_upgrade_3', name: 'Satchel Upgrade III', category: 'tool', container: 'none', price_c: 2000, why: 'trapper crafting tier 3, assumed', tags: ['trapper_crafting'], class: 'low' },
   { id: 'heirloom_watch', name: 'Christening Repeater Watch (heirloom)', category: 'keepsake', container: 'keepsake', price_c: 25000, why: 'reference value only; never sold (glance: Nerve +15, Cover risk)', tags: [], class: 'upper', never_stocked: true },
   { id: 'gold_cufflinks', name: 'Gold Cufflinks, C.P.H. IV', category: 'trinket', container: 'valuable', price_c: 1000, why: 'plot ch1_overdressed: pawned at the general store; assumed $10', tags: [], class: 'upper', stack: 1, never_stocked: true },
+  // DECISIONS gaps (systems owns these prices; all assumed and reported):
+  { id: 'ranch_deed', name: 'Ranch Deed (one ownable_ranch POI)', category: 'document', container: 'document', price_c: 100000, why: 'D32 gap: assumed $1,000 (Ch6 "the ranch" sits under the $1,300 wallet target)', tags: ['ranch'], class: 'middle' },
+  { id: 'ranch_upgrade_1', name: 'Ranch Upgrade: Paddocks (capacity 12)', category: 'service', container: 'none', price_c: 40000, why: 'D32 gap: assumed $400', tags: ['ranch'], class: 'middle' },
+  { id: 'ranch_upgrade_2', name: 'Ranch Upgrade: Barn and Stud Yard (capacity 24)', category: 'service', container: 'none', price_c: 90000, why: 'D32 gap: assumed $900', tags: ['ranch'], class: 'middle' },
+  { id: 'ranch_upkeep_week', name: 'Ranch Upkeep (one game week)', category: 'service', container: 'none', price_c: 700, why: 'D32 gap: assumed $1 per game day', tags: ['ranch'], class: 'low' },
+  { id: 'stable_slot', name: 'Extra Stable Roster Slot (6th to 15th)', category: 'service', container: 'none', price_c: 2500, why: 'horses.md h.11 gap: assumed $25 per slot (price index horse_common is $60)', tags: ['horses'], class: 'middle' },
+  { id: 'horse_insurance_week', name: 'Equine Insurance (one horse, one game week)', category: 'service', container: 'none', price_c: 100, why: 'gap: assumed $1/week flat; integration may price 1% of value_c per week instead', tags: ['horses'], class: 'middle' },
   { id: 'card_case', name: 'Silver Card Case', category: 'keepsake', container: 'keepsake', price_c: 1500, why: 'heirloom (DECISIONS gap list); reference value only', tags: [], class: 'upper', never_stocked: true },
 ];
 

@@ -149,7 +149,9 @@ describe('weapons: one entry per weapon in the data', () => {
           for (const name of ['muzzle', 'muzzle_2']) {
             if (!m.anchors[name]) continue;
             const p = rootPos(m, name);
-            expect(Math.abs(p.z - b.min.z), `${name} z vs front of model`).toBeLessThan(0.02);
+            // the primary muzzle is the front of the gun; a second barrel may be shorter (the Grapeshot's shot barrel)
+            if (name === 'muzzle') expect(Math.abs(p.z - b.min.z), `${name} z vs front of model`).toBeLessThan(0.02);
+            else expect(p.z - rootPos(m, 'muzzle').z).toBeLessThan(0.1);
             const onBore = bores.some(([x, y]) => Math.hypot(p.x - x, p.y - y) < 0.002);
             expect(onBore, `${name} on a bore`).toBe(true);
           }

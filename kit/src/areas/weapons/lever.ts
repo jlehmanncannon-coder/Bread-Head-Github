@@ -1,6 +1,6 @@
 import { PAL, shade } from '../../core';
 import type { KitModel, Vec3 } from '../../core';
-import { tubeZ } from './geom';
+import { line, tubeZ } from './geom';
 import type { YZ } from './geom';
 import { engrave } from './dress';
 import { finishGun, startGun } from './common';
@@ -63,7 +63,7 @@ export function buildLever(w: WeaponData, spec: LeverSpec, options: Partial<Weap
   screws(g, body, recHx, [[boreY - 0.016, zR - 0.03], [boreY - 0.004, zF + 0.035]]);
   // receiver side plate line
   if (spec.model === 'toggle' || spec.model === 'm86' || spec.model === 'm92') {
-    g.box(body, [recHx * 2 + 0.001, 0.002, spec.recLen * 0.55], [0, yb + spec.recH * 0.3, zF + spec.recLen * 0.45], shade(g.paint.c(recRole), -0.25));
+    for (const s of [1, -1] as const) line(body, s * (recHx + 0.0005), s, [yb + spec.recH * 0.3, zF + spec.recLen * 0.18], [yb + spec.recH * 0.3, zF + spec.recLen * 0.72], 0.002, shade(g.paint.c(recRole), -0.25));
   }
   if (spec.model === 'm87') {
     // open top where the rolling block sits; a dark well
@@ -79,8 +79,8 @@ export function buildLever(w: WeaponData, spec: LeverSpec, options: Partial<Weap
   else if (spec.tube === 'half') tubeEnd = o.magazine === 'extended' ? muzzleZ + 0.03 : zF - B * 0.62;
   else if (spec.tube === 'integral') tubeEnd = muzzleZ + 0.11;
   if (spec.tube !== 'butt') {
-    g.tube(body, rt, zF + 0.002, tubeEnd, 0, tubeY, 8, 'barrel');
-    g.tube(body, rt * 1.12, tubeEnd + 0.012, tubeEnd, 0, tubeY, 8, 'trim');
+    g.tube(body, rt, zF + 0.002, tubeEnd, 0, tubeY, 8, 'barrel', { cap0: null });
+    if (spec.tube !== 'integral') g.tube(body, rt * 1.12, tubeEnd + 0.012, tubeEnd, 0, tubeY, 8, 'trim', { cap0: null });
     if (spec.tube === 'integral') {
       // the slot the follower runs in
       g.bar(body, rt * 0.6, tubeY, zF - 0.01, tubeEnd + 0.01, 0.003, 0.003, 'bore');
