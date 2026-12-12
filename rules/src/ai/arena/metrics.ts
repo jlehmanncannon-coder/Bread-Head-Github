@@ -75,7 +75,7 @@ export function fightReport(rt: ArenaRuntime, data: AiData): FightReport {
     damageShareInCover: m.playerDamage > 0 ? m.playerDamageInCover / m.playerDamage : 0,
     unexplainedHits: m.unexplainedHits,
     flankPlans: ai.stats.flankPlans,
-    flanksPerMin: ai.stats.flankPlans / minutes,
+    flanksPerMin: ai.stats.flanksExecuted / minutes,
     dynamiteThrows: ai.stats.dynamiteThrows,
     barksPerMin: ai.stats.barks / minutes,
     nearMissesPerMin: m.nearMissesOnPlayer / minutes,

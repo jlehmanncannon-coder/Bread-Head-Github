@@ -474,6 +474,8 @@ export function bFlank(ctx: AiContext, n: NpcState): void {
       if (moveTo(ctx, n, goal, 'run', 1, 0.4, 2)) {
         n.flags.inCover = !!cp;
         if (cp) n.coverSince = ctx.t;
+        ctx.st.stats.flanksExecuted++;
+        emit(ctx, 'ai.squad.flank_executed', { npc: n.id, t: ctx.t });
         go(n, 'attack');
       }
       if (b.t > ctx.cfg.flankTimeout_s) done(ctx, n);

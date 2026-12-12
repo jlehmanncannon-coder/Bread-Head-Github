@@ -141,8 +141,9 @@ export function bark(ctx: AiContext, n: NpcState, event: string, opts: BarkOptio
     shareEntity: opts.shareEntity ?? null,
   };
   const rules = ctx.data.barks.global_rules;
-  // Exploitable announcements and top-priority barks are spoken now: the action they announce is timed from them.
-  if (!sq || opts.immediate || hook.exploitable || hook.priority >= rules.priority_preempts_at_or_above) {
+  // Announcements whose action is timed from the bark (flank order, charge, lit fuse...) and top-priority barks are
+  // spoken now; everything else, exploitable or not, waits in the squad queue (exploitable ones are never dropped).
+  if (!sq || opts.immediate || hook.priority >= rules.priority_preempts_at_or_above) {
     speak(ctx, sq, qb);
     return hook;
   }

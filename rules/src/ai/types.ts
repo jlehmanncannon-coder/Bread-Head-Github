@@ -565,6 +565,8 @@ export interface AiStats {
   forcedMissesUnseen: number;
   barks: number;
   flankPlans: number;
+  /** Flank plans whose flanker reached the flank point (o.2 'flank plans executed'). */
+  flanksExecuted: number;
   dynamiteThrows: number;
   tokenSamples: number;
   tokenSum: number;

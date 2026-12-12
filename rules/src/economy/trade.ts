@@ -56,6 +56,10 @@ export interface EconomyState {
   gunsmith_rep: number;
   /** target id -> day robbed (stores, banks, train lines, coaches). */
   robbed: Record<string, number>;
+  /** Hunter deliveries per region on the current day (8.6 exploit fix); absent in older saves. */
+  hunter_deliveries?: Record<string, { day: number; n: number }>;
+  /** Store robberies per region (days), for the regional repeat rule; absent in older saves. */
+  store_robberies?: Record<string, number[]>;
   posters: Record<string, { week: number; targets: import('./bounty').Poster[] }>;
   pending_launder: PendingLaunder[];
   /** Fresh Notes spent, for Trail +5 per $100 without rounding loss. */

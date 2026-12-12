@@ -205,7 +205,7 @@ export const SPECIES: SpeciesDef[] = [
     habitat: { slope: [0.08, 1.2], patch: 70, cover: 0.5 } },
   { id: 'hoodoo', kind: 'rock', variants: 3, near: 130, mid: 500, far: 3000, height: 9, radius: 2.5, scale: [0.5, 1.5], stretch: [0.8, 1.4], sink: 0.6, stone: true, sway: 0, shadow: true,
     solid: { kind: 'rock', w: 3, d: 3, h: 6 }, habitat: { patch: 180, cover: 0.3, slope: [0.02, 1.4] } },
-  { id: 'bleached_log', kind: 'wood', variants: 2, near: 55, mid: 180, far: 0, height: 0.6, radius: 3, scale: [0.6, 1.3], follow: 1, sink: 0.15, sway: 0,
+  { id: 'bleached_log', kind: 'wood', variants: 2, near: 55, mid: 180, far: 0, height: 0.9, radius: 3, scale: [0.6, 1.3], follow: 1, sink: 0.15, sway: 0,
     solid: { kind: 'log', w: 6, d: 0.7, h: 0.7, minScale: 0.8 }, habitat: { slope: [0, 0.5] } },
   { id: 'tumbleweed', kind: 'plant', variants: 2, near: 50, mid: 150, far: 0, height: 0.8, radius: 0.5, scale: [0.6, 1.4], sway: 0.03, stiff: 0,
     habitat: { slope: [0, 0.5], patch: 40, cover: 0.3 } },

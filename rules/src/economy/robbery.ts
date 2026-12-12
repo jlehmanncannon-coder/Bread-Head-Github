@@ -69,11 +69,15 @@ function onCooldown(state: EconomyState, key: string, day: number, days: number)
   return last !== undefined && day - last < days;
 }
 
-/** Store hold-up: till ($8-$40, 6 s), then optionally the safe ($20-$80, 12 s; 25% courage-scaled shotgun). 7-day cooldown per store. */
+/** Store hold-up: till ($8-$40, 6 s), then optionally the safe ($20-$80, 12 s; 25% courage-scaled shotgun). 7-day cooldown per store; each other store robbed in the region within the window halves the haul (`region_repeat_mult`). */
 export function robStore(eco: EconomyJson, state: EconomyState, storeId: string, region: string, day: number, rng: Rng, opts: { safe?: boolean; courage?: number; tillTimeS?: number; incomeMult?: number } = {}): RobberyResult {
   const r = eco.robbery.store;
   if (onCooldown(state, storeId, day, r.cooldown_game_days)) return empty('cooldown');
-  const mult = opts.incomeMult ?? 1;
+  // Exploit fix (TUNING): other stores robbed in this region inside the window shrink the haul (tills go to the bank).
+  const window = r.region_window_game_days ?? 0;
+  const recent = ((state.store_robberies ??= {})[region] ?? []).filter((d) => day - d < window);
+  const mult = (opts.incomeMult ?? 1) * Math.pow(r.region_repeat_mult ?? 1, recent.length);
+  state.store_robberies[region] = [...recent, day];
   let cash = draw(rng, r.till_c, mult);
   let shotgun = false;
   let time = opts.tillTimeS ?? r.till_s;
@@ -90,7 +94,7 @@ export function robStore(eco: EconomyJson, state: EconomyState, storeId: string,
 export type CoachType = 'passenger' | 'mail' | 'strongbox';
 
 /** Stagecoach by type (11.6). Passengers also carry jewellery (1 piece per 2 passengers on average). */
-export function robStagecoach(eco: EconomyJson, type: CoachType, region: string, rng: Rng, opts: { incomeMult?: number; ht?: boolean } = {}): RobberyResult & { guards?: number } {
+export function robStagecoach(eco: EconomyJson, type: CoachType, region: string, rng: Rng, opts: { incomeMult?: number; ht?: boolean; chapter?: number } = {}): RobberyResult & { guards?: number } {
   const t = eco.robbery.stagecoach.types;
   const mult = opts.incomeMult ?? 1;
   const haul: Haul = { cash_c: 0, items: [] };
@@ -104,7 +108,8 @@ export function robStagecoach(eco: EconomyJson, type: CoachType, region: string,
     if (rng.chance(t.mail.draft_chance)) haul.cash_c += draw(rng, t.mail.draft_c, mult);
     haul.letter_about_him = rng.chance(t.mail.cash_letter_chance);
   } else {
-    haul.cash_c = draw(rng, t.strongbox.c, mult);
+    const range = (opts.chapter !== undefined ? byChapter(t.strongbox.c_by_chapter ?? {}, opts.chapter) : undefined) ?? t.strongbox.c;
+    haul.cash_c = draw(rng, range, mult);
     guards = rng.int(t.strongbox.guards[0], t.strongbox.guards[1]);
   }
   const res: RobberyResult & { guards?: number } = { ok: true, haul, heat: heatFor('robbery_stagecoach', !!opts.ht, region), time_s: type === 'strongbox' ? 6 : undefined };

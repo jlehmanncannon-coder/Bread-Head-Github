@@ -106,6 +106,9 @@ const LANDMARK: Record<string, (l: RawLandmark) => LandmarkKind> = {
   department_store: () => ({ entry: 'city_department_store', roof: 'flat', color: 0x5d6670, height: 22 }),
   museum: () => ({ entry: 'city_block', roof: 'flat', color: 0x9c3b2b, height: 13, options: { groundFloor: 'shop', storeys: 3 } }),
   wharf: () => ({ entry: 'standin:dock', roof: 'none', color: 0x8a7356, height: 1 }),
+  shop: () => ({ entry: 'city_block', roof: 'flat', color: 0x8e4a36, height: 13, options: { groundFloor: 'shop', storeys: 3 } }),
+  park: () => ({ entry: 'city_expo_bandstand', roof: 'none', color: 0x6f8c3a, height: 0 }),
+  locomotive: () => ({ entry: 'rail_loco_consolidation', roof: 'none', color: 0x1e3a2e, height: 4 }),
   elevator: () => ({ entry: 'standin:grain_elevator', roof: 'gable', color: 0x9a8a70, height: 35 }),
 };
 
@@ -259,11 +262,15 @@ class CityPlanner {
       } else if (terminus && !this.fits(obb, { railMargin: 0, roadMargin: 0, streets: false })) this.warnings.push(`landmark ${l.id} sits over the rail ends it serves (placed as data says)`);
       this.occupy(obb, l.id);
       const services = LANDMARK_SERVICES[l.id] ?? [];
+      if (l.kind === 'park') { obb = { ...obb, hw: 7, hd: 7 }; this.reserved.push({ kind: 'square', pts: [[l.pos[0] - w / 2, l.pos[1]], [l.pos[0] + w / 2, l.pos[1]]], width: d, note: `${l.name}: lawns, bridle paths, a boating pond` }); }
       const b = this.record(l.id, l.kind, lk.entry, obb, {
         name: l.name, signText: l.name.toUpperCase().replace(/[^A-Z0-9 .,'&!?:\-()]/g, '').slice(0, 40), height: lk.height, storeys: l.storeys, roof: lk.roof, color: lk.color,
         options: { ...(lk.options ?? {}), w, d, height: lk.height, storeys: Math.min(6, Math.max(2, l.storeys)), width: w, depth: d, ...(KIT_SCALE[lk.entry] ? { _scale: KIT_SCALE[lk.entry] } : {}) }, landmark: l.id, district: district?.id, services, y,
       });
       if (l.id === 'plunkett_national_detective_agency_field_office') { b.signText = 'PLUNKETT NATIONAL DETECTIVE AGENCY'; b.signSub = 'WE NEVER NAP'; b.options.signText = b.signText; b.nightLit = 0.99; }
+      if (['the_extremely_private_club', 'courthouse_and_jail', 'sloane_and_sons_tailors', 'fennimore_and_vasey_gunmakers_and_engravers'].includes(l.id)) { b.interior = true; if (b.entry === 'city_block') b.options.interiorGround = true; }
+      if (l.kind === 'shop') b.services.push(l.id.includes('tailor') ? 'tailor' : 'gunsmith');
+      if (l.kind === 'park' || l.kind === 'locomotive') { b.storeys = 0; b.role = 'civic'; }
       if (l.kind === 'bridge') { b.role = 'civic'; b.door = { x: l.pos[0], y: b.y, z: l.pos[1], yaw, street: null }; }
       if (l.kind === 'wharf') b.role = 'industry';
       // the iron works' four 45 m chimneys

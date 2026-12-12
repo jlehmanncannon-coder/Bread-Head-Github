@@ -41,6 +41,7 @@ export const models: ModelSet = {
     build(b, v, lod) {
       const g = '#4a8a3a', pot = '#b08a6a';
       b.box([1.0, 0.5, 1.0], [0, 0.25, 0], pot);
+      if (lod === 2) { leafBox(b, [1.2, 1.9, 1.2], [0, 1.45, 0], g); return; }
       if (v === 0) {
         b.box([0.18, 0.9, 0.18], [0, 0.9, 0], '#6e5440');
         leafBox(b, [1.3, 1.3, 1.3], [0, 1.9, 0], g, [0, 0.785, 0]);
@@ -68,8 +69,8 @@ export const models: ModelSet = {
     build(b, v, lod, rng) {
       const stalk = vary('#6a9a40', rng, 0.05);
       if (lod === 0) {
-        for (let i = 0; i < 4; i++) {
-          const x = -1.2 + i * 0.8 + (rng.next() - 0.5) * 0.15, h = 2.0 + rng.next() * 0.4 - v * 0.2;
+        for (let i = 0; i < 3; i++) {
+          const x = -1.07 + i * 1.07 + (rng.next() - 0.5) * 0.15, h = 2.0 + rng.next() * 0.4 - v * 0.2;
           b.box([0.07, h, 0.07], [x, h / 2, 0], stalk);
           b.box([0.6, 0.04, 0.14], [x, h * (0.5 + (i % 2) * 0.15), 0], shade(stalk, 1.08), { rot: [0, rng.next() * 3, i % 2 ? -0.45 : 0.45] });
           if (i % 2 === 0) b.box([0.05, 0.3, 0.05], [x, h + 0.15, 0], '#d8c070');

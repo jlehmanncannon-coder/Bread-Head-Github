@@ -19,8 +19,16 @@ export const models: ModelSet = {
     // tall column with up-turned arms (generic column cactus); v3 is a young armless one
     build(b, v, lod, rng) {
       const H = 6 * [1, 1.1, 0.9, 0.7][v], r = 0.36, c = vary(CACTUS, rng, 0.05);
-      column(b, 0, 0, 0, r, H, c, lod);
       const arms = [2, 3, 1, 0][v];
+      if (lod === 2) {
+        b.box([r * 1.8, H, r * 1.8], [0, H / 2, 0], c);
+        for (let i = 0; i < arms; i++) {
+          const a = (i / Math.max(1, arms)) * Math.PI * 2 + 0.5;
+          b.box([r * 1.4, H * 0.3, r * 1.4], [Math.cos(a) * 1.1, H * 0.55, Math.sin(a) * 1.1], c);
+        }
+        return;
+      }
+      column(b, 0, 0, 0, r, H, c, lod);
       for (let i = 0; i < arms; i++) {
         const a = (i / Math.max(1, arms)) * Math.PI * 2 + rng.next() * 0.8;
         const y = H * (0.35 + rng.next() * 0.25), out = 0.9 + rng.next() * 0.4, up = H * (0.22 + rng.next() * 0.2);
@@ -80,7 +88,7 @@ export const models: ModelSet = {
       const c = vary('#7a9a60', rng, 0.05);
       if (v === 1) b.box([0.2, 0.8, 0.2], [0, 0.4, 0], '#8a7a5a');
       const base = v === 1 ? 0.8 : 0;
-      const n = lod === 0 ? 12 : 4;
+      const n = lod === 0 ? 12 : 3;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + rng.next() * 0.3, tilt = 0.3 + (i % 3) * 0.25;
         b.push([0, base + 0.1, 0], [0, a, 0]);
@@ -120,7 +128,7 @@ export const models: ModelSet = {
       for (let i = 0; i < n; i++) {
         const t = i / n, h = H / n;
         const r = 1.5 * (1 - t * 0.35) * (0.8 + rng.next() * 0.35) * (i % 2 ? 0.85 : 1);
-        b.prism(r, h * 1.02, lod ? 5 : 7, [(rng.next() - 0.5) * 0.3, y + h / 2, (rng.next() - 0.5) * 0.3], i % 2 ? '#c4c4c4' : '#a8a8a8', { radiusTop: r * (0.82 + rng.next() * 0.2), capColor: '#bcbcbc', phase: rng.next() });
+        b.prism(r, h * 1.02, lod === 2 ? 4 : lod ? 5 : 7, [(rng.next() - 0.5) * 0.3, y + h / 2, (rng.next() - 0.5) * 0.3], i % 2 ? '#c4c4c4' : '#a8a8a8', { radiusTop: r * (0.82 + rng.next() * 0.2), capColor: '#bcbcbc', phase: rng.next() });
         y += h;
       }
       b.box([2.4, 0.8, 2.1], [0.2, H + 0.3, 0], '#8e8e8e', { rot: [0.05, rng.next(), 0.08] });

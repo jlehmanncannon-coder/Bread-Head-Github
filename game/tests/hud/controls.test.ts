@@ -113,3 +113,26 @@ describe('gestures', () => {
     expect(ev.step(raw(['KeyB']), 0.05, 0.15).get('d')).toBe(1);
   });
 });
+
+describe('engine additions used by the HUD (ActionMap)', () => {
+  it('reads virtual bindings, runs pre-update hooks that may replace the input, and adjusts dead zone and pad rate', () => {
+    const m = new ActionMap({ deadzone: 0.15, actions: [
+      { id: 'v', type: 'button', bindings: [{ virtual: 'g0' }] },
+      { id: 'k', type: 'button', bindings: [{ key: 'KeyK' }] },
+      { id: 'look', type: 'delta', padRate: 3, bindings: [{ padAxis: 2, sign: 1 }] },
+    ] });
+    m.setVirtual('g0', 1);
+    m.update(emptyRawInput(), 1 / 60);
+    expect(m.pressed('v')).toBe(true);
+    const remove = m.addPreUpdate(() => emptyRawInput());
+    m.update({ ...emptyRawInput(), keys: new Set(['KeyK']) }, 1 / 60);
+    expect(m.held('k')).toBe(false); // blocked by the hook
+    remove();
+    m.update({ ...emptyRawInput(), keys: new Set(['KeyK']) }, 1 / 60);
+    expect(m.held('k')).toBe(true);
+    m.setDeadzone(0.5);
+    expect(m.getDeadzone()).toBe(0.5);
+    m.configure('look', { padRate: 6 });
+    expect(m.definition('look').padRate).toBe(6);
+  });
+});

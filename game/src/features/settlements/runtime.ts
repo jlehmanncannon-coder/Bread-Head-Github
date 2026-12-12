@@ -196,14 +196,15 @@ export class SettlementsRuntime {
         }
       }
     }
-    this.place(model, b.x, b.y, b.z, b.yaw, c);
+    const yawFix = typeof b.options._yaw === 'number' ? b.options._yaw : 0;
+    this.place(model, b.x, b.y, b.z, b.yaw + yawFix, c);
     const sc = typeof b.options._scale === 'number' ? b.options._scale : 1;
     if (sc !== 1) model.root.scale.setScalar(sc);
     collectMeshes(model.root, job.items);
     for (const col of model.colliders) {
       if (b.interior && col.tag === 'door') continue;
       const scaled: KitCollider = sc === 1 ? col : { ...col, center: [col.center[0] * sc, col.center[1] * sc, col.center[2] * sc], size: [col.size[0] * sc, col.size[1] * sc, col.size[2] * sc] };
-      job.colliders.push(placeCollider(scaled, b.x, b.y, b.z, b.yaw, model, b.id));
+      job.colliders.push(placeCollider(scaled, b.x, b.y, b.z, b.yaw + yawFix, model, b.id));
     }
     // real chimney anchors for the ambient programmer
     for (const [name, a] of Object.entries(model.anchors)) {

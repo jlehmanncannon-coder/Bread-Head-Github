@@ -25,6 +25,7 @@ const outDir = path.join(root, 'screenshots', 'labs', 'hud');
     await new Promise((res, rej) => { const tick = () => { const r = http.get(BASE, (x) => { x.resume(); res(); }); r.on('error', () => (Date.now() - t0 > 90000 ? rej(new Error('no server')) : setTimeout(tick, 250))); }; tick(); });
     const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    page.setDefaultTimeout(240000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -32,7 +33,7 @@ const outDir = path.join(root, 'screenshots', 'labs', 'hud');
     await page.waitForFunction(() => window.__lab && window.__lab.ready, null, { timeout: 240000, polling: 250 });
     await page.waitForFunction(() => window.__game && window.__game.settled(), null, { timeout: 240000, polling: 250 }).catch(() => {});
     await page.waitForTimeout(600);
-    await page.exposeFunction('__shot', async (name) => { fs.mkdirSync(outDir, { recursive: true }); await page.screenshot({ path: path.join(outDir, name) }); });
+    await page.exposeFunction('__shot', async (name) => { fs.mkdirSync(outDir, { recursive: true }); await page.screenshot({ path: path.join(outDir, name), timeout: 180000 }); });
     for (let i = 0; i < args.length; i++) if (args[i] === '--eval') {
       const src = fs.readFileSync(path.resolve(args[i + 1]), 'utf8');
       const r = await page.evaluate(async (s) => { const F = Object.getPrototypeOf(async function () {}).constructor; return await new F('game', 'lab', 'sleep', 'shot', s)(window.__game.game, window.__lab, (ms) => new Promise((r) => setTimeout(r, ms)), window.__shot); }, src);

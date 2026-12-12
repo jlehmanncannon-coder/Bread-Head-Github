@@ -78,7 +78,7 @@ export const models: ModelSet = {
   },
   sunflower: {
     build(b, v, lod, rng) {
-      const n = v === 2 ? 3 : v + 1;
+      const n = Math.min(v === 2 ? 3 : v + 1, lod ? 2 : 3);
       for (let i = 0; i < n; i++) {
         const x = i === 0 ? 0 : (rng.next() - 0.5) * 0.7, z = i === 0 ? 0 : (rng.next() - 0.5) * 0.7, h = 1.6 * (i === 0 ? 1 : 0.7 + rng.next() * 0.25);
         const face = rng.next() * Math.PI * 2;

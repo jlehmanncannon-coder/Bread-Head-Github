@@ -20,6 +20,11 @@ export const models: ModelSet = {
     // a fibrous post (taller variants) with a fan of green slabs
     build(b, v, lod, rng) {
       const H = [0.4, 1.6, 2.6][v], c = vary('#5a8a3a', rng, 0.05);
+      if (lod === 2) {
+        if (H > 0.5) b.box([0.35, H, 0.35], [0, H / 2, 0], '#8a7a5a');
+        leafBox(b, [2.0, 0.9, 2.0], [0, H + 0.4, 0], c, [0, 0.4, 0]);
+        return;
+      }
       if (H > 0.5) trunk(b, 0.18, H, '#8a7a5a', { rTop: 0.15, sides: lod ? 4 : 6 });
       const n = lod === 0 ? 9 : 4;
       for (let i = 0; i < n; i++) {
@@ -48,7 +53,7 @@ export const models: ModelSet = {
         height: 11, trunkH: 0.4, trunkR: 0.55, trunkColor: '#6a5e4a', color: c, colorAlt: '#86a454',
         crownR: 4.2 + v * 0.3, crownH: 4.5, clusters: 7, clusterSize: 0.7, limbs: 4, ragged: 0.2, lean: v === 1 ? 1.2 : 0, fork: 0.7,
       });
-      const n = lod === 0 ? 14 : lod === 1 ? 6 : 4;
+      const n = lod === 0 ? 14 : lod === 1 ? 6 : 1;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + rng.next() * 0.3, r = 3.6 + rng.next() * 1.0 + v * 0.3, l = 3.5 + rng.next() * 2.5;
         leafBox(b, [lod ? 1.4 : 0.6, l, lod ? 0.5 : 0.2], [Math.cos(a) * r, 8.8 - l / 2, Math.sin(a) * r], i % 2 ? c : shade(c, 1.08), [0, -a, 0]);

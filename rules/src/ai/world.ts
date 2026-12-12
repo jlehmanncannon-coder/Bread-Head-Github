@@ -95,6 +95,7 @@ export function createAiState(data: AiData, opts: CreateOptions): AiState {
       forcedMissesUnseen: 0,
       barks: 0,
       flankPlans: 0,
+      flanksExecuted: 0,
       dynamiteThrows: 0,
       tokenSamples: 0,
       tokenSum: 0,

@@ -204,6 +204,7 @@ declare module '../core/events' {
     'ai.token.revoked': { npc: string; token: TokenKind; t: number };
     'ai.squad.plan': { squad: number; from: PlanId; to: PlanId; t: number };
     'ai.squad.flank_aborted': Generic;
+    'ai.squad.flank_executed': Generic;
     'ai.squad.headless': Generic;
     'ai.cover.settled': Generic;
     'ai.behaviour.explosive_thrown': Generic;

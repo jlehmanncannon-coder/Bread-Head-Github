@@ -458,9 +458,12 @@ class Planner {
     const { s } = this;
     const arc = arcLengths(rail.pts);
     const cp = closestOnPolyline(rail.pts, this.anchor[0], this.anchor[1]);
-    const kd = kindDef(raw?.kind ?? 'train_station');
-    const w = kd.lot[0], d = kd.lot[1];
-    const plat = 4.5;
+    // the kit's rail_depot: long axis along the track, its own platform on the track side,
+    // the near track 8.05 m from the depot's origin (meta.track_x_m). We turn it a quarter so its
+    // street side faces town (options._yaw), and extend the platform with rail_platform pieces.
+    const kind = raw?.kind ?? 'train_station';
+    const w = 26.6, d = 12.8;
+    const trackOff = rail.width >= 10 ? 2.25 : 0;
     const offsets = this.ov?.stationAt !== undefined ? [this.ov.stationAt] : [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 125, -125, 150, -150, 180, -180];
     for (const off of offsets) {
       const at = pointAt(rail.pts, arc, cp.s + off);
@@ -471,27 +474,36 @@ class Planner {
         const toward = (this.anchor[0] - at.p[0]) * nx + (this.anchor[1] - at.p[1]) * nz >= 0 ? 1 : -1;
         const side = toward * sideSign;
         const n: Vec2 = [nx * side, nz * side];
-        const dist = rail.width / 2 + 1.0 + plat + d / 2;
+        const dist = trackOff + 8.05;
         const obb: OBB = { x: at.p[0] + n[0] * dist, z: at.p[1] + n[1] * dist, hw: w / 2, hd: d / 2, yaw: yawFacing(n[0], n[1]) };
-        const platObb: OBB = { x: at.p[0] + n[0] * (rail.width / 2 + 1.0 + plat / 2), z: at.p[1] + n[1] * (rail.width / 2 + 1.0 + plat / 2), hw: w / 2 + 8, hd: plat / 2, yaw: obb.yaw };
+        const plats: OBB[] = [-1, 1].map((e) => { const p = toWorld(at.p[0] + n[0] * (trackOff + 3.45), at.p[1] + n[1] * (trackOff + 3.45), obb.yaw, e * (w / 2 + 10.2), 0); return { x: p[0], z: p[1], hw: 10, hd: 1.9, yaw: obb.yaw }; });
         // stations may stand on the rail's embankment: base at the deck height, foundation below
-        if (!this.fits(obb, { railMargin: 0.8, gap: 0.5, slope: 22, outside: true }) || !this.fits(platObb, { railMargin: 0.4, gap: 0.2, slope: 22, outside: true })) continue;
+        if (!this.fits(obb, { railMargin: -(rail.width / 2 - trackOff - 1.4), gap: 0.5, slope: 22, outside: true })) continue;
+        const okPlats = plats.filter((p) => this.fits(p, { railMargin: -(rail.width / 2 - trackOff - 1.4), gap: 0.2, slope: 22, outside: true }));
         const deck = this.ctx.height(at.p[0], at.p[1]);
-        const b = this.makeBuilding(raw?.kind ?? 'train_station', obb, { storeys: 1, street: null, rawName: raw?.name });
+        const b = this.makeBuilding(kind, obb, { storeys: 1, street: null, rawName: raw?.name, entry: 'rail_depot' });
+        b.options = { stationName: b.signText || upper(this.s.name), _yaw: -Math.PI / 2 };
+        b.d = d;
         let lo = Infinity;
         for (const [x, z] of corners(obb)) lo = Math.min(lo, this.ctx.height(x, z));
         b.y = Math.max(b.y, deck); b.foundation = b.y - lo; b.door.y = b.y;
         this.occupy(obb, b.id, b.kind);
-        this.occupy(platObb, `${b.id}_platform`, 'platform');
-        this.props.push({ entry: 'standin:platform', options: { length: w + 16, depth: plat, drop: Math.max(0.6, b.y - lo + 0.6) }, seed: b.seed + 1, x: platObb.x, z: platObb.z, yaw: obb.yaw, absY: b.y, collide: true, kind: 'platform' });
-        // water tower beside the track past the platform end
+        for (const p of okPlats) {
+          this.occupy(p, `${b.id}_platform`, 'platform');
+          this.props.push({ entry: 'rail_platform', options: { length: 20, width: 3.6 }, seed: b.seed + 1, x: p.x, z: p.z, yaw: obb.yaw - Math.PI / 2, absY: b.y, collide: true, kind: 'platform' });
+        }
+        // water tower beside the track past the platform end (kit rail_water_tower: spout 4.55 m to the track)
         if (s.region === 'the_scorch' || /water stop|railway|railhead|mining|logging/.test(s.archetype) || s.population >= 300) {
-          for (const along of [w / 2 + 16, -(w / 2 + 16), w / 2 + 26]) {
-            const p = toWorld(platObb.x, platObb.z, obb.yaw, along, 1.5);
-            const tw: OBB = { x: p[0], z: p[1], hw: 3.5, hd: 3.5, yaw: obb.yaw };
-            if (this.fits(tw, { railMargin: 0.6, gap: 0.3 })) {
+          for (const along of [w / 2 + 25, -(w / 2 + 25), w / 2 + 34]) {
+            const p = toWorld(at.p[0] + n[0] * (trackOff + 4.55 + 1.5), at.p[1] + n[1] * (trackOff + 4.55 + 1.5), obb.yaw, along, 0);
+            const tw: OBB = { x: p[0], z: p[1], hw: 4, hd: 4, yaw: obb.yaw };
+            if (this.fits(tw, { railMargin: -(rail.width / 2 - trackOff - 1.6), gap: 0.3 })) {
               this.occupy(tw, `${s.id}_water_tower`, 'water_tower');
-              this.buildings.push(this.makeBuildingRecord('water_tower', tw, { storeys: 3, street: null }));
+              const wt = this.makeBuildingRecord('water_tower', tw, { storeys: 3, street: null, entry: 'rail_water_tower' });
+              wt.options = { _yaw: -Math.PI / 2 };
+              // the kit tower's origin sits 1.5 m back from its legs' centre toward the track side
+              this.buildings.push(wt);
+              this.reservePath(wt);
               break;
             }
           }
@@ -753,6 +765,20 @@ class Planner {
       if (!placed && !this.placeLoose(b.kind, w, d, this.anchor, { entry, minR: 20 })) this.warnings.push(`no room for ${b.kind} #${hi}`);
     }
 
+    // world-data building ids (story locations refer to them): first building of the kind with that name
+    const used = new Set<BuildingPlan>();
+    for (const rb of raw) {
+      const id = (rb as RawBuilding & { id?: string }).id;
+      if (!id) continue;
+      const b = this.buildings.find((x) => !used.has(x) && x.kind === rb.kind && (!rb.name || x.name === rb.name || x.signText.toLowerCase().includes(rb.name.toLowerCase().split(' ')[0]!.replace(/'s$/, '')) ))
+        ?? this.buildings.find((x) => !used.has(x) && x.kind === rb.kind);
+      if (!b) { this.warnings.push(`world-data building ${id} (${rb.kind}) not placed`); continue; }
+      used.add(b);
+      for (const st of this.streets) if (st.id === `path_${b.id}`) st.id = `path_${id}`;
+      if (b.door.street === `path_${b.id}`) b.door.street = `path_${id}`;
+      b.id = id;
+      if (rb.name && rb.name !== rb.kind.replace(/_/g, ' ')) b.name = rb.name;
+    }
     this.footpaths();
     this.dress();
     for (const p of ov?.props ?? []) this.props.push({ ...p, x: this.cx + p.x, z: this.cz + p.z, seed: Math.floor(hash01(this.s.id, p.entry, p.x, p.z) * 1e6) });

@@ -161,7 +161,14 @@ export class Navigator {
     this.bus?.emit('nav:tile_built', { tx: tile.tx, tz: tile.tz, version: rec.version, spans: tile.spanCount, links: tile.links.length, bytes: rec.bytes });
     this.enforceMemory(tile.tx, tile.tz);
     // partial paths that stopped at unloaded tiles get another go
-    for (const r of this.paths.values()) if (r.state === 'partial' && r.reason === 'unloaded') this.scheduleReplan(r);
+    for (const r of this.paths.values()) {
+      if (r.reason !== 'unloaded') continue;
+      if (r.state === 'partial') this.scheduleReplan(r);
+      else if (r.state === 'ready' && r.coarse.length) {
+        r.reason = 'none';
+        this.checkRefine(r);
+      }
+    }
   }
 
   /** Same as addTile: a rebuilt tile (door closed, cover destroyed, a wagon parked) replaces the old one. */
@@ -559,6 +566,16 @@ export class Navigator {
         }
       }
       if (goalNode >= 0) r.edgeTarget = true;
+      else {
+        // nothing more to refine until the tiles ahead load (addTile wakes the path up)
+        r.reason = 'unloaded';
+        if (target.length > 1) {
+          r.state = 'ready';
+          r.wants = false;
+          this.commitReplan(r);
+        } else this.fail(r, 'unloaded', true);
+        return;
+      }
     }
     // d.10 rule 1: a goal in another component -> path to the closest cell of our own component to the goal
     r.unreachableKnown = false;
@@ -848,7 +865,7 @@ export class Navigator {
   }
 
   private checkRefine(r: PathRec): void {
-    if (r.wants || r.state !== 'ready' || !r.coarse.length) return;
+    if (r.wants || r.state !== 'ready' || !r.coarse.length || r.reason === 'unloaded') return;
     const pos = r.agent ?? r.legs[r.leg]!.start;
     const end = r.corridor[r.corridor.length - 1];
     if (!end) return;

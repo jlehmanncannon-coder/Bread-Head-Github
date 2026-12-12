@@ -99,9 +99,9 @@ export const KINDS: Record<string, KindDef> = {
   still: { entry: 'standin:still', lot: [8, 8], storeys: 1, role: 'industry', roof: 'gable', sign: '' },
   lookout: { entry: 'rural_lookout_tower', lot: [6, 6], storeys: 3, role: 'yard', roof: 'gable', sign: '' },
   incline_station: { entry: 'standin:shed', lot: [12, 16], storeys: 1, role: 'rail', roof: 'gable', sign: 'INCLINE' },
-  engine_shed: { entry: 'standin:engine_shed', lot: [12, 30], storeys: 2, role: 'rail', roof: 'gable', sign: 'ENGINE SHED' },
-  water_tower: { entry: 'standin:water_tower', lot: [7, 7], storeys: 3, role: 'rail', roof: 'none', sign: '' },
-  train_station: { entry: 'standin:depot', lot: [26, 10], storeys: 1, role: 'rail', roof: 'gable', sign: 'STATION' },
+  engine_shed: { entry: 'rail_engine_shed', lot: [9, 30], storeys: 2, role: 'rail', roof: 'gable', sign: 'ENGINE SHED' },
+  water_tower: { entry: 'rail_water_tower', lot: [8, 8], storeys: 3, role: 'rail', roof: 'none', sign: '' },
+  train_station: { entry: 'rail_depot', lot: [26.6, 12.8], storeys: 1, role: 'rail', roof: 'gable', sign: 'STATION' },
   private_station: { entry: 'standin:depot', lot: [24, 10], storeys: 1, role: 'rail', roof: 'gable', sign: 'PRIVATE STATION' },
   boat_dock: { entry: 'standin:dock', lot: [6, 30], storeys: 0, role: 'industry', roof: 'none', sign: '' },
   // estate (Harrowgate Hall)

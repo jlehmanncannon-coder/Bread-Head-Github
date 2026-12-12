@@ -6,7 +6,7 @@
 import type { Vec3 } from '../../core';
 import { gaussianOf, rngAt } from '../aiRng';
 import { protection } from '../coverScore';
-import { DEG2RAD, hdist, rotateDir, vnorm, vsub } from '../detMath';
+import { datan2, DEG2RAD, hdist, rotateDir, vnorm, vsub } from '../detMath';
 import type { PlayerCoverState } from '../types';
 import { bodyCenter, figHeight, figureById, playerFire, type ArenaFigure, type ArenaRuntime } from './arena';
 import { rayBoxes } from './geometry';
@@ -120,7 +120,7 @@ function chooseCover(rt: ArenaRuntime, p: ArenaFigure, maxD: number, closer: boo
     for (const k of known) minProt = Math.min(minProt, protection(rt.data.cover, c, { x: k.pos.x, y: 1.62, z: k.pos.z }));
     if (minProt < 0.4) continue;
     const de = hdist(c.pos, centroid);
-    let s = minProt * 3 - d / 15 - Math.abs(de - 22) / 20;
+    let s = minProt * 3 - d / 15 - Math.abs(de - 18) / 12;
     if (closer) s -= de / 8;
     if (c.peek.over || c.peek.leanLeft || c.peek.leanRight) s += 0.5;
     if (s > bs) {
@@ -183,6 +183,7 @@ export function botStep(rt: ArenaRuntime): void {
     }
     const tgt = vis.length ? vis.sort((x, y) => hdist(x.e.pos, p.pos) - hdist(y.e.pos, p.pos) || (x.e.id < y.e.id ? -1 : 1))[0]!.pt : { x: cx / knownList.length, y: 1.2, z: cz / knownList.length };
     b.aimDir = vnorm(vsub(tgt, eye));
+    p.yaw = datan2(b.aimDir.x, b.aimDir.z);
   }
   // Danger: dynamite thrown at me -> leave cover radially.
   const boom = a.thrown.find((t) => !t.done && !t.firebomb && hdist(t.to, p.pos) < 6.5);
@@ -277,7 +278,7 @@ function coverPolicy(rt: ArenaRuntime, p: ArenaFigure, vis: { e: ArenaFigure; pt
         return;
       }
       goTo(rt, p, { x: a.bounds.max.x - 5, y: 0, z: (a.bounds.min.z + a.bounds.max.z) / 2 }, 'walk');
-      shootAt(rt, p, vis, 0.7, 0.4);
+      shootAt(rt, p, vis.filter((v) => hdist(v.e.pos, p.pos) < 35), 0.7, 0.4);
       return;
     }
     case 'evade':

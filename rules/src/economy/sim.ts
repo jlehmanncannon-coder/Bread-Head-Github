@@ -261,7 +261,7 @@ export function runCampaign(input: SimInput): SimReport {
           if (r.ok) total = r.haul.cash_c;
         }
         if (!total && chapter >= 3 && jrng.chance(0.4)) total = robTrain(eco, state, `line_${chapter}`, region, chapter, day, jrng, { passengers: jrng.int(4, 10) }).haul.cash_c;
-        if (!total && jrng.chance(0.5)) total = robStagecoach(eco, jrng.pick(['passenger', 'mail', 'strongbox'] as const), region, jrng).haul.cash_c;
+        if (!total && jrng.chance(0.5)) total = robStagecoach(eco, jrng.pick(['passenger', 'mail', 'strongbox'] as const), region, jrng, { chapter }).haul.cash_c;
         if (!total) {
           const store = rules.world.shops.find((s) => s.type === 'general_store' && s.region === region && !(state.robbed[s.id] !== undefined && day - state.robbed[s.id]! < 7));
           if (store) total = robStore(eco, state, store.id, region, day, jrng, { safe: jrng.chance(0.5) }).haul.cash_c;

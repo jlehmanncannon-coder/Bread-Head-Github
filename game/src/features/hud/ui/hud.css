@@ -133,8 +133,8 @@
 /* ---------- compass ribbon: a timetable header strip ---------- */
 .compass { position: absolute; top: calc(var(--u) * 12); left: 50%; width: calc(var(--u) * 600); transform: translateX(-50%); }
 .compass.fp { width: calc(var(--u) * 470); }
-.compass-strip { position: relative; height: calc(var(--u) * 30); overflow: hidden; border: calc(var(--u) * 2) solid var(--ink); border-width: calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 2); background: var(--paper); box-shadow: 0 calc(var(--u) * 3) 0 var(--ink), 0 calc(var(--u) * 5) calc(var(--u) * 10) var(--shadow); -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-.compass.fp .compass-strip { height: calc(var(--u) * 24); }
+.compass-strip { position: relative; height: calc(var(--u) * 40); overflow: hidden; border: calc(var(--u) * 2) solid var(--ink); border-width: calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 2); background: var(--paper); box-shadow: 0 calc(var(--u) * 3) 0 var(--ink), 0 calc(var(--u) * 5) calc(var(--u) * 10) var(--shadow); -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.compass.fp .compass-strip { height: calc(var(--u) * 34); }
 .compass-tape { position: absolute; top: 0; bottom: 0; left: 0; will-change: transform; }
 .compass-tick { position: absolute; bottom: 0; width: calc(var(--u) * 2); height: calc(var(--u) * 6); background: var(--ink-soft); margin-left: calc(var(--u) * -1); }
 .compass-tick.mid { height: calc(var(--u) * 10); background: var(--ink-2); }
@@ -143,7 +143,7 @@
 .compass-lbl.card.n { color: var(--danger); }
 .compass.fp .compass-lbl.card { font-size: calc(var(--u) * 13 * var(--t)); }
 .compass-marks { position: absolute; inset: 0; }
-.compass-mark { position: absolute; top: calc(var(--u) * 6); left: 0; margin-left: calc(var(--u) * -8); width: calc(var(--u) * 16); display: flex; justify-content: center; will-change: transform, opacity; }
+.compass-mark { position: absolute; top: calc(var(--u) * 18); left: 0; margin-left: calc(var(--u) * -8); width: calc(var(--u) * 16); display: flex; justify-content: center; will-change: transform, opacity; }
 .compass-mark .ico { --px: calc(var(--u) * 2); }
 .compass-mark.k-poi .ico { --px: calc(var(--u) * 1.5); opacity: 0.85; }
 .compass-mark.k-settlement .ico { --px: calc(var(--u) * 2); }

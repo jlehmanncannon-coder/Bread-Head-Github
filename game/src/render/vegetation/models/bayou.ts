@@ -50,19 +50,19 @@ export const models: ModelSet = {
   },
   cattail: {
     build(b, v, lod, rng) {
-      const n = lod === 0 ? 7 + v * 2 : 3;
+      const n = lod === 0 ? 6 + v : 3;
       for (let i = 0; i < n; i++) {
         const x = (rng.next() - 0.5) * 0.9, z = (rng.next() - 0.5) * 0.9, h = 1.5 + rng.next() * 0.5;
         b.box([0.05, h, 0.05], [x, h / 2, z], '#5a8a3a');
         if (i % 2 === 0) b.box([0.12, 0.32, 0.12], [x, h - 0.25, z], '#6a4228');
-        if (lod === 0) b.box([0.08, h * 0.8, 0.03], [x + 0.06, h * 0.4, z], '#6a9a44', { rot: [0, rng.next() * 3, 0.12] });
+        if (lod === 0 && i % 2) b.box([0.08, h * 0.8, 0.03], [x + 0.06, h * 0.4, z], '#6a9a44', { rot: [0, rng.next() * 3, 0.12] });
       }
     },
   },
   reeds: {
     // a tall tan-green blade cluster (common reed), feathery tops
     build(b, v, lod, rng) {
-      const n = lod === 0 ? 10 : 4;
+      const n = lod === 0 ? 10 : 3;
       const c = ['#8a9a50', '#9aa458', '#7a9248'][v];
       for (let i = 0; i < n; i++) {
         const a = rng.next() * Math.PI * 2, r = Math.sqrt(rng.next()) * 0.6, h = 1.8 + rng.next() * 0.7;
@@ -78,7 +78,7 @@ export const models: ModelSet = {
       const n = lod === 0 ? 6 + v : 2;
       for (let i = 0; i < n; i++) {
         const a = rng.next() * Math.PI * 2, r = i === 0 ? 0 : 0.5 + rng.next() * 0.9, s = 0.3 + rng.next() * 0.25;
-        b.prism(s, 0.04, lod ? 4 : 7, [Math.cos(a) * r, 0.02, Math.sin(a) * r], i % 2 ? '#4a8a3a' : '#5a9a44', { capColor: i % 2 ? '#5a9a46' : '#68a84e' });
+        b.prism(s, 0.04, lod ? 4 : 6, [Math.cos(a) * r, 0.02, Math.sin(a) * r], i % 2 ? '#4a8a3a' : '#5a9a44', { capColor: i % 2 ? '#5a9a46' : '#68a84e' });
       }
       if (lod === 0) {
         const fc = v === 1 ? '#e8a0c0' : v === 2 ? '#9a7ad0' : '#f4f1ea';

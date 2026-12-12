@@ -29,12 +29,16 @@ export interface EconomyJson {
   sinks_lifetime_c: Record<string, number | Range>;
   money_curve: { chapter: number; hours: Range; earned_c: number; spent_c: number; wallet_end_c: number }[];
   robbery: {
-    store: { till_c: Range; till_s: number; safe_c: Range; safe_s: number; shotgun_chance_base: number; cooldown_game_days: number };
+    store: {
+      till_c: Range; till_s: number; safe_c: Range; safe_s: number; shotgun_chance_base: number; cooldown_game_days: number;
+      /** Exploit fix (TUNING): each other store robbed in the same region within the window multiplies the haul by this (word travels; tills go to the bank). */
+      region_repeat_mult?: number; region_window_game_days?: number;
+    };
     stagecoach: {
       types: {
         passenger: { passengers: Range; each_c: Range };
         mail: { draft_chance: number; draft_c: Range; cash_letter_chance: number };
-        strongbox: { c: Range; guards: Range };
+        strongbox: { c: Range; guards: Range; /** Haul by chapter band (steadier Chapter 1); `c` is the fallback. */ c_by_chapter?: Partial<Record<ChapterBand, Range>> };
       };
     };
     bank_small: { count: number; drill_s: number; drill_tier: number; dynamite_tier: number; vault_open_tier: number; cooldown_game_days: number };
@@ -60,6 +64,10 @@ export interface EconomyJson {
     dead_or_alive_dead_mult: number;
     target_bribe_frac: number;
     gimmicks: string[];
+    /** Poster rewards scale with the chapter (11.3 rates rise from $60-120/h to $150-250/h). */
+    reward_mult_by_chapter?: Partial<Record<ChapterBand, number>>;
+    /** Bounty hunters hogtied and delivered to a sheriff (8.6): pay per hunter, and the multiplier for the 1st, 2nd, 3rd... group delivered in the same region on the same game day (exploit fix). */
+    hunter_delivery?: { pay_c: Range; same_region_day_mult: number[] };
   };
   hunting: {
     quality_mult: Record<string, number>;
