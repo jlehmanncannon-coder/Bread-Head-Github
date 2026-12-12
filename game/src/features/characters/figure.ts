@@ -180,7 +180,7 @@ export function rigPalette(l: Looks): CowboyPalette {
 }
 
 /** Give an entity the locomotion components every figure shares. */
-export function addLocomotion(game: Game, e: Entity, feet: { x: number; y: number; z: number }, yaw: number, rig: CharacterRig): void {
+export function addLocomotion(game: Game, e: Entity, yaw: number, rig: CharacterRig): void {
   e.components.motor = newMotorState();
   e.components.motor.facing = yaw;
   e.components.motorInput = emptyMotorInput();

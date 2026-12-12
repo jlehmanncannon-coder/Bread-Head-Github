@@ -21,12 +21,24 @@ const ENGINE_IDS = new Set((bindingsJson as { actions: { id: string }[] }).actio
 
 type Overrides = Record<string, { kbm?: Gesture[]; pad?: Gesture[] }>;
 
-/** UI navigation actions, read while menus and modal cards are up (they never reach gameplay). */
+/** UI navigation actions, read while menus and modal cards are up (they never reach gameplay). Taps become plain presses here. */
+const UI_IDS = ['menu_up', 'menu_down', 'menu_left', 'menu_right', 'menu_confirm', 'menu_back', 'menu_tab_prev', 'menu_tab_next', 'menu_secondary', 'menu_details',
+  'fib_choice_1', 'fib_choice_2', 'fib_choice_3', 'reflex_stifle', 'reflex_indulge', 'pause', 'map', 'journal', 'satchel', 'horse_panel', 'pedigree_book'];
 function uiActionDefs(plan: Plan): ActionDef[] {
-  const ids = ['menu_up', 'menu_down', 'menu_left', 'menu_right', 'menu_confirm', 'menu_back', 'menu_tab_prev', 'menu_tab_next', 'menu_secondary', 'menu_details',
-    'fib_choice_1', 'fib_choice_2', 'fib_choice_3', 'reflex_stifle', 'reflex_indulge', 'pause', 'map', 'journal', 'satchel', 'horse_panel', 'pedigree_book'];
-  const { defs } = toActionDefs({ ...plan, actions: plan.actions.filter((a) => ids.includes(a.id)) });
-  return defs.map((d) => ({ ...d, bindings: d.bindings.filter((b) => !('virtual' in b)) }));
+  const defs: ActionDef[] = [];
+  for (const id of UI_IDS) {
+    const a = plan.byId.get(id);
+    if (!a) continue;
+    const bindings: Binding[] = [];
+    for (const g of [...a.kbm, ...a.pad]) {
+      if (g.inputs.length !== 1 || 'virtual' in g.inputs[0]! || g.mode === 'hold' || g.mode === 'double') continue;
+      bindings.push(g.inputs[0]!);
+    }
+    defs.push({ id, type: 'button', bindings });
+  }
+  // the dialogue choice's fourth key, and the choice keys by number
+  defs.push({ id: 'choice_4', type: 'button', bindings: [{ key: 'Digit4' }] });
+  return defs;
 }
 
 export class ControlsManager {
@@ -208,6 +220,8 @@ export class ControlsManager {
   /** Gestures to show for an action on a device (first is primary). Accepts control-map ids and engine ids. */
   gestures(action: string, device: Device = this.device): Gesture[] {
     if (!this.plan) return [];
+    const choice = action.match(/^choice_(\d)$/);
+    if (choice) return device === 'kbm' ? [{ inputs: [{ key: `Digit${choice[1]}` }], mode: 'press', text: 'choice' }] : [];
     const id = this.plan.byId.has(action) ? action : this.plan.resolved.get(action)?.[0] ?? action;
     const a = this.plan.byId.get(id);
     if (!a) return [];
