@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { conditionOf, derive, gaitSpeed, kTemp, maxGap, referenceStats, resolveTack, shoeGripMult, shoeSpeedMult, temperamentLabel, vetBill, neutralTack, SURFACES } from '../../src/horse';
 import { breedsData, tackData } from './helpers';
 
-const ref = derive(referenceStats(), neutralTack(), { hunger: 100, cleanliness: 100, hooves: 100, energy: 6 / 7 });
+const ref = derive(referenceStats());
+/** S_max = 150 needs energy 6/7 (0.70 + 0.35 e = 1); at that energy condition is 0.93 and gallop 14.17 (reported doc inconsistency). */
+const refS = derive(referenceStats(), neutralTack(), { hunger: 100, cleanliness: 100, hooves: 100, energy: 6 / 7 });
 
 describe('gait speeds (§b.1)', () => {
   it('reference horse s = 50', () => {
@@ -62,7 +64,8 @@ describe('gait speeds (§b.1)', () => {
 describe('derived values (§b.2-§b.6, §d.6, §f)', () => {
   it('reference horse', () => {
     expect(ref.a0).toBeCloseTo(4.0, 6);
-    expect(ref.sMax).toBeCloseTo(150, 6);
+    expect(refS.sMax).toBeCloseTo(150, 6);
+    expect(refS.gallop).toBeCloseTo(14.17, 2);
     expect(derive(referenceStats()).sMax).toBeCloseTo(157.5, 6); // full energy: (0.70 + 0.35) × 150
     expect(ref.handling).toBeCloseTo(1.0, 6);
     expect(ref.maxJump).toBeCloseTo(1.3, 6);

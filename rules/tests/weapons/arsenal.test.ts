@@ -42,7 +42,7 @@ describe('arsenal', () => {
       const total0 = Object.values(reserve).reduce((a, b) => a + b, 0) + roundsInGun(w) + (w.sec?.ch.r === 'L' ? 1 : 0) + (w.spares ?? []).reduce((a, b) => a + b, 0);
       const tl = runScript(cat, id, [], 30, { state: w, poses: false, policy: mashPolicy(cat), reserve });
       const fired = tl.shots.length + tl.events.filter((e) => e.type === 'jam' && e.cause === 'misfire').length;
-      const total1 = Object.values(reserve).reduce((a, b) => a + b, 0) + roundsInGun(w) + (w.sec?.ch.r === 'L' ? 1 : 0) + (w.spares ?? []).reduce((a, b) => a + b, 0) + fired;
+      const total1 = Object.values(reserve).reduce((a, b) => a + b, 0) + roundsInGun(w) + (w.sec?.ch.r === 'L' ? 1 : 0) + (w.spares ?? []).reduce((a, b) => a + b, 0) + fired + (w.rl?.holding ? (w.act === 'batch' ? w.rl.target : 1) : 0); // a round in the hand mid-insert
       // the muzzleloader takes its ball at the 'bullet' phase: a partly loaded gun holds one not counted as live
       const partial = def.action_type === 'muzzleloader' && w.muzzle!.phase >= 2 && w.chambers[0]!.r !== 'L' ? 1 : 0;
       expect(total1 + partial, id).toBe(total0);

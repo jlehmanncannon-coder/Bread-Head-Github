@@ -373,7 +373,7 @@ class Planner {
     }
 
     // camps and hamlets: a ring path round the centre gives room off the road
-    if (this.shape === 'camp' || this.shape === 'waterfront' || this.shape === 'gulch') {
+    if (this.shape === 'camp' || this.shape === 'waterfront') {
       const r = Math.min(this.R * 0.42, 30 + Math.sqrt(Math.max(1, s.street_plan.buildings?.length ?? 10)) * 10);
       const ring: Vec2[] = [];
       for (let i = 0; i <= 24; i++) {
@@ -445,7 +445,8 @@ class Planner {
   placeStation(raw: RawBuilding | undefined): void {
     const { s } = this;
     if (!s.has_station && !raw) return;
-    const rails = this.ctx.corridorsNear(this.cx, this.cz, this.R + 60).filter((c) => c.kind === 'rail' && c.cls !== 'incline');
+    let rails = this.ctx.corridorsNear(this.cx, this.cz, this.R + 60).filter((c) => c.kind === 'rail' && c.cls !== 'incline');
+    if (!rails.length) rails = this.ctx.corridorsNear(this.cx, this.cz, this.R + 60).filter((c) => c.kind === 'rail');
     if (!rails.length) { this.warnings.push('has_station but no rail within the settlement radius'); return; }
     rails.sort((a, b) => closestOnPolyline(a.pts, this.anchor[0], this.anchor[1]).d - closestOnPolyline(b.pts, this.anchor[0], this.anchor[1]).d);
     if (this.ov?.stationRail) rails.sort((a, b) => (a.id === this.ov!.stationRail ? -1 : 0) - (b.id === this.ov!.stationRail ? -1 : 0));
@@ -460,7 +461,7 @@ class Planner {
     const kd = kindDef(raw?.kind ?? 'train_station');
     const w = kd.lot[0], d = kd.lot[1];
     const plat = 4.5;
-    const offsets = this.ov?.stationAt !== undefined ? [this.ov.stationAt] : [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100];
+    const offsets = this.ov?.stationAt !== undefined ? [this.ov.stationAt] : [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 125, -125, 150, -150, 180, -180];
     for (const off of offsets) {
       const at = pointAt(rail.pts, arc, cp.s + off);
       const tn = at.t;
@@ -473,7 +474,7 @@ class Planner {
         const dist = rail.width / 2 + 1.0 + plat + d / 2;
         const obb: OBB = { x: at.p[0] + n[0] * dist, z: at.p[1] + n[1] * dist, hw: w / 2, hd: d / 2, yaw: yawFacing(n[0], n[1]) };
         const platObb: OBB = { x: at.p[0] + n[0] * (rail.width / 2 + 1.0 + plat / 2), z: at.p[1] + n[1] * (rail.width / 2 + 1.0 + plat / 2), hw: w / 2 + 8, hd: plat / 2, yaw: obb.yaw };
-        if (!this.fits(obb, { railMargin: 0.8, gap: 0.5 }) || !this.fits(platObb, { railMargin: 0.4, gap: 0.2, slope: 2.5 })) continue;
+        if (!this.fits(obb, { railMargin: 0.8, gap: 0.5, slope: 4, outside: true }) || !this.fits(platObb, { railMargin: 0.4, gap: 0.2, slope: 3.5, outside: true })) continue;
         const b = this.makeBuilding(raw?.kind ?? 'train_station', obb, { storeys: 1, street: null, rawName: raw?.name });
         this.occupy(obb, b.id, b.kind);
         this.occupy(platObb, `${b.id}_platform`, 'platform');
@@ -747,6 +748,12 @@ class Planner {
     const kd = kindDef(w.kind);
     const [lw, ld] = kd.lot;
     if (w.kind === 'boat_dock') { this.placeDock(); return; }
+    if (w.kind === 'parade_ground' && this.shape === 'fort') {
+      const obb: OBB = { x: this.cx, z: this.cz, hw: 24, hd: 24, yaw: 0 };
+      const b = this.makeBuilding('parade_ground', obb, { street: 'parade' });
+      this.occupy(obb, b.id, b.kind);
+      return;
+    }
     if (kd.role === 'industry' || kd.role === 'yard' || (kd.role === 'rail' && w.kind !== 'water_tower')) {
       // big yards and works: by the rail if there is one, else at the edge of town
       const near: Vec2 = this.stationRail ? pointAt(this.stationRail.rail.pts, arcLengths(this.stationRail.rail.pts), this.stationRail.s + 90).p : this.anchor;
@@ -766,12 +773,22 @@ class Planner {
   }
 
   placeDock(): void {
-    const hits = this.shore.length ? this.shore : [];
+    if (!this.shore.length) {
+      for (let i = 0; i < 72; i++) {
+        const a = (i / 72) * Math.PI * 2;
+        const dir: Vec2 = [Math.sin(a), -Math.cos(a)];
+        for (let r = 15; r <= this.R * 1.15; r += 5) {
+          const x = this.cx + dir[0] * r, z = this.cz + dir[1] * r;
+          if (this.ctx.isWater(x, z)) { this.shore.push({ p: [x, z], out: dir }); break; }
+        }
+      }
+    }
+    const hits = this.shore;
     const ordered = hits.slice().sort((a, b) => Math.hypot(a.p[0] - this.anchor[0], a.p[1] - this.anchor[1]) - Math.hypot(b.p[0] - this.anchor[0], b.p[1] - this.anchor[1]));
     for (const h of ordered) {
       const len = 30;
       const obb: OBB = { x: h.p[0] + h.out[0] * (len / 2 - 4), z: h.p[1] + h.out[1] * (len / 2 - 4), hw: 3, hd: len / 2, yaw: yawFacing(-h.out[0], -h.out[1]) };
-      if (!this.fits(obb, { water: true, gap: 1, slope: Infinity })) continue;
+      if (!this.fits(obb, { water: true, gap: 1, slope: Infinity, outside: true })) continue;
       const b = this.makeBuilding('boat_dock', obb, { street: 'shore' });
       b.y = Math.max(this.ctx.height(h.p[0], h.p[1]), 0) + 0.6;
       b.door = { x: h.p[0] - h.out[0] * 2, y: b.y, z: h.p[1] - h.out[1] * 2, yaw: obb.yaw + Math.PI, street: 'shore' };
@@ -861,8 +878,6 @@ class Planner {
     const { s } = this;
     const rng = new Prng(`${s.id}:dress`);
     const town = upper(s.name);
-    const shopKinds = new Set(Object.keys({}).concat());
-    void shopKinds;
 
     // per building
     for (const b of this.buildings) {

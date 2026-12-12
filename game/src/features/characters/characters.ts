@@ -357,7 +357,7 @@ export class Characters implements CharactersApi {
       return this.status(ev.targetId);
     }
     if (f.isPlayer) { s.hp = this.health.health; s.maxHp = this.health.cap; }
-    const before = { status: s.status, hp: s.hp };
+    const before = { status: s.status as string, hp: s.hp };
     const npcVsPlayer = f.isPlayer && ev.sourceId !== undefined && ev.sourceId !== f.id;
     const preset = this.health.difficulty;
     const difficultyMult = npcVsPlayer ? npcDamageScale(this.presets, preset) : 1;

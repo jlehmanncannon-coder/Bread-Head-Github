@@ -8,11 +8,22 @@
  * the game event that should trigger it, and its parameters with ranges and defaults.
  */
 import { bool, en, num, type EventDef } from './engine/eventTypes';
-import { ENVIRONMENT_IDS } from './engine/types';
+import { ENVIRONMENT_IDS, type SoundParams } from './engine/types';
 import { crankGunBurst, fanning, weaponFire } from './sounds/firearms';
 import * as wf from './sounds/weaponFoley';
 import { WEAPON_IDS } from './sounds/weaponProfile';
 import { FIREARM_IDS } from './sounds/weaponLists';
+import * as im from './sounds/impacts';
+import * as fo from './sounds/foley';
+import * as ho from './sounds/horses';
+import * as cr from './sounds/creatures';
+import * as ve from './sounds/vehicles';
+import * as am from './sounds/ambience';
+import * as ui from './sounds/ui';
+import { musicPiece } from './music/player';
+import { PIECE_IDS } from './music/pieces';
+import { REGION_IDS, TIMES, WEATHERS, SEASONS, NAMED_PALETTES } from './sounds/ambiencePalette';
+import { GAITS } from './sounds/gait';
 
 const distanceP = num('distance', 0, 1500, 0, 'Distance to listener. Filled in by the engine from position; set by hand only for non-positioned previews.', 'm');
 const envP = en('environment', ENVIRONMENT_IDS, 'open_plain', 'Acoustic environment at the source (engine default if omitted).');
@@ -245,7 +256,287 @@ const weaponFoley: EventDef[] = [
   { id: 'draw', family: 'weapon_foley', bus: 'foley', priority: 35, trigger: 'Sidearm drawn (quick for duels and Draw Points).', description: 'Leather slide and a metal whisper.', params: [bool('quick', false, 'Quick-draw timing.')], play: wf.draw, refDistance: 2, maxDistance: 20 },
 ];
 
-export const EVENT_LIST: EventDef[] = [...firearms, ...weaponFoley];
+const impacts: EventDef[] = [
+  { id: 'bullet_whizz', family: 'impacts', bus: 'weapons', priority: 70, trigger: 'A subsonic projectile passes within 1.5 m of the listener (closest approach).', description: 'Bandpassed whoosh with a Doppler glide (J.2 layer 12).', params: [], play: im.bulletWhizz, refDistance: 1.5, maxDistance: 10, maxInstances: 6 },
+  { id: 'bullet_crack', family: 'impacts', bus: 'weapons', priority: 75, trigger: 'A supersonic projectile (above 340 m/s) passes within 4 m of the listener.', description: 'N-wave snap and air tear (J.2 layer 9).', params: [], play: im.bulletCrack, refDistance: 2, maxDistance: 15, maxInstances: 6 },
+  { id: 'ricochet', family: 'impacts', bus: 'weapons', priority: 65, trigger: 'A projectile ricochets (gunplay B.7).', description: 'Spark crack and a descending whine with vibrato (J.2 layer 11).', params: [], play: im.ricochet, refDistance: 6, maxDistance: 200, reverbSend: 0.2, maxInstances: 6 },
+  {
+    id: 'bullet_impact',
+    family: 'impacts',
+    bus: 'weapons',
+    priority: 60,
+    trigger: 'A projectile hits something (at time of flight). Material from the hit collider.',
+    description: 'Impact by material (J.2, J.5). Figures are toys: flesh is a padded thud, head a woody tok.',
+    params: [en('material', im.MATERIALS, 'dirt', 'Material hit.'), num('energy', 0.2, 4, 1, 'Relative impact energy (1 = pistol round).')],
+    play: im.bulletImpact,
+    refDistance: 4,
+    maxDistance: 120,
+    reverbSend: 0.2,
+    maxInstances: 10,
+    variants: im.MATERIALS.map((m) => ({ name: m, params: { material: m } })),
+  },
+  { id: 'bottle_shatter', family: 'impacts', bus: 'weapons', priority: 60, trigger: 'A bottle or lantern is shot or smashed.', description: 'Body tink, burst, shards tumbling.', params: [bool('full', false, 'Had liquid in it.')], play: im.bottleShatter, refDistance: 5, maxDistance: 120, reverbSend: 0.2, maxInstances: 6 },
+  { id: 'tin_can_ping', family: 'impacts', bus: 'weapons', priority: 60, trigger: 'A tin can target is hit (shooting range).', description: 'Bright ping, then it clatters down.', params: [], play: im.tinCanPing, refDistance: 6, maxDistance: 150, reverbSend: 0.25, maxInstances: 6 },
+  { id: 'target_gong', family: 'impacts', bus: 'weapons', priority: 65, trigger: 'A steel plate or gong target is hit.', description: 'Steel plate modes 420/1130/2210 Hz ringing 1.2 s (J.2).', params: [num('size', 0.5, 2, 1, 'Plate size (bigger = lower).')], play: im.targetGong, refDistance: 10, maxDistance: 400, reverbSend: 0.3, maxInstances: 4 },
+  { id: 'hat_fly_off', family: 'impacts', bus: 'foley', priority: 60, trigger: 'A hat is shot off (comedy weak point, C.6) or blown off by wind.', description: 'Felt pop and flutter, soft landing.', params: [], play: im.hatFlyOff, refDistance: 4, maxDistance: 60 },
+  {
+    id: 'hit_confirm',
+    family: 'impacts',
+    bus: 'interface',
+    priority: 85,
+    trigger: 'The player\'s projectile hits an NPC (at impact time, J.1). Non-spatial, layered on the world impact.',
+    description: 'Small dry confirm; a head hit is the toy "tok".',
+    params: [en('zone', ['body', 'limb', 'head'], 'body', 'Hit zone.')],
+    play: im.hitConfirm,
+    unscaled: true,
+    maxInstances: 4,
+    variants: ['body', 'limb', 'head'].map((z) => ({ name: z, params: { zone: z } })),
+  },
+  { id: 'kill_confirm', family: 'impacts', bus: 'interface', priority: 86, trigger: 'The player\'s hit kills or downs an NPC (gold reticle pulse, J.1).', description: 'Two-stroke "tok-tonk" with a faint ring. Confirms, never celebrates.', params: [], play: im.killConfirm, unscaled: true, maxInstances: 3 },
+];
+
+const surfaceP = en('surface', fo.SURFACES, 'dirt', 'Ground material under the foot.');
+const movement: EventDef[] = [
+  {
+    id: 'footstep',
+    family: 'movement',
+    bus: 'foley',
+    priority: 25,
+    trigger: 'Foot plant event from the character animation (each foot).',
+    description: 'Heel strike and toe roll by surface and pace; optional spurs.',
+    params: [surfaceP, en('pace', fo.PACES, 'walk', 'Locomotion pace.'), num('weight', 0.5, 1.5, 1, 'Body weight / load.'), bool('spurs', false, 'Wearing spurs.')],
+    play: fo.footstep,
+    refDistance: 2,
+    maxDistance: 40,
+    reverbSend: 0.15,
+    maxInstances: 8,
+    variants: fo.SURFACES.flatMap((sf) => (['walk', 'run'] as const).map((pc) => ({ name: `${sf}_${pc}`, params: { surface: sf, pace: pc } }))),
+  },
+  { id: 'jump', family: 'movement', bus: 'foley', priority: 35, trigger: 'Jump takeoff.', description: 'Push-off scuff and cloth.', params: [surfaceP], play: fo.jump, refDistance: 2, maxDistance: 30, reverbSend: 0.1 },
+  { id: 'land', family: 'movement', bus: 'foley', priority: 40, trigger: 'Landing after a fall or jump (height = fall height).', description: 'Two-foot landing, body thud, gear settling.', params: [surfaceP, num('height', 0.2, 6, 1, 'Fall height.', 'm')], play: fo.land, refDistance: 2, maxDistance: 30, reverbSend: 0.15, variants: [{ name: 'dirt', params: { surface: 'dirt' } }, { name: 'boardwalk_high', params: { surface: 'boardwalk', height: 3 } }] },
+  { id: 'slide', family: 'movement', bus: 'foley', priority: 35, trigger: 'Slide start (sprint slide, slope slide). Pass duration.', description: 'Scrape by surface and a stop.', params: [surfaceP, num('duration', 0.2, 2, 0.8, 'Slide length.', 's')], play: fo.slideFoley, refDistance: 2, maxDistance: 30, reverbSend: 0.1 },
+  { id: 'mantle', family: 'movement', bus: 'foley', priority: 35, trigger: 'Mantle or vault start.', description: 'Hands slap, haul, boots land.', params: [en('surface', ['wood', 'stone'], 'wood', 'Ledge material.')], play: fo.mantle, refDistance: 2, maxDistance: 25, reverbSend: 0.1 },
+  { id: 'cloth_rustle', family: 'movement', bus: 'foley', priority: 10, trigger: 'Sharp body movement: aim raise, turn, crouch (rate-limit to 4 per second).', description: 'Duster, leather or silk rustle.', params: [num('intensity', 0, 1, 0.5, 'Movement size.'), en('fabric', ['duster', 'leather', 'silk'], 'duster', 'Outfit fabric (silk for the posh outfit).')], play: fo.clothRustle, refDistance: 1.5, maxDistance: 12, maxInstances: 4 },
+  { id: 'spur_jingle', family: 'movement', bus: 'foley', priority: 15, trigger: 'Footsteps with spurs (also an AI tell: gunplay J.8 visualiser).', description: 'Rowel jingle.', params: [num('intensity', 0.2, 1.5, 1, 'Step force.')], play: fo.spurJingle, refDistance: 2, maxDistance: 25, maxInstances: 6 },
+  {
+    id: 'punch',
+    family: 'movement',
+    bus: 'foley',
+    priority: 60,
+    trigger: 'Fist or melee contact frame.',
+    description: 'Knuckle slap and padded thud; jaw shots add the toy tok. Never gory.',
+    params: [num('strength', 0.3, 1.5, 1, 'Hit strength.'), en('target', ['body', 'face', 'block'], 'body', 'What was hit.')],
+    play: fo.punch,
+    refDistance: 3,
+    maxDistance: 40,
+    reverbSend: 0.1,
+    maxInstances: 6,
+    variants: ['body', 'face', 'block'].map((x) => ({ name: x, params: { target: x } })),
+  },
+  { id: 'grapple', family: 'movement', bus: 'foley', priority: 45, trigger: 'Grapple or tackle in progress (duration).', description: 'Cloth grabs, scuffs, shoves.', params: [num('duration', 0.3, 3, 1.2, 'Length.', 's')], play: fo.grapple, refDistance: 3, maxDistance: 30 },
+  { id: 'body_fall', family: 'movement', bus: 'foley', priority: 55, trigger: 'A figure hits the ground (knocked flat, ragdoll settle).', description: 'Big thud, limb bounce, gear clatter.', params: [surfaceP], play: fo.bodyFall, refDistance: 4, maxDistance: 50, reverbSend: 0.15, maxInstances: 6, variants: [{ name: 'dirt', params: { surface: 'dirt' } }, { name: 'boardwalk', params: { surface: 'boardwalk' } }] },
+];
+
+const foley: EventDef[] = [
+  { id: 'door', family: 'foley', bus: 'foley', priority: 40, trigger: 'Door opened, closed, or kicked.', description: 'Latch, creak, knock and slam.', params: [en('action', ['open', 'close', 'slam'], 'open', 'Action.')], play: fo.door, refDistance: 3, maxDistance: 40, reverbSend: 0.2, variants: ['open', 'close', 'slam'].map((a) => ({ name: a, params: { action: a } })) },
+  { id: 'saloon_doors', family: 'foley', bus: 'foley', priority: 45, trigger: 'Batwing doors pushed (force by speed).', description: 'Hinge squeaks and flap knocks decaying.', params: [num('force', 0.3, 1.5, 1, 'Push force.')], play: fo.saloonDoors, refDistance: 3, maxDistance: 40, reverbSend: 0.2 },
+  { id: 'chair_scrape', family: 'foley', bus: 'foley', priority: 25, trigger: 'Chair pushed back or dragged.', description: 'Stick-slip chatter on floorboards.', params: [num('duration', 0.2, 1.5, 0.45, 'Length.', 's')], play: fo.chairScrape, refDistance: 3, maxDistance: 25, reverbSend: 0.15 },
+  { id: 'table_flip', family: 'foley', bus: 'foley', priority: 55, trigger: 'A table is flipped for cover.', description: 'Scrape, crash, glassware and cards.', params: [], play: fo.tableFlip, refDistance: 5, maxDistance: 50, reverbSend: 0.25 },
+  { id: 'crate_break', family: 'foley', bus: 'foley', priority: 50, trigger: 'A crate or barrel breaks.', description: 'Plank splits, collapse, splinters.', params: [], play: fo.crateBreak, refDistance: 5, maxDistance: 60, reverbSend: 0.2 },
+  { id: 'coins', family: 'foley', bus: 'foley', priority: 30, trigger: 'Coins picked up, paid, dropped (On the Account spills coins).', description: 'Bright coin pings.', params: [num('count', 1, 20, 5, 'Number of coins.')], play: fo.coins, refDistance: 2, maxDistance: 20, maxInstances: 4 },
+  { id: 'banknotes', family: 'foley', bus: 'foley', priority: 30, trigger: 'Bills counted, paid or looted.', description: 'Crisp flicks and snaps.', params: [num('count', 1, 12, 4, 'Number of bills.')], play: fo.banknotes, refDistance: 2, maxDistance: 15 },
+  { id: 'shop_bell', family: 'foley', bus: 'foley', priority: 35, trigger: 'A shop door opens.', description: 'Brass bell on a spring.', params: [], play: fo.shopBell, refDistance: 4, maxDistance: 40, reverbSend: 0.2 },
+  { id: 'cash_register', family: 'foley', bus: 'foley', priority: 40, trigger: 'A purchase completes at a counter, or a register is robbed.', description: 'Keys, crank, bell, drawer.', params: [], play: fo.cashRegister, refDistance: 4, maxDistance: 40, reverbSend: 0.2 },
+];
+
+const hoofSurfaceP = en('surface', ho.HOOF_SURFACES, 'dirt', 'Ground under the hoof.');
+const horses: EventDef[] = [
+  {
+    id: 'horse_hoof',
+    family: 'horses',
+    bus: 'creatures',
+    priority: 35,
+    trigger: 'Each hoof plant event (horses.md c.3). Use HoofTracker with the animation\'s stride phase to generate these exactly on the legs.',
+    description: 'One hoof by surface; fore hooves are heavier; shod iron clips on stone.',
+    params: [hoofSurfaceP, en('gait', GAITS, 'trot', 'Current gait (sets weight).'), en('leg', ['LF', 'RF', 'LH', 'RH'], 'LF', 'Which hoof.'), bool('shod', true, 'Horseshoes.')],
+    play: ho.horseHoof,
+    refDistance: 4,
+    maxDistance: 80,
+    reverbSend: 0.15,
+    maxInstances: 12,
+    variants: ho.HOOF_SURFACES.map((sf) => ({ name: sf, params: { surface: sf } })),
+  },
+  {
+    id: 'horse_gait',
+    family: 'horses',
+    bus: 'creatures',
+    priority: 45,
+    loop: true,
+    trigger: 'Loop while a horse moves; update({gait, speed, surface, phase}) every frame or on change.',
+    description: 'Hoofbeats with the right rhythm per gait (walk 4-beat, trot 2-beat, canter 3-beat, gallop 4-beat), tack jingle and stride-locked breath.',
+    params: [en('gait', GAITS, 'trot', 'Gait.'), num('speed', 0, 18, 0, 'Speed (0 = gait reference speed).', 'm/s'), num('stride_hz', 0, 3, 0, 'Override stride frequency (0 = from speed).', 'Hz'), hoofSurfaceP, bool('shod', true, 'Horseshoes.'), num('height', 1.2, 1.8, 1.6, 'Withers height.', 'm')],
+    play: ho.horseGait,
+    renderSeconds: 5,
+    refDistance: 5,
+    maxDistance: 100,
+    reverbSend: 0.15,
+    variants: [
+      ...GAITS.map((g) => ({ name: `${g}_dirt`, params: { gait: g, surface: 'dirt' } })),
+      { name: 'gallop_planks', params: { gait: 'gallop', surface: 'planks' } },
+      { name: 'trot_stone', params: { gait: 'trot', surface: 'stone' } },
+      { name: 'canter_snow', params: { gait: 'canter', surface: 'snow' } },
+    ],
+  },
+  { id: 'horse_whinny', family: 'horses', bus: 'creatures', priority: 55, trigger: 'Greeting, called from afar, excitement (horses.md d).', description: 'Rising trill falling into nasal huffs.', params: [num('pitch', 0.8, 1.25, 1, 'Voice pitch (foals higher).')], play: ho.whinny, refDistance: 8, maxDistance: 300, reverbSend: 0.3 },
+  { id: 'horse_snort', family: 'horses', bus: 'creatures', priority: 45, trigger: 'Alert or annoyed; stamina below 35% (horses.md b.5).', description: 'Nostril flutter burst.', params: [], play: ho.snort, refDistance: 4, maxDistance: 60, reverbSend: 0.15 },
+  { id: 'horse_blow', family: 'horses', bus: 'creatures', priority: 30, trigger: 'Relaxed: idle, after being brushed, after a run.', description: 'Lip-flutter "brrr".', params: [], play: ho.blow, refDistance: 3, maxDistance: 40 },
+  { id: 'horse_nicker', family: 'horses', bus: 'creatures', priority: 45, trigger: 'Rider returns, whistle answered out of view, feeding time (horses.md F8).', description: 'Low pulsed "huh-huh-huh".', params: [], play: ho.nicker, refDistance: 4, maxDistance: 60, reverbSend: 0.15 },
+  { id: 'horse_scream', family: 'horses', bus: 'creatures', priority: 70, trigger: 'Spook at fear threshold (horses.md d.4), hit by gunfire.', description: 'Snort, then a high harsh broken whinny.', params: [], play: ho.horseScream, refDistance: 8, maxDistance: 300, reverbSend: 0.3 },
+  { id: 'horse_breathing', family: 'horses', bus: 'creatures', priority: 20, loop: true, trigger: 'Loop while mounted; update({exertion}) from stamina drain (0 rest to 1 push).', description: 'Breath cycle at 0.25-1.6 Hz with occasional snorts.', params: [num('exertion', 0, 1, 0.3, 'Exertion.')], play: ho.horseBreathing, renderSeconds: 6, refDistance: 2, maxDistance: 20, variants: [{ name: 'rest', params: { exertion: 0.1 } }, { name: 'push', params: { exertion: 1 } }] },
+  { id: 'tack_creak', family: 'horses', bus: 'foley', priority: 15, trigger: 'Saddle shifting: mounted idle, turns, stops.', description: 'Leather creak and buckle jingle.', params: [], play: ho.tackCreak, refDistance: 2, maxDistance: 15 },
+  { id: 'saddle_mount', family: 'horses', bus: 'foley', priority: 40, trigger: 'Mount animation start.', description: 'Stirrup jingle, leather haul, weight lands, horse shifts.', params: [], play: ho.saddleMount, refDistance: 3, maxDistance: 25 },
+  { id: 'saddle_dismount', family: 'horses', bus: 'foley', priority: 40, trigger: 'Dismount animation start.', description: 'Leather, swing, boots land.', params: [], play: ho.saddleDismount, refDistance: 3, maxDistance: 25 },
+  { id: 'horse_skid', family: 'horses', bus: 'creatures', priority: 55, trigger: 'Skid or Hard Plant (horses.md b.3).', description: 'Hind hooves scrape 0.6 s with dust.', params: [hoofSurfaceP], play: ho.horseSkid, refDistance: 5, maxDistance: 80, reverbSend: 0.15 },
+  { id: 'horse_jump', family: 'horses', bus: 'creatures', priority: 55, trigger: 'Jump takeoff.', description: 'Fore plant, double hind push, tack rattle.', params: [hoofSurfaceP], play: ho.horseJump, refDistance: 5, maxDistance: 80 },
+  { id: 'horse_land', family: 'horses', bus: 'creatures', priority: 60, trigger: 'Jump landing (height = drop height).', description: 'Fore pair, hind pair, grunt of breath.', params: [hoofSurfaceP, num('height', 0.3, 3, 1, 'Drop height.', 'm')], play: ho.horseLand, refDistance: 5, maxDistance: 80, reverbSend: 0.15 },
+  { id: 'horse_splash', family: 'horses', bus: 'creatures', priority: 55, trigger: 'Entering water at speed.', description: 'Sheet splash, spray, droplets.', params: [num('speed', 0.3, 1.5, 1, 'Relative speed.')], play: ho.horseSplash, refDistance: 5, maxDistance: 80 },
+  { id: 'player_whistle', family: 'horses', bus: 'voice', priority: 60, trigger: 'Player whistles for the horse (horses.md d.1).', description: 'Two-note finger whistle.', params: [], play: ho.playerWhistle, refDistance: 5, maxDistance: 200, reverbSend: 0.25 },
+];
+
+const vehicles: EventDef[] = [
+  { id: 'steam_chuff', family: 'vehicles', bus: 'foley', priority: 60, loop: true, trigger: 'Loop per locomotive; update({speed, throttle}) every frame.', description: 'Four exhausts per driver-wheel revolution (1.6 m drivers), rods clank; standing hiss and air pump at 0.', params: [num('speed', 0, 30, 6, 'Train speed.', 'm/s'), num('throttle', 0, 1, 0.7, 'Throttle.')], play: ve.steamChuff, renderSeconds: 6, refDistance: 10, maxDistance: 1500, reverbSend: 0.3, variants: [{ name: 'standing', params: { speed: 0 } }, { name: 'slow_3mps', params: { speed: 3 } }, { name: 'fast_20mps', params: { speed: 20 } }] },
+  { id: 'train_whistle', family: 'vehicles', bus: 'foley', priority: 80, trigger: 'Engineer pulls the whistle cord (code by situation).', description: 'Three-chime steam whistle; codes: long, two_short, three_short, crossing, long_short, four_short.', params: [en('code', Object.keys(ve.WHISTLE_CODES), 'long', 'Whistle code.')], play: ve.trainWhistle, refDistance: 30, maxDistance: 5000, reverbSend: 0.5, variants: Object.keys(ve.WHISTLE_CODES).map((c) => ({ name: c, params: { code: c } })) },
+  { id: 'train_bell', family: 'vehicles', bus: 'foley', priority: 55, loop: true, trigger: 'Loop while the locomotive bell rings (stations, crossings).', description: 'Bronze bell struck twice per swing.', params: [num('swing_period', 0.5, 3, 1.1, 'Swing period.', 's')], play: ve.trainBell, renderSeconds: 4, refDistance: 10, maxDistance: 800, reverbSend: 0.3 },
+  { id: 'brake_squeal', family: 'vehicles', bus: 'foley', priority: 60, trigger: 'Train brakes applied hard (duration of the stop).', description: 'Wandering iron squeal and air release.', params: [num('duration', 0.5, 8, 2.5, 'Squeal length.', 's')], play: ve.brakeSqueal, refDistance: 10, maxDistance: 600, reverbSend: 0.3 },
+  { id: 'rail_clatter', family: 'vehicles', bus: 'foley', priority: 50, loop: true, trigger: 'Loop while riding or beside moving cars; update({speed}).', description: 'Four axle hits per 12 m rail joint ("clickety-clack") plus rumble.', params: [num('speed', 1, 30, 15, 'Train speed.', 'm/s')], play: ve.railClatter, renderSeconds: 5, refDistance: 6, maxDistance: 400, reverbSend: 0.2, variants: [{ name: 'slow_6mps', params: { speed: 6 } }, { name: 'fast_22mps', params: { speed: 22 } }] },
+  { id: 'coupling_clank', family: 'vehicles', bus: 'foley', priority: 55, trigger: 'Cars couple or the slack runs in at a start or stop.', description: 'Knuckle slam, shudder, chain rattle.', params: [], play: ve.couplingClank, refDistance: 8, maxDistance: 300, reverbSend: 0.3 },
+  { id: 'wagon_wheels', family: 'vehicles', bus: 'foley', priority: 40, loop: true, trigger: 'Loop per wagon or cart; update({speed}).', description: 'Wheel rumble, gravel, hub knock and axle creak per revolution.', params: [num('speed', 0.3, 12, 3, 'Speed.', 'm/s'), num('load', 0.3, 2, 1, 'Load.')], play: ve.wagonWheels, renderSeconds: 5, refDistance: 5, maxDistance: 120, reverbSend: 0.15 },
+  { id: 'harness_jingle', family: 'vehicles', bus: 'foley', priority: 20, trigger: 'Team starts, stops or turns; per stride for close teams.', description: 'Chains, rings, leather.', params: [num('intensity', 0.3, 1.5, 1, 'Movement size.')], play: ve.harnessJingle, refDistance: 3, maxDistance: 40 },
+  { id: 'stagecoach', family: 'vehicles', bus: 'foley', priority: 55, loop: true, trigger: 'Loop per stagecoach; update({speed, surface}).', description: 'Four-horse team (trot, gallop above 7 m/s), heavy wheels, thoroughbrace creak sway, harness.', params: [num('speed', 1, 12, 4, 'Speed.', 'm/s'), en('surface', ho.HOOF_SURFACES, 'dirt', 'Road surface.')], play: ve.stagecoach, renderSeconds: 6, refDistance: 6, maxDistance: 200, reverbSend: 0.15, variants: [{ name: 'trot', params: { speed: 4 } }, { name: 'gallop', params: { speed: 10 } }] },
+  { id: 'paddle_wheel', family: 'vehicles', bus: 'foley', priority: 45, loop: true, trigger: 'Loop per riverboat; update({rpm}).', description: 'Ten paddle slaps per revolution, churn, engine exhaust.', params: [num('rpm', 4, 40, 20, 'Wheel revolutions per minute.', 'rpm')], play: ve.paddleWheel, renderSeconds: 6, refDistance: 15, maxDistance: 600, reverbSend: 0.25 },
+];
+
+const creatures: EventDef[] = [
+  { id: 'coyote', family: 'creatures', bus: 'creatures', priority: 30, trigger: 'Coyote call (dusk and night, nature.md).', description: 'Yips, wavering howl, yips.', params: [], play: cr.coyote, refDistance: 20, maxDistance: 1500, reverbSend: 0.4 },
+  { id: 'wolf_howl', family: 'creatures', bus: 'creatures', priority: 35, trigger: 'Wolf howl (night; x2 at full moon).', description: 'Long pure howl.', params: [], play: cr.wolfHowl, refDistance: 30, maxDistance: 3000, reverbSend: 0.5 },
+  { id: 'crow', family: 'creatures', bus: 'creatures', priority: 20, trigger: 'Crow caws (day), or startled by gunfire.', description: 'Harsh rough caws.', params: [num('calls', 1, 5, 3, 'Number of caws.')], play: cr.crow, refDistance: 15, maxDistance: 600, reverbSend: 0.3 },
+  { id: 'hawk', family: 'creatures', bus: 'creatures', priority: 25, trigger: 'Hawk scream overhead (open country, day).', description: 'Raspy descending scream.', params: [], play: cr.hawk, refDistance: 30, maxDistance: 1500, reverbSend: 0.4 },
+  { id: 'owl', family: 'creatures', bus: 'creatures', priority: 20, trigger: 'Owl hoots (night).', description: 'Hoo, h-hoo, hoo, hoo.', params: [], play: cr.owl, refDistance: 15, maxDistance: 800, reverbSend: 0.4 },
+  { id: 'rattlesnake', family: 'creatures', bus: 'creatures', priority: 75, loop: true, trigger: 'Loop while a rattlesnake warns (player within its threat radius). High priority: it is a hazard tell.', description: 'Keratin rattle buzz at about 50 Hz in bursts.', params: [], play: cr.rattlesnake, renderSeconds: 3, refDistance: 3, maxDistance: 40 },
+  { id: 'cattle', family: 'creatures', bus: 'creatures', priority: 20, trigger: 'Cattle lowing (herds, cattle drives).', description: 'Mmm-ooo-uh.', params: [], play: cr.cattle, refDistance: 10, maxDistance: 600, reverbSend: 0.3, maxInstances: 6 },
+  { id: 'sheep', family: 'creatures', bus: 'creatures', priority: 15, trigger: 'Sheep bleat.', description: 'Tremolo "aah".', params: [], play: cr.sheep, refDistance: 8, maxDistance: 300, maxInstances: 6 },
+  { id: 'chicken', family: 'creatures', bus: 'creatures', priority: 15, trigger: 'Chickens in yards and camps.', description: 'Clucks and a squawk.', params: [], play: cr.chicken, refDistance: 5, maxDistance: 120, maxInstances: 4 },
+  { id: 'dog', family: 'creatures', bus: 'creatures', priority: 30, trigger: 'Dog barks (alarm or greeting).', description: 'Two or three barks.', params: [num('barks', 1, 6, 3, 'Barks.'), num('size', 0.6, 1.6, 1, 'Dog size (bigger = lower).')], play: cr.dog, refDistance: 10, maxDistance: 600, reverbSend: 0.3, maxInstances: 4 },
+  { id: 'cat', family: 'creatures', bus: 'creatures', priority: 15, trigger: 'Cat in town or a saloon.', description: 'Mee-ow.', params: [], play: cr.cat, refDistance: 4, maxDistance: 60 },
+  { id: 'frog', family: 'creatures', bus: 'creatures', priority: 10, trigger: 'Frog near water (single call; choruses are ambience).', description: 'Bullfrog jug-o-rum or tree-frog peeps.', params: [en('kind', ['bullfrog', 'tree'], 'bullfrog', 'Species.')], play: cr.frog, refDistance: 6, maxDistance: 200, variants: [{ name: 'bullfrog', params: { kind: 'bullfrog' } }, { name: 'tree', params: { kind: 'tree' } }] },
+  { id: 'goose', family: 'creatures', bus: 'creatures', priority: 20, trigger: 'Geese honking (farms, migration overhead).', description: 'Nasal honks.', params: [], play: cr.goose, refDistance: 10, maxDistance: 800, reverbSend: 0.3 },
+  { id: 'songbird', family: 'creatures', bus: 'creatures', priority: 5, trigger: 'A single songbird phrase near the listener.', description: 'An original generated phrase (never a real species\' song verbatim).', params: [], play: cr.songbird, refDistance: 6, maxDistance: 150 },
+];
+
+const ambience: EventDef[] = [
+  {
+    id: 'ambience_region',
+    family: 'ambience',
+    bus: 'ambience',
+    priority: 80,
+    loop: true,
+    spatial: false,
+    trigger: 'One loop around the listener; replace (crossfade) when region, time band or weather changes.',
+    description: 'Plays a region\'s palette from data/nature/ambient.json: beds plus Poisson events at distance, muted by weather, ducked by rain and storms.',
+    params: [en('region', REGION_IDS, 'big_lonesome', 'Region id (world.json).'), en('time_of_day', TIMES, 'day', 'Time band.'), en('weather', WEATHERS, 'clear', 'Weather state (weather.json).'), en('season', SEASONS, 'summer', 'Season.'), num('wind', 0, 8, 3, 'Wind speed.', 'm/s'), num('intensity', 0.1, 1.5, 0.7, 'Rain intensity.'), num('level', 0, 2, 1, 'Overall level.')],
+    play: am.ambienceRegion,
+    renderSeconds: 20,
+    reverbSend: 0,
+    variants: REGION_IDS.flatMap((r): Array<{ name: string; params: SoundParams }> => [
+      { name: `${r}__day`, params: { region: r, time_of_day: 'day' } },
+      { name: `${r}__night`, params: { region: r, time_of_day: 'night' } },
+    ]).concat([
+      { name: 'big_lonesome__dawn', params: { region: 'big_lonesome', time_of_day: 'dawn' } },
+      { name: 'big_lonesome__day_storm', params: { region: 'big_lonesome', time_of_day: 'day', weather: 'storm' } },
+      { name: 'hollerhorn_mountains__day_blizzard', params: { region: 'hollerhorn_mountains', time_of_day: 'day', weather: 'blizzard' } },
+      { name: 'the_scorch__day_dust_storm', params: { region: 'the_scorch', time_of_day: 'day', weather: 'dust_storm' } },
+    ]),
+  },
+  ...Object.keys(NAMED_PALETTES).map(
+    (id): EventDef => ({
+      id,
+      family: 'ambience',
+      bus: 'ambience',
+      priority: 70,
+      loop: true,
+      spatial: false,
+      trigger: 'Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).',
+      description: `Named ambience: ${NAMED_PALETTES[id].map((l) => l.recipe).join(', ')}.`,
+      params: [num('wind', 0, 8, 3, 'Wind speed.', 'm/s'), num('intensity', 0.1, 1.5, 0.7, 'Rain intensity (amb_rain).'), num('level', 0, 2, 1, 'Overall level.')],
+      play: am.namedAmbience(id),
+      renderSeconds: 12,
+    }),
+  ),
+  {
+    id: 'ambience_layer',
+    family: 'ambience',
+    bus: 'ambience',
+    priority: 40,
+    loop: true,
+    trigger: 'A single recipe as a positioned emitter: a creek along water, a church bell in town, a stamp mill near Pickaxe.',
+    description: 'Any ambient.json recipe (or ours) on its own.',
+    params: [en('recipe', am.RECIPE_IDS, 'creek', 'Recipe id.'), num('level', 0, 2, 1, 'Level.')],
+    play: am.ambienceLayer,
+    renderSeconds: 8,
+    refDistance: 10,
+    maxDistance: 2000,
+  },
+  { id: 'thunder', family: 'ambience', bus: 'ambience', priority: 85, trigger: 'Lightning flash: play with when = flash time + distance / 343.', description: 'Rolling brown-noise thunder; near strikes add the white crack and tearing.', params: [num('distance_m', 100, 8000, 1500, 'Strike distance.', 'm')], play: am.thunder, spatial: false, variants: [{ name: 'near', params: { distance_m: 400 } }, { name: 'far', params: { distance_m: 4000 } }] },
+];
+
+const iface = (id: string, play: EventDef['play'], trigger: string, description: string, params: EventDef['params'] = [], priority = 70, extra: Partial<EventDef> = {}): EventDef => ({ id, family: 'interface', bus: 'interface', priority, trigger, description, params, play, unscaled: true, ...extra });
+const interfaceEvents: EventDef[] = [
+  iface('ui_tick', ui.uiTick, 'Menu focus moves.', 'Tiny wooden click.', [], 50, { maxInstances: 3 }),
+  iface('ui_select', ui.uiSelect, 'Menu item chosen.', 'Two-tap wooden click, rising.'),
+  iface('ui_back', ui.uiBack, 'Menu back / cancel.', 'Two-tap wooden click, falling.'),
+  iface('map_open', ui.mapOpen, 'Map opened.', 'Paper unfolds and snaps flat.'),
+  iface('map_close', ui.mapClose, 'Map closed.', 'Paper folds.'),
+  iface('journal_write', ui.journalWrite, 'Journal entry added.', 'Pencil strokes.', [num('words', 1, 10, 4, 'Words written.')]),
+  iface('purchase', ui.purchase, 'Purchase confirmed in a shop menu.', 'Coins and a small register bell.'),
+  iface('objective_updated', ui.objectiveUpdated, 'Mission objective added or updated.', 'Two soft piano notes and a pencil mark.'),
+  iface('mission_passed', ui.missionPassed, 'Mission complete card.', 'Sincere guitar and fiddle resolution in D.', [], 90),
+  iface('mission_failed', ui.missionFailed, 'Mission fail card.', 'Low piano and a falling fiddle, played straight.', [], 90),
+  iface('wanted', ui.wantedCue, 'Wanted level rises (law alerted).', 'Bass tremolo, snare roll swell, minor-second stab.', [], 85),
+  iface('all_clear', ui.allClear, 'Wanted cleared / lost the law.', 'Resolving guitar chords and a harmonica note.', [], 80),
+  iface('slip_warning', ui.slipWarning, 'A slip fires: the Reflex card slides down (systems 6.5).', 'Card slide and a porcelain cup touching its saucer.', [], 85),
+  iface('reflex_stifle', ui.reflexStifle, 'Reflex: stifled successfully.', 'Quiet exhale and a low piano note.'),
+  iface('reflex_indulge', ui.reflexIndulge, 'Reflex: indulged on purpose.', 'A small music-box flourish.'),
+  iface('reflex_fail', ui.reflexFail, 'Reflex: failed (slip happens).', 'The cup rattles in its saucer.'),
+  iface('decency_up', ui.decencyUp, 'Decency rises.', 'Rising major sixth on the piano.'),
+  iface('decency_down', ui.decencyDown, 'Decency falls.', 'Falling minor second, low.'),
+  iface('gilded_hour_enter', ui.gildedEnter, 'The Gilded Hour starts (gunplay F.5).', 'Reverse cymbal swell, 0.4 s.', [], 90),
+  iface('gilded_hour_exit', ui.gildedExit, 'The Gilded Hour ends.', 'Coin ting (2.9 and 4.3 kHz).', [], 90),
+  iface('gilded_tick', ui.gildedTick, 'Each Tick of the heirloom watch (F.1a). Schedule ahead with when = tick time from TickClock: it starts on the exact sample.', '3 ms click bandpassed at 4 kHz plus a 2.2 kHz ping (60 ms).', [num('level', 0, 1.5, 1, 'Level.')], 95, { maxInstances: 4 }),
+  iface('gilded_chain', ui.gildedChain, 'An on-tick hit raises the chain.', 'Chime at 880 Hz x 1.122^chain, 80 ms.', [num('chain', 0, 6, 1, 'Chain value.')], 90, { variants: [1, 3, 6].map((c) => ({ name: `chain_${c}`, params: { chain: c } })) }),
+  iface('gilded_tick_track', ui.gildedTickTrack, 'Convenience loop: the Tick for a whole activation; update({chain}) on chain change.', 'Sample-accurate ticks at the chain interval (0.60 s to 0.40 s).', [num('chain', 0, 6, 0, 'Chain value.'), num('interval_s', 0, 2, 0, 'Override interval (0 = from chain).', 's')], 95, { loop: true, renderSeconds: 4 }),
+  iface('agency_bell', ui.agencyBell, 'A Plunkett agent announces himself, a capture card, an engraved invitation.', 'One polite desk-bell ding.', [], 85, { bus: 'interface' }),
+  iface('capture_whistle', ui.captureWhistle, 'Captured: the Courtesy\'s whistle.', 'Two cheerful, slightly pompous toots.', [], 90),
+];
+
+const music: EventDef[] = [
+  {
+    id: 'music',
+    family: 'music',
+    bus: 'music',
+    priority: 100,
+    loop: true,
+    unscaled: true,
+    trigger: 'One per playing piece (use MusicPlayer). update({intensity}) crossfades explore / tension / combat / triumph.',
+    description: 'Sequencer for audio/music/*.json on synthesised period instruments.',
+    params: [en('piece', PIECE_IDS, 'prairie_ride', 'Piece id.'), num('intensity', 0, 3, 0, 'explore 0, tension 1, combat 2, triumph 3 (fractions blend).'), num('crossfade_s', 0.05, 20, 2, 'Crossfade time.', 's'), num('loops', 0, 100, 0, 'Loops to play (0 = forever).')],
+    play: musicPiece,
+    renderSeconds: 20,
+    variants: PIECE_IDS.flatMap((pc) => ['explore', 'tension', 'combat', 'triumph'].map((l, i) => ({ name: `${pc}__${l}`, params: { piece: pc, intensity: i } }))),
+  },
+];
+
+export const EVENT_LIST: EventDef[] = [...firearms, ...weaponFoley, ...impacts, ...movement, ...foley, ...horses, ...vehicles, ...creatures, ...ambience, ...interfaceEvents, ...music];
+
 
 export const EVENTS: Record<string, EventDef> = Object.fromEntries(EVENT_LIST.map((e) => [e.id, e]));
 

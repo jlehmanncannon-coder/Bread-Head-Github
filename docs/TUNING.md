@@ -45,6 +45,22 @@ first playable pieces exist.
 | One option label | "In the name of the Grim Particulars!" is 7 words; labels should be shorter. |
 | Format | The bible's choice format has things the mission schema lacks (a meter-style `cover` effect, tags, option keys a to d, `goto`, conditions on whole blocks, `trust`). Mission ids are `mission_*` in data and `ch1_*` in scripts. The dialogue code accepts the writers' form; the schema should be extended to match. |
 
+## Where the story's geography does not fit the map
+
+The world data now contains every place the story names (`design/world.md` section 15 is the
+table of mission, place, world id and coordinates). These lines in the scripts and plot need
+adjusting to match it:
+
+| Story says | The map says |
+|---|---|
+| Chapter 1 distances (camp 5 km from town, 6 km ride to the water tank) | About 2.5 times too long: the camp is 2.0 km out and the tank 1.5 km. Scale spoken distances and ride times. |
+| Adequate is south-west of Coyote Bridge | It is west-north-west. |
+| The "Big Lonesome Branch" line | Does not exist as a separate line; it is an alias of the H.T. main line. |
+| `ch4_down_the_mountain`: the ore train runs to the Scorch | No rail route exists. Send it down the Pickaxe & Peak narrow gauge to Humble Pie. |
+| The Gilded Comet reaches Widowmaker Trestle directly | It must detour up the Whisperpine Branch. |
+| No gang camp in Chapter 6 (decision D39) | `plot.md` makes Stiltwater one. Pick one. |
+| The Chapter 3 escape along the Old Ore Road | Climbs into the Hollerhorn Mountains, which only open in Chapter 4. Allow it as a scripted exception or reroute. |
+
 ## Gaps (from `docs/DECISIONS.md`)
 
 Minigames the plot uses that no spec defines (Keep It Down, baking, dance, axe throw, log

@@ -13,7 +13,7 @@
  * what you see is what floats.
  */
 import type { BakedSpline } from './spline';
-import { smoothProfile } from './spline';
+import { monotonicDownhill, smoothProfile } from './spline';
 import { TerrainSample, type Terrain } from './terrain';
 
 export type WaterKind = 'none' | 'river' | 'lake' | 'sea';
@@ -180,34 +180,43 @@ export class WaterModel {
       authoredDepth[i] = Math.max(0.25, sp.water[i] - sp.target[i]);
       raw[i] = Math.min(sp.water[i], ground[i] + authoredDepth[i]);
     }
-    // light smoothing so noise in an uncarved bed does not make the surface lumpy; never above ground+depth
-    // (would float) and never below ground+0.15 (would vanish)
-    const sm = smoothProfile(raw, sp.s, 40);
+    // downhill, lightly smoothed so noise in an uncarved bed does not make the surface lumpy; then never above
+    // ground+depth (would float) and never below ground+0.15 (would vanish under a bump: a riffle instead)
+    const sm = smoothProfile(monotonicDownhill(raw), sp.s, 60);
     const surface = new Float64Array(n), depth = new Float64Array(n);
     for (let i = 0; i < n; i++) {
       surface[i] = Math.max(Math.min(sm[i], ground[i] + authoredDepth[i]), ground[i] + 0.15, this.seaLevel);
       depth[i] = Math.max(0.15, surface[i] - ground[i]);
     }
-    // gradient over a +-15 m window
-    const gradient = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      let a = i, b = i;
-      while (a > 0 && sp.s[i] - sp.s[a] < 15) a--;
-      while (b < n - 1 && sp.s[b] - sp.s[i] < 15) b++;
-      gradient[i] = b > a ? Math.max(0, (surface[a] - surface[b]) / (sp.s[b] - sp.s[a])) : 0;
-    }
+    // local gradient (+-15 m: steps, rapids, falls) and reach gradient (+-120 m: how fast the river runs)
+    const windowGrad = (half: number): Float64Array => {
+      const g = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        let a = i, b = i;
+        while (a > 0 && sp.s[i] - sp.s[a] < half) a--;
+        while (b < n - 1 && sp.s[b] - sp.s[i] < half) b++;
+        g[i] = b > a ? Math.max(0, (surface[a] - surface[b]) / (sp.s[b] - sp.s[a])) : 0;
+      }
+      return g;
+    };
+    const gradient = windowGrad(15);
+    const reachGrad = windowGrad(120);
     const speed = new Float64Array(n), rapids = new Float64Array(n), falls = new Float64Array(n), reach = new Float64Array(n), tau = new Float64Array(n);
     const character: WaterCharacter[] = new Array(n);
     for (let i = 0; i < n; i++) {
       const region = t.biome(sp.xs[i], sp.zs[i]).id;
       const width = sp.half[i] * 2;
-      const ch = riverCharacter(sp.def.id, region, gradient[i], width, surface[i]);
+      const ch = riverCharacter(sp.def.id, region, reachGrad[i], width, surface[i]);
       character[i] = ch;
-      // Manning-style surface speed: v = R^(2/3) sqrt(S) / n, sluggish channels have a larger n
-      const nMan = ch === 'bayou' ? 0.11 : ch === 'big_river' ? 0.06 : 0.045;
-      const g = Math.max(gradient[i], ch === 'bayou' ? 0.00005 : 0.0002);
-      speed[i] = Math.min(7.5, Math.max(ch === 'bayou' ? 0.05 : 0.25, (Math.pow(Math.min(depth[i], 6), 2 / 3) * Math.sqrt(g)) / nMan));
-      rapids[i] = smooth(0.025, 0.12, gradient[i]);
+      // Manning-style surface speed from the reach gradient: v = R^(2/3) sqrt(S) / n; sluggish channels have a
+      // larger n. Local steps add a little (riffles run faster) but never more than double it.
+      const nMan = ch === 'bayou' ? 0.11 : ch === 'big_river' ? 0.075 : 0.05;
+      const g = Math.max(reachGrad[i], ch === 'bayou' ? 0.00005 : 0.0002);
+      const base = (Math.pow(Math.min(depth[i], 6), 2 / 3) * Math.sqrt(g)) / nMan;
+      const local = (Math.pow(Math.min(depth[i], 6), 2 / 3) * Math.sqrt(Math.max(g, gradient[i]))) / nMan;
+      speed[i] = Math.min(7.5, Math.max(ch === 'bayou' ? 0.05 : 0.2, Math.min(local, base * 2)));
+      const calm = ch === 'big_river' || ch === 'bayou' ? 0.45 : 1;
+      rapids[i] = smooth(0.03, 0.14, gradient[i]) * calm;
       falls[i] = smooth(0.4, 0.75, gradient[i]);
       reach[i] = sp.half[i] + sp.def.falloff_m * 0.6;
       if (i > 0) tau[i] = tau[i - 1] + (sp.s[i] - sp.s[i - 1]) / (0.5 * (speed[i] + speed[i - 1]));

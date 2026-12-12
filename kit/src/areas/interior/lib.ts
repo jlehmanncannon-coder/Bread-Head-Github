@@ -302,17 +302,17 @@ export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: nu
       if (n >= 3 && hMax > 0.22) bx(b, [0.15, 0.1, 0.07], [x + w / 2, y + 0.15, zc], PAL.tin, { skip: 'k', fc: { f: lab } });
     } else if (k === 'jar' || k === 'phial') {
       const big = k === 'jar';
-      const n = big ? 2 : 3;
+      const n = 2;
       for (let i = 0; i < n; i++) {
         const col = big ? rng.pick([0xc98a3a, 0xa24b3a, 0x7a9a4a, 0xd8c070]) : rng.pick([0x4f79a8, 0x6b4a22, 0x7a4a6a, 0x3f8f8a]);
-        const xx = x + (big ? 0.05 : 0.03) + i * (big ? 0.1 : 0.065);
+        const xx = x + (big ? 0.05 : 0.035) + i * (big ? 0.1 : 0.075);
         if (big) {
           const h = Math.min(0.14, hMax - 0.03);
           bx(b, [0.085, h, 0.085], [xx, y + h / 2, zc], col, sk);
           bx(b, [0.09, 0.025, 0.09], [xx, y + h + 0.012, zc], PAL.tin, { skip: 'kb' });
-        } else bottleLo(b, [xx, y, zc], col, PAL.paintWhite, 0.05, 0.1, i === 1);
+        } else bottleLo(b, [xx, y, zc], col, shade(col, 0.45), 0.05, 0.1, false);
       }
-      w = big ? 0.2 : 0.19;
+      w = big ? 0.2 : 0.15;
     } else if (k === 'box' || k === 'ammo') {
       const ammo = k === 'ammo';
       w = Math.min(room, ammo ? 0.3 : rng.range(0.14, 0.26));
