@@ -401,4 +401,3 @@ export function cmPer360(sens: number, dpi: number): number {
   return (counts / dpi) * 2.54;
 }
 
-export { a0 };

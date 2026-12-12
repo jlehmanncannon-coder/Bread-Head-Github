@@ -172,6 +172,7 @@ function anchorsFor(m: ModelBuilder, path: PathPoint[], startName = 'rail_start'
 function trackMeta(pb: PartBuilder, length: number, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     kind: 'track',
+    material: 'stone',
     gauge_m: GAUGE,
     rail_head_y_m: TRACK_RAIL_Y,
     length_m: round3(length),

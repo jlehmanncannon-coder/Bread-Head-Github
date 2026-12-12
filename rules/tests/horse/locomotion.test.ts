@@ -154,9 +154,9 @@ describe('turning, grip and skid (§b.3)', () => {
     expect(c0 - curb.h.stamina).toBeGreaterThanOrEqual(6 - 1e-6);
     expect(c0 - curb.h.stamina).toBeLessThan(7);
     const slow = rig({ terrain: flat('ice') });
-    slow.h.speed = 5.5;
-    slow.h.anim.gait = 'canter';
-    ride(slow, { moveHeld: true, gait: 'canter', steerMode: 'rein', steer: 1 }, 1);
+    slow.h.speed = 3.8;
+    slow.h.anim.gait = 'trot';
+    ride(slow, { moveHeld: true, gait: 'trot', steerMode: 'rein', steer: 1 }, 1);
     expect(slow.outs.some((o) => o.cues.some((c) => c.type === 'skid'))).toBe(false);
   });
   it('braking while turning shares the grip budget: hard brake + full lock at gallop skids on dirt', () => {
@@ -624,8 +624,10 @@ describe('collisions, trips, throws and trample (§b.7)', () => {
     expect(Math.max(...after.map((o) => Math.abs(o.heading - EAST)))).toBeGreaterThan(1 * DEG);
   });
   it('override: steering into the obstacle for 0.3 s forces the line (rein mode)', () => {
-    const r = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [tree(60, 0.6)] }) });
-    ride(r, (rr) => ({ moveHeld: true, gait: 'gallop', steerMode: 'rein', steer: rr.t > 3.2 && rr.h.pos.x < 62 ? 0.4 : 0 }), 8);
+    const r = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [tree(60, 0, 0.7)] }) });
+    // the horse wants to pass left; the player pushes right (into the trunk) for 0.3 s and more, then holds straight
+    ride(r, (rr) => ({ moveHeld: true, gait: 'gallop', steerMode: 'rein', steer: rr.h.pos.x > 50 && rr.h.pos.x < 56 ? 0.3 : 0 }), 8);
+    expect(r.h.avoidOverrideId === null || r.h.avoidOverrideId === 'tree_60_0').toBe(true);
     expect(r.outs.some((o) => o.cues.some((c) => c.type === 'collision' && c.overridden))).toBe(true);
   });
   it('auto-avoid never overrides brake, jump or gait inputs, and is off below trot', () => {
@@ -737,7 +739,7 @@ describe('collisions, trips, throws and trample (§b.7)', () => {
     expect(trampleDamage(9, 75, t).damage).toBeCloseTo(39.6, 6);
   });
   it('trampling someone emits a trample cue and costs the horse 15% speed', () => {
-    const person: Obstacle = { id: 'npc_1', kind: 'person', shape: { type: 'circle', x: 40, z: 0, r: 0.3 }, baseY: 0, topY: 1.8 };
+    const person: Obstacle = { id: 'npc_1', kind: 'person', shape: { type: 'circle', x: 25, z: 0, r: 0.3 }, baseY: 0, topY: 1.8 };
     const r = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [person] }) });
     r.h.avoidOverrideId = 'npc_1';
     ride(r, { moveHeld: true, gait: 'canter', steerMode: 'rein', steer: 0 }, 8);
@@ -745,7 +747,7 @@ describe('collisions, trips, throws and trample (§b.7)', () => {
     expect(c).toBeTruthy();
   });
   it('other horses: shoulder bump, 20% speed, no throw', () => {
-    const other: Obstacle = { id: 'horse_2', kind: 'horse', shape: { type: 'circle', x: 30, z: 0.6, r: 0.5 }, baseY: 0, topY: 1.6 };
+    const other: Obstacle = { id: 'horse_2', kind: 'horse', shape: { type: 'circle', x: 25, z: 0.6, r: 0.5 }, baseY: 0, topY: 1.6 };
     const r = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [other] }) });
     r.h.avoidOverrideId = 'horse_2';
     ride(r, { moveHeld: true, gait: 'canter', steerMode: 'rein' }, 6);

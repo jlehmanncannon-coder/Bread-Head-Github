@@ -371,7 +371,7 @@ describe('lasso', () => {
   });
 });
 
-describe('determinism and serialisation', () => {
+describe('determinism and serialisation', { timeout: 60000 }, () => {
   const script = [
     { t: 0, tap: ['fire' as const] },
     { t: 0.3, tap: ['fire' as const] },

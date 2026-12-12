@@ -64,6 +64,8 @@ export interface ShellOpts {
   singleTruck?: { wheelbase: number };
   /** Solid dash panel instead of an end railing (streetcars). */
   dash?: boolean;
+  /** Bullet / sound material and surface hint for the whole car (default 'wood': 1893 cars are timber). */
+  material?: string;
 }
 
 export interface ShellCtx {
@@ -219,6 +221,7 @@ export function carShell(o: ShellOpts): ShellCtx {
           for (const n of [1, -1] as const) quadSide(b, x, n, gy0, winTop, wz - win.w / 2, wz + win.w / 2, PAL.glass);
         }
         if (win.bars) {
+          m.collider([x, (sill + winTop) / 2, wz], [t, winTop - sill, win.w], 'window');
           for (let k = 1; k < 3; k++) {
             const bz = wz - win.w / 2 + (k * win.w) / 3;
             for (const n of [1, -1] as const) quadSide(b, x + s * 0.03 + n * 0.012, n, sill, winTop, bz - 0.018, bz + 0.018, PAL.brass);
@@ -446,6 +449,7 @@ export function finishCar(ctx: ShellCtx, kind: string, seats: number, extra: Rec
   const plR = ctx.o.rearPlatformLen ?? pl;
   return ctx.m.finish({
     kind,
+    material: ctx.o.material ?? 'wood',
     length_m: round3(ctx.o.bodyLen + pl + plR),
     coupler_spacing_m: round3(ctx.couplerRear - ctx.couplerFront),
     bogie_centres_m: ctx.bogieCentres.map(round3),

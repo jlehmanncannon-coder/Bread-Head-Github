@@ -7,6 +7,7 @@ import { Simplex2 } from './noise';
 import { hash2f, hashString } from './rng';
 import { atControl, atHit, bakeSpline, monotonicDownhill, smoothProfile, SplineIndex, type BakedSpline, type SplineHit } from './spline';
 import type { LakeDef, PlateauDef, RegionDef, WorldDef } from './worldDef';
+import { TerrainRelief } from './terrainRelief';
 
 type RGB = [number, number, number];
 
@@ -83,6 +84,8 @@ export class Terrain {
   readonly seaLevel: number;
   private readonly plateaus: PlateauRuntime[];
   private readonly noise: Simplex2;
+  /** Cliffs, mesa walls, terraces, crags and sea bluffs (terrainRelief.ts). */
+  private readonly relief: TerrainRelief;
   private readonly splineIndex: SplineIndex;
   private readonly defaultRegion: number;
   private readonly hits = new Map<number, SplineHit>();
@@ -111,6 +114,7 @@ export class Terrain {
       rail: hexToRgb(def.colors.rail_bed), riverBed: hexToRgb(def.colors.river_bed),
     };
     this.tmp = new TerrainSample(this.regions.length);
+    this.relief = new TerrainRelief(def.seed, def.regions, def.plateaus ?? [], def.coast ?? []);
     this.plateaus = (def.plateaus ?? []).map((p) => ({ def: p, cx: p.centre_m[0], cz: p.centre_m[1], outer: p.radius_m * 1.15 + p.edge_m }));
     this.lakes = (def.lakes ?? []).map((l) => ({ def: l, ...makePoly(l.polygon_m) }));
 
@@ -237,15 +241,17 @@ export class Terrain {
       const tier2 = smoothstep(th + 0.2, th + 0.24, m);
       h += (tier1 * 2.2 + tier2 * 1.3) * terraceStep;
     }
+    if (this.relief.any) {
+      h = this.relief.apply(h, x, z, s.weights);
+      // mesas: caprock rim, wall with strata benches, talus apron (raise only)
+      h = this.relief.mesas_(h, x, z);
+    }
     for (const p of this.plateaus) {
       const dx = x - p.cx, dz = z - p.cz;
       if (Math.abs(dx) > p.outer || Math.abs(dz) > p.outer) continue;
       const d = Math.sqrt(dx * dx + dz * dz);
       if (p.def.mode === 'mesa') {
-        // irregular outline, flat (slightly rough) top, steep sides
-        const dd = d + this.noise.noise(x * 0.008 + 5.5, z * 0.008 - 2.5) * p.def.radius_m * 0.12;
-        const w = smoothstep(p.def.radius_m + p.def.edge_m, p.def.radius_m, dd);
-        if (w > 0) h = Math.max(h, lerp(h, p.def.elevation_m + this.noise.noise(x * 0.02, z * 0.02) * 1.5, w));
+        continue;
       } else {
         const w = smoothstep(p.def.radius_m + p.def.edge_m, p.def.radius_m, d);
         if (w > 0) h = lerp(h, p.def.elevation_m, w);

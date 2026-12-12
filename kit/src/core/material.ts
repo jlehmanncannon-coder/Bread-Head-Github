@@ -274,8 +274,8 @@ vec3 kitSurface( vec3 base ) {
 		}
 		if ( painted ) {
 			// chipped paint: pale bare wood shows through, more near edges, more with wear
-			float chipN = kNoise( P / 0.09 + seed * 17.0 );
-			float edgeP = 1.0 - smoothstep( 0.0, 0.12 * s, eMin );
+			float chipN = kNoise( P / 0.045 + seed * 17.0 );
+			float edgeP = 1.0 - smoothstep( 0.0, 0.035 * s, eMin );
 			float chip = smoothstep( 0.0, 0.06, chipN - ( 1.0 - wear * 0.22 - edgeP * wear * 1.1 ) );
 			tint = vec3( 0.42, 0.36, 0.28 );
 			tintAmt = 0.6 * chip * kFade( 0.05, px );

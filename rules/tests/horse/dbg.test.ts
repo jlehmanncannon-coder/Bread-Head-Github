@@ -1,23 +1,8 @@
 import { it } from 'vitest';
 import { makeTerrain } from '../../src/horse';
-import { EAST, ride, rig, flat } from './helpers';
-const C = (r: any) => r.outs.flatMap((o: any) => o.cues).filter((c: any) => c.type !== 'hoofbeat' && c.type !== 'gait_changed').map((c: any) => JSON.stringify(c)).slice(0, 8);
+import { ride, rig } from './helpers';
 it('dbg', () => {
-  const slow = rig({ terrain: flat('ice') }); slow.h.speed = 5.5; slow.h.anim.gait = 'canter';
-  ride(slow, { moveHeld: true, gait: 'canter', steerMode: 'rein', steer: 1 }, 1);
-  console.log(JSON.stringify(['ice', C(slow), slow.h.speed]));
-  const fence = { id: 'f', kind: 'solid' as const, shape: { type: 'box' as const, x: 60, z: 0, hx: 0.15, hz: 4, yaw: 0 }, baseY: 0, topY: 0.7 };
-  const j = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [fence] }) });
-  let p = false;
-  ride(j, (rr) => { const press = !p && rr.h.pos.x > 55; if (press) p = true; return { moveHeld: true, gait: 'trot', desiredHeading: EAST, jump: press }; }, 30, (rr) => rr.h.pos.x > 70);
-  console.log(JSON.stringify(['trotjump', j.h.pos.x, C(j)]));
-  const tree = { id: 't', kind: 'solid' as const, shape: { type: 'circle' as const, x: 60, z: 0.6, r: 0.3 }, baseY: 0, topY: 10, jumpable: false };
+  const tree = { id: 't', kind: 'solid' as const, shape: { type: 'circle' as const, x: 60, z: 0, r: 0.7 }, baseY: 0, topY: 10, jumpable: false };
   const o = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [tree] }) });
-  ride(o, (rr) => { if (rr.t > 3 && rr.t < 4.5 && Math.round(rr.t*60)%6===0) console.log(JSON.stringify([rr.t.toFixed(2), rr.h.pos.x.toFixed(1), rr.h.pos.z.toFixed(2), rr.h.avoidOffset.toFixed(3), rr.h.avoidOverrideT.toFixed(2), rr.h.avoidOverrideId])); return { moveHeld: true, gait: 'gallop', steerMode: 'rein', steer: rr.t > 3.2 && rr.h.pos.x < 62 ? 0.4 : 0 }; }, 8);
-  console.log(JSON.stringify(['ovr', C(o)]));
-  const person = { id: 'npc_1', kind: 'person' as const, shape: { type: 'circle' as const, x: 40, z: 0, r: 0.3 }, baseY: 0, topY: 1.8 };
-  const t = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [person] }) });
-  t.h.avoidOverrideId = 'npc_1';
-  ride(t, { moveHeld: true, gait: 'canter', steerMode: 'rein', steer: 0 }, 8);
-  console.log(JSON.stringify(['trample', t.h.pos.x, t.h.pos.z, C(t), t.h.avoidOverrideId]));
+  ride(o, (rr) => { if (rr.h.pos.x > 40 && rr.h.pos.x < 62 && Math.round(rr.t*60)%3===0) console.log(JSON.stringify([rr.t.toFixed(2), rr.h.pos.x.toFixed(1), rr.h.pos.z.toFixed(2), (rr.h.avoidOffset*57.3).toFixed(1), rr.h.avoidOverrideT.toFixed(2), rr.h.avoidOverrideId])); return { moveHeld: true, gait: 'gallop', steerMode: 'rein', steer: rr.h.pos.x > 50 && rr.h.pos.x < 56 ? 0.3 : 0 }; }, 8);
 });

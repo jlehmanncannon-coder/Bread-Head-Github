@@ -566,7 +566,7 @@ export function interpretInput(h: HorseState, inp: HorseInput, dt: number, env: 
     } else targetYaw = null;
     steer = 0;
   } else {
-    if (Math.abs(steer) > 0.3) steerSign = Math.sign(steer);
+    if (Math.abs(steer) >= 0.2) steerSign = Math.sign(steer);
   }
   // reverse: brake held at halt
   if (brake && v < 0.3 && h.speed > -0.05) h.reverseHeldT += dt;
@@ -743,7 +743,8 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
       const fast = GAIT_RANK[band] >= GAIT_RANK.canter;
       const canAuto = fast && h.runUp >= tun.jump.minRunUp && jp.approachOk;
       const canManual = GAIT_RANK[band] >= GAIT_RANK.trot;
-      if (manual && canManual) h.jumpBufferT = 0.6;
+      // a press anywhere in the look window is buffered until the take-off point
+      if (manual && canManual) h.jumpBufferT = Math.max(0.6, (jp.dist - takeoffDist) / Math.max(vAbs, 0.5) + 0.2);
       const wantsJump = canAuto || (h.jumpBufferT > 0 && canManual);
       const slowRefuse = vAbs < tun.jump.refuseSlowSpeed && jp.height > tun.jump.refuseSlowHeight;
       const tooHigh = !jp.jumpable;

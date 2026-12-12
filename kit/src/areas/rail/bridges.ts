@@ -119,6 +119,7 @@ export const trestle: KitEntry<TrestleOptions> = {
     m.add(b.build('trestle'));
     return m.finish({
       kind: 'trestle',
+      material: 'wood',
       length_m: round3(len + 0.4),
       height_m: height,
       rail_head_y_m: round3(railY),
@@ -210,7 +211,7 @@ export const trussBridge: KitEntry<TrussOptions> = {
     m.collider([0, botY + H, 0], [tx * 2 + 0.4, 0.3, span - 2 * pl], 'roof');
     trackAnchors(m, span + 6, railY);
     m.add(b.build('truss'));
-    return m.finish({ kind: 'truss_bridge', span_m: span, length_m: span + 6, panels, rail_head_y_m: round3(railY), truss_height_m: round3(H) });
+    return m.finish({ material: 'metal', kind: 'truss_bridge', span_m: span, length_m: span + 6, panels, rail_head_y_m: round3(railY), truss_height_m: round3(H) });
   },
 };
 
@@ -307,7 +308,7 @@ export const viaduct: KitEntry<ViaductOptions> = {
     const railY = dy + 0.46;
     trackAnchors(m, len, railY);
     m.add(b.build('viaduct'));
-    return m.finish({ kind: 'viaduct', length_m: round3(len), arches: n, rail_head_y_m: round3(railY), height_m: height });
+    return m.finish({ material: 'stone', kind: 'viaduct', length_m: round3(len), arches: n, rail_head_y_m: round3(railY), height_m: height });
   },
 };
 
@@ -390,7 +391,7 @@ export const tunnelPortal: KitEntry<PortalOptions> = {
     m.anchor('rail_start', [0, 0.46, face + 1.0], [0, Math.PI, 0]);
     m.anchor('rail_end', [0, 0.46, face - depth], [0, 0, 0]);
     m.add(b.build('portal'));
-    return m.finish({ kind: 'tunnel_portal', style, clear_width_m: w, clear_height_m: h, rail_head_y_m: 0.46, lining_depth_m: depth });
+    return m.finish({ kind: 'tunnel_portal', material: style === 'stone' ? 'stone' : 'wood', style, clear_width_m: w, clear_height_m: h, rail_head_y_m: 0.46, lining_depth_m: depth });
   },
 };
 

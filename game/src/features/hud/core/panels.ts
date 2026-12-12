@@ -227,7 +227,7 @@ export class CoverPanel {
   private collarText: (s: string) => void;
   private collarShow: (on: boolean) => void;
   private rowKey = '';
-  private tintypes = new Map<string, { el: HTMLElement; band: (s: string | null) => void; num: (s: string) => void; rose: (on: boolean) => void; last: number }>();
+  private tintypes = new Map<string, { el: HTMLElement; band: (s: string | null) => void; num: (s: string) => void; rose: (on: boolean) => void; title: (s: string | null) => void; conf: (on: boolean) => void; last: number }>();
   private linger = new Linger(6);
   private last: number | null = null;
   constructor() {
@@ -265,7 +265,7 @@ export class CoverPanel {
       this.row.replaceChildren(...members.map((m) => {
         const num = h('div.tintype-num');
         const el = h('div.tintype', { title: m.name ?? prettyId(m.id) }, h('div.tintype-plate', null, h('div.tintype-eye')), h('div.tintype-name', { text: m.name ?? prettyId(m.id) }), num);
-        this.tintypes.set(m.id, { el, band: attrCell(el, 'data-band'), num: textCell(num), rose: classCell(el, 'rose'), last: m.hunch });
+        this.tintypes.set(m.id, { el, band: attrCell(el, 'data-band'), num: textCell(num), rose: classCell(el, 'rose'), title: attrCell(el, 'title'), conf: classCell(el, 'confidant'), last: m.hunch });
         return el;
       }));
       domStats.writes++;
@@ -275,8 +275,9 @@ export class CoverPanel {
       const t = this.tintypes.get(m.id);
       if (!t) continue;
       t.band(hunchBand(m.hunch, m.status));
-      t.el.classList.toggle('confidant', m.status === 'confidant');
-      t.num(ctx.exact ? String(Math.round(m.hunch)) : HUNCH_WORDS[hunchBand(m.hunch, m.status)]!);
+      t.num(ctx.exact ? String(Math.round(m.hunch)) : '');
+      t.title(`${m.name ?? prettyId(m.id)}: ${HUNCH_WORDS[hunchBand(m.hunch, m.status)]}`);
+      t.conf(m.status === 'confidant');
       const up = m.hunch > t.last + 0.5;
       t.rose(up);
       if (up) rose = true;

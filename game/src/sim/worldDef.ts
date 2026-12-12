@@ -141,6 +141,13 @@ export interface LakeDef {
   has_water?: boolean;
 }
 
+/** A straight piece of coastline and its shore type (from the world data's coast.segments). */
+export interface CoastSegmentDef {
+  from_m: Point2;
+  to_m: Point2;
+  shore: 'beach' | 'bluff' | 'marsh' | 'wharf' | string;
+}
+
 export interface WorldColors {
   shore: string;
   water_shallow: string;
@@ -167,5 +174,7 @@ export interface WorldDef {
   plateaus?: PlateauDef[];
   /** Optional lakes, carved after splines. */
   lakes?: LakeDef[];
+  /** Optional coast segments; "bluff" segments get sea cliffs (terrainRelief.ts). */
+  coast?: CoastSegmentDef[];
   colors: WorldColors;
 }

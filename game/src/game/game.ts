@@ -25,6 +25,7 @@ import { WorkerPool } from '../render/workerPool';
 import { TerrainStreamer } from '../render/terrainStreamer';
 import { ScatterRenderer } from '../render/scatterRenderer';
 import { Sky } from '../render/sky';
+import { PostChain } from '../render/post/postChain';
 import { Water } from '../render/water';
 import { CameraRig, type CameraMode } from './cameraRig';
 import { DebugConsole } from './console';
@@ -54,6 +55,8 @@ export class Game {
   readonly streamer: TerrainStreamer;
   readonly scatter: ScatterRenderer;
   readonly sky: Sky;
+  /** Post-processing chain (tone map, grade, bloom), or null with post=0 or sky=0. */
+  readonly post: PostChain | null = null;
   readonly water: Water;
   readonly overlay: DebugOverlay;
   readonly console: DebugConsole;
@@ -77,6 +80,11 @@ export class Game {
    * viewmodel drawn over a cleared depth buffer so it never clips into walls). Additive hook.
    */
   readonly afterRender: ((renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => void)[] = [];
+  /**
+   * Extra "still streaming in" checks from features (dressing, settlements...). `settled` is true only
+   * when every one returns true, so screenshots and tests wait for them. Additive hook.
+   */
+  readonly settleChecks: (() => boolean)[] = [];
   private lastFrame = 0;
   private running = false;
   private perf = { frameMs: 16, simMs: 0, renderMs: 0, updateMs: 0, steps: 0, drawCalls: 0, triangles: 0, frames: 0 };
@@ -110,6 +118,14 @@ export class Game {
     this.cameraRig = new CameraRig(container.clientWidth / container.clientHeight, params.fov ? { fov: params.fov } : {});
     this.scene.add(this.cameraRig.camera);
     this.sky = new Sky(this.scene);
+    // art pipeline: atmosphere gets the terrain (region moods, valley fog); the post chain grades the frame
+    this.sky.attach(terrain, this.origin);
+    this.sky.pixelRatio = this.renderer.getPixelRatio();
+    const art = this.sky.options;
+    if (art.post && this.sky.atmosphere) {
+      this.post = new PostChain(this.renderer, { quality: art.quality, bloom: art.bloom, aa: art.aa, outline: art.outline });
+      this.sky.grade = this.post.grade;
+    }
     this.streamer = new TerrainStreamer(pool, this.origin);
     this.scene.add(this.streamer.group);
     this.scatter = new ScatterRenderer(pool, this.origin);
@@ -282,7 +298,8 @@ export class Game {
     const updateMs = performance.now() - tFrame;
 
     const tRender = performance.now();
-    this.renderer.render(this.scene, rig.camera);
+    if (this.post) this.post.render(this.scene, rig.camera);
+    else this.renderer.render(this.scene, rig.camera);
     for (const pass of this.afterRender) pass(this.renderer, rig.camera);
     const renderMs = performance.now() - tRender;
 
@@ -345,7 +362,7 @@ export class Game {
 
   /** Everything near the camera is streamed in. */
   get settled(): boolean {
-    return this.streamer.settled && this.scatter.pendingTiles === 0 && this.pool.inflight === 0;
+    return this.streamer.settled && this.scatter.pendingTiles === 0 && this.pool.inflight === 0 && this.settleChecks.every((f) => f());
   }
 }
 

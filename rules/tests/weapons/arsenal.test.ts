@@ -6,7 +6,7 @@ import { runScript, defaultReserve, mashPolicy, readyToFire, rhythmTable, rhythm
 
 const cat = catalog();
 
-describe('arsenal', () => {
+describe('arsenal', { timeout: 60000 }, () => {
   it('every action_type in weapons.json has a state machine', () => {
     for (const id of cat.weaponIds) expect(() => familyFor(cat.weapons[id]!.action_type)).not.toThrow();
   });

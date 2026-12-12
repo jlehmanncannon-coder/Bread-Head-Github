@@ -531,7 +531,7 @@ export const tankCar: KitEntry<FreightOptions & { contents: string }> = {
     const contents = o.contents ?? 'oil';
     const number = o.number ?? 9000 + rng.int(0, 999);
     const tankCol = contents === 'water' ? 0x5c6e78 : contents === 'molasses' ? 0x5a3a26 : PAL.ironDark;
-    const ctx = carShell({ id: 'rail_car_tank', bodyLen: 9.4, width: 2.7, floorY: 1.15, freight: true, noBody: true, body: tankCol, trim: PAL.paintCream, roofCol: tankCol, ladders: 'none' });
+    const ctx = carShell({ material: 'metal', id: 'rail_car_tank', bodyLen: 9.4, width: 2.7, floorY: 1.15, freight: true, noBody: true, body: tankCol, trim: PAL.paintCream, roofCol: tankCol, ladders: 'none' });
     const { b, m, floorY } = ctx;
     const hz = ctx.halfLen;
     const r = 1.0;
@@ -700,6 +700,7 @@ export const payrollCar: KitEntry<FreightOptions> = {
     const plate = lv === 'cw' ? 0x55534e : 0x4d5a52;
     const ctx = carShell({
       id: 'rail_car_payroll',
+      material: 'metal',
       bodyLen: 10.0,
       width: 2.85,
       floorY: 1.2,

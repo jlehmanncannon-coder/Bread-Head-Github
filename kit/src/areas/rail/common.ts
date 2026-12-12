@@ -490,6 +490,9 @@ export function ladder(
     quadN(pb, p(-1, -0.018, 0), p(1, -0.018, 0), p(1, 0.018, 0), p(-1, 0.018, 0), color, nrm);
     quadN(pb, p(-1, 0.018, 0), p(1, 0.018, 0), p(1, 0.018, -0.035), p(-1, 0.018, -0.035), shade(color as number, 0.2), [0, 1, 0]);
   }
+  // a thin 'ladder' collider over the climbable face
+  const lc: Vec3 = [x + ox, y0 + h / 2, z + oz];
+  m.collider(lc, along === 'x' ? [width + 0.08, h, 0.08] : [0.08, h, width + 0.08], 'ladder');
   // climber stands ~0.45 m out from the face, looking back at it (anchor -Z toward the ladder)
   const fx = x + (normal[0] === 'x' ? ns * 0.45 : 0);
   const fz = z + (normal[0] === 'z' ? ns * 0.45 : 0);

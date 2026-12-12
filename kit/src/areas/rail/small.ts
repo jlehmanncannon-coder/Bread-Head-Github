@@ -68,6 +68,7 @@ export const handcar: KitEntry<HandcarOptions> = {
     m.add(b.build('body'));
     return m.finish({
       kind: 'handcar',
+      material: 'wood',
       length_m: round3(len + 0.16),
       coupler_spacing_m: round3(len + 0.36),
       bogie_centres_m: [],
@@ -146,6 +147,7 @@ export const velocipede: KitEntry<{ crankRad: number }> = {
     m.add(b.build('body'));
     return m.finish({
       kind: 'velocipede',
+      material: 'metal',
       length_m: round3(zr + rr - (zf - rf)),
       coupler_spacing_m: round3(zr + rr + 0.05 - (zf - rf - 0.05)),
       bogie_centres_m: [],

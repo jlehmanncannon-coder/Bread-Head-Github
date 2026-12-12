@@ -67,3 +67,23 @@ Minigames the plot uses that no spec defines (Keep It Down, baking, dance, axe t
 rolling, sawing, a social con, trapping); data entries for the agency's net, bolas,
 catch-pole and sleeping-draught phial; prices for the ranch and stable; gang roster traits
 as data; a global item registry; story horse templates.
+
+## Law and agency findings (added by the coordinator, 2026-12-12)
+
+| Area | Finding |
+|---|---|
+| Law data | Big Lonesome response time is 75 s in `law.json`, the doc says 60 to 90 s. `return_to_sender` lacks its $1 fine. `town_talk_weight`, the capture-car interiors and the difficulty sliders exist only as code defaults. |
+| Agency data | Context lists omit the impostor encounter (doc number 40) and the Plunkett Special. |
+| Progression data | Region gates are keyed by gate id; the code hard-codes which chapter opens each region. World gates now carry `opens_chapter`. |
+| Law/agency choices to confirm | Manhunt ends 240 s after leaving the region even if seen; Fresh Notes count double for agent bribes; agents shadow 45 s before ambushing; 25% of bounty-hunter groups are agency-hired. |
+| Agency pacing | 30-hour simulation: a free-spending player's agency tier is set by the chapter caps, not the Dossier. Intended? |
+
+## Genetics findings (added by the coordinator, 2026-12-12)
+
+| Area | Finding |
+|---|---|
+| Temperament labels | horses.md d.4 examples contradict d.3 (50/40 is "steady" not "wary"; 70/86 is "bold" not "calm"); Biscuit 55/35 is "spirited" not "hot". |
+| Reference numbers | Acceleration 4.0 and stamina 150 cannot both hold with MSTN (`0.70 + 0.35 x energy` = 1.05 at full). Foal groundwork gives courage in f, but h.11's list has no courage. |
+| Invented numbers to confirm | breeding-value letter grades, "rare colour" taming cut-off (8 rarity bits), 60/25/15 purse split, show scoring, non-player race fields. |
+| Doc-only tables | Legendary horses, wild herds, doctor services, donkey stat frequencies live in `rules/src/genetics/doc_tables.ts`; move to data/horses/. Check herd table against world wild-horse range tags. |
+| Templates | Story horse templates to `data/horses/templates.json`. |

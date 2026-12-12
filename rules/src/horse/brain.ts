@@ -305,7 +305,7 @@ export function brainInput(h: HorseState, ctx: HorseContext, d: Derived, dt: num
         const f = fwd(yaw);
         b.target = { x: h.pos.x + f.x * dist, y: h.pos.y, z: h.pos.z + f.z * dist };
       }
-      const r = goTo(h, ctx, b.target, 'gallop', 3);
+      const r = goTo(h, ctx, b.target, approachGait(Math.hypot(b.target.x - h.pos.x, b.target.z - h.pos.z), 'gallop', d), 3);
       if (r.arrived) {
         b.target = null;
         setMode(h, 'grazing');

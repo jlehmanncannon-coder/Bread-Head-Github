@@ -345,7 +345,7 @@ export const depot: KitEntry<DepotOptions> = {
     m.anchor('stationmaster', [platX1 - 0.8, floorY, -2], [0, -Math.PI / 2, 0]);
     m.add(b.build('depot'));
     return m.finish({
-      kind: 'depot',
+      kind: 'depot', material: 'wood',
       station_name: name,
       footprint_m: [round3(platX1 + W / 2), pl],
       floor_y_m: floorY,
@@ -415,7 +415,7 @@ export const platform: KitEntry<{ length: number; canopy: boolean; width: number
     m.anchor('platform_start', [0, top, L / 2]);
     m.anchor('platform_end', [0, top, -L / 2]);
     m.add(b.build('platform'));
-    return m.finish({ kind: 'platform', length_m: L, width_m: w, top_y_m: top, track_x_m: round3(w / 2 + 1.65), rail_head_y_m: TRACK_RAIL_Y, canopy_top_y_m: round3(canopyTop) });
+    return m.finish({ kind: 'platform', material: 'wood', length_m: L, width_m: w, top_y_m: top, track_x_m: round3(w / 2 + 1.65), rail_head_y_m: TRACK_RAIL_Y, canopy_top_y_m: round3(canopyTop) });
   },
 };
 
@@ -497,7 +497,7 @@ export const waterTower: KitEntry<{ spoutLowered: number }> = {
     const lg2 = ladder(b, m, 'ladder_2', -R - 0.05, 0.8, legH + 0.25, legH + tankH + 0.4, 'x-', PAL.ironDark, 0.45, 0.05);
     m.add(b.build('water_tower'));
     return m.finish({
-      kind: 'water_tower',
+      kind: 'water_tower', material: 'wood',
       track_x_m: round3(trackX),
       rail_head_y_m: TRACK_RAIL_Y,
       capacity_l: 75000,
@@ -540,7 +540,7 @@ export const waterColumn: KitEntry<{ armRad: number }> = {
     signBoard(b, 'WATER', [0, 2.2, -0.26], 'z-', 0.9, 0.3, PAL.paintCream, PAL.paintBlue);
     m.collider([0, 2.0, 0], [0.5, 4.0, 0.5], 'cover_high');
     m.add(b.build('water_column'));
-    return m.finish({ kind: 'water_column', track_x_m: 2.9, rail_head_y_m: TRACK_RAIL_Y, arm: { part: 'arm', axis: 'y', over_track_rad: round3(-Math.PI / 2) }, note: 'stand with the track along Z at x = +2.9 m; swing the arm by -PI/2 to reach it' });
+    return m.finish({ kind: 'water_column', material: 'metal', track_x_m: 2.9, rail_head_y_m: TRACK_RAIL_Y, arm: { part: 'arm', axis: 'y', over_track_rad: round3(-Math.PI / 2) }, note: 'stand with the track along Z at x = +2.9 m; swing the arm by -PI/2 to reach it' });
   },
 };
 
@@ -595,7 +595,7 @@ export const coalingStage: KitEntry<{ chutesDown: number }> = {
     m.anchor('stairs_foot', [-W / 2 - 0.6, 0, L / 2 + 0.3], [0, Math.PI, 0]);
     railing(b, [-W / 2, -L / 2], [-W / 2, L / 2 - 4.8], deckY + 0.3, 1.0, 4, dark);
     m.add(b.build('coaling_stage'));
-    return m.finish({ kind: 'coaling_stage', track_x_m: round3(W / 2 + 2.0), rail_head_y_m: TRACK_RAIL_Y, deck_y_m: deckY + 0.3, chutes: chuteNames, chute_axis: 'z', chute_lowered_rad: -0.45 });
+    return m.finish({ kind: 'coaling_stage', material: 'wood', track_x_m: round3(W / 2 + 2.0), rail_head_y_m: TRACK_RAIL_Y, deck_y_m: deckY + 0.3, chutes: chuteNames, chute_axis: 'z', chute_lowered_rad: -0.45 });
   },
 };
 
@@ -645,7 +645,7 @@ export const sandHouse: KitEntry<Record<string, never>> = {
     m.collider([bx, 2.0, 0], [1.2, 4.0, 1.2], 'prop');
     signBoard(b, 'SAND', [0, 2.9, -D / 2 - 0.05], 'z-', 1.4, 0.4);
     m.add(b.build('sand_house'));
-    return m.finish({ kind: 'sand_house', track_x_m: round3(bx + 1.8), rail_head_y_m: TRACK_RAIL_Y, spout: { part: 'sand_spout', axis: 'z', lowered_rad: -0.35 } });
+    return m.finish({ kind: 'sand_house', material: 'brick', track_x_m: round3(bx + 1.8), rail_head_y_m: TRACK_RAIL_Y, spout: { part: 'sand_spout', axis: 'z', lowered_rad: -0.35 } });
   },
 };
 
@@ -709,7 +709,7 @@ export const sectionHouse: KitEntry<{ paint: number; cutaway: boolean }> = {
     b.box([0.1, 1.0, 2.0], [W / 2 + 0.3, fy + 0.5, -1.0], PAL.woodDark);
     for (let k = 0; k < 4; k++) bar(b, [W / 2 + 0.45, 0.05, -1.8 + k * 0.45], [W / 2 + 0.38, 1.2, -1.7 + k * 0.45], 0.05, PAL.woodPale);
     m.add(b.build('section_house'));
-    return m.finish({ kind: 'section_house', footprint_m: [W, D + 1.8], bunks: 4, interior: true });
+    return m.finish({ kind: 'section_house', material: 'wood', footprint_m: [W, D + 1.8], bunks: 4, interior: true });
   },
 };
 
@@ -748,7 +748,7 @@ export const semaphore: KitEntry<{ clear: boolean }> = {
     b.box([0.03, H - 1.0, 0.03], [0.14, H / 2, -0.12], PAL.steel);
     m.collider([0, H / 2, 0], [0.4, H, 0.4], 'prop');
     m.add(b.build('semaphore'));
-    return m.finish({ kind: 'semaphore', arm: { part: 'arm', axis: 'z', stop_rad: 0, clear_rad: -0.75 }, track_x_m: -2.4, rail_head_y_m: TRACK_RAIL_Y, faces: '-Z (trains approach from -Z... facing them)', ladders: [lg] });
+    return m.finish({ kind: 'semaphore', material: 'metal', arm: { part: 'arm', axis: 'z', stop_rad: 0, clear_rad: -0.75 }, track_x_m: -2.4, rail_head_y_m: TRACK_RAIL_Y, faces: '-Z (trains approach from -Z... facing them)', ladders: [lg] });
   },
 };
 
@@ -788,7 +788,7 @@ export const telegraphPole: KitEntry<{ crossarms: number; lean: number }> = {
     b.pop();
     m.collider([0, H / 2, 0], [0.3, H, 0.3], 'prop');
     m.add(b.build('telegraph_pole'));
-    return m.finish({ kind: 'telegraph_pole', wires: wire - 1, spacing_m: 40, wire_rule: 'connect wire_n of one pole to wire_n of the next, sagging ~1% of the span' });
+    return m.finish({ kind: 'telegraph_pole', material: 'wood', wires: wire - 1, spacing_m: 40, wire_rule: 'connect wire_n of one pole to wire_n of the next, sagging ~1% of the span' });
   },
 };
 
@@ -823,7 +823,7 @@ export const mailCrane: KitEntry<{ armsOut: number }> = {
     m.anchor('pouch', [out, H - 1.05, 0], [0, 0, 0], ap);
     m.collider([0, H / 2 + 0.3, 0], [0.3, H, 0.3], 'prop');
     m.add(b.build('mail_crane'));
-    return m.finish({ kind: 'mail_crane', track_x_m: 2.25, rail_head_y_m: TRACK_RAIL_Y, arms: { part: 'arms', axis: 'z', stowed_rad: 1.4, set_rad: 0 } });
+    return m.finish({ kind: 'mail_crane', material: 'wood', track_x_m: 2.25, rail_head_y_m: TRACK_RAIL_Y, arms: { part: 'arms', axis: 'z', stowed_rad: 1.4, set_rad: 0 } });
   },
 };
 
@@ -886,7 +886,7 @@ export const turntable: KitEntry<{ bridgeRad: number; radius: number }> = {
     m.collider([0, (pitY + cope) / 2, 0], [R * 1.4, cope - pitY, R * 1.4], 'prop');
     m.add(b.build('turntable'));
     return m.finish({
-      kind: 'turntable',
+      kind: 'turntable', material: 'metal',
       radius_m: R,
       bridge_length_m: round3(bl),
       pit_floor_y_m: pitY,
@@ -934,7 +934,7 @@ export const roundhouse: KitEntry<RoundhouseOptions> = {
       const a0 = ac - dA / 2;
       const a1 = ac + dA / 2;
       // track into the stall and an inspection pit
-      const tp = straightPath(depth + 2).map((p) => ({ ...p, x: Math.sin(ac) * (R0 - 1 + p.s), z: -Math.cos(ac) * (R0 - 1 + p.s), h: ac }));
+      const tp = straightPath(depth + 2.5).map((p) => ({ ...p, x: Math.sin(ac) * (R0 - 3.5 + p.s), z: -Math.cos(ac) * (R0 - 3.5 + p.s), h: ac }));
       layTrack(b, tp, { caps: false });
       const pc0 = pt(R0 + 2, ac, 0.3);
       const pc1 = pt(R1 - 3, ac, 0.3);
@@ -1007,7 +1007,7 @@ export const roundhouse: KitEntry<RoundhouseOptions> = {
     b.pop();
     m.add(b.build('roundhouse'));
     return m.finish({
-      kind: 'roundhouse',
+      kind: 'roundhouse', material: 'brick',
       stalls: N,
       stall_angle_deg: deg,
       stall_angles_rad: angles.map(round3),
@@ -1081,6 +1081,6 @@ export const engineShed: KitEntry<{ length: number; doorsOpen: number; cutaway: 
     m.anchor('rail_start', [0, TRACK_RAIL_Y, L / 2 + 2], [0, Math.PI, 0]);
     m.anchor('rail_end', [0, TRACK_RAIL_Y, -L / 2 - 2], [0, 0, 0]);
     m.add(b.build('engine_shed'));
-    return m.finish({ kind: 'engine_shed', length_m: L, width_m: W, rail_head_y_m: TRACK_RAIL_Y, interior: true });
+    return m.finish({ kind: 'engine_shed', material: 'wood', length_m: L, width_m: W, rail_head_y_m: TRACK_RAIL_Y, interior: true });
   },
 };

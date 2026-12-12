@@ -143,6 +143,7 @@ function buildTender(o: Partial<TenderOptions>, seed: number, id: string): KitMo
   m.add(b.build('body'));
   return m.finish({
     kind: fuel === 'coal' ? 'tender_coal' : 'tender_wood',
+    material: 'metal',
     livery: L.id,
     length_m: round3(len + 0.4),
     coupler_spacing_m: round3(cr - cf),

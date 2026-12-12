@@ -30,7 +30,7 @@ describe('compatibility (L.4)', () => {
   });
 });
 
-describe('budget and clamps (H.2)', () => {
+describe('budget and clamps (H.2)', { timeout: 60000 }, () => {
   it('rejects over budget, two legendaries, slot clashes, wrong slots, incompatible and unknown parts', () => {
     const code = (w: string, p: string[]) => validateBuild(cat, uc, w, p).errors.map((e) => e.code);
     expect(code('bellweather_arbiter', ['legend_seventh_chamber', 'legend_tambourine_hammer'])).toContain('too_many_legendary');

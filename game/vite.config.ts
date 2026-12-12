@@ -19,6 +19,8 @@ export default defineConfig({
   },
   server: {
     fs: { allow: ['..'] }, // allow /data/world/world.json from the repo root in dev
+    // headless lab runs (scripts/lab.cjs sets GAME_CACHE_DIR) must not be reloaded mid-check by other people's edits
+    ...(process.env.GAME_CACHE_DIR ? { hmr: false } : {}),
   },
   worker: { format: 'es' },
   build: {

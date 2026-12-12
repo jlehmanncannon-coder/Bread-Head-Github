@@ -165,7 +165,7 @@ export function adaptTerritoryWorld(src: unknown, source = 'world.json'): WorldD
   for (const m of arr(tf.mesas)) {
     if (!isObj(m)) continue;
     const c = arr(m.centre);
-    plateaus.push({ id: String(m.id), mode: 'mesa', centre_m: [numOr(c[0], 0), numOr(c[1], 0)], radius_m: numOr(m.radius_m, 200), edge_m: Math.min(numOr(m.edge_width_m, 80), 60), elevation_m: numOr(m.top_elev_m, 0) });
+    plateaus.push({ id: String(m.id), mode: 'mesa', centre_m: [numOr(c[0], 0), numOr(c[1], 0)], radius_m: numOr(m.radius_m, 200), edge_m: Math.min(numOr(m.edge_width_m, 80), 160), elevation_m: numOr(m.top_elev_m, 0) });
   }
   for (const s of arr(src.settlements)) {
     if (!isObj(s) || typeof s.pad_radius_m !== 'number' || typeof s.elev_m !== 'number') continue;
@@ -181,6 +181,14 @@ export function adaptTerritoryWorld(src: unknown, source = 'world.json'): WorldD
     });
   }
 
+  const coast: NonNullable<WorldDef['coast']> = [];
+  const coastSrc = isObj(src.coast) ? src.coast : {};
+  for (const c of arr(coastSrc.segments)) {
+    if (!isObj(c)) continue;
+    const a = arr(c.from), b = arr(c.to);
+    if (a.length < 2 || b.length < 2) continue;
+    coast.push({ from_m: [numOr(a[0], 0), numOr(a[1], 0)], to_m: [numOr(b[0], 0), numOr(b[1], 0)], shore: String(c.shore ?? 'beach') });
+  }
   const bounds = isObj(src.bounds) ? src.bounds : {};
   if (issues.length) throw new WorldDefError(issues, source);
   const def: WorldDef = {
@@ -191,7 +199,7 @@ export function adaptTerritoryWorld(src: unknown, source = 'world.json'): WorldD
     sea_level_m: numOr(src.sea_level_m, 0),
     base_elevation: { spacing_m: numOr(be.spacing_m, 100), cols: nx, rows: nz, heights_m: heights },
     regions, default_region_id: regions.some((r) => r.id === 'big_lonesome') ? 'big_lonesome' : regions[0].id,
-    splines, plateaus, lakes,
+    splines, plateaus, lakes, coast,
     colors: { shore: '#e3d3a0', water_shallow: '#4fb3b8', water_deep: '#1f5f82', road: '#b08a5a', rail_bed: '#8d7f70', river_bed: '#7d6b4f' },
   };
   return def;

@@ -583,6 +583,7 @@ function buildLoco(spec: LocoSpec, options: Partial<LocoOptions>, seed: number):
   m.anchor('cab', [0, fy, (cz0 + cz1) / 2]);
   return m.finish({
     kind: spec.kind,
+    material: 'metal',
     wheel_arrangement: spec.wheelArrangement,
     livery: L.id,
     road_number: number,
