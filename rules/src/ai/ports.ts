@@ -331,6 +331,17 @@ export interface PlayerInput {
   hunterContract: boolean;
   /** Robbing or boarding an H.T. train without a ticket. */
   robbingTrain: boolean;
+  /** Region id (for Trail effects from the agency camera). */
+  region: string;
+  /** The player's horse, if any (escape-lane value, j.4.2). */
+  horsePos: Vec3 | null;
+}
+
+/** Outcome of a capture tool the client resolved (net, lasso, bolas, phial, parcel gun). */
+export interface CaptureHitEvent {
+  agentId: EntityId;
+  tool: CaptureTool;
+  hit: boolean;
 }
 
 export interface TickInputs {
@@ -350,6 +361,8 @@ export interface TickInputs {
   blocksDestroyed: string[];
   deeds: DeedEvent[];
   signals: SignalEvent[];
+  /** Capture tools that landed or missed this step. */
+  captureHits: CaptureHitEvent[];
   /** Dangers announced by other systems (dynamite landings, fire pools). */
   dangers: { pos: Vec3; radius: number; duration_s: number; kind: 'dynamite' | 'firebomb' | 'explosion' | 'predator' }[];
 }
@@ -367,6 +380,7 @@ export function emptyInputs(dt: number, player: PlayerInput | null): TickInputs 
     blocksDestroyed: [],
     deeds: [],
     signals: [],
+    captureHits: [],
     dangers: [],
   };
 }

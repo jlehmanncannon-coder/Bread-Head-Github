@@ -303,13 +303,19 @@ export class WaterModel {
   }
 
   /**
-   * Flow at world (x,z): kind, surface height, depth, downstream direction and speed. Rivers win over lakes,
-   * lakes over the sea. Dry ground returns kind 'none'. Allocation-free when `out` is given. Cost ~3-6 us.
+   * Flow at world (x,z): kind, surface height, depth, downstream direction and speed. Inside a lake's shore the
+   * lake wins (rivers pass through lakes); elsewhere rivers win over the sea. Dry ground returns kind 'none'.
+   * Allocation-free when `out` is given. Cost ~5-10 us (one terrain height sample dominates).
    */
   flowAt(x: number, z: number, out: FlowSample = emptyFlow()): FlowSample {
     out.kind = 'none'; out.id = ''; out.surface = -Infinity; out.depth = 0; out.character = '';
     out.dirX = 0; out.dirZ = 0; out.speed = 0; out.vx = 0; out.vz = 0; out.rapids = 0; out.falls = 0;
     const ground = this.terrain.height(x, z);
+    const inner = this.lakeAt(x, z, 0);
+    if (inner && inner.level > ground) {
+      out.kind = 'lake'; out.id = inner.id; out.surface = inner.level; out.depth = inner.level - ground; out.character = inner.character;
+      return out;
+    }
     const arr = this.cells.get(this.key(Math.floor(x / CELL), Math.floor(z / CELL)));
     if (arr) {
       let best = Infinity;

@@ -2,7 +2,7 @@
  * The per-step context passed to every stage: state, data, ports, this step's inputs, the output command list,
  * the event bus and the work-unit budgets. Built once per AI step by world.ts.
  */
-import type { EventBus, Vec3 } from '../core';
+import type { Effect, EventBus, Vec3 } from '../core';
 import { drawNamed } from './aiRng';
 import type { AiConfig } from './config';
 import type { AiData, ArchetypeDef, DifficultyPreset } from './data';
@@ -40,6 +40,8 @@ export interface AiContext {
   used: Budgets;
   /** Thinks that were due but skipped this step (debug). */
   skipped: number;
+  /** Core Effects produced this step (Snare from capture tools, Trail from the agency camera). */
+  effects: Effect[];
   /** Optional sink for events the client and tests read (collected per step). */
   events: { type: string; payload: unknown }[];
 }

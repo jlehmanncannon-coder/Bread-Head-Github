@@ -474,12 +474,16 @@ class Planner {
         const dist = rail.width / 2 + 1.0 + plat + d / 2;
         const obb: OBB = { x: at.p[0] + n[0] * dist, z: at.p[1] + n[1] * dist, hw: w / 2, hd: d / 2, yaw: yawFacing(n[0], n[1]) };
         const platObb: OBB = { x: at.p[0] + n[0] * (rail.width / 2 + 1.0 + plat / 2), z: at.p[1] + n[1] * (rail.width / 2 + 1.0 + plat / 2), hw: w / 2 + 8, hd: plat / 2, yaw: obb.yaw };
-        if (!this.fits(obb, { railMargin: 0.8, gap: 0.5, slope: 4, outside: true }) || !this.fits(platObb, { railMargin: 0.4, gap: 0.2, slope: 3.5, outside: true })) continue;
+        // stations may stand on the rail's embankment: base at the deck height, foundation below
+        if (!this.fits(obb, { railMargin: 0.8, gap: 0.5, slope: 22, outside: true }) || !this.fits(platObb, { railMargin: 0.4, gap: 0.2, slope: 22, outside: true })) continue;
+        const deck = this.ctx.height(at.p[0], at.p[1]);
         const b = this.makeBuilding(raw?.kind ?? 'train_station', obb, { storeys: 1, street: null, rawName: raw?.name });
+        let lo = Infinity;
+        for (const [x, z] of corners(obb)) lo = Math.min(lo, this.ctx.height(x, z));
+        b.y = Math.max(b.y, deck); b.foundation = b.y - lo; b.door.y = b.y;
         this.occupy(obb, b.id, b.kind);
         this.occupy(platObb, `${b.id}_platform`, 'platform');
-        const g = this.ground(platObb);
-        this.props.push({ entry: 'standin:platform', options: { length: w + 16, depth: plat }, seed: b.seed + 1, x: platObb.x, z: platObb.z, yaw: obb.yaw, absY: g.y, collide: true, kind: 'platform' });
+        this.props.push({ entry: 'standin:platform', options: { length: w + 16, depth: plat, drop: Math.max(0.6, b.y - lo + 0.6) }, seed: b.seed + 1, x: platObb.x, z: platObb.z, yaw: obb.yaw, absY: b.y, collide: true, kind: 'platform' });
         // water tower beside the track past the platform end
         if (s.region === 'the_scorch' || /water stop|railway|railhead|mining|logging/.test(s.archetype) || s.population >= 300) {
           for (const along of [w / 2 + 16, -(w / 2 + 16), w / 2 + 26]) {
