@@ -348,8 +348,7 @@ export function bReload(ctx: AiContext, n: NpcState): void {
     setStance(ctx, n, currentCover(ctx, n)?.heightClass === 'high' ? 'stand' : 'crouch');
     ctx.out.push({ k: 'reload', npc: n.id, slot: w.slot });
     n.flags.reloading = true;
-    if (w.reload_s > 1.0) bark(ctx, n, 'ai.weapon.reload_started');
-    emit(ctx, 'ai.weapon.reload_started', { npc: n.id, t: ctx.t, reload_s: w.reload_s });
+    bark(ctx, n, 'ai.weapon.reload_started', { payload: { reload_s: w.reload_s } });
     go(n, 'reloading');
     return;
   }
@@ -585,8 +584,7 @@ export function bThrow(ctx: AiContext, n: NpcState): void {
       b.n['fuse'] = fuse;
       ctx.out.push({ k: 'light_fuse', npc: n.id, item, fuse_s: fuse });
       telegraph(ctx, n, item.includes('firebomb') ? 'hiccup' : 'fuse', ctx.cfg.dynamiteLight_s + ctx.cfg.dynamiteWindup_s + (item.includes('firebomb') ? 0.4 : 0), n.target);
-      bark(ctx, n, 'ai.behaviour.explosive_lit', { refPos: target, immediate: true });
-      emit(ctx, 'ai.behaviour.explosive_lit', { npc: n.id, item, target, t: ctx.t });
+      bark(ctx, n, 'ai.behaviour.explosive_lit', { refPos: target, immediate: true, payload: { item, target } });
       b.n['lock'] = 1; // no-cancel from the match strike (f.11)
       go(n, 'light');
       return;
@@ -726,7 +724,6 @@ export function bFlee(ctx: AiContext, n: NpcState): void {
     n.flags.inCover = false;
     releaseCover(ctx, n);
     bark(ctx, n, 'ai.state.flee');
-    emit(ctx, 'ai.state.flee', { npc: n.id, t: ctx.t });
     const w = ctx.ports.weapons.state(n.id);
     const def = w.weaponId ? ctx.data.weaponById[w.weaponId] : null;
     if (def && def.category !== 'sidearm' && u(ctx, n) < 0.5) ctx.out.push({ k: 'drop_weapon', npc: n.id });
@@ -762,8 +759,7 @@ export function bSurrender(ctx: AiContext, n: NpcState): void {
     if (!n.flags.hatLost && u(ctx, n) < 0.5) anim(ctx, n, 'hat_falls', 0.5);
     n.flags.surrendered = true;
     setToken(ctx, n, 'fire', false);
-    bark(ctx, n, 'ai.state.surrender');
-    emit(ctx, 'ai.state.surrender', { npc: n.id, t: ctx.t, fake: a.combat.fake_surrender });
+    bark(ctx, n, 'ai.state.surrender', { payload: { fake: a.combat.fake_surrender } });
     if (a.combat.fake_surrender) anim(ctx, n, 'hand_at_hip', 999);
     go(n, 'hands_up');
     return;

@@ -117,7 +117,10 @@ export function triggerSlip(ctx: CoverCtx, slipId: string, opts: TriggerOpts = {
     tier,
     witnesses: witnesses.map((w) => ({ ...w })),
     startedT: t,
-    gauge: createGauge(tier, ctx.cfg.data.reflex, { relaxed: ctx.ports.settings?.relaxedReflex?.() ?? false }),
+    gauge: createGauge(tier, ctx.cfg.data.reflex, {
+      relaxed: ctx.ports.settings?.relaxedReflex?.() ?? false,
+      phase: ctx.cfg.data.reflex.random_phase ? ctx.rng.range(0, 2 * Math.PI) : 0,
+    }),
     director: !!opts.director,
     strongExcuse: !!opts.strongExcuse,
     contradiction: opts.contradiction ?? null,

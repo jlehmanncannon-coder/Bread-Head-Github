@@ -304,7 +304,7 @@ function updatePair(ctx: AiContext, w: PairWork, simplified: boolean): void {
     if (n.stats.engagedAt < 0 && sl.threat >= 1) n.stats.engagedAt = ctx.t;
   }
   if (before < 100 && sl.awareness >= 100 && sl.threat >= 1) {
-    emit(ctx, 'ai.perception.first_contact', { npc: n.id, target: fig.id, t: ctx.t, firstSight });
+    emit(ctx, 'ai.perception.engaged', { npc: n.id, target: fig.id, t: ctx.t, firstSight });
   }
 }
 

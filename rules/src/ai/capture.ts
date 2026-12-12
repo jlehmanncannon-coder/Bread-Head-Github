@@ -173,7 +173,6 @@ export function captureIntake(ctx: AiContext): void {
       cs.ringR = Math.max(cs.ringR, ctx.cfg.captureProtocolB_m);
       const f = foreman(ctx, sq);
       if (f) bark(ctx, f, 'ai.plunkett.first_lethal_shot', { immediate: true });
-      emit(ctx, 'ai.plunkett.first_lethal_shot', { squad: sq.id, t: ctx.t });
       emit(ctx, 'ai.plunkett.reinforce', { squad: sq.id, t: ctx.t, reason: 'lethal_response' });
       if (cs.phase === 'approach' || cs.phase === 'shadowing' || cs.phase === 'ambush') setPhase(ctx, sq, 'snatch');
     }
@@ -181,7 +180,6 @@ export function captureIntake(ctx: AiContext): void {
       if (!sq.members.includes(id)) continue;
       const f = foreman(ctx, sq);
       if (f) bark(ctx, f, 'ai.plunkett.agent_killed', { immediate: true });
-      emit(ctx, 'ai.plunkett.agent_killed', { squad: sq.id, agent: id, t: ctx.t });
     }
     for (const ch of ctx.inputs.captureHits) {
       if (!sq.members.includes(ch.agentId)) continue;
@@ -221,11 +219,10 @@ export function runCaptureSquads(ctx: AiContext): void {
     sq.engagedWithPlayer = cs.phase === 'snatch' || cs.phase === 'ambush';
     // BAGGED (j.4.6): Snare >= 100.
     if (pl.snare >= 100) {
-      bark(ctx, f, 'ai.plunkett.bagged', { immediate: true });
+      bark(ctx, f, 'ai.plunkett.bagged', { immediate: true, payload: { agents: [...active].sort((a, b) => hdist(a.pos, pl.pos) - hdist(b.pos, pl.pos) || a.slot - b.slot).slice(0, 2).map((m) => m.id) } });
       setPhase(ctx, sq, 'bagged');
       const near = [...active].sort((a, b) => hdist(a.pos, pl.pos) - hdist(b.pos, pl.pos) || a.slot - b.slot).slice(0, 2);
       for (const n of near) ctx.out.push({ k: 'interact', npc: n.id, what: 'hogtie', targetId: pl.id });
-      emit(ctx, 'ai.plunkett.bagged', { squad: sq.id, t: ctx.t, agents: near.map((n) => n.id) });
       continue;
     }
     // Agents vs the gang (j.4.7): no engagement while >= 2 gang members within 40 m of the player.
@@ -299,7 +296,6 @@ export function runCaptureSquads(ctx: AiContext): void {
         const lane = lanes[r.blocked[0]!]!;
         const ref = { x: pl.pos.x + lane.dir.x * cs.ringR, y: pl.pos.y, z: pl.pos.z + lane.dir.z * cs.ringR };
         bark(ctx, f, 'ai.plunkett.formation_change', { refPos: ref, immediate: true });
-        emit(ctx, 'ai.plunkett.formation_change', { squad: sq.id, lanes: r, t: ctx.t });
       } else if (ctx.t >= cs.pendingFormation) {
         cs.pendingFormation = -1;
         cs.lanes = lanes;
@@ -321,7 +317,6 @@ export function runCaptureSquads(ctx: AiContext): void {
           cs.bureaucrats = pair.map((n) => n.id);
           cs.bureaucracyUntil = ctx.t + 4;
           bark(ctx, pair[0]!, 'ai.plunkett.bureaucracy', { immediate: true });
-          emit(ctx, 'ai.plunkett.bureaucracy', { squad: sq.id, agents: cs.bureaucrats, t: ctx.t });
         }
       }
     }
@@ -428,7 +423,6 @@ export function bCapture(ctx: AiContext, n: NpcState): void {
         b.n['greeted'] = 1;
         b.n['greetedAt'] = ctx.t;
         bark(ctx, n, 'ai.plunkett.approach', { immediate: true });
-        emit(ctx, 'ai.plunkett.approach', { npc: n.id, t: ctx.t });
       }
     }
     return;
@@ -550,8 +544,7 @@ function toolUse(ctx: AiContext, sq: SquadState, n: NpcState): void {
   if (tt <= ctx.dt + 1e-9) {
     telegraph(ctx, n, sp.telegraph, sp.telegraph_s, pl.id);
     b.n['lock'] = 1;
-    if (tool === 'net' || tool === 'parcel_gun' || tool === 'bolas' || tool === 'lasso') bark(ctx, n, 'ai.plunkett.capture_windup', { immediate: true });
-    emit(ctx, 'ai.plunkett.capture_windup', { npc: n.id, tool, t: ctx.t });
+    bark(ctx, n, 'ai.plunkett.capture_windup', { immediate: true, payload: { tool } });
   }
   if (tt >= sp.telegraph_s) {
     b.n['lock'] = 0;

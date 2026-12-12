@@ -56,6 +56,7 @@ function hexOf(color: number | string | THREE.Color): number {
 
 export class SurfaceRecorder {
   private cls: number[] = [];
+  private explicit: boolean[] = [];
   private seed: number[] = [];
   private axis: number[] = [];
   private edge: number[] = [];
@@ -143,6 +144,7 @@ export class SurfaceRecorder {
     if (q && !q.n) q.n = n.clone();
     for (const p of [p1, p2, p3]) {
       this.cls.push(cls);
+      this.explicit.push(this.shapeCls !== undefined);
       this.seed.push(this.shapeSeed);
       this.axis.push(ax.x, ax.y, ax.z);
       if (q) {
@@ -183,7 +185,9 @@ export class SurfaceRecorder {
     const surf = new Uint8Array(count * 4);
     const frame = new Int8Array(count * 4);
     const edge = new Uint16Array(count * 4);
-    if (maxDim < 0.6) for (let i = 0; i < count; i++) this.cls[i] = smallPartSurface(this.cls[i]!);
+    if (maxDim < 0.6) for (let i = 0; i < count; i++) { if (!this.explicit[i]) this.cls[i] = smallPartSurface(this.cls[i]!); }
+    // A building-sized part: dark brown is weathered timber, not a saddle (colour alone cannot tell).
+    else if (maxDim > 2.5) for (let i = 0; i < count; i++) if (this.cls[i] === SURF.leather && !this.explicit[i]) this.cls[i] = SURF.timber;
     const wearByte = Math.round(DEFAULT_WEAR * 127) + (ground ? 128 : 0);
     const scaleByte = encodeScale(scale);
     for (let i = 0; i < count; i++) {

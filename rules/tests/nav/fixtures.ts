@@ -97,13 +97,14 @@ export function twoStorey(bx: number, bz: number, y: number, opts: { ladderToRoo
   boxes.push(box([bx + W - t, y, bz], [bx + W, y + 2 * H, bz + D], 'wall'));
   // ground slab
   boxes.push(box([bx, y, bz], [bx + W, y + 0.15, bz + D], 'floor'));
-  // upper floor with a stairwell at x in [bx+0.2, bx+4.2], z in [bz+0.2, bz+1.4]
-  boxes.push(box([bx + 4.2, y + H, bz + t], [bx + W - t, y + H + 0.15, bz + D - t], 'floor'));
-  boxes.push(box([bx + t, y + H, bz + 1.4], [bx + 4.2, y + H + 0.15, bz + D - t], 'floor'));
-  // stairs: 15 steps of 0.2 m rise along +x from x = bx+1.2 .. bx+4.2 (0.2 m run each), 1.2 m wide (z in bz+0.2..bz+1.4)
+  // upper floor (top at y + 3.15) with a stairwell over x in [bx+0.2, bx+5.0], z in [bz+0.2, bz+1.4]
+  boxes.push(box([bx + 5.0, y + H, bz + t], [bx + W - t, y + H + 0.15, bz + D - t], 'floor'));
+  boxes.push(box([bx + t, y + H, bz + 1.4], [bx + 5.0, y + H + 0.15, bz + D - t], 'floor'));
+  // stairs: 15 thin step slabs (0.2 m rise, 0.3 m run) along +x from x = bx+0.5 to bx+5.0, 1.2 m wide
   for (let k = 0; k < 15; k++) {
-    const x0 = bx + 1.2 + k * 0.2;
-    boxes.push(box([x0, y, bz + t], [x0 + 0.2, y + 0.15 + (k + 1) * 0.2, bz + 1.4], 'stairs'));
+    const x0 = bx + 0.5 + k * 0.3;
+    const top = y + 0.15 + (k + 1) * 0.2;
+    boxes.push(box([x0, top - 0.05, bz + t], [x0 + 0.3, top, bz + 1.4], 'stairs'));
   }
   // flat roof
   boxes.push(box([bx, y + 2 * H, bz], [bx + W, y + 2 * H + 0.2, bz + D], 'roof'));

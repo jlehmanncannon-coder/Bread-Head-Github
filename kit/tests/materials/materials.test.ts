@@ -71,9 +71,16 @@ describe('surface classes', () => {
 
   it('shades of a palette colour keep its family', () => {
     expect(surfaceOf(shade(PAL.brickRed, -0.12))).toBe(SURF.brick);
-    expect(surfaceOf(shade(PAL.woodWarm, -0.3))).toBe(SURF.timber);
+    expect(surfaceOf(shade(PAL.woodWarm, -0.1))).toBe(SURF.timber);
     expect(surfaceOf(shade(PAL.paintCream, -0.05))).toBe(SURF.paint);
     expect(surfaceOf(shade(PAL.tinRoof, -0.1))).toBe(SURF.tin);
+  });
+
+  it('dark timber on a building-sized part is timber, not leather', () => {
+    const b = new PartBuilder();
+    b.box([6, 3, 0.2], [0, 1.5, 0], shade(PAL.woodWarm, -0.3));
+    const s = b.build().geometry.getAttribute('kitSurf') as THREE.BufferAttribute;
+    expect(Math.round(s.getX(0) * 255)).toBe(SURF.timber);
   });
 
   it('wearables are never boards or bricks', () => {
@@ -102,10 +109,10 @@ describe('surface classes', () => {
     const g = b.build().geometry;
     const f = g.getAttribute('kitSurf') as THREE.BufferAttribute;
     const flags = (i: number) => Math.round(f.getY(i) * 255);
-    // floor top face (+y, 3rd quad of the first box: vertices 12..17) meets the wall: one concave edge
-    expect(flags(12) & 0xf0).not.toBe(0);
-    // the wall's front face top edge is convex
-    expect(flags(36 + 24) & 0x0f).not.toBe(0);
+    // the wall's front face (-z, 6th quad of the second box) meets the floor along its bottom edge,
+    // and its top edge is a convex outer edge
+    expect(flags(36 + 30) & 0xf0).not.toBe(0);
+    expect(flags(36 + 30) & 0x0f).not.toBe(0);
   });
 
   it('meta.wear and meta.detailScale reach every mesh', () => {

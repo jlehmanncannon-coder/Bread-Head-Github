@@ -9,10 +9,11 @@ const view = async (id, yawOff, dist, h, name) => {
   const a = f.heading + yawOff; // camera direction from the horse
   rig.pos.x = f.pos.x - Math.sin(a) * dist; rig.pos.z = f.pos.z - Math.cos(a) * dist; rig.pos.y = f.pos.y + h * H;
   rig.yaw = a + Math.PI; rig.pitch = -Math.atan2(h * H - 0.8 * H, dist);
-  await sleep(250);
+  await sleep(1500);
   await shot('/tmp/claude-0/s/908304630804/scratchpad/shots/' + name);
 };
 game.setCameraMode('fly');
+const pp = game.player.transform.pos; game.player.components.avatar.root.visible = false;
 game.overlay.setVisible(false);
 await view(ids[0], Math.PI / 2, 5.5, 0.75, 'side_mine.png');
 await view(ids[0], Math.PI / 4, 5, 1.1, 'q_mine.png');

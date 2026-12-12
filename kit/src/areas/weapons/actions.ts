@@ -1,6 +1,6 @@
 import { PAL, shade } from '../../core';
 import type { KitModel, Vec3 } from '../../core';
-import { tubeX, tubeZ } from './geom';
+import { tubeX } from './geom';
 import type { YZ } from './geom';
 import { engrave } from './dress';
 import { finishGun, startGun } from './common';
@@ -268,7 +268,6 @@ export function buildBolt(w: WeaponData, spec: BoltSpec, options: Partial<Weapon
   rig.poses.cocked = {};
   engrave(g, body, [{ x: 0.013, y0: yb + 0.002, y1: boreY - 0.006, z0: zR - 0.012, z1: zF + 0.02, main: true }]);
   finishLong(g, w, sk, st, fz1, { ejection: [rr + 0.002, boreY + 0.006, zR - 0.065], loading });
-  void tubeZ;
   return finishGun(g, w, { mechanism: `bolt_${spec.model}`, bores: [[0, boreY]] });
 }
 

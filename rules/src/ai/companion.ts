@@ -127,7 +127,6 @@ export function companionCalls(ctx: AiContext, n: NpcState): void {
     if (ctx.t - en.lastSeenByPlayerAt <= 3 || inPlayerFrustum(ctx, en.pos, 0)) continue;
     c.lastCallAt = ctx.t;
     bark(ctx, n, 'ai.companion.target_called', { refPos: en.pos, immediate: true });
-    emit(ctx, 'ai.companion.target_called', { npc: n.id, target: en.id, outline_s: 2, t: ctx.t });
     return;
   }
 }

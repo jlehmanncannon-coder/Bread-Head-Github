@@ -95,8 +95,13 @@ export interface GaugeState {
   base: number;
   /** Displayed marker = base + wobble. */
   marker: number;
+  /** Seconds below the breeding line (the original one-sided rule). */
   timeBelowS: number;
+  /** Seconds inside the composure band (stiff line <= marker < breeding line); optional in saves made before D54. */
+  timeInBandS: number;
   touchedTop: boolean;
+  /** Touched the over-stifle floor (two-sided rule). */
+  touchedBottom: boolean;
   phase: number;
   done: boolean;
   success: boolean;

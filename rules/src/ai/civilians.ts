@@ -87,7 +87,6 @@ export function bCivilian(ctx: AiContext, n: NpcState): void {
       if (!someoneReporting && a.behaviours.includes('fetch_law') && c < 0.6 && u(ctx, n) < 0.5) {
         setMode('reporting');
         bark(ctx, n, 'ai.civilian.report_started');
-        emit(ctx, 'ai.civilian.report_started', { npc: n.id, t: ctx.t });
         return;
       }
       if (inFireLane(n.pos, lanes)) return setMode('cowering');
@@ -164,7 +163,6 @@ export function bCivilian(ctx: AiContext, n: NpcState): void {
       if (moveTo(ctx, n, body.pos, 'walk', 4, 1.0) && b.n['looted'] !== 1) {
         b.n['looted'] = 1;
         bark(ctx, n, 'ai.civilian.looting');
-        emit(ctx, 'ai.civilian.looting', { npc: n.id, body: body.id, t: ctx.t });
       }
       return;
     }
@@ -173,7 +171,7 @@ export function bCivilian(ctx: AiContext, n: NpcState): void {
   }
 }
 
-function lastNoiseNear(ctx: AiContext, n: NpcState): number {
+function lastNoiseNear(_ctx: AiContext, n: NpcState): number {
   let t = n.modeSince;
   for (const m of n.memory) t = Math.max(t, m.lastStimulusTime);
   return Math.max(t, n.lastNearMissAt);

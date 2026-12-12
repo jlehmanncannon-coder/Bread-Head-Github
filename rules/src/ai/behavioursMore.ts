@@ -340,7 +340,6 @@ export function bCrawl(ctx: AiContext, n: NpcState): void {
     ctx.out.push({ k: 'drop_weapon', npc: n.id });
     n.flags.surrendered = true;
     bark(ctx, n, 'ai.state.surrender');
-    emit(ctx, 'ai.state.surrender', { npc: n.id, t: ctx.t, downed: true });
   }
   if (b.state === 'crawl') {
     moveTo(ctx, n, b.v['goal']!, 'crawl', 0, 0.4);

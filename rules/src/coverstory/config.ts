@@ -49,6 +49,10 @@ export interface CoverData {
   reflex: {
     window_s: number; relaxed_window_mult: number; urge_start_frac: number; rise_pct_per_s_base: number; rise_pct_per_s_per_tier: number;
     wobble_amp_pct_per_tier: number; wobble_hz: number; stifle_push_pct_per_s: number; breeding_line_frac: number; success_time_below_s: number;
+    /** Two-sided gauge (D54): push grows with tier; the composure band's lower edge; the over-stifle floor; time needed in the band. */
+    stifle_push_pct_per_s_per_tier?: number; stiff_line_frac?: number; over_stifle_fail_frac?: number; success_time_in_band_s?: number;
+    /** Randomise the wobble phase per card from the `slips` stream (D54). */
+    random_phase?: boolean;
     stifle_nerve_cost: number; stifle_polish: number; indulge_polish: number; tier_by_severity: Record<string, number>;
   };
   fib: {
@@ -77,6 +81,8 @@ export interface CoverData {
     mission_id: string; witnesses: number; acquit_rebuttals_needed: number; acquit_hunch: number; acquit_floor_add: number;
     probation_exile_game_days: number; probation_fine_c_per_chapter: number; probation_return_hunch: number; probation_return_job: string;
   };
+  /** Tunables moved from code defaults into data (D54); same shape as CoverExtras. */
+  tunables?: Partial<CoverExtras> & { note?: string };
   family_purse: {
     wire_home: { cooldown_game_days: number; tiers: { id: string; amount_c: number; unlock_chapter: number; arrive_game_h: number; trail: number; dossier: number; polish: number; society_story?: boolean; agent_team_dispatched?: boolean }[] };
     signet_credit: { max_purchase_c: number; trail_base: number; trail_per_1000c: number; dossier: number; polish: number; ledger_marks_for_accountant: number; ledger_window_game_days: number; gang_radius_m: number; freeze_days_after_accountant?: number;
@@ -88,7 +94,7 @@ export interface CoverData {
   };
 }
 
-/** Tunables stated in the doc or story bible that cover.json does not carry. Reported as data gaps. */
+/** Tunables stated in the doc or story bible. Read from cover.json `tunables` (D54); DEFAULT_EXTRAS is the fallback for older data. */
 export interface CoverExtras {
   /** Doc 21.2 Gossip slider: slip-rate multiplier and Hunch-gain multiplier per preset. */
   difficulty: Record<'greenhorn' | 'hand' | 'old_hand' | 'purist', { slip_mult: number; hunch_mult: number }>;
@@ -138,7 +144,7 @@ export const DEFAULT_EXTRAS: CoverExtras = {
  * and listed here so it can be reported and later fixed in the data.
  */
 export const DOC_CORRECTIONS: { path: string; data: unknown; doc: unknown; section: string }[] = [
-  { path: 'excuses[prison_library].plausibility.learning', data: 0.4, doc: 0.8, section: '6.5.3 ("learning 0.8, requires Legend jailhouse_scholar for full value, else 0.4")' },
+  // Empty: prison_library learning is 0.8 in cover.json since D54. The guard in buildCoverConfig stays for old data.
 ];
 
 export interface CoverConfig {
@@ -158,7 +164,8 @@ export function buildCoverConfig(cover: CoverData, opts: { honor?: { deeds: Reco
   // Doc corrections.
   const pl = data.excuses.find((e) => e.id === 'prison_library');
   if (pl && pl.plausibility.learning === 0.4) pl.plausibility.learning = 0.8;
-  const extras: CoverExtras = { ...DEFAULT_EXTRAS, ...(opts.extras ?? {}) };
+  const { note: _note, ...fromData } = data.tunables ?? {};
+  const extras: CoverExtras = { ...DEFAULT_EXTRAS, ...fromData, ...(opts.extras ?? {}) };
   const catalog = buildDeedCatalog({ cover: data as never, honor: opts.honor });
   const slipById: Record<string, SlipData> = {};
   for (const s of data.slips) slipById[s.id] = s;

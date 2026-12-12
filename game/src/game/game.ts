@@ -24,6 +24,7 @@ import { initRapier, PhysicsWorld } from '../physics/physicsWorld';
 import { WorkerPool } from '../render/workerPool';
 import { TerrainStreamer } from '../render/terrainStreamer';
 import { ScatterRenderer } from '../render/scatterRenderer';
+import { VegetationRenderer } from '../render/vegetation/vegetationRenderer';
 import { Sky } from '../render/sky';
 import { PostChain } from '../render/post/postChain';
 import { Water } from '../render/water';
@@ -53,7 +54,12 @@ export class Game {
   readonly worldRoot = new THREE.Group();
   readonly cameraRig: CameraRig;
   readonly streamer: TerrainStreamer;
-  readonly scatter: ScatterRenderer;
+  readonly scatter: ScatterRenderer | VegetationRenderer;
+  /**
+   * Plants, trees, rocks and grass (src/render/vegetation), or null with `?veg=0` (old scatter).
+   * Gameplay query: `game.vegetation?.solidsNear(x, z, radius)` (also `game.api.vegetation`).
+   */
+  readonly vegetation: VegetationRenderer | null;
   readonly sky: Sky;
   /** Post-processing chain (tone map, grade, bloom), or null with post=0 or sky=0. */
   readonly post: PostChain | null = null;
@@ -128,7 +134,8 @@ export class Game {
     }
     this.streamer = new TerrainStreamer(pool, this.origin);
     this.scene.add(this.streamer.group);
-    this.scatter = new ScatterRenderer(pool, this.origin);
+    this.vegetation = new URLSearchParams(location.search).get('veg') === '1' ? new VegetationRenderer(this) : null;
+    this.scatter = this.vegetation ?? new ScatterRenderer(pool, this.origin);
     this.scene.add(this.scatter.group);
     this.water = new Water(terrain, this.origin);
     this.scene.add(this.water.group);

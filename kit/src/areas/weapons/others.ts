@@ -1,13 +1,11 @@
 import * as THREE from 'three';
 import { PAL, PartBuilder, shade } from '../../core';
 import type { KitModel, Vec3 } from '../../core';
-import { curve, ring, seg3, tubeY, tubeZ } from './geom';
-import type { YZ } from './geom';
+import { curve, ring, seg3, tubeY } from './geom';
 import { engrave, sightAnchors } from './dress';
 import { finishGun, startGun } from './common';
 import type { WeaponData } from './data';
 import type { WeaponOptions } from './look';
-import type { Gun } from './rig';
 import { rot } from './rig';
 
 // ====================================================================== bows
@@ -252,5 +250,3 @@ export function buildLasso(w: WeaponData, options: Partial<WeaponOptions>, seed:
   return finishGun(g, w, { mechanism: 'lasso', rope_length_m: 12, loop_diameter_m: 0.72 });
 }
 
-void tubeZ;
-export type { YZ, Gun };

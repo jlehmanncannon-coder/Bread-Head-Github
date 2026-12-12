@@ -285,14 +285,19 @@
   "reflex": {
     "window_s": 3.0,
     "relaxed_window_mult": 1.5,
-    "urge_start_frac": 0.4,
-    "rise_pct_per_s_base": 18,
-    "rise_pct_per_s_per_tier": 10,
-    "wobble_amp_pct_per_tier": 6,
-    "wobble_hz": 1.3,
-    "stifle_push_pct_per_s": 45,
+    "urge_start_frac": 0.5,
+    "rise_pct_per_s_base": 36,
+    "rise_pct_per_s_per_tier": 12,
+    "wobble_amp_pct_per_tier": 5,
+    "wobble_hz": 0.6,
+    "stifle_push_pct_per_s": 72,
+    "stifle_push_pct_per_s_per_tier": 24,
+    "stiff_line_frac": 0.42,
+    "over_stifle_fail_frac": 0.0,
     "breeding_line_frac": 0.75,
     "success_time_below_s": 1.8,
+    "success_time_in_band_s": 2.0,
+    "random_phase": true,
     "stifle_nerve_cost": 10,
     "stifle_polish": 1,
     "indulge_polish": -8,
@@ -300,7 +305,8 @@
       "minor": 1,
       "moderate": 2,
       "major": 3
-    }
+    },
+    "rule": "Two-sided gauge (DECISIONS D54): marker starts at 50%, rises 36 + 12 x tier %/s, holding Stifle pushes 72 + 24 x tier %/s (net fall = rise), wobble 5 x tier % at 0.6 Hz with a random phase per card. Success = 2.0 s of the 3.0 s window inside the composure band (42% to 75%), never touching 100% (urge wins) or 0% (over-stifled). success_time_below_s is the legacy one-sided rule, unused while stiff_line_frac is set."
   },
   "fib": {
     "window_s": 4.0,
@@ -328,7 +334,7 @@
       "id": "prison_library",
       "text": "Prison library. Long sentence.",
       "plausibility": {
-        "learning": 0.4,
+        "learning": 0.8,
         "speech": 0.3
       },
       "requires_legend": "jailhouse_scholar"
@@ -1056,5 +1062,41 @@
     "start_bonus_if_avg_cover_ch1_5_above_60": 10,
     "start_penalty_if_avg_cover_ch1_5_below_40": -10,
     "source": "story/bible.md 6.1; Effect kind 'trust'"
+  },
+  "tunables": {
+    "note": "Cover tunables that were code defaults (rules/src/coverstory/config.ts DEFAULT_EXTRAS) until D54; the code reads them from here.",
+    "difficulty": {
+      "greenhorn": {
+        "slip_mult": 0.5,
+        "hunch_mult": 0.6
+      },
+      "hand": {
+        "slip_mult": 1.0,
+        "hunch_mult": 1.0
+      },
+      "old_hand": {
+        "slip_mult": 1.4,
+        "hunch_mult": 1.25
+      },
+      "purist": {
+        "slip_mult": 1.4,
+        "hunch_mult": 1.25
+      }
+    },
+    "gang_clear_weight": 1.0,
+    "gang_peripheral_weight": 0.7,
+    "scrubbed_duration_game_days": 1,
+    "scrubbed_per_witness_flat": 2,
+    "trust_last_cover_chapter": 5,
+    "ostentation": {
+      "weapon_hunch_per_risk_per_real_s": 0.05,
+      "tack_leak_risk": 0.1,
+      "daily_cap": 6
+    },
+    "horse_shine_threshold": 0.6,
+    "bought_grace_game_days": 1,
+    "watch_glance_nerve": 15,
+    "watch_glance_cooldown_real_s": 120,
+    "yarn_cooldown_game_h": 12
   }
 }

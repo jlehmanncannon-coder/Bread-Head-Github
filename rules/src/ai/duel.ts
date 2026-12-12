@@ -87,7 +87,6 @@ export function bDuel(ctx: AiContext, n: NpcState): void {
       if (k < b.n['twN']! && b.t >= b.n[`tw${k}`]!) {
         b.n['twitch'] = k + 1;
         bark(ctx, n, 'ai.duel.nervous_tell', { immediate: true });
-        emit(ctx, 'ai.duel.nervous_tell', { npc: n.id, t: ctx.t });
         // The early draw (honourable win for the player if he survives the first shot).
         if (b.n['early'] === 1 && k + 1 === b.n['twN']) {
           b.state = 'draw';

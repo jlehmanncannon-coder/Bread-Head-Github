@@ -19,6 +19,8 @@ export interface BarkOptions {
   shareEntity?: string | null;
   /** Speak now, bypassing the queue interval (exploitable announcements whose action timing depends on it). */
   immediate?: boolean;
+  /** Extra fields for the hook event payload. */
+  payload?: Record<string, unknown>;
 }
 
 /** Evaluate the small condition language used in barks_hooks.json. Unknown conditions pass. */
@@ -114,7 +116,10 @@ export function sideOf(ctx: AiContext, sq: SquadState | undefined, p: Vec3): 'le
  * the behaviour can time the announced action; null when no hook applies or the category is cooling down.
  */
 export function bark(ctx: AiContext, n: NpcState, event: string, opts: BarkOptions = {}): BarkHook | null {
-  if (!aliveNpc(n) || n.flags.downed) return null;
+  if (!aliveNpc(n)) return null;
+  // The hook event itself is always announced on the bus (client, audio, writers), whether or not a line plays.
+  emit(ctx, event, { npc: n.id, squad: n.squad, t: ctx.t, ref: opts.refPos ?? null, entity: opts.shareEntity ?? null, ...(opts.payload ?? {}) });
+  if (n.flags.downed && !event.startsWith('ai.companion') && event !== 'ai.state.surrender') return null;
   const hook = hookFor(ctx, n, event);
   if (!hook) return null;
   const sq = ctx.squadById[n.squad];

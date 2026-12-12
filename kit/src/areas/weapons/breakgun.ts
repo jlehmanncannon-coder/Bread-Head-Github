@@ -1,4 +1,4 @@
-import { PAL, drawText, shade } from '../../core';
+import { PAL, drawText } from '../../core';
 import type { KitModel, Vec3 } from '../../core';
 import { tubeZ } from './geom';
 import { engrave } from './dress';
@@ -90,7 +90,6 @@ export function buildBreak(w: WeaponData, spec: BreakSpec, options: Partial<Weap
     [boreY - rb * 0.5, zK + 0.004], [boreY - rb * 0.5, fz1 + 0.006], [boreY - rb - 0.018, fz1], [boreY - rb - 0.026, fz1 + 0.04], [boreY - rb - 0.026, zK + 0.004],
   ], doubles ? hx * (spec.forend === 'beavertail' ? 1.05 : 0.8) : hx, parcel ? 'wood' : 'wood');
   g.bar(bg, 0, boreY - rb - 0.021, zK + 0.002, zK - 0.03, doubles ? hx * 1.0 : hx * 1.6, 0.012, 'frame');
-  if (o.choke === 'full' && doubles) void 0;
   if (spec.rifle && doubles) {
     // sling eye under the barrels
     g.box(bg, [0.006, 0.012, 0.012], [0, boreY - rb - 0.004, muzzleZ + 0.15], 'trim');
@@ -142,7 +141,7 @@ export function buildBreak(w: WeaponData, spec: BreakSpec, options: Partial<Weap
   engrave(g, body, [{ x: hx * 0.98, y0: yb + 0.004, y1: boreY + rb * 0.4, z0: zR - 0.006, z1: zK + 0.008, main: true }]);
   const slingFront: Vec3 = [0, boreY - rb - 0.006, spec.rifle ? muzzleZ + 0.15 : fz1 + 0.01];
   swivel(g, body, st.slingRear);
-  const sl = longCommon(g, bg, {
+  longCommon(g, bg, {
     sights: {
       barrelTopFront: boreY + rb * (doubles ? 0.95 : 0.9), barrelTopRear: boreY + rb * (doubles ? 0.95 : 1), frontZ: muzzleZ + (parcel ? 0.1 : 0.014), rearZ: zB - (spec.rifle ? 0.12 : 0.01),
       tangY: boreY + rb * 0.25 + 0.003, tangZ: zR + 0.03, height: rb * (doubles ? 1 : 1) + 0.008, boreY, mountY: boreY + rb, mountZ: zB - 0.05, rifle: spec.rifle,
@@ -153,11 +152,9 @@ export function buildBreak(w: WeaponData, spec: BreakSpec, options: Partial<Weap
     ejection: [0, boreY, zB], ejectionParent: 'barrel_group',
     loading: [0, boreY, zB], loadingParent: 'barrel_group',
   }, body);
-  void sl;
   // muzzles ride with the barrels
   rig.anchor('muzzle', [xs[0]!, boreY, parcel ? muzzleZ : muzzleZ], 'barrel_group');
   if (doubles) rig.anchor('muzzle_2', [xs[1]!, boreY, muzzleZ], 'barrel_group');
-  void shade;
 
   rig.poses.cocked = spec.hammers ? { hammer: 1, hammer_2: 1 } : {};
   rig.poses.open = { top_lever: 1, barrel_group: 1 };

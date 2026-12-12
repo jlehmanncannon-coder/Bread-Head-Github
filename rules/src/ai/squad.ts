@@ -242,11 +242,9 @@ function planWithoutContact(ctx: AiContext, sq: SquadState, active: NpcState[]):
       });
       const [lo, hi] = mem.search_duration_s;
       sq.planData.startAt = ctx.t + lo + (hi - lo) * draw(ctx.st.seed, 'ai_squad', sq.id, sq);
-      emit(ctx, 'ai.squad.search_started', { squad: sq.id, t: ctx.t });
     } else if (ctx.t > sq.planData.startAt) {
       const sp = ctx.npcById[sq.leader ?? ''] ?? active[0]!;
       bark(ctx, activeNpc(sp) ? sp : active[0]!, 'ai.squad.search_ended');
-      emit(ctx, 'ai.squad.search_ended', { squad: sq.id, t: ctx.t });
       setPlan(ctx, sq, 'none');
       for (const n of active) order(ctx, n, '');
     }
@@ -265,7 +263,6 @@ function handleLeader(ctx: AiContext, sq: SquadState, ms: NpcState[]): void {
     for (const n of ms) if (activeNpc(n)) addMorale(ctx, n, od.squad_morale_delta);
     const speaker = ms.filter(activeNpc)[Math.floor(draw(ctx.st.seed, 'ai_squad', sq.id, sq) * Math.max(1, ms.filter(activeNpc).length))];
     if (speaker) bark(ctx, speaker, 'ai.squad.leader_down');
-    emit(ctx, 'ai.squad.leader_down', { squad: sq.id, leader: sq.leader, t: ctx.t });
     // Release any running plan.
     if (sq.planData.flanker) abortFlank(ctx, sq, 'leader_down');
   }
@@ -281,7 +278,6 @@ function handleLeader(ctx: AiContext, sq: SquadState, ms: NpcState[]): void {
       sq.plansDisabledUntil = ctx.t;
       for (const n of cands) addMorale(ctx, n, 20);
       bark(ctx, s, 'ai.squad.succession');
-      emit(ctx, 'ai.squad.succession', { squad: sq.id, leader: s.id, t: ctx.t });
     } else {
       sq.headless = true;
       emit(ctx, 'ai.squad.headless', { squad: sq.id, t: ctx.t });
@@ -339,7 +335,6 @@ function tryFlank(ctx: AiContext, sq: SquadState, active: NpcState[]): boolean {
   const hook = bark(ctx, activeNpc(leader) ? leader : flanker, 'ai.squad.plan_flank', { refPos: fp, immediate: true });
   sq.planData.startAt = ctx.t + (hook?.action_delay_after_bark_s ?? 1.0);
   ctx.st.stats.flankPlans++;
-  emit(ctx, 'ai.squad.plan_flank', { squad: sq.id, flanker: flanker.id, side: sq.planData.side, point: fp, t: ctx.t });
   return true;
 }
 

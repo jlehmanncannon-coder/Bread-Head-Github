@@ -2,7 +2,7 @@ import { ModelBuilder, PAL, PartBuilder, Rng, drawText, hashString, shade } from
 import type { KitEntry, KitModel, KitVariant, Vec3 } from '../../core';
 import { AMMO, CALIBERS } from './data';
 import type { CaliberData } from './data';
-import { chain, curve, discZ, ring, seg, seg3, slab, tubeX, tubeY, tubeZ, washerZ } from './geom';
+import { chain, curve, ring, seg, seg3, slab, tubeX, tubeY, tubeZ, washerZ } from './geom';
 import type { YZ } from './geom';
 
 /**
@@ -451,4 +451,3 @@ export const gearEntries: KitEntry<GearOptions>[] = [
   }),
 ];
 
-void discZ;

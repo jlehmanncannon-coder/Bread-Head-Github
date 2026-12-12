@@ -87,3 +87,12 @@ as data; a global item registry; story horse templates.
 | Invented numbers to confirm | breeding-value letter grades, "rare colour" taming cut-off (8 rarity bits), 60/25/15 purse split, show scoring, non-player race fields. |
 | Doc-only tables | Legendary horses, wild herds, doctor services, donkey stat frequencies live in `rules/src/genetics/doc_tables.ts`; move to data/horses/. Check herd table against world wild-horse range tags. |
 | Templates | Story horse templates to `data/horses/templates.json`. |
+
+## Weapon-handling findings (added by the coordinator, 2026-12-12)
+
+| Area | Finding |
+|---|---|
+| Handling data vs doc | Crank gun dismount 0.3 s (doc) vs `holster_s` 0.6; Hide Rifle `ads_in_s` 0.22 vs long-rifle band 0.26-0.28; '92 and saddle carbine draw 0.42/0.44 vs long-gun band 0.50-0.60; Pocket Persuader barrel interval 0.12 s (doc) vs 0.25 (data, code uses data); reload-per-round floor 0.30 s above base values 0.24/0.26; bow mounted arc 150 deg (data) vs +-135 (doc). |
+| Upgrades | Three parts exceed the +-40% cap (sawn-off pattern x1.55, gold wash glint x2, 8x scope glint x2). Tune-point rule wording (tier-1 = 1, tier-2 = 2) disagrees with data and the doc's own build table. |
+| Choices to confirm | Recoil spring starts back at once (95% by recovery time); wet-grip spread +0.25 deg; single-action revolvers cock during the draw (quick draw 0.30 s); On the Account emits custom `on_the_account`, `cover_money_deed` and a `trail` effect, not `money` (D13). New events `gunplay.tick_hit`, `gunplay.tick_missed`. |
+| Inventory | Spare magazines for the one magazine-fed pistol are not modelled as inventory. |

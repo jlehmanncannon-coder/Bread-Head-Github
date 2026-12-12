@@ -86,7 +86,8 @@ export function whistle(h: HorseState, ctx: HorseContext, d: Derived, tun: Horse
   if (ctx.nav?.snapToRoad) spawn = ctx.nav.snapToRoad(spawn);
   spawn.y = ctx.terrain.sample(spawn.x, spawn.z).height;
   const pathLen = ctx.nav?.pathLength?.(spawn, p.pos) ?? distance(spawn, p.pos);
-  const arrival = Math.min(pathLen / Math.max(d.gallop, 1), tun.recall.arrivalCapS);
+  // path time at gallop plus the run-up and the slow-down at the end, capped at 20 s
+  const arrival = Math.min(pathLen / Math.max(d.gallop, 1) + d.gallop / Math.max(d.a0, 0.5), tun.recall.arrivalCapS);
   h.pos = { ...spawn };
   h.heading = yawOf(p.pos.x - spawn.x, p.pos.z - spawn.z);
   h.velYaw = h.heading;
@@ -246,7 +247,9 @@ export function brainInput(h: HorseState, ctx: HorseContext, d: Derived, dt: num
       const back = fwd(p.facing);
       const target = { x: p.pos.x - back.x * tun.follow.leadSpring, y: p.pos.y, z: p.pos.z - back.z * tun.follow.leadSpring };
       const dist = Math.hypot(target.x - h.pos.x, target.z - h.pos.z);
-      const gait: Gait = dist > 3 ? 'trot' : 'walk';
+      const pSpeed = Math.hypot(p.vel.x, p.vel.z);
+      // match the player up to run speed (5 m/s): canter when falling behind, never faster (led horses cap at canter)
+      const gait: Gait = dist > 4 || pSpeed > d.trot + 0.3 ? 'canter' : dist > 1.5 || pSpeed > d.walk + 0.2 ? 'trot' : 'walk';
       return goTo(h, ctx, target, gait, 0.3).input;
     }
     case 'called':
@@ -258,7 +261,7 @@ export function brainInput(h: HorseState, ctx: HorseContext, d: Derived, dt: num
       b.target = target;
       if (b.arrivalT !== null) {
         b.arrivalT -= dt;
-        if (b.arrivalT <= 0 && Math.hypot(target.x - h.pos.x, target.z - h.pos.z) > 12) {
+        if (b.arrivalT <= 0 && Math.hypot(target.x - h.pos.x, target.z - h.pos.z) > 15) {
           // guarantee: the horse arrives in the promised time (it is out of view; snap to just behind the player)
           const back = fwd(p.facing);
           h.pos = { x: p.pos.x - back.x * 12, y: ctx.terrain.sample(p.pos.x - back.x * 12, p.pos.z - back.z * 12).height, z: p.pos.z - back.z * 12 };

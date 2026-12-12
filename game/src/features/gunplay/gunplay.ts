@@ -28,7 +28,7 @@ import type { RangeTargets } from './world/targets';
 import { THIRD_PERSON, FX } from './tuning';
 import type { Rng, EventBus as RulesBus } from '@rules/core';
 import {
-  createArms, stepArms, createLoadout, createWeapon, equip as equipSlot, addAmmo, resolveDrawPoint, roundsInGun, capacityOf, carrySlotOf, slotAccepts,
+  createArms, stepArms, toShotRequestFields, createLoadout, createWeapon, equip as equipSlot, addAmmo, resolveDrawPoint, roundsInGun, capacityOf, carrySlotOf, slotAccepts,
   type ArmsState, type ArmsOutput, type ArmsInput, type HolsterSlot, type DrawPoint, type WeaponState, type WeaponPose, type MoveKey, type Shot,
 } from '@rules/weapons';
 import {
@@ -36,6 +36,7 @@ import {
   type BallisticsSim, type ProjectileHitEvent, type ProjectileRicochetedEvent, type ProjectileNearMissEvent, type ProjectileSpawnedEvent, type ProjectilePenetratedEvent, type StepContext,
 } from '@rules/ballistics';
 import { toHitZone } from './ports/world';
+import { createGildedHour, stepGildedHour, weaponModifiers, resolveShot, simpleNervePool, type GildedState, type GildedConfig, type GildedModifiers, type NervePool, type TrickKind } from '@rules/gildedhour';
 
 const DEG = Math.PI / 180;
 
@@ -153,6 +154,7 @@ export class Gunplay {
     this.bus.on('projectile_near_miss', (e) => this.onNearMiss(e));
     this.bus.on('projectile_spawned', (e) => this.onSpawned(e));
     this.bus.on('projectile_penetrated', (e) => this.onPenetrated(e));
+    this.bus.on('projectile_expired', (e) => { if (e.ownerId === this.game.player.id && e.reason !== 'stopped') this.resolveGilded(e.shotId, false, null, false); });
     // the player's shooter, with a starter loadout (holstered)
     this.player = this.addShooter(g.player.id, true);
     this.giveWeapon(this.player, 'bellweather_arbiter', { select: false });
@@ -255,8 +257,20 @@ export class Gunplay {
     // player
     const p = this.player;
     if (inp.firePressed) { this.latency.pressTick = tick; this.pressTime = Number.isNaN(inp.fireEventTime) ? performance.now() : inp.fireEventTime; }
+    // the Gilded Hour first (real seconds), then the arms with its modifiers
+    const gho = stepGildedHour(this.gh, { togglePressed: inp.gildedPressed, shots: this.ghShots }, realDt, this.ghCfg, this.nerve, this.bus);
+    this.ghShots.length = 0;
+    this.ghMods = gho.mods;
+    g.timeScale = gho.mods.worldScale;
+    this.goldenStreaks = gho.mods.goldenStreaks;
+    if (gho.started || gho.ended) {
+      g.events.emit('gilded_hour:changed', { active: gho.mods.active });
+      this.sound.play(gho.started ? 'gilded_hour_enter' : 'gilded_hour_exit', {}, null);
+    }
+    for (let i = 0; i < gho.ticks.length; i++) { this.hud.tickPulse(); this.rumble.tick(); this.sound.play('gilded_tick', {}, null); }
+    for (const ef of gho.effects) g.api.rules?.apply(ef);
     const arms = this.playerArmsInput(inp, p);
-    this.stepShooter(p, arms, realDt, tick);
+    this.stepShooter(p, arms, realDt, tick, weaponModifiers(gho.mods));
     // NPCs
     for (const rec of this.shooters.values()) {
       if (rec.isPlayer) continue;
@@ -317,7 +331,7 @@ export class Gunplay {
     return a;
   }
 
-  private stepShooter(rec: ShooterRec, inp: ArmsInput, realDt: number, tick: number): void {
+  private stepShooter(rec: ShooterRec, inp: ArmsInput, realDt: number, tick: number, gilded?: ReturnType<typeof weaponModifiers>): void {
     const g = this.game;
     const e = g.world.entities.get(rec.id);
     if (!e) return;
@@ -351,6 +365,7 @@ export class Gunplay {
       sprinting: rec.isPlayer ? sprinting && !inp.ads && !inp.fire : false, speed_mps: speed, thirdPerson: rec.isPlayer && rig.mode === 'tp',
       hipVfov: rig.settings.fov, userAdsSens: this.tuning.adsSensitivity, bus: this.bus, outOfCombat: true,
       mount: null,
+      ...(gilded ? { gilded } : {}),
     });
     rec.out = out;
     rec.offPrev.pitch = rec.offCur.pitch; rec.offPrev.yaw = rec.offCur.yaw;
@@ -364,7 +379,10 @@ export class Gunplay {
       // fire or ADS during a sprint cancels the sprint for this step; aiming strafes (A.2 #3)
       if ((out.cancelSprint || out.ads > 0.05) && e.components.motorInput) e.components.motorInput.sprint = false;
     }
-    for (const shot of out.shots) this.fire(rec, shot, tick);
+    for (const shot of out.shots) {
+      this.fire(rec, shot, tick);
+      if (rec.isPlayer) this.ghShots.push({ id: shot.id, onTick: !!shot.flags.onTick });
+    }
     for (const c of out.cues) this.onCue(rec, c.type, c.slot);
     for (const ev of out.events) {
       const wid = rec.arms.loadout.slots[ev.slot]?.defId ?? '';
@@ -420,20 +438,16 @@ export class Gunplay {
     const w = this.mainWeapon(rec);
     let speedMps = 0, theta = 0, shotId = -1;
     if (load) {
-      const aim = shot.aimDir;
-      const sp0 = shot.projectiles[0]?.speed_mps ?? load.muzzleVelocityMps;
+      // the rules' shot fields as they are (ballistics samples the cone from spreadDeg + seed: shot.projectiles is ignored)
       const res = fireShot(this.sim, {
-        load, origin: shot.origin, aim, spreadDeg: shot.spread_deg, ownerId: rec.id,
-        seed: (rec.rng.next() * 4294967296) >>> 0, tracer: rec.isPlayer, isPlayer: rec.isPlayer,
-        velocityMult: w?.mods.muzzle_velocity_mult ?? 1,
-        launchSpeedMult: load.muzzleVelocityMps > 0 ? sp0 / (load.muzzleVelocityMps * (w?.mods.muzzle_velocity_mult ?? 1)) : 1,
-        pelletCountMult: shot.flags.bothBarrels ? 2 : 1,
-        // third person shoots from the E.6 eye-line origin: no sight-height offset there
-        ...(rec.isPlayer && g.cameraRig.mode === 'tp' ? { applySightOffset: false } : {}),
-        ...(!rec.isPlayer ? { applySightOffset: false } : {}),
-        ...(this.boreLevel && rec.isPlayer ? { zeroRangeM: 0, applySightOffset: false } : {}),
+        ...toShotRequestFields(shot, rec.isPlayer),
+        load, ownerId: rec.id,
+        // third person (and NPCs) shoot from the E.6 eye-line origin: no sight-height offset there
+        ...(!rec.isPlayer || g.cameraRig.mode === 'tp' ? { applySightOffset: false } : {}),
         ...(w && this.zeros.has(w) ? { zeroRangeM: this.zeros.get(w)! } : {}),
+        ...(this.boreLevel && rec.isPlayer ? { zeroRangeM: 0, applySightOffset: false } : {}),
       }, { bus: this.bus, playerId: g.player.id });
+      if (rec.isPlayer) this.pendingShots.set(res.shotId, shot.id);
       speedMps = res.speedMps; theta = res.zeroElevationRad; shotId = res.shotId;
     }
     // world-facing event (sound, AI hearing, law witnesses, horses)
@@ -548,6 +562,7 @@ export class Gunplay {
       g.events.emit('projectile:impact', { point: e.point, normal: e.normal, material: e.material, energy_j: e.energyJ, ricochet: false, shooterId: e.ownerId });
     }
     // the lab's last-shot readout: the first impact of the player's latest shot
+    if (mine) this.resolveGilded(e.shotId, e.targetId >= 0 || !!(zone && what.includes('dummy')), zone, e.ricocheted);
     const rep = this.lastReport;
     if (mine && rep && rep.shotId === e.shotId && !rep.hit) {
       const o = rep.origin, a = rep.aim;
@@ -560,6 +575,17 @@ export class Gunplay {
         material: e.material, what, zone, poiM: e.point.y - lineY, dropM: o.y - e.point.y, outcome: e.outcome,
       };
     }
+  }
+
+  /** First resolution of a player shot: chain and style Nerve (F.1a, F.2). */
+  private resolveGilded(shotId: number, hit: boolean, zone: string | null, ricochet: boolean): void {
+    const id = this.pendingShots.get(shotId);
+    if (id === undefined) return;
+    this.pendingShots.delete(shotId);
+    if (this.pendingShots.size > 256) this.pendingShots.clear();
+    const trick: TrickKind | null = !hit ? null : zone === 'head' ? 'head_shot' : zone === 'hat' ? 'hat' : zone === 'buckle' ? 'buckle'
+      : zone === 'hand_l' || zone === 'hand_r' || zone === 'held_weapon' ? 'disarm' : ricochet ? null : null;
+    resolveShot(this.gh, { shotId: id, hit, trick }, this.nerve, this.bus);
   }
 
   private onPenetrated(e: ProjectilePenetratedEvent): void {
@@ -588,6 +614,9 @@ export class Gunplay {
   frameUpdate(dt: number, alpha: number): void {
     const g = this.game, rig = g.cameraRig;
     this.realTime += dt;
+    const ghOn = this.ghMods?.active ? 1 : 0;
+    this.ghGrade += (ghOn - this.ghGrade) * Math.min(1, dt * 6);
+    this.sound.setTimeScale(this.ghMods?.worldScale ?? 1);
     this.input.frame();
     const p = this.player;
     const out = p.out;
@@ -629,7 +658,7 @@ export class Gunplay {
         dipDeg: pose?.viewmodelDip_deg ?? 0, kickM: out?.visualKick_m ?? 0, recoilPitchDeg: p.offCur.pitch,
         speed: motor ? Math.hypot(motor.vel.x, motor.vel.z) : 0, grounded: !!motor?.grounded,
         lookDx, lookDy, dt, sunDir: sky.sunDir, sunColor: sky.sun.color, sunIntensity: sky.sun.intensity,
-        hemiSky: sky.hemi.color, hemiGround: sky.hemi.groundColor, hemiIntensity: sky.hemi.intensity, cameraQuat: this.tmpQ, gilded: 0,
+        hemiSky: sky.hemi.color, hemiGround: sky.hemi.groundColor, hemiIntensity: sky.hemi.intensity, cameraQuat: this.tmpQ, gilded: this.ghGrade,
       });
       if (main && pose) this.posePart(this.vmGun, pose);
     }
@@ -684,7 +713,7 @@ export class Gunplay {
     const st = this.hudState();
     this.hud.update({
       spreadRad: st.spread_rad, vfovDeg: rig.camera.fov, ads: out?.ads ?? 0, firstPerson: fp, drawn: carry > 0.5,
-      blocked: rig.mode === 'tp' && carry > 0.5 && this.blockedShot(), gilded: 0, dt,
+      blocked: rig.mode === 'tp' && carry > 0.5 && this.blockedShot(), gilded: this.ghGrade, dt,
     });
     if (!g.api.hud) this.hud.updateAmmo(st);
     // --- sound listener
@@ -692,6 +721,16 @@ export class Gunplay {
     this.sound.listener(rig.pos, this.fwdTmp, UP);
   }
   goldenStreaks = false;
+  /** The Gilded Hour (rules): state, config, the Nerve port and this step's modifiers. */
+  readonly gh: GildedState = createGildedHour();
+  ghCfg: GildedConfig = { tier: 1, preset: 'hand' };
+  /** Systems owns the player's Nerve pool; until a feature publishes it, a plain pool stands in (lab: P refills). */
+  nerve: NervePool = simpleNervePool(100, 100);
+  ghMods: GildedModifiers | null = null;
+  private ghShots: { id: string; onTick: boolean }[] = [];
+  private ghGrade = 0;
+  /** Ballistics shot id -> rules shot id, for resolveShot (player shots only). */
+  readonly pendingShots = new Map<number, string>();
   private vmGun: GunModel | null = null;
 
   private smokeLight(sky: Game['sky']): THREE.Color {
@@ -839,6 +878,8 @@ export class Gunplay {
     s.aiming = (rec.out?.ads ?? 0) > 0.5;
     s.reloading = !!rec.pose?.reloading;
     s.spread_rad = (this.currentSpreadDeg(rec) * Math.PI) / 180;
+    s.gildedHour.active = !!this.ghMods?.active;
+    s.gildedHour.charge = this.nerve.value() / Math.max(1, this.nerve.cap());
     return s;
   }
   private readonly hudTmp: WeaponHudState = { weaponId: null, name: '', loaded: 0, capacity: 0, reserve: 0, ammoId: null, aiming: false, reloading: false, spread_rad: 0, gildedHour: { active: false, charge: 0 } };

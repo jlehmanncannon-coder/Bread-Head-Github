@@ -227,11 +227,11 @@ export function surfaceOf(hex: number): SurfaceClass {
   return cls;
 }
 
-const near = (c: [number, number, number], list: number[], tol: number): boolean =>
-  list.some((h) => {
+const dist = (c: [number, number, number], list: number[]): number =>
+  Math.min(...list.map((h) => {
     const r = toRgb(h);
-    return Math.abs(c[0] - r[0]) + Math.abs(c[1] - r[1]) + Math.abs(c[2] - r[2]) <= tol;
-  });
+    return Math.abs(c[0] - r[0]) + Math.abs(c[1] - r[1]) + Math.abs(c[2] - r[2]);
+  }));
 
 const wearCache = new Map<number, SurfaceClass>();
 
@@ -244,11 +244,18 @@ export function wearableSurfaceOf(hex: number): SurfaceClass {
   if (hit !== undefined) return hit;
   const c = toRgb(hex);
   let cls: SurfaceClass;
-  if (near(c, SKIN_TONES, 18)) cls = SURF.skin;
-  else if (near(c, HAIR_TONES, 10)) cls = SURF.hair;
-  else if (near(c, LEATHER_TONES, 14)) cls = SURF.leather;
-  else if (near(c, FELT_TONES, 10)) cls = SURF.felt;
-  else if (near(c, STRAW_TONES, 12)) cls = SURF.thatch;
+  // nearest of the wearable families, within a tolerance
+  const fams: [number[], SurfaceClass, number][] = [
+    [LEATHER_TONES, SURF.leather, 14], [SKIN_TONES, SURF.skin, 18], [HAIR_TONES, SURF.hair, 10],
+    [FELT_TONES, SURF.felt, 10], [STRAW_TONES, SURF.thatch, 12],
+  ];
+  let best = Infinity;
+  let fam: SurfaceClass | undefined;
+  for (const [list, fc, tol] of fams) {
+    const dd = dist(c, list);
+    if (dd <= tol && dd < best) { best = dd; fam = fc; }
+  }
+  if (fam !== undefined) cls = fam;
   else {
     const auto = surfaceOf(hex);
     const keep: number[] = [SURF.brass, SURF.iron, SURF.gunmetal, SURF.glass, SURF.glow, SURF.sign, SURF.leather, SURF.rope, SURF.canvas, SURF.cloth];
