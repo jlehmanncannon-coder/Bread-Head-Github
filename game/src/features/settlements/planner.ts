@@ -75,7 +75,7 @@ const SERVICE_PRIORITY = ['train_station', 'saloon', 'general_store', 'sheriff',
   'telegraph', 'blacksmith', 'church', 'barber', 'undertaker', 'newspaper', 'tailor', 'land_office', 'assay_office', 'bathhouse', 'company_store', 'trading_post'];
 
 interface Placed { obb: OBB; id: string; kind: string; house: boolean }
-interface Cursor { street: StreetPlan; side: 1 | -1; dir: 1 | -1; s: number; arc: number[]; weight: number }
+interface Cursor { street: StreetPlan; side: 1 | -1; dir: 1 | -1; s: number; arc: number[]; weight: number; start: number }
 
 const isStilt = (region: string) => region === 'mudcat_bayou';
 
@@ -216,8 +216,8 @@ class Planner {
     // cursors start at the point nearest the anchor and walk outward both ways on both sides
     const near = from ?? closestOnPolyline(st.pts, this.anchor[0], this.anchor[1]).s;
     for (const side of [1, -1] as const) {
-      this.cursors.push({ street: st, side, dir: 1, s: near, arc, weight });
-      if (near > 1) this.cursors.push({ street: st, side, dir: -1, s: near, arc, weight });
+      this.cursors.push({ street: st, side, dir: 1, s: near, arc, weight, start: near });
+      if (near > 1) this.cursors.push({ street: st, side, dir: -1, s: near, arc, weight, start: near });
     }
     void total;
   }
@@ -600,7 +600,7 @@ class Planner {
       const rng = new Prng(`${this.s.id}:${c.street.id}:${c.side}:${c.dir}:${Math.round(c.s)}`);
       const setback = house ? rng.range(1, organic ? 6 : 3.5) : organic ? rng.range(0.5, 3) : 0;
       const jitter = organic ? rng.range(-0.2, 0.2) : 0;
-      let s = c.s + c.dir * (w / 2 + rng.range(gapMin, gapMax) * (c.s === closestOnPolyline(c.street.pts, this.anchor[0], this.anchor[1]).s ? 0.5 : 1));
+      let s = c.s + c.dir * (w / 2 + rng.range(gapMin, gapMax) * (c.s === c.start ? 0.5 : 1));
       let tries = 0;
       while (s >= 0 && s <= total && tries < 60) {
         const obb = this.lotAt(c, s, w, d, setback, jitter);
@@ -609,6 +609,8 @@ class Planner {
           const dist = Math.hypot(obb.x - this.anchor[0], obb.z - this.anchor[1]);
           const score = dist * kindW;
           if (!best || score < best.score) best = { c, s, obb, score };
+          // skip the blocked stretch next time (positions before this lot did not fit)
+          if (tries > 0) c.s = s - c.dir * (w / 2 + gapMin);
           break;
         }
         s += c.dir * 2.5;

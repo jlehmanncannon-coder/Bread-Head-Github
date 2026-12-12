@@ -5,7 +5,7 @@
  */
 import { sampleCatmullRom } from '../../sim/spline';
 import type { Point2 } from '../../sim/worldDef';
-import { Grid2, pointInPolygon, segDist, type Vec2 } from './geom';
+import { FastPolygon, Grid2, segDist, type Vec2 } from './geom';
 
 export interface RawBuilding {
   kind: string; name?: string; footprint_m?: [number, number]; storeys?: number;
@@ -118,16 +118,16 @@ export function buildContext(world: RawWorld, height: (x: number, z: number) => 
   for (const s of riverSegs) riverGrid.insert(s, Math.min(s.ax, s.bx) - s.w, Math.min(s.az, s.bz) - s.w, Math.max(s.ax, s.bx) + s.w, Math.max(s.az, s.bz) + s.w);
   const canalSegs = canal ? canal.polyline : null;
 
-  const sea = world.coast?.sea_polygon ?? [];
-  const lakes = (world.lakes ?? []).filter((l) => !/playa|dry/.test(l.type ?? ''));
-  const regions = (world.regions ?? []).filter((r) => (r.level ?? 'region') === 'region' && r.polygon);
+  const sea = world.coast?.sea_polygon?.length ? new FastPolygon(world.coast.sea_polygon as Vec2[]) : null;
+  const lakes = (world.lakes ?? []).filter((l) => !/playa|dry/.test(l.type ?? '')).map((l) => new FastPolygon(l.polygon as Vec2[]));
+  const regions = (world.regions ?? []).filter((r) => (r.level ?? 'region') === 'region' && r.polygon).map((r) => ({ id: r.id, poly: new FastPolygon(r.polygon as Vec2[], 100) }));
 
   return {
     world,
     height,
     isWater(x, z) {
-      if (sea.length && pointInPolygon(x, z, sea as Vec2[])) return true;
-      for (const l of lakes) if (pointInPolygon(x, z, l.polygon as Vec2[])) return true;
+      if (sea?.contains(x, z)) return true;
+      for (const l of lakes) if (l.contains(x, z)) return true;
       for (const s of riverGrid.query(x - 1, z - 1, x + 1, z + 1)) if (segDist(x, z, s.ax, s.az, s.bx, s.bz).d < s.w / 2) return true;
       if (canalSegs && canal) {
         for (let i = 1; i < canalSegs.length; i++) {
@@ -151,7 +151,7 @@ export function buildContext(world: RawWorld, height: (x: number, z: number) => 
       return { d: best, c: bc };
     },
     region(x, z) {
-      for (const r of regions) if (pointInPolygon(x, z, r.polygon as Vec2[])) return r.id;
+      for (const r of regions) if (r.poly.contains(x, z)) return r.id;
       return 'big_lonesome';
     },
   };

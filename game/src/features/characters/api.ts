@@ -188,7 +188,7 @@ declare module '../../sim/events' {
     /** The local player was hurt: direction is a unit vector from the player toward where the hit came from. */
     'player:hurt': { damage: number; health: number; direction: Vec3; sourceId?: number; zone: HitZone | null };
     /** HP 0: systems.md 2.5 "Knocked Flat". */
-    'player:knocked_flat': { outcome: 'respawn' | 'mission_restart' | 'agency_capture'; respawnAt: string; doctorFeeC: number; timeSkipH: number };
+    'player:knocked_flat': { outcome: 'respawn' | 'mission_restart' | 'agency_capture' | 'winded'; respawnAt: string; doctorFeeC: number; timeSkipH: number };
     'player:respawned': { x: number; y: number; z: number };
   }
 }

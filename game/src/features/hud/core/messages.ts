@@ -60,8 +60,8 @@ export class Banner {
   private show: (on: boolean) => void;
   private kind: (on: boolean) => void;
   constructor() {
-    const title = h('div.banner-title'), sub = h('div.banner-sub');
-    this.el = h('div.banner', { hidden: true, role: 'status' }, h('div.banner-rule'), title, h('div.banner-rule'), sub);
+    const title = h('div.placard-title'), sub = h('div.placard-sub');
+    this.el = h('div.placard', { hidden: true, role: 'status' }, h('div.placard-rule'), title, h('div.placard-rule'), sub);
     this.title = textCell(title);
     this.sub = textCell(sub);
     this.out = classCell(this.el, 'out');

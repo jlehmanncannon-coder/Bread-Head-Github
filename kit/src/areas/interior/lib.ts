@@ -268,7 +268,7 @@ export function bottle(b: PartBuilder, base: Vec3, kind: 'whiskey' | 'wine' | 'b
 export function bottleLo(b: PartBuilder, base: Vec3, col: number, label: number = PAL.paintCream, w = 0.07, h = 0.17, neck = true): void {
   const [x, y, z] = base;
   bx(b, [w, h, w], [x, y + h / 2, z], col, { skip: 'bk', fc: { f: label } });
-  if (neck) bx(b, [w * 0.35, h * 0.45, w * 0.35], [x, y + h * 1.22, z], col, { skip: 'bk' });
+  if (neck) bx(b, [w * 0.35, h * 0.45, w * 0.35], [x, y + h * 1.22, z], col, { skip: 'bkf' });
 }
 
 /** Shop goods on a shelf from x0 to x1 at height y, shelf front edge at z, depth d, at most hMax tall. */
@@ -289,7 +289,7 @@ export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: nu
   const zc = z + d * 0.45;
   let x = x0 + 0.02;
   const sk = { skip: 'bk' };
-  while (x < x1 - 0.08 && b.triangleCount - t0 < maxTris) {
+  while (x < x1 - 0.08 && b.triangleCount - t0 + 24 <= maxTris) {
     const k = rng.pick(kinds[stock]);
     let w = 0.1;
     const room = x1 - x;
@@ -309,8 +309,8 @@ export function goods(b: PartBuilder, rng: Rng, stock: Stock, x0: number, x1: nu
         if (big) {
           const h = Math.min(0.14, hMax - 0.03);
           bx(b, [0.085, h, 0.085], [xx, y + h / 2, zc], col, sk);
-          bx(b, [0.09, 0.025, 0.09], [xx, y + h + 0.012, zc], PAL.tin, { skip: 'k' });
-        } else bottleLo(b, [xx, y, zc], col, PAL.paintWhite, 0.05, 0.1);
+          bx(b, [0.09, 0.025, 0.09], [xx, y + h + 0.012, zc], PAL.tin, { skip: 'kb' });
+        } else bottleLo(b, [xx, y, zc], col, PAL.paintWhite, 0.05, 0.1, i === 1);
       }
       w = big ? 0.2 : 0.19;
     } else if (k === 'box' || k === 'ammo') {

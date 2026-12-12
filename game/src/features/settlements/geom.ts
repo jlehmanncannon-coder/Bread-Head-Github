@@ -108,6 +108,37 @@ export function pointInPolygon(x: number, z: number, poly: readonly Vec2[]): boo
   return inside;
 }
 
+/** A polygon prepared for fast inside tests: bounds plus edges bucketed into horizontal bands. */
+export class FastPolygon {
+  private x0 = Infinity; private z0 = Infinity; private x1 = -Infinity; private z1 = -Infinity;
+  private bands: number[][] = [];
+  private readonly band: number;
+  constructor(readonly poly: readonly Vec2[], band = 40) {
+    this.band = band;
+    for (const [x, z] of poly) { this.x0 = Math.min(this.x0, x); this.z0 = Math.min(this.z0, z); this.x1 = Math.max(this.x1, x); this.z1 = Math.max(this.z1, z); }
+    const n = Math.max(1, Math.ceil((this.z1 - this.z0) / band) + 1);
+    for (let i = 0; i < n; i++) this.bands.push([]);
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const za = poly[i]![1], zb = poly[j]![1];
+      const b0 = Math.floor((Math.min(za, zb) - this.z0) / band), b1 = Math.floor((Math.max(za, zb) - this.z0) / band);
+      for (let b = b0; b <= b1; b++) this.bands[b]!.push(i);
+    }
+  }
+  contains(x: number, z: number): boolean {
+    if (x < this.x0 || x > this.x1 || z < this.z0 || z > this.z1) return false;
+    const list = this.bands[Math.floor((z - this.z0) / this.band)];
+    if (!list) return false;
+    const poly = this.poly;
+    let inside = false;
+    for (const i of list) {
+      const j = i === 0 ? poly.length - 1 : i - 1;
+      const [xi, zi] = poly[i]!, [xj, zj] = poly[j]!;
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+}
+
 /** Cumulative arc lengths of a polyline. */
 export function arcLengths(pts: readonly Vec2[]): number[] {
   const out = [0];

@@ -130,7 +130,7 @@ export const PROFILE_WAGON: NavProfile = {
   height_m: 3.0, // nav choice
   maxSlope_deg: 12, // nav choice: wagon roads in world.json stay under 7 % grade; 12° allows rough tracks
   step_m: 0.25, // nav choice
-  maxWade_m: 0.9, // nav choice: every ford in world.json road_crossings is 1.1 m or shallower; wagons take those at 0.9
+  maxWade_m: 1.2, // the doc's ford rule (depth < 1.2 m, d.5); every ford in world.json is 1.1 m or shallower
   canSwim: false,
   speed_mps: 3.5, // nav choice: team at a trot
   latAccel_mps2: 2.5, // nav choice

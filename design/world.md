@@ -296,15 +296,16 @@ A city of 48,000 on the delta where the Dawdle meets Terminus Bay. 9 districts w
   every alley); Haymarket; Financial Row; Civic Square; Terminus Heights (mansions on the only hill);
   Bayside Docks; Slagside (industry); Exposition Grounds on Exposition Island. Each district has rules for
   lot size, storeys, block size and street width.
-- **Landmarks (32):** Grand Terminus Union Station, The Great Roundhouse, Harrowgate Transcontinental
-  Building, the Convention Hall of the Grand Continental Railway Convention & Exposition, The Revolving
+- **Landmarks (36):** Grand Terminus Union Terminal, The Great Roundhouse, Harrowgate Transcontinental
+  Building, the Palace of Progress (the Convention hall of the Grand Continental Railway Convention & Exposition), The Revolving
   Observation Contraption, Palace of Locomotion, Palace of Agriculture & Mild Surprises, Electric Tower,
   Hall of Neighbouring Territories, Exposition Midway Gate, Plunkett National Detective Agency Field Office,
-  First Territorial Bank, Territorial Stock & Cattle Exchange, Terminus Opera House, City Hall, Courthouse &
-  Jail, Gilt Bridge, Exposition Bridge, Spite Street Depot, The Ostentatious Hotel, The Extremely Private
-  Club, Harrowgate Townhouse, Customs House, Terminus Light, Consolidated Slag & Iron Works, Terminus
+  First Territorial Bank, Territorial Stock & Cattle Exchange, Imperial Opera House (shuttered), City Hall,
+  Territory Courthouse, Gilt Bridge, Exposition Bridge, Spite Street Depot, The Ostentatious Hotel, The Railway Club, Harrowgate Townhouse, Customs House, Terminus Light, Consolidated Slag & Iron Works, Terminus
   Gasworks, The Terminus Daily Exaggerator, St. Penelope's Cathedral, Bunting & Sons Emporium, Professor
-  Quill's Dime Museum of Probable Wonders, Steamboat Landing, Harrowgate Yards Grain Elevator.
+  Quill's Dime Museum of Probable Wonders, Steamboat Landing, Harrowgate Yards Grain Elevator, and for the
+  story Sloane & Sons (tailors), Fennimore & Vasey (master gunsmith), Terminus Park and the Iron Sovereign.
+  Renamed landmarks keep their old ids and list the old names in `aliases`.
 - **Streetcar loop:** 5.1 km, six stops, crosses the Dawdle twice.
 - **Ledger Canal:** links the Dawdle at Civic Square to the Bayside Docks, with the Tally Lift Bridge and
   the Debit Swing Bridge (6-minute cycles) for chases.

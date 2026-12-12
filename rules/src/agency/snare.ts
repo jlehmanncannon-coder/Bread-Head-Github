@@ -186,6 +186,8 @@ export function snareStep(s: AgencyState, ctx: AgencyContext, dt: number, input:
     return false;
   }
   const g = gain(ctx);
+  // Decay needs the whole step free: no restraint and no Drowsy at its start.
+  const wasHeld = sn.restraint !== null || sn.drowsy_left_s > 0;
   const held = [...(input.held_by ?? []), ...(input.grappled ? ['chaperone_grapple'] : [])].map((h) => toolId(d, h));
   for (const h of held) {
     const t = d.tools[h];
@@ -213,7 +215,7 @@ export function snareStep(s: AgencyState, ctx: AgencyContext, dt: number, input:
     sn.restraint.left_s -= dt;
     if (sn.restraint.left_s <= 0) endRestraint(s, ctx);
   }
-  const decays = !sn.restraint && !input.agent_within_4m && sn.drowsy_left_s <= 0 && held.length === 0;
+  const decays = !wasHeld && !(input.inside ?? []).length && !sn.restraint && !input.agent_within_4m && sn.drowsy_left_s <= 0 && held.length === 0;
   if (decays && sn.value > 0) sn.value = Math.max(0, sn.value - d.snare.decay_per_s * dt);
   announce(s, ctx);
   return false;

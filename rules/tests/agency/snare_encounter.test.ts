@@ -109,6 +109,8 @@ describe('Snare (9.5) with tools by id (agency.json `tools`)', () => {
     expect(h.s.snare.restraint).toBeNull();
     snareHit(h.s, h.ctx, 'throw_net'); // within 1.0 s of the last restraint: immune (AI j.4)
     expect(h.s.snare.restraint).toBeNull();
+    expect(h.s.snare.value).toBe(83); // the Snare still counts
+    h.s.snare.value = 0;
     h.clock.real += 1.0;
     snareHit(h.s, h.ctx, 'throw_net');
     expect(h.s.snare.restraint?.kind).toBe('throw_net');
@@ -163,7 +165,7 @@ describe('the Pursuit Director (9.6)', () => {
   it('holds off in camp (400 m), in no-agency missions, with 2+ gang members, and inside the minimum gap', () => {
     const h = aharness();
     expect(directorBlocked(h.s, h.ctx)).toBeNull();
-    h.p.pos = v(800, 800);
+    h.p.pos = v(600, 600);
     expect(directorBlocked(h.s, h.ctx)).toBe('camp');
     h.p.pos = v(2000, 2000);
     h.p.gang = ['chr_a', 'chr_b'];
@@ -182,8 +184,7 @@ describe('the Pursuit Director (9.6)', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const h = aharness(seed, 3);
       agencyApplyEffect(h.s, h.ctx, { kind: 'trail', region: 'big_lonesome', delta: 100 });
-      h.p.noAgency = false;
-      h.run(90, 1);
+      h.run(92, 1);
       checks++;
       if (h.s.encounter) encounters++;
       for (const r of h.spawns) {

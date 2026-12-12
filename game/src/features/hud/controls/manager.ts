@@ -259,6 +259,7 @@ export class ControlsManager {
     this.apply();
   }
 
+  resetOne(action: string): void { delete this.overrides[action]; this.save(); this.apply(); }
   resetBindings(): void { this.overrides = {}; this.save(); this.apply(); }
   get overridden(): string[] { return Object.keys(this.overrides); }
 

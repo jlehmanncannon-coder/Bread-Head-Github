@@ -50,7 +50,7 @@ export class Water {
   private clock = 0;
   private scratch = emptyFlow();
 
-  constructor(private terrain: Terrain, private origin: FloatingOrigin, size = 40000) {
+  constructor(private terrain: Terrain, origin: FloatingOrigin, size = 40000) {
     const p = readParams();
     if (p.off) {
       this.system = null;

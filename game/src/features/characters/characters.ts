@@ -68,7 +68,6 @@ export class Characters implements CharactersApi {
   private alarms: BrainCtx['alarms'] = [];
   private hits: { angle: number; age: number; strength: number; dir: Vec3 }[] = [];
   private loose: Loose[] = [];
-  private looseOwners = new Map<Loose, number>();
   private card: HTMLDivElement | null = null;
   private stepCount = 0;
   private readonly presets: Presets;
@@ -386,7 +385,7 @@ export class Characters implements CharactersApi {
     }
     if (f.isPlayer) {
       // the pool already took the loss through the `health` Effect; keep the rules state in step with it
-      if (s.status !== 'dead') s.hp = this.health.health;
+      if ((s.status as string) !== 'dead') s.hp = this.health.health;
       const lost = before.hp - s.hp;
       if (ev.nonlethal && before.hp <= 1 + 1e-6 && out.damage > 0) g.events.emit('figure:snared', { entityId: f.id, amount: out.damage, sourceId: ev.sourceId });
       if (lost > 0 || out.killed) {
@@ -395,8 +394,9 @@ export class Characters implements CharactersApi {
         g.events.emit('player:hurt', { damage: lost, health: this.health.health, direction: { x: from.x, y: 0, z: from.z }, sourceId: ev.sourceId, zone });
       }
     }
-    const killed = s.status === 'dead' && before.status !== 'dead';
-    const downed = s.status === 'downed' && before.status !== 'downed';
+    const now = s.status as string;
+    const killed = now === 'dead' && before.status !== 'dead';
+    const downed = now === 'downed' && before.status !== 'downed';
     // reaction: a kick along the bullet, then whatever layers the effects asked for
     const yaw = r.e.transform.yaw;
     const hips = boneWorld(f, B.hips, g.origin, new THREE.Vector3());

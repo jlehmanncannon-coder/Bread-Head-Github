@@ -111,7 +111,7 @@ describe('A.1 feel targets', () => {
       if (def.action_type === 'single_action_revolver') for (const c of w.chambers) c.r = 'S';
       else w.tube = [];
       // reload, then fire exactly at the start of the 2nd insert (a round boundary)
-      const s = def.reload.start_s + (def.action_type === 'single_action_revolver' ? def.reload.per_spent_extra_s + def.reload.per_round_s + def.reload.per_spent_extra_s : def.reload.per_round_s);
+      const s = def.reload.start_s + (def.action_type === 'single_action_revolver' ? def.reload.per_spent_extra_s + def.reload.per_round_s! + def.reload.per_spent_extra_s : def.reload.per_round_s!);
       const tl = runScript(cat, id, [{ t: 0, tap: ['reload'] }, { t: Math.ceil(s / DT) * DT + DT, tap: ['fire'], fire: true }], 4, { state: w });
       const pressT = Math.ceil(s / DT) * DT + DT;
       const shot = tl.shots[0]!;

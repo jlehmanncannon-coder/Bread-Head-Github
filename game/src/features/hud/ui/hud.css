@@ -306,12 +306,12 @@
 .objective-kind { font: calc(var(--u) * 9 * var(--t)) / 1 var(--font-display); letter-spacing: 0.14em; color: var(--paper); background: var(--danger); padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 2); margin-top: calc(var(--u) * 1); }
 .objective-text { font: 700 calc(var(--u) * 15 * var(--t)) / 1.2 var(--font-text); }
 .objective.new { animation: hud-pop 0.6s; }
-.banner { position: absolute; left: 50%; top: calc(var(--u) * 118); transform: translateX(-50%); text-align: center; color: var(--paper); text-shadow: 0 calc(var(--u) * 2) 0 var(--ink), 0 0 calc(var(--u) * 10) rgba(0, 0, 0, 0.8); transition: opacity 0.8s, letter-spacing 1.5s; white-space: nowrap; }
-.banner.out { opacity: 0; }
-.banner-rule { height: calc(var(--u) * 6); width: calc(var(--u) * 420); margin: calc(var(--u) * 6) auto; background: linear-gradient(var(--paper) 0 33%, transparent 33% 66%, var(--paper) 66%); filter: drop-shadow(0 calc(var(--u) * 2) 0 var(--ink)); }
-.banner-title { font: calc(var(--u) * 44 * var(--t)) / 1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
-.banner-sub { font: italic 600 calc(var(--u) * 18 * var(--t)) / 1.2 var(--font-text); }
-.banner.k-wanted { color: var(--danger); text-shadow: 0 calc(var(--u) * 2) 0 var(--paper), 0 calc(var(--u) * 4) 0 var(--ink); }
+.placard { position: absolute; left: 50%; top: calc(var(--u) * 118); transform: translateX(-50%); text-align: center; color: var(--paper); text-shadow: 0 calc(var(--u) * 2) 0 var(--ink), 0 0 calc(var(--u) * 10) rgba(0, 0, 0, 0.8); transition: opacity 0.8s, letter-spacing 1.5s; white-space: nowrap; }
+.placard.out { opacity: 0; }
+.placard-rule { height: calc(var(--u) * 6); width: calc(var(--u) * 420); margin: calc(var(--u) * 6) auto; background: linear-gradient(var(--paper) 0 33%, transparent 33% 66%, var(--paper) 66%); filter: drop-shadow(0 calc(var(--u) * 2) 0 var(--ink)); }
+.placard-title { font: calc(var(--u) * 44 * var(--t)) / 1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+.placard-sub { font: italic 600 calc(var(--u) * 18 * var(--t)) / 1.2 var(--font-text); }
+.placard.k-wanted { color: var(--danger); text-shadow: 0 calc(var(--u) * 2) 0 var(--paper), 0 calc(var(--u) * 4) 0 var(--ink); }
 .subtitles { position: absolute; left: 50%; bottom: calc(var(--u) * 142); transform: translateX(-50%); width: min(calc(var(--u) * 820), 70vw); text-align: center; pointer-events: none; }
 .subtitle { display: inline-block; padding: calc(var(--u) * 6) calc(var(--u) * 14) calc(var(--u) * 7); background: rgba(20, 15, 10, var(--sub-bg)); color: #fff7e2; font: 600 calc(var(--u) * 18 * var(--t) * var(--sub)) / 1.32 var(--font-text); text-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2) #000, 0 0 calc(var(--u) * 1) #000; transition: opacity 0.25s; }
 .subtitle .who { font: calc(var(--u) * 13 * var(--t) * var(--sub)) / 1 var(--font-display); letter-spacing: 0.1em; color: var(--gilt); margin-right: calc(var(--u) * 8); text-transform: uppercase; }
