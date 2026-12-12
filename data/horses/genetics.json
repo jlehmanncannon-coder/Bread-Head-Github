@@ -514,8 +514,8 @@
         }
       },
       "wild_default_freq": {
-        "dmrt1_c": 0.9,
-        "dmrt1_a": 0.1
+        "dmrt1_c": 0.97,
+        "dmrt1_a": 0.03
       }
     }
   ],

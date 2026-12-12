@@ -4,13 +4,13 @@
  * A chunk is a square of `size` metres with `res` x `res` quads. Vertex positions are LOCAL to
  * the chunk's (x0, z0) corner (keeps float32 precise anywhere in the 14 km world); Y is absolute.
  * Seams between chunks of different LOD are hidden with skirts: a ring of vertices dropped below
- * each edge. Normals are computed from a one-cell border so lighting is continuous across chunks.
+ * each edge. Slopes are computed from a one-cell border so colours are continuous across chunks.
+ * Lighting is flat-shaded in the material (no normal attribute needed).
  */
 import { Terrain, TerrainSample } from './terrain';
 
 export interface ChunkMeshData {
   positions: Float32Array; // xyz, local to (x0, z0)
-  normals: Float32Array; // xyz
   colors: Uint8Array; // rgb, normalised
   indices: Uint16Array | Uint32Array;
   minY: number;
@@ -47,7 +47,6 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
   const skirtCount = 4 * n;
   const vCount = n * n + skirtCount;
   const positions = new Float32Array(vCount * 3);
-  const normals = new Float32Array(vCount * 3);
   const colors = new Uint8Array(vCount * 3);
   const col = [0, 0, 0];
   let minY = Infinity, maxY = -Infinity;
@@ -58,11 +57,9 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       const bi = (j + 1) * b + (i + 1);
       const h = heights[bi];
       const hl = heights[bi - 1], hr = heights[bi + 1], hu = heights[bi - b], hd = heights[bi + b];
-      let nx = (hl - hr) / (2 * step), ny = 1, nz = (hu - hd) / (2 * step);
-      const inv = 1 / Math.hypot(nx, ny, nz);
-      nx *= inv; ny *= inv; nz *= inv;
+      // smooth normal from the bordered grid: continuous across chunk edges (used for slope colour)
+      const ny = 1 / Math.hypot((hl - hr) / (2 * step), 1, (hu - hd) / (2 * step));
       positions[k * 3] = i * step; positions[k * 3 + 1] = h; positions[k * 3 + 2] = j * step;
-      normals[k * 3] = nx; normals[k * 3 + 1] = ny; normals[k * 3 + 2] = nz;
       if (h < minY) minY = h;
       if (h > maxY) maxY = h;
       sample.height = h;
@@ -70,7 +67,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       sample.road = surf[k * 3]; sample.rail = surf[k * 3 + 1]; sample.river = surf[k * 3 + 2];
       sample.region = regionIdx[k];
       terrain.color(x0 + i * step, z0 + j * step, sample, 1 - ny, col, 0);
-      colors[k * 3] = Math.round(col[0] * 255); colors[k * 3 + 1] = Math.round(col[1] * 255); colors[k * 3 + 2] = Math.round(col[2] * 255);
+      colors[k * 3] = toLinear8(col[0]); colors[k * 3 + 1] = toLinear8(col[1]); colors[k * 3 + 2] = toLinear8(col[2]);
     }
   }
 
@@ -91,7 +88,6 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       positions[sv * 3] = positions[src * 3];
       positions[sv * 3 + 1] = positions[src * 3 + 1] - depth;
       positions[sv * 3 + 2] = positions[src * 3 + 2];
-      normals[sv * 3] = normals[src * 3]; normals[sv * 3 + 1] = normals[src * 3 + 1]; normals[sv * 3 + 2] = normals[src * 3 + 2];
       colors[sv * 3] = colors[src * 3]; colors[sv * 3 + 1] = colors[src * 3 + 1]; colors[sv * 3 + 2] = colors[src * 3 + 2];
       sv++;
     }
@@ -104,9 +100,9 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
   for (let j = 0; j < res; j++) {
     for (let i = 0; i < res; i++) {
       const a = j * n + i, bb = a + 1, c = a + n, d = c + 1;
-      // alternate the diagonal for a less directional low-poly look; CCW seen from above (+Y)
-      if ((i + j) & 1) { indices[p++] = a; indices[p++] = c; indices[p++] = bb; indices[p++] = bb; indices[p++] = c; indices[p++] = d; }
-      else { indices[p++] = a; indices[p++] = c; indices[p++] = d; indices[p++] = a; indices[p++] = d; indices[p++] = bb; }
+      // diagonal (i,j)-(i+1,j+1), the same split Rapier uses for heightfields, so collision
+      // matches the finest render LOD exactly. CCW seen from above (+Y).
+      indices[p++] = a; indices[p++] = c; indices[p++] = d; indices[p++] = a; indices[p++] = d; indices[p++] = bb;
     }
   }
   for (let e = 0; e < 4; e++) {
@@ -118,8 +114,8 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       indices[p++] = top1; indices[p++] = bot1; indices[p++] = bot0;
     }
   }
-  const bytes = positions.byteLength + normals.byteLength + colors.byteLength + indices.byteLength;
-  return { positions, normals, colors, indices, minY, maxY, bytes, triangles: triCount };
+  const bytes = positions.byteLength + colors.byteLength + indices.byteLength;
+  return { positions, colors, indices, minY, maxY, bytes, triangles: triCount };
 }
 
 /** Heights on a regular grid (for physics heightfields). Row-major: index = j * n + i, x = x0 + i*step. */
@@ -127,4 +123,10 @@ export function sampleHeightGrid(terrain: Terrain, x0: number, z0: number, step:
   const out = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out[j * n + i] = terrain.height(x0 + i * step, z0 + j * step);
   return out;
+}
+
+/** sRGB 0..1 -> linear, quantised to a byte (three.js treats vertex colours as linear). */
+function toLinear8(c: number): number {
+  const l = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  return Math.round(l * 255);
 }
