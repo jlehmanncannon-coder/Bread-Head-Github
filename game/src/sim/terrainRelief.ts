@@ -127,7 +127,7 @@ export class TerrainRelief {
       const k = smoothstep(BLUFF_REACH, BLUFF_REACH * 0.5, d);
       if (k <= 0 || h <= 0.3 || h >= BLUFF_TOP) continue;
       // lift the low coastal slope up to the bluff top, dropping to the beach over ~1.5 m of original height
-      const lift = smoothstep(1.2, 2.8, h + n.noise(x * 0.02, z * 0.02) * 0.6);
+      const lift = smoothstep(0.9, 4.2, h + n.noise(x * 0.02, z * 0.02) * 0.4);
       h += (BLUFF_TOP - h) * lift * k;
     }
     return h;

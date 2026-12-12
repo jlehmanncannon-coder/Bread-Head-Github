@@ -643,6 +643,8 @@ export interface AiState {
   /** Deeds witnessed already (npc|deed) so each witness hand-off is emitted once per threshold. */
   witnessed: Record<string, number>;
   rngCounters: Record<string, number>;
+  /** Per-step inputs waiting for the next world step (only during the Gilded Hour). */
+  carry: import('./ports').TickInputs | null;
 }
 
 /** What the AI remembers about the player across ticks (pin timer, peek spots, aim history). */

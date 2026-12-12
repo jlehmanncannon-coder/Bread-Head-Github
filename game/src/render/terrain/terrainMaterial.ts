@@ -112,16 +112,16 @@ vec3 terrainSurface(vec3 base) {
 
 #if TERRAIN_Q >= 1
   vec4 mac = texture2D(tTerrainPattern, W.xz * (1.0 / 1530.0) + vec2(0.31, 0.77));
-  vec4 dN = texture2D(tTerrainPattern, W.xz * (1.0 / 3.3));
-  vec4 dM = texture2D(tTerrainPattern, mat2(0.8, -0.6, 0.6, 0.8) * W.xz * (1.0 / 19.0));
+  vec4 dN = texture2D(tTerrainPattern, W.xz * (1.0 / 14.0));
+  vec4 dM = texture2D(tTerrainPattern, mat2(0.8, -0.6, 0.6, 0.8) * W.xz * (1.0 / 61.0));
 #else
   vec4 mac = vec4(0.5); vec4 dN = vec4(0.5); vec4 dM = vec4(0.5);
 #endif
 #if TERRAIN_Q >= 2
-  vec4 dN2 = texture2D(tTerrainPattern, mat2(0.6, 0.8, -0.8, 0.6) * W.xz * (1.0 / 1.37) + vec2(0.5, 0.25));
+  vec4 dN2 = texture2D(tTerrainPattern, mat2(0.6, 0.8, -0.8, 0.6) * W.xz * (1.0 / 6.1) + vec2(0.5, 0.25));
   dN = mix(dN, dN2, 0.35);
   vec2 ruv = abs(N.x) > abs(N.z) ? W.zy : W.xy;
-  vec4 dR = texture2D(tTerrainPattern, ruv * (1.0 / 7.0));
+  vec4 dR = texture2D(tTerrainPattern, ruv * (1.0 / 23.0));
 #else
   vec4 dR = dM;
 #endif

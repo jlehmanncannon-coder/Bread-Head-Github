@@ -54,7 +54,7 @@ export function buildBreak(w: WeaponData, spec: BreakSpec, options: Partial<Weap
   ], hx * 0.98, 'frame');
   // top tang and trigger plate
   g.bar(body, 0, boreY + rb * 0.25, zR - 0.01, zR + 0.06, 0.012, 0.005, 'frame');
-  g.bar(body, 0, -0.024, zR, zR + 0.07, 0.011, 0.005, 'frame');
+  g.seg(body, [yb - 0.001, zR + 0.002], [-0.019, zR + 0.07], 0.011, 0.005, 'frame');
   screws(g, body, hx * 0.98, [[boreY - 0.016, zB + 0.03], [yb + 0.01, zK + 0.03]]);
   if (spec.hammers) {
     // lock plates for the hammers

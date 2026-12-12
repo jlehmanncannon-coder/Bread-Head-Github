@@ -6,7 +6,7 @@
 import type { Rng, Vec3 } from '../core';
 import { DEG, clamp, cross, lerp, normalize, smoothstep } from '../core';
 import type { AmmoDef, WeaponDef, WeaponMods } from './types';
-import { a0, effectValue, m1 } from './types';
+import { effectValue, m1 } from './types';
 import * as T from './tuning';
 
 // ---------------------------------------------------------------- environment

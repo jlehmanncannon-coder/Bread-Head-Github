@@ -229,7 +229,7 @@ export function triggerGroup(g: Gun, yb: number, zT: number, guardRole: string =
   g.chain(trg, [[tp[1], tp[2]], [yb - 0.016, tp[2] + 0.001], [yb - 0.024, tp[2] + 0.007]], 0.005, 0.0045, role);
   if (g.o.trigger === 'set') g.chain(trg, [[tp[1], tp[2] + 0.014], [yb - 0.018, tp[2] + 0.016], [yb - 0.022, tp[2] + 0.021]], 0.004, 0.004, role);
   rig.part('trigger', trg, tp, { type: 'rotate', axis: 'x', rest: 0, limit: -0.3, at_limit: 'pulled' });
-  if (guard) g.chain(g.body, [[yb, zT - 0.03], [yb - 0.024, zT - 0.026], [yb - 0.036, zT - 0.008], [yb - 0.036, zT + 0.03], [Math.min(yb - 0.02, -0.026), zT + 0.06]], 0.009, 0.0055, guardRole);
+  if (guard) g.chain(g.body, [[yb, zT - 0.03], [yb - 0.024, zT - 0.026], [yb - 0.036, zT - 0.008], [yb - 0.036, zT + 0.024], [yb - 0.016, zT + 0.055]], 0.009, 0.0055, guardRole);
 }
 
 /** Origin shift for pistol-grip stocks: the firing hand holds the pistol grip, not the wrist. */

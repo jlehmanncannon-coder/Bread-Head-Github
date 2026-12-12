@@ -152,7 +152,6 @@ export function bufferStop(ctx: BuildCtx, x: number, y: number, z: number, dx: n
 
 /** Mid ribbon (per line centre, so double track is one ribbon). */
 export function buildTrackMid(ctx: BuildCtx, centres: RailPath[], ranges: TrackRange[], sidings: RailPath[], sidingRanges: TrackRange[], double: (c: RailPath) => boolean): void {
-  const k = ctx.sink;
   for (const r of ranges) {
     const c = centres[r.path];
     const dbl = double(c);
@@ -191,7 +190,6 @@ export function buildTrackMid(ctx: BuildCtx, centres: RailPath[], ranges: TrackR
 
 /** Far ribbon: wide and dark, lifted a little; coarse steps. */
 export function buildTrackFar(ctx: BuildCtx, centres: RailPath[], ranges: TrackRange[], double: (c: RailPath) => boolean): void {
-  const k = ctx.sink;
   for (const r of ranges) {
     const c = centres[r.path];
     const hw = double(c) ? 4.6 : 2.6;

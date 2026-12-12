@@ -97,8 +97,8 @@ int nb = int(aBone + 0.5) * 3;
 vec3 objectNormal = normalize(vec3(dot(crowdTexel(nb).xyz, normal), dot(crowdTexel(nb + 1).xyz, normal), dot(crowdTexel(nb + 2).xyz, normal)));
 `;
 const COLOR = /* glsl */ `
-vColor = aSlot < -0.5 ? color.rgb : crowdTexel(${PAL_TEXEL} + int(aSlot + 0.5)).rgb;
-vColor = mix(vColor, vec3(1.0, 0.97, 0.9), crowdTexel(${MASK_TEXEL}).y);
+vColor.rgb = aSlot < -0.5 ? color.rgb : crowdTexel(${PAL_TEXEL} + int(aSlot + 0.5)).rgb;
+vColor.rgb = mix(vColor.rgb, vec3(1.0, 0.97, 0.9), crowdTexel(${MASK_TEXEL}).y);
 `;
 
 function patch(mat: THREE.Material, tex: { value: THREE.DataTexture }, rowOffset: { value: number }, withColor: boolean): void {

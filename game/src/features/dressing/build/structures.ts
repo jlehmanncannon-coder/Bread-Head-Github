@@ -319,7 +319,7 @@ function ironTower(ctx: BuildCtx, c: RailPath, s: number, W: number, lod: number
   }
 }
 
-function trussPanels(ctx: BuildCtx, c: RailPath, S: Span, t0: number, t1: number, a: number, b: number, W: number, lod: number, col: number, name: string | null): void {
+function trussPanels(ctx: BuildCtx, c: RailPath, S: Span, t0: number, t1: number, a: number, b: number, _W: number, lod: number, col: number, name: string | null): void {
   const k = ctx.sink;
   const o = S.double ? 4.7 : S.gauge < 1.2 ? 2.0 : 2.5;
   const H = S.gauge < 1.2 ? 5 : 6.5;

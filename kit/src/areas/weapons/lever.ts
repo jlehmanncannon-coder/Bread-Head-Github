@@ -59,7 +59,7 @@ export function buildLever(w: WeaponData, spec: LeverSpec, options: Partial<Weap
   g.slab(body, rec, recHx, recRole);
   // upper and lower tangs over the wrist
   g.bar(body, 0, 0.026, zR, zR + 0.07, 0.012, 0.005, recRole);
-  g.bar(body, 0, -0.022, zR + 0.01, zR + 0.075, 0.011, 0.005, recRole);
+  g.seg(body, [yb - 0.001, zR + 0.002], [-0.019, zR + 0.072], 0.011, 0.005, recRole);
   screws(g, body, recHx, [[boreY - 0.016, zR - 0.03], [boreY - 0.004, zF + 0.035]]);
   // receiver side plate line
   if (spec.model === 'toggle' || spec.model === 'm86' || spec.model === 'm92') {
@@ -132,8 +132,8 @@ export function buildLever(w: WeaponData, spec: LeverSpec, options: Partial<Weap
   const loopFront = zR - 0.055 - (big - 1) * 0.03;
   const lb = yb - 0.06 * big;
   const leverPts: YZ[] = spec.model === 'spencer'
-    ? [[yb - 0.012, lp[2]], [yb - 0.02, zR - 0.06], [lb, zR - 0.055], [lb - 0.004, zR - 0.015], [-0.034, zR + 0.03], [-0.026, zR + 0.07]]
-    : [[lp[1], lp[2]], [yb - 0.004, loopFront + 0.004], [yb - 0.03, loopFront], [lb + 0.004, loopFront + 0.018], [lb, zR - 0.01], [-0.034, zR + 0.03], [-0.027, zR + 0.072]];
+    ? [[yb - 0.012, lp[2]], [yb - 0.02, zR - 0.06], [lb, zR - 0.055], [lb - 0.004, zR - 0.015], [lb + 0.012, zR + 0.024], [-0.016, zR + 0.05]]
+    : [[lp[1], lp[2]], [yb - 0.004, loopFront + 0.004], [yb - 0.03, loopFront], [lb + 0.004, loopFront + 0.018], [lb, zR - 0.01], [lb + 0.014, zR + 0.024], [-0.014, zR + 0.05]];
   g.chain(lev, leverPts, 0.0095, 0.0068, 'trim');
   if (spec.model !== 'spencer') g.bar(lev, 0, yb - 0.001, lp[2] - 0.005, loopFront + 0.006, 0.012, 0.007, 'trim');
   rig.part('lever', lev, lp, rot('x', o.lever === 'short' ? 0.62 : spec.model === 'spencer' ? 0.7 : 0.95, 'open', {

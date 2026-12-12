@@ -574,7 +574,7 @@ function planCrossings(g: Ground, world: Territory, plan: RailPlan): void {
 /** Coarse spatial hash of a path's samples. */
 export class PathGrid {
   private cells = new Map<number, number[]>();
-  constructor(private readonly p: RailPath, private readonly cell: number) {
+  constructor(p: RailPath, private readonly cell: number) {
     for (let i = 0; i < p.n; i++) {
       const k = this.key(Math.floor(p.xs[i] / cell), Math.floor(p.zs[i] / cell));
       let a = this.cells.get(k);

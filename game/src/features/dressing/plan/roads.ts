@@ -175,8 +175,6 @@ export function planRoads(g: Ground, world: Territory, rail: RailPlan): RoadPlan
         }
         if (s <= 30 || s >= L.length - 30) continue;
         if (g.townAt(roadPoint(L, s + 60 * d).x, roadPoint(L, s + 60 * d).z, 0)) continue; // straight into another town
-        const p = roadPoint(L, s);
-        const half = L.road.width_m / 2;
         // (town-limit signs are the settlements feature's)
         // signpost a little further out
         const s2 = s + 45 * d;

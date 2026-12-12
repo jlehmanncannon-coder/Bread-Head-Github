@@ -196,7 +196,7 @@ export function buildBlock(w: WeaponData, spec: BlockSpec, options: Partial<Weap
       const lp: Vec3 = [0, yb - 0.002, zF + 0.012];
       const lev = rig.pb(lp);
       const lb = yb - (m === 'favorite' ? 0.036 : 0.04);
-      g.chain(lev, [[lp[1], lp[2]], [yb - 0.004, zR - 0.055], [lb, zR - 0.05], [lb - 0.002, zR - 0.01], [-0.03, zR + 0.03], [-0.026, zR + 0.065]], 0.009, 0.0065, 'frame');
+      g.chain(lev, [[lp[1], lp[2]], [yb - 0.004, zR - 0.055], [lb, zR - 0.05], [lb - 0.002, zR - 0.01], [lb + 0.012, zR + 0.024], [-0.014, zR + 0.05]], 0.009, 0.0065, 'frame');
       rig.part('lever', lev, lp, rot('x', 0.85, 'open', { drives: ['breech_block'] }));
       triggerGroup(g, yb, zR - 0.025, 'furn', false);
     }

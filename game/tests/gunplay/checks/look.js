@@ -1,0 +1,48 @@
+// Screenshots: first person hip and aimed, mid-shot with smoke; third person hip and aimed.
+// Usage: node scripts/lab.cjs gunplay --features rules,gunplay --eval tests/gunplay/checks/look.js [--query "time=18.6"]
+const tag = new URLSearchParams(location.search).get('tag') || 'noon';
+const out = {};
+lab.select('bellweather_arbiter', true);
+lab.steps(30);
+lab.aim('bull_25');
+await sleep(400);
+await shot(`fp_hip_${tag}.png`);
+lab.hold('aim', true);
+lab.steps(30);
+await sleep(300);
+await shot(`fp_ads_${tag}.png`);
+lab.pull(1, 2);
+await sleep(16);
+await shot(`fp_ads_shot_${tag}.png`);
+for (let i = 0; i < 3; i++) { lab.steps(14); lab.pull(1, 1); }
+lab.steps(20);
+await sleep(200);
+await shot(`fp_ads_smoke_${tag}.png`);
+lab.hold('aim', false);
+lab.select('thackeray_m73_homesteader', true);
+lab.steps(40);
+await sleep(300);
+await shot(`fp_hip_rifle_${tag}.png`);
+lab.hold('aim', true);
+lab.steps(30);
+await sleep(300);
+await shot(`fp_ads_rifle_${tag}.png`);
+lab.hold('aim', false);
+lab.camera('tp');
+lab.steps(30);
+await sleep(400);
+await shot(`tp_hip_rifle_${tag}.png`);
+lab.hold('aim', true);
+lab.steps(30);
+lab.pull(1, 2);
+await sleep(30);
+await shot(`tp_ads_rifle_${tag}.png`);
+lab.hold('aim', false);
+lab.select('bellweather_arbiter', true);
+lab.steps(30);
+await sleep(300);
+await shot(`tp_hip_pistol_${tag}.png`);
+out.hud = lab.hud();
+out.report = lab.report();
+out.stats = lab.stats();
+return out;
