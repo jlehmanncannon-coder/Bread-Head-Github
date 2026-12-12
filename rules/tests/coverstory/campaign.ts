@@ -47,7 +47,14 @@ import {
 import { appendDeed, gangWitness, type DeedLogState } from '../../src/deeds';
 import { cfg, makeWorld, type Env } from './world';
 
-export type Style = 'careful' | 'careless';
+export type Style = 'careful' | 'average' | 'careless';
+
+/** Gauge skill per style (reflex.ts playGaugeAsHuman model): first reaction, visual-motor delay range, aim noise. */
+export const SKILL: Record<Style, { react: [number, number]; delay: [number, number]; noise: number; indulge: number }> = {
+  careful: { react: [0.25, 0.4], delay: [0.12, 0.25], noise: 3, indulge: 0.1 },
+  average: { react: [0.3, 0.5], delay: [0.18, 0.35], noise: 6, indulge: 0.35 },
+  careless: { react: [0.4, 0.7], delay: [0.25, 0.5], noise: 10, indulge: 0.7 },
+};
 
 export const CAMPAIGN_ROSTER: MemberTraits[] = [
   { id: 'chr_captain', perceptiveness: 1.2, gossip: 0.3, class_resentment: 1.4, worldliness: 0.8, can_confide: false, vice: 'none', fondness: 45, courage: 0.9, hard_questions_eligible: false },
@@ -71,6 +78,14 @@ export interface CampaignResult {
   trials: number;
   minCover: number;
   meanCover: number;
+  /** Per chapter (index 0 = Chapter 1): Hard Questions, trials, crises (Cover fell below 40; ends when it is back to 50). */
+  squintsByChapter: number[];
+  trialsByChapter: number[];
+  crisesByChapter: number[];
+  /** Real minutes with some member Onto Something (Hunch >= 70) while Cover >= 40: close calls that did not become crises. */
+  closeCallMin: number;
+  /** Mean Hunch per chapter. */
+  meanHunchByChapter: number[];
   finalState: CoverState;
   log: DeedLogState;
   rngState: number;
@@ -94,38 +109,50 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
   const careful = style === 'careful';
   const ids = CAMPAIGN_ROSTER.map((r) => r.id);
   let slipsFired = 0, slipsStifled = 0, slipsIndulged = 0, squints = 0, trials = 0;
+  const squintsByChapter = [0, 0, 0, 0, 0], trialsByChapter = [0, 0, 0, 0, 0], crisesByChapter = [0, 0, 0, 0, 0];
+  const hunchSum = [0, 0, 0, 0, 0], hunchN = [0, 0, 0, 0, 0];
+  let inCrisis = false;
+  let closeCallMin = 0;
   const samples: Sample[] = [];
   let captured = false;
   let favouriteExcuse = 'travelling_show';
 
   const totalS = realHours * 3600;
+  const sk = SKILL[style];
+  const average = style === 'average';
+  /** Play the open card's gauge like a person: watch the marker with a delay, hold while it is above mid-band. */
+  const stifleLikeAHuman = () => {
+    const card = ctx.state.reflex!;
+    const r = cfg.data.reflex;
+    const mid = 100 * ((r.stiff_line_frac ?? 0) + r.breeding_line_frac) / 2;
+    const react = script.range(sk.react[0], sk.react[1]);
+    const lag = Math.round(60 * script.range(sk.delay[0], sk.delay[1]));
+    const seen: number[] = [];
+    let holding = false;
+    let lastToggle = -1;
+    let res = null;
+    for (let i = 0; i < 600 && !res && ctx.state.reflex === card; i++) {
+      const t = i / 60;
+      seen.push(card.gauge.marker);
+      if (t >= react && t - lastToggle >= 0.07) {
+        const m = seen[Math.max(0, seen.length - 1 - lag)]! + sk.noise * (script.next() * 2 - 1);
+        if ((m > mid) !== holding) { holding = !holding; lastToggle = t; }
+      }
+      res = reflexStep(ctx, 1 / 60, holding);
+    }
+    if (!ctx.state.fib && !ctx.state.reflex) slipsStifled++;
+  };
   const resolveCard = () => {
     const card = ctx.state.reflex;
     if (!card) return;
     slipsFired++;
     const witnesses = card.witnesses.length;
-    if (careful) {
-      // Indulges free slips for the reward; otherwise stifles with a human reaction time of 0.3..1.5 s,
-      // ...but is human: 15% of the time the reward is too tempting.
-      if (witnesses === 0 || script.chance(0.15)) { reflexIndulge(ctx); slipsIndulged++; }
-      else {
-        const react = Math.round(60 * script.range(0.3, 1.5));
-        let r = null;
-        for (let i = 0; i < 400 && !r; i++) r = reflexStep(ctx, 1 / 60, i >= react);
-        if (!ctx.state.fib) slipsStifled++;
-      }
-    } else {
-      // Indulges 70% of the time for the reward, otherwise tries to stifle a little late (800 ms).
-      if (script.chance(0.7)) { reflexIndulge(ctx); slipsIndulged++; }
-      else {
-        let r = null;
-        for (let i = 0; i < 400 && !r; i++) r = reflexStep(ctx, 1 / 60, i >= 48);
-        if (!ctx.state.fib) slipsStifled++;
-      }
-    }
+    // Free slips (no witnesses) are indulged for the reward by careful and average players; otherwise indulge at the style's rate.
+    if ((witnesses === 0 && style !== 'careless') || script.chance(sk.indulge)) { reflexIndulge(ctx); slipsIndulged++; }
+    else stifleLikeAHuman();
     if (ctx.state.fib) {
       const offered = ctx.state.fib.offered;
-      if (careful) {
+      if (careful || (average && script.chance(0.6))) {
         // Choose the excuse with the best average cancel over the witnesses.
         const ws = Object.keys(ctx.state.fib.gains);
         let best = offered[0] ?? null;
@@ -147,8 +174,9 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
       if (ctx.state.squint || ctx.state.trial) break;
       if (!startSquint(ctx, m)) continue;
       squints++;
+      squintsByChapter[env.chapter - 1]!++;
       const opt = squintOptions(ctx, m);
-      if (careful) {
+      if (careful || average) {
         // Deny with the best excuse each round; confide if the odds look bad and the member can keep a secret.
         const claims = ctx.state.squint!.claims;
         const bestFor = (cat: string) => cfg.data.excuses.map((e) => e.id).sort((a, b) => excuseCancel(ctx, m, b, cat) - excuseCancel(ctx, m, a, cat))[0]!;
@@ -167,10 +195,11 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
     }
     if (trialReady(ctx)) {
       trials++;
+      trialsByChapter[env.chapter - 1]!++;
       const c = startTrial(ctx)!;
       c.witnesses.forEach((w, i) => {
         const cat = w.charge === 'hearsay' ? 'speech' : w.charge;
-        const pick = careful
+        const pick = careful || average
           ? cfg.data.excuses.map((e) => e.id).sort((a, b) => excuseCancel(ctx, w.member, b, cat) - excuseCancel(ctx, w.member, a, cat))[0]!
           : favouriteExcuse;
         rebutTrialWitness(ctx, i, pick);
@@ -229,6 +258,22 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
       for (const m of Object.values(ctx.state.members)) if (m.quizDue) answerQuiz(ctx, m.id, 'rough');
       for (const m of Object.values(ctx.state.members)) if (m.baitDue && h === 22) { m.baitDue = false; }
       env.heirlooms = [];
+    } else if (average) {
+      // Means well, lives a bit soft: camp most nights, a hotel every other day, one Legend from Chapter 3,
+      // carries the watch, wires home once a chapter, answers quizzes rough most of the time.
+      env.grime = 30;
+      env.outfit = 'middle';
+      if (h === 19) polishEvent(ctx, 'camp_stew');
+      if (h === 21) { polishEvent(ctx, 'night_in_camp'); if (day % 4 === 0) campfireYarn(ctx, 0.4, inCampIds.slice(0, 3)); }
+      if (h === 12 && day % 2 === 0) { polishEvent(ctx, 'hotel_bath'); polishEvent(ctx, 'fine_dining'); }
+      if (h === 13) deed('purchase', viewers, { amount_c: 1200 });
+      if (h === 16 && day % 5 === 0) { addKnownTake(ctx, 3000); deed('hostile_downed', viewers, { job: `job${day}` }); }
+      if (h === 12 && day % 10 === 5) wireHome(ctx, 'pocket_money', 'tg', 'big_lonesome');
+      if (env.chapter >= 3 && !ctx.state.activeLegends.includes('ex_butler')) { establishLegend(ctx, 'ex_butler'); proveLegend(ctx, 'ex_butler', inCampIds); }
+      for (const m of Object.values(ctx.state.members)) if (m.quizDue) answerQuiz(ctx, m.id, script.chance(0.7) ? 'rough' : 'posh');
+      for (const m of Object.values(ctx.state.members)) if (m.baitDue && h === 22) { if (script.chance(0.5)) { if (springBait(ctx, m.id, 'vintage_named')) resolveCard(); } else m.baitDue = false; }
+      env.heirlooms = ['christening_watch'];
+      env.freshNotesC = 0;
     } else {
       env.grime = 5;
       env.outfit = h >= 18 ? 'upper' : 'middle';
@@ -255,6 +300,7 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
       captured = true;
       applyCaptureAftermath(ctx, { absenceGameDays: 1 });
       if (careful) { changeOutfit(ctx, 'low'); bathe(ctx, 'river'); }
+      else if (average) changeOutfit(ctx, 'low');
       arriveInCamp(ctx, inCampIds.slice(0, 5).map((id) => ({ id, view: 'clear' as const })));
     }
   };
@@ -268,6 +314,16 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
       handleConfrontations();
     }
     if (slipDirectorTick(ctx, 1)) resolveCard();
+    if (s % 60 === 0) {
+      const v = coverView(ctx);
+      const hs = v.members.map((m) => m.hunch);
+      const ci = env.chapter - 1;
+      hunchSum[ci]! += hs.reduce((a, b) => a + b, 0) / hs.length;
+      hunchN[ci]!++;
+      if (!inCrisis && v.cover < 40) { inCrisis = true; crisesByChapter[ci]!++; }
+      else if (inCrisis && v.cover >= 50) inCrisis = false;
+      if (v.cover >= 40 && Math.max(...hs) >= 70) closeCallMin++;
+    }
     if (s % 1800 === 0) {
       const v = coverView(ctx);
       const hs = v.members.map((m) => m.hunch);
@@ -289,29 +345,36 @@ export function runCampaign(style: Style, opts: { realHours?: number; seed?: num
   return {
     style, samples, slipsFired, slipsStifled, slipsIndulged, squints, trials,
     minCover: Math.min(...covers), meanCover: covers.reduce((a, b) => a + b, 0) / covers.length,
+    squintsByChapter, trialsByChapter, crisesByChapter, closeCallMin,
+    meanHunchByChapter: hunchSum.map((x, i) => (hunchN[i] ? x / hunchN[i]! : 0)),
     finalState: ctx.state, log: ctx.log, rngState: ctx.rng.state,
   };
 }
 
 /** Plain-text curves for designers. */
-export function renderCurves(a: CampaignResult, b: CampaignResult): string {
+export function renderCurves(...runs: CampaignResult[]): string {
   const lines: string[] = [];
   lines.push('Cover over a scripted 40-hour campaign (Chapters 1-5 spread 8 real hours each; seed 7).');
   lines.push('Generated by tests/coverstory/campaign.test.ts. Each row = 30 real minutes. Bar = displayed Cover (0..100).');
-  lines.push('Careful: rough living, stifles with a 0.3-1.5 s reaction (indulges 15% anyway), best Fib, Legends, Yarns, plausible money, washes after capture.');
-  lines.push('Careless: hotels and fine dining, indulges 70%, one favourite excuse, wires home, signs on Father\'s account, walks into camp in tails.');
+  lines.push('Habit Check gauge: two-sided (D54). Players play it as people do (reflex.ts model: reaction delay, aim noise).');
+  lines.push('Careful: rough living, quick hands (delay 0.12-0.25 s), indulges free slips and 10% anyway, best Fib, Legends, Yarns, plausible money, washes after capture.');
+  lines.push('Average: camp most nights, hotel every other day, delay 0.18-0.35 s, indulges 35%, best Fib 60% of the time, one Legend from Ch3, carries the watch, wires home once a chapter.');
+  lines.push('Careless: hotels and fine dining, slow hands (0.25-0.5 s), indulges 70%, one favourite excuse, wires home, signs on Father\'s account, walks into camp in tails.');
   lines.push('');
-  for (const r of [a, b]) {
-    lines.push(`${r.style.toUpperCase()}: slips ${r.slipsFired} (stifled ${r.slipsStifled}, indulged ${r.slipsIndulged}), Hard Questions ${r.squints}, trials ${r.trials}, min Cover ${r.minCover.toFixed(1)}, mean Cover ${r.meanCover.toFixed(1)}`);
+  for (const r of runs) {
+    lines.push(`${r.style.toUpperCase()}: slips ${r.slipsFired} (stifled ${r.slipsStifled}, indulged ${r.slipsIndulged}), Hard Questions ${r.squints}, trials ${r.trials}, min Cover ${r.minCover.toFixed(1)}, mean Cover ${r.meanCover.toFixed(1)}, close-call minutes ${r.closeCallMin}`);
+    lines.push(`  per chapter 1-5: mean Hunch ${r.meanHunchByChapter.map((x) => x.toFixed(0)).join('/')}; crises (Cover < 40) ${r.crisesByChapter.join('/')}; Hard Questions ${r.squintsByChapter.join('/')}; trials ${r.trialsByChapter.join('/')}`);
   }
+  lines.push('Director target mean Hunch by chapter: ' + cfg.data.slip_director.target_mean_hunch_by_chapter.slice(0, 5).join('/'));
   lines.push('');
-  lines.push(' real h  ch | careful cover  meanH  maxH  G   pol | careless cover meanH  maxH  G   pol');
-  for (let i = 0; i < a.samples.length; i++) {
-    const x = a.samples[i]!;
-    const y = b.samples[i]!;
+  const head = runs.map((r) => `${r.style.padEnd(8)} cover meanH maxH`).join(' | ');
+  lines.push(' real h  ch | ' + head);
+  for (let i = 0; i < runs[0]!.samples.length; i++) {
+    const x = runs[0]!.samples[i]!;
     const bar = (c: number) => '#'.repeat(Math.round(c / 5)).padEnd(20, '.');
     const f = (n: number, w = 5) => n.toFixed(0).padStart(w);
-    lines.push(`${x.realH.toFixed(1).padStart(6)}  ${x.chapter}  | ${bar(x.cover)} ${f(x.cover, 3)} ${f(x.meanHunch)} ${f(x.maxHunch)} ${f(x.gossip, 3)} ${f(x.polish, 4)} | ${bar(y.cover)} ${f(y.cover, 3)} ${f(y.meanHunch)} ${f(y.maxHunch)} ${f(y.gossip, 3)} ${f(y.polish, 4)}${y.unmasked ? ' UNMASKED' : ''}`);
+    const cols = runs.map((r) => { const y = r.samples[i]!; return `${bar(y.cover)} ${f(y.cover, 3)} ${f(y.meanHunch)} ${f(y.maxHunch)}${y.unmasked ? '!' : ' '}`; });
+    lines.push(`${x.realH.toFixed(1).padStart(6)}  ${x.chapter}  | ${cols.join(' | ')}`);
   }
   lines.push('');
   return lines.join('\n');

@@ -5,7 +5,7 @@
  * turn riders and wagons no tighter than r = v² / a. Output is a desired velocity and facing for the same
  * character motor the player uses. Arithmetic only (b.5 rule 5): bit-identical everywhere.
  */
-import { datan2, dcos, dsin } from './detmath';
+import { datan2, dcos, dsin, hyp } from './detmath';
 
 export interface SteerAgent {
   /** Slot or uid: ties break toward the lower id. */
@@ -114,14 +114,14 @@ export function steer(agent: SteerAgent, goal: SteerGoal, neighbours: readonly S
     const rz = -dsin(f.leaderYaw);
     tx = f.leaderX + rx * f.right_m - fx * f.back_m;
     tz = f.leaderZ + rz * f.right_m - fz * f.back_m;
-    const gap = Math.hypot(tx - agent.x, tz - agent.z);
+    const gap = hyp(tx - agent.x, tz - agent.z);
     // match the leader's speed, catch up when behind the slot (gain 1/s)
     cruise = Math.min(agent.maxSpeed_mps, f.leaderSpeed_mps + gap * 1.0);
     if (gap < 0.15) cruise = Math.min(cruise, f.leaderSpeed_mps);
   }
   let dx = tx - agent.x;
   let dz = tz - agent.z;
-  const dist = Math.hypot(dx, dz);
+  const dist = hyp(dx, dz);
   if (dist > 1e-9) {
     dx /= dist;
     dz /= dist;
@@ -146,7 +146,7 @@ export function steer(agent: SteerAgent, goal: SteerGoal, neighbours: readonly S
     let diff = want - curYaw;
     while (diff > Math.PI) diff -= 2 * Math.PI;
     while (diff < -Math.PI) diff += 2 * Math.PI;
-    const v = Math.max(1, Math.hypot(agent.vx, agent.vz));
+    const v = Math.max(1, hyp(agent.vx, agent.vz));
     const maxTurn = (lat / v) * dt * 6; // per think step (steering runs every tick; motor smooths further)
     if (Math.abs(diff) > maxTurn) {
       const yaw = curYaw + (diff > 0 ? maxTurn : -maxTurn);
@@ -182,9 +182,9 @@ export function steer(agent: SteerAgent, goal: SteerGoal, neighbours: readonly S
   const look = Math.max(0.6, agent.radius_m + 0.3);
   for (let k = 0; k < cand.length; k++) {
     const [cx, cz] = cand[k]!;
-    const cs = Math.hypot(cx, cz);
+    const cs = hyp(cx, cz);
     // deviation from the desired velocity
-    let score = Math.hypot(cx - v0x, cz - v0z) / Math.max(0.5, speed);
+    let score = hyp(cx - v0x, cz - v0z) / Math.max(0.5, speed);
     // pass on the right: a small, fixed bias breaks head-on symmetry deterministically
     if (k > 0 && k < 7 && k % 2 === 1) score += 0.04;
     let reject = false;
@@ -192,7 +192,7 @@ export function steer(agent: SteerAgent, goal: SteerGoal, neighbours: readonly S
       const px = n.x - agent.x;
       const pz = n.z - agent.z;
       const R = agent.radius_m + n.radius_m + margin;
-      const dNow = Math.hypot(px, pz);
+      const dNow = hyp(px, pz);
       if (dNow < R) {
         // already too close: only candidates that open the gap are allowed
         const open = -(px * cx + pz * cz);
@@ -228,7 +228,7 @@ export function steer(agent: SteerAgent, goal: SteerGoal, neighbours: readonly S
     }
   }
   const [vx, vz] = cand[best]!;
-  const sp = Math.hypot(vx, vz);
+  const sp = hyp(vx, vz);
   // facing: along the velocity, else toward the target, else keep
   let fx = vx;
   let fz = vz;
@@ -236,7 +236,7 @@ export function steer(agent: SteerAgent, goal: SteerGoal, neighbours: readonly S
     fx = dx;
     fz = dz;
   }
-  const fl = Math.hypot(fx, fz);
+  const fl = hyp(fx, fz);
   let yaw = agent.yaw ?? 0;
   let faceX = -dsin(yaw);
   let faceZ = -dcos(yaw);
@@ -268,7 +268,7 @@ export function newStuckState(x: number, z: number, t: number): StuckState {
 export type StuckAction = 'none' | 'repath' | 'mark_bad' | 'snap';
 
 export function updateStuck(s: StuckState, x: number, z: number, t: number, moving: boolean, onScreen: boolean, cfg = { progress_m: 0.3, window_s: 2, snap_s: 8 }): StuckAction {
-  if (!moving || Math.hypot(x - s.anchorX, z - s.anchorZ) >= cfg.progress_m) {
+  if (!moving || hyp(x - s.anchorX, z - s.anchorZ) >= cfg.progress_m) {
     s.anchorX = x;
     s.anchorZ = z;
     s.anchorT = t;

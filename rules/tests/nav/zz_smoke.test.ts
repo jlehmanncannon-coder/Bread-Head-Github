@@ -1,26 +1,14 @@
 import { it } from 'vitest';
 import { buildNavTile } from '../../src/nav/tileBuild';
-import { Navigator } from '../../src/nav/navigator';
-import { dumpTileAscii } from '../../src/nav/debug';
-import { flat, contents, wallWithDoor, twoStorey } from './fixtures';
+import { flat, contents, townBlock, cityBlock } from './fixtures';
 it('smoke', () => {
-  const t = buildNavTile({ tx: 0, tz: 0, contents: contents(wallWithDoor(20, 10, 30, 1.2, { id: 'd1' })) }, flat(10));
-  const nav = new Navigator();
-  nav.addTile(t);
-  const id = nav.requestPath({ start: { x: 10, y: 10, z: 10 }, goal: { x: 30, y: 10, z: 50 }, profile: 'foot' });
-  const ticks = nav.runUntilIdle();
-  console.log(ticks, nav.status(id), JSON.stringify(nav.corridor(id)));
-  console.log(dumpTileAscii(t, { path: nav.corridor(id), x0: 5, x1: 35, z0: 5, z1: 55 }));
-  const h = twoStorey(10, 10, 10, { ladderToRoof: true });
-  const b = buildNavTile({ tx: 0, tz: 0, contents: contents(h.boxes, h.anchors) }, flat(10));
-  const nav2 = new Navigator(); nav2.addTile(b);
-  const id2 = nav2.requestPath({ start: { x: 15, y: 10, z: 5 }, goal: { x: 17, y: 13.15, z: 15 }, profile: 'foot' });
-  const id3 = nav2.requestPath({ start: { x: 15, y: 10, z: 5 }, goal: { x: 15, y: 16.2, z: 14 }, profile: 'foot' });
-  nav2.runUntilIdle();
-  console.log(nav2.status(id2), JSON.stringify(nav2.corridor(id2)));
-  console.log(nav2.status(id3), JSON.stringify(nav2.corridor(id3)));
-  console.log(b.links.map((l) => l.kind + ' ' + [l.a, l.b].map((p) => [p.x, p.y, p.z].map((v) => v.toFixed(2)).join(',')).join(' > ')).join('\n'));
-  console.log(dumpTileAscii(b, { x0: 8, x1: 23, z0: 8, z1: 20, layer: 'ground' }));
-  console.log(dumpTileAscii(b, { x0: 8, x1: 23, z0: 8, z1: 20, layer: 1 }));
-  console.log(dumpTileAscii(b, { x0: 8, x1: 23, z0: 8, z1: 20, layer: 'top', path: nav2.corridor(id3) }));
-});
+  for (const [name, boxes] of [['town', townBlock(0, 0, 10)], ['city', cityBlock(0, 0, 10)]] as const) {
+    const acc: Record<string, number[]> = {};
+    for (let k = 0; k < 5; k++) {
+      let last = performance.now();
+      buildNavTile({ tx: 0, tz: 0, contents: contents(boxes), trace: (p) => { const now = performance.now(); (acc[p] ??= []).push(now - last); last = now; } }, flat(10));
+    }
+    const med = (a: number[]) => a.slice().sort((x, y) => x - y)[a.length >> 1]!.toFixed(1);
+    console.log(name, Object.entries(acc).map(([k, v]) => k + ' ' + med(v)).join(', '));
+  }
+}, 60000);

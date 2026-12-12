@@ -94,9 +94,9 @@ void main() {
   // pattern coordinates: rivers flow along +v at their own speed, still water drifts with the wind
   vec2 uv = uvBase - scroll * uTime - misc2.w * uWind * uTime;
   float still = misc2.w;
-  vUV1 = mix(vec2(uv.x / 7.0, uv.y / 11.0), uv / 9.0, still);
+  vUV1 = mix(vec2(uv.x / 10.0, uv.y / 17.0), uv / 15.0, still);
   vec2 r = vec2(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8);
-  vUV2 = mix(vec2(r.x / 23.0, r.y / 31.0), (r + uWind * uTime * 0.6) / 26.0, still) + vec2(0.37, 0.71);
+  vUV2 = mix(vec2(r.x / 31.0, r.y / 45.0), (r + uWind * uTime * 0.6) / 41.0, still) + vec2(0.37, 0.71);
   vMisc = misc;
   vMisc2 = misc2;
   #include <fog_vertex>
@@ -134,9 +134,17 @@ varying vec2 vTan;
 
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 
-vec3 skyColour(vec3 R) {
+vec3 skyColour(vec3 R, vec3 L) {
   float h = max(R.y, 0.0);
-  vec3 c = mix(uHorizon, uZenith, pow(h, 0.55));
+  vec3 c = mix(uHorizon, uZenith, pow(h, 0.4));
+  // the glow around a low sun: the warm path across the water at dawn and dusk
+  vec3 glowCol = uSunColor / max(1.0, max(uSunColor.r, max(uSunColor.g, uSunColor.b)));
+#ifdef USE_FOG
+  if (atmo[0].w > 0.5) glowCol = atmo[2].rgb;
+#endif
+  float az = max(dot(normalize(R.xz + 1e-4), normalize(L.xz + 1e-4)), 0.0);
+  float low = 1.0 - smoothstep(0.05, 0.45, L.y);
+  c = mix(c, glowCol * 1.15, pow(az, 5.0) * pow(1.0 - h, 3.0) * low * smoothstep(-0.12, 0.0, L.y) * 0.85);
   return c;
 }
 
@@ -220,11 +228,10 @@ void main() {
   // ---- reflection: sky sheen by fresnel, painted rather than mirrored
   bool below = !gl_FrontFacing;
   float ndv = clamp(dot(N, V), 0.0, 1.0);
-  float fres = 0.06 + 0.94 * pow(1.0 - ndv, 4.0);
-  fres = mix(fres, 0.55 + 0.4 * fres, 0.18);
+  float fres = 0.05 + 0.6 * pow(1.0 - ndv, 5.0);
   vec3 R = reflect(-V, N);
   R.y = abs(R.y);
-  vec3 refl = skyColour(R);
+  vec3 refl = skyColour(R, L);
 #ifdef HORIZON
   if (vMisc2.z >= 0.0) {
     float az = atan(R.z, R.x) / 6.2831853 + 0.5;
@@ -239,8 +246,8 @@ void main() {
   col = mix(col, refl, fres * (1.0 - duck * 0.0));
 
   // ---- painted highlights: crest lines catch the sky, glitter toward the sun
-  float crest = t1.b * 0.7 + t2.b * 0.5;
-  col += refl * crest * 0.22 * near * (1.0 - falls);
+  float crest = smoothstep(0.45, 0.75, t1.b * 0.8 + t2.b * 0.5);
+  col += refl * crest * 0.16 * near * (1.0 - falls);
   float sdot = max(dot(R, L), 0.0);
   float glint = pow(sdot, mix(220.0, 60.0, rapids)) * (0.4 + 1.6 * crest);
   glint = smoothstep(0.25, 0.6, glint) * 1.6 + pow(sdot, 900.0) * 3.0;
@@ -250,11 +257,11 @@ void main() {
 
   // ---- whitewater: rapids streaks along the flow, falls sheets, shore foam and the bright waterline
   float foamTex = t1.a * 0.65 + t2.a * 0.45;
-  float streak = smoothstep(0.62, 0.8, foamTex + 0.25 * rapids) * rapids;
-  float shore = 1.0 - smoothstep(0.08, 0.5 + 0.25 * rapids, depth + (t2.a - 0.5) * 0.35);
+  float streak = smoothstep(0.72, 0.86, foamTex + 0.2 * rapids) * rapids;
+  float shore = 1.0 - smoothstep(0.04, 0.22 + 0.15 * rapids, depth + (t2.a - 0.5) * 0.25);
   float pulse = 0.65 + 0.35 * sin(uTime * 1.4 + vRel.x * 0.11 + vRel.y * 0.07);
-  float line = 1.0 - smoothstep(0.03, 0.14, depth);
-  float foam = max(max(streak, shore * pulse * smoothstep(0.35, 0.6, foamTex)), line * 0.9);
+  float line = 1.0 - smoothstep(0.02, 0.08, depth);
+  float foam = max(max(streak, shore * pulse * smoothstep(0.4, 0.62, foamTex) * 0.8), line * 0.85);
 #ifdef SEA
   // breaking lines that travel toward the beach
   float bands = fract(depth * 0.42 - uTime * 0.16 + (t2.a - 0.5) * 0.35);

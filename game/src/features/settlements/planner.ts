@@ -381,7 +381,7 @@ class Planner {
         const rr = r * (0.9 + 0.2 * hash01(s.id, 'ring', i % 24));
         ring.push([this.cx + Math.sin(a) * rr, this.cz - Math.cos(a) * rr]);
       }
-      this.addStreet({ id: 'ring', name: this.shape === 'gulch' ? 'Back Street' : 'The Path', kind: 'path', pts: ring, width: 4, surface: 'dirt' }, 1.6);
+      this.addStreet({ id: 'ring', name: 'The Path', kind: 'path', pts: ring, width: 4, surface: 'dirt' }, 1.6);
     }
     // waterfront: a lane along the shore
     if (this.shape === 'waterfront') this.layoutShore();

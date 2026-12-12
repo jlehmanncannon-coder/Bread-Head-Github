@@ -222,7 +222,8 @@ function isCoverEvidence(ctx: CoverCtx, d: Deed): boolean {
 
 /** Is the trial waiting to start (Cover 0 or half the gang at 100)? */
 export function trialReady(ctx: CoverCtx): boolean {
-  return ctx.state.trialPending && !ctx.state.trial && !ctx.state.squint && !inTrialGrace(ctx);
+  // D55: the court sits only while he is still Unmasked once any grace is over.
+  return ctx.state.trialPending && ctx.state.unmasked && !ctx.state.trial && !ctx.state.squint && !inTrialGrace(ctx);
 }
 
 /** Inside the post-trial grace (D55): the gang is giving him the benefit of the doubt for a few days. */

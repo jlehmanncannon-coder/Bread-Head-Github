@@ -7,7 +7,7 @@
  * dynamic (from the ground below 3 m/s; from a horse alongside within 1.5 m when the speed difference is below 2 m/s).
  */
 import { DEFAULT_NAV_CONFIG, DEFAULT_PROFILES, type NavConfig, type NavProfile } from './config';
-import { dcos, dsin } from './detmath';
+import { dcos, dsin, hyp } from './detmath';
 import type { NavAnchor, NavBox, NavGroundSample } from './ports';
 import { CellSearch } from './search';
 import { smoothPath } from './smooth';
@@ -222,6 +222,6 @@ export function trainBoardingLinks(
       }
     }
   }
-  out.sort((a, b) => Math.hypot(a.world.x - agent.x, a.world.z - agent.z) - Math.hypot(b.world.x - agent.x, b.world.z - agent.z) || a.car - b.car);
+  out.sort((a, b) => hyp(a.world.x - agent.x, a.world.z - agent.z) - hyp(b.world.x - agent.x, b.world.z - agent.z) || a.car - b.car);
   return out;
 }

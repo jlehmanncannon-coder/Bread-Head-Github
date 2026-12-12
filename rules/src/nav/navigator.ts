@@ -6,6 +6,7 @@
  * Determinism: every loop runs in a fixed order (request priority, age, slot, id; tiles by slot; nodes by id).
  * The result of a path request never depends on how its expansions were sliced across ticks.
  */
+import { hyp } from './detmath';
 import type { EventBus, Rng } from '../core';
 import './events';
 import {
@@ -30,7 +31,8 @@ import { abstractRoute } from './abstractSearch';
 import { FlowFields, type FlowFieldRequest } from './flowField';
 import type { RoadGraph } from './roadGraph';
 import { CellSearch } from './search';
-import { smoothPath } from './smooth';
+import { lineWalk, smoothPath } from './smooth';
+import type { SteerProbe } from './steering';
 import type { NavLink, NavTileData, P3 } from './types';
 import {
   escapeRoutes,
@@ -224,7 +226,7 @@ export class Navigator {
         // distance from the point to the tile rectangle
         const qx = Math.max(tx * tm - x, 0, x - (tx + 1) * tm);
         const qz = Math.max(tz * tm - z, 0, z - (tz + 1) * tm);
-        const d = Math.hypot(qx, qz);
+        const d = hyp(qx, qz);
         if (d > radius_m || this.hasTile(tx, tz)) continue;
         out.push({ tx, tz, dist_m: d });
       }
@@ -240,7 +242,7 @@ export class Navigator {
       const t = rec.data;
       const qx = Math.max(t.tx * tm - x, 0, x - (t.tx + 1) * tm);
       const qz = Math.max(t.tz * tm - z, 0, z - (t.tz + 1) * tm);
-      if (Math.hypot(qx, qz) > radius_m) out.push({ tx: t.tx, tz: t.tz });
+      if (hyp(qx, qz) > radius_m) out.push({ tx: t.tx, tz: t.tz });
     }
     return out;
   }
@@ -253,7 +255,7 @@ export class Navigator {
       for (const rec of this.world.loaded()) {
         const t = rec.data;
         if (t.tx === keepTx && t.tz === keepTz) continue;
-        const d = Math.hypot((t.tx + 0.5) * this.cfg.tile_m - f.x, (t.tz + 0.5) * this.cfg.tile_m - f.z);
+        const d = hyp((t.tx + 0.5) * this.cfg.tile_m - f.x, (t.tz + 0.5) * this.cfg.tile_m - f.z);
         if (d > worstD + 1e-9) {
           worstD = d;
           worst = t;
@@ -385,7 +387,7 @@ export class Navigator {
       if (pos.x < t.originX - radius || pos.x > t.originX + tm + radius || pos.z < t.originZ - radius || pos.z > t.originZ + tm + radius) continue;
       for (const l of t.links) {
         if (kinds && !kinds.includes(l.kind)) continue;
-        const d = Math.min(Math.hypot(l.a.x - pos.x, l.a.z - pos.z), Math.hypot(l.b.x - pos.x, l.b.z - pos.z));
+        const d = Math.min(hyp(l.a.x - pos.x, l.a.z - pos.z), hyp(l.b.x - pos.x, l.b.z - pos.z));
         if (d <= radius) out.push({ tx: t.tx, tz: t.tz, link: l, dist_m: d });
       }
     }
@@ -557,7 +559,7 @@ export class Navigator {
 
   private planCoarse(r: PathRec, leg: Leg, start: NodeHit): void {
     const prof = this.profiles[leg.p]!;
-    const dist = Math.hypot(leg.goal.x - start.x, leg.goal.z - start.z);
+    const dist = hyp(leg.goal.x - start.x, leg.goal.z - start.z);
     r.coarse = [leg.goal];
     r.coarseKind = 'direct';
     // squad sharing: start from a squad-mate's corridor when the goals are close (d.4)
@@ -565,12 +567,12 @@ export class Navigator {
       const o = this.paths.get(r.input.shareWith);
       if (o && (o.state === 'ready' || o.state === 'partial') && o.corridor.length > 1) {
         const og = o.legs[o.legs.length - 1]!.goal;
-        if (Math.hypot(og.x - leg.goal.x, og.z - leg.goal.z) <= 3) {
+        if (hyp(og.x - leg.goal.x, og.z - leg.goal.z) <= 3) {
           let k = -1;
           let best = 6;
           o.corridor.forEach((c, i) => {
             if (c.link || i === o.corridor.length - 1) return;
-            const d = Math.hypot(c.x - start.x, c.z - start.z);
+            const d = hyp(c.x - start.x, c.z - start.z);
             if (d < best) {
               best = d;
               k = i;
@@ -655,7 +657,7 @@ export class Navigator {
       if (!r.tilesUsed.has(slot)) r.tilesUsed.set(slot, this.world.tiles[slot]!.version);
     }
     let len = 0;
-    for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z);
+    for (let i = 1; i < pts.length; i++) len += hyp(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z);
     r.length += len;
     r.cost += res.cost;
     this.pushPoints(r, pts, r.leg);
@@ -713,7 +715,7 @@ export class Navigator {
     const q = this.world.pos(node);
     const dx = toward.x - q.x;
     const dz = toward.z - q.z;
-    const l = Math.hypot(dx, dz) || 1;
+    const l = hyp(dx, dz) || 1;
     return !!this.world.tileAtPoint(q.x + (dx / l) * 2, q.z + (dz / l) * 2);
   }
 
@@ -771,7 +773,7 @@ export class Navigator {
     const at = this.tileOf(pos.x, pos.z);
     const et = this.tileOf(end.x, end.z);
     // refine again once the agent is within one tile of the end of the refined part
-    if (Math.max(Math.abs(at.tx - et.tx), Math.abs(at.tz - et.tz)) < R || Math.hypot(end.x - pos.x, end.z - pos.z) < this.cfg.tile_m) {
+    if (Math.max(Math.abs(at.tx - et.tx), Math.abs(at.tz - et.tz)) < R || hyp(end.x - pos.x, end.z - pos.z) < this.cfg.tile_m) {
       r.wants = true;
       r.state = 'searching';
     }
@@ -800,18 +802,18 @@ export class Navigator {
       const cur = c[r.cursor]!;
       // a link at the previous point: wait until the agent reaches its far end
       if (prev?.link) {
-        if (Math.hypot(pos.x - cur.x, pos.z - cur.z) < arriveR + 0.3 && Math.abs(pos.y - cur.y) < 1.5) {
+        if (hyp(pos.x - cur.x, pos.z - cur.z) < arriveR + 0.3 && Math.abs(pos.y - cur.y) < 1.5) {
           r.cursor++;
           continue;
         }
         break;
       }
-      const dCur = Math.hypot(pos.x - cur.x, pos.z - cur.z);
+      const dCur = hyp(pos.x - cur.x, pos.z - cur.z);
       if (cur.link) {
         if (dCur < arriveR && r.cursor + 1 < c.length) {
           // standing at a link start: report it (cursor stays until the far end is reached)
           const to = c[r.cursor + 1]!;
-          if (Math.hypot(pos.x - to.x, pos.z - to.z) < arriveR + 0.3 && Math.abs(pos.y - to.y) < 1.5) {
+          if (hyp(pos.x - to.x, pos.z - to.z) < arriveR + 0.3 && Math.abs(pos.y - to.y) < 1.5) {
             r.cursor += 2;
             continue;
           }
@@ -835,16 +837,16 @@ export class Navigator {
     const cur = c[r.cursor]!;
     const prev = c[r.cursor - 1];
     // remaining distance
-    let remaining = Math.hypot(cur.x - pos.x, cur.z - pos.z);
-    for (let i = r.cursor; i + 1 < c.length; i++) remaining += Math.hypot(c[i + 1]!.x - c[i]!.x, c[i + 1]!.z - c[i]!.z);
+    let remaining = hyp(cur.x - pos.x, cur.z - pos.z);
+    for (let i = r.cursor; i + 1 < c.length; i++) remaining += hyp(c[i + 1]!.x - c[i]!.x, c[i + 1]!.z - c[i]!.z);
     const last = c[c.length - 1]!;
     const arrived =
-      r.cursor === c.length - 1 && !last.coarse && r.state === 'ready' && Math.hypot(pos.x - last.x, pos.z - last.z) < arriveR && Math.abs(pos.y - last.y) < 1.5;
+      r.cursor === c.length - 1 && !last.coarse && r.state === 'ready' && hyp(pos.x - last.x, pos.z - last.z) < arriveR && Math.abs(pos.y - last.y) < 1.5;
     // pending link
     if (prev?.link) {
       return { x: cur.x, y: cur.y, z: cur.z, remaining_m: remaining, arrived: false, link: { kind: prev.link, to: { x: cur.x, y: cur.y, z: cur.z }, ...(prev.linkRef ? { ref: prev.linkRef } : {}) }, speedCap_mps: 0 };
     }
-    if (cur.link && Math.hypot(pos.x - cur.x, pos.z - cur.z) < arriveR && r.cursor + 1 < c.length) {
+    if (cur.link && hyp(pos.x - cur.x, pos.z - cur.z) < arriveR && r.cursor + 1 < c.length) {
       const to = c[r.cursor + 1]!;
       return { x: cur.x, y: cur.y, z: cur.z, remaining_m: remaining, arrived: false, link: { kind: cur.link, to: { x: to.x, y: to.y, z: to.z }, ...(cur.linkRef ? { ref: cur.linkRef } : {}) }, speedCap_mps: 0 };
     }
@@ -858,7 +860,7 @@ export class Navigator {
     let tz = cur.z;
     for (let i = r.cursor; i < c.length; i++) {
       const q = c[i]!;
-      const d = Math.hypot(q.x - ax, q.z - az);
+      const d = hyp(q.x - ax, q.z - az);
       if (d >= left) {
         const f = left / d;
         tx = ax + (q.x - ax) * f;
@@ -883,8 +885,8 @@ export class Navigator {
       const iz = a.z - pos.z;
       const ox = b.x - a.x;
       const oz = b.z - a.z;
-      const il = Math.hypot(ix, iz);
-      const ol = Math.hypot(ox, oz);
+      const il = hyp(ix, iz);
+      const ol = hyp(ox, oz);
       if (il > 1e-6 && ol > 1e-6) {
         const cosT = (ix * ox + iz * oz) / (il * ol);
         if (cosT < 0.999) {
@@ -932,6 +934,20 @@ export class Navigator {
 
   escapeRoutes(pos: P3, profile = 'foot', opts: EscapeOptions = {}): EscapeRoute[] {
     return escapeRoutes(this.world, pos, this.profileIndex(profile), opts);
+  }
+
+  /**
+   * Ground probe for steer(): may an agent standing at height y walk straight from (x0, z0) to (x1, z1)? Rejects
+   * walls, ledges (no connection), swim-depth water and unloaded ground.
+   */
+  stepProbe(profile: string, y: number): SteerProbe {
+    const p = this.profileIndex(profile);
+    const w = this.world;
+    return (x0, z0, x1, z1) => {
+      const a = w.nodeAt(x0, y, z0, p);
+      if (a < 0) return false;
+      return lineWalk(w, a, x1, z1, { p, allowSwim: false, maxCost: Infinity }) >= 0;
+    };
   }
 
   // ================================================================ flow fields

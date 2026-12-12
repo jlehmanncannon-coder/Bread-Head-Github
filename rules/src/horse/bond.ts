@@ -154,7 +154,7 @@ export function awardBond(
   stats: HorseStats,
   tack: TackEffects,
   gameTime: number,
-  cues: HorseCue[] | null,
+  cues: HorseCue[] | null = null,
   tun: HorseTunables = HORSE_TUNABLES,
   onLevelUp?: (from: number, to: number) => void,
 ): number {

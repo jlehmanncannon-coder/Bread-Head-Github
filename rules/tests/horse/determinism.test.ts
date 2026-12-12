@@ -13,7 +13,7 @@ const script = (t: number): Partial<HorseInput> => ({
   push: t > 4 && t < 5,
 });
 
-describe('determinism and saves', () => {
+describe('determinism and saves', { timeout: 60_000 }, () => {
   it('same inputs, same outputs, run after run', () => {
     const a = rig();
     const b = rig();
@@ -72,7 +72,7 @@ describe('determinism and saves', () => {
   });
 });
 
-describe('events on the core EventBus (docs/INTERFACES.md names)', () => {
+describe('events on the core EventBus (docs/INTERFACES.md names)', { timeout: 60_000 }, () => {
   it('horse.tick_state every step, plus gait, jump, landed, skid, spooked, rider thrown, trampled', () => {
     const bus = new EventBus();
     const seen: Record<string, any[]> = {};

@@ -84,3 +84,6 @@ export function mixFloat(h: number, v: number): number {
   f32[0] = v;
   return mix32(h, u32[0]!);
 }
+
+/** Length of (x, z) with + * and sqrt only (Math.hypot is not guaranteed bit-identical across engines). */
+export const hyp = (x: number, z: number): number => Math.sqrt(x * x + z * z);

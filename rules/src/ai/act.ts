@@ -5,6 +5,7 @@
 import type { Vec3 } from '../core';
 import { draw } from './aiRng';
 import { coneSample, hitProbability, maxBurst, pickZone, placeMiss, solveLead, simpleBallisticTable, zonePoint, zoneWeights } from './accuracy';
+import { companionFireCheck } from './companion';
 import { arch, emit, isPlayerId, type AiContext } from './context';
 import { weaponClass } from './data';
 import { dcos, DEG2RAD, hdist, vdist, vnorm, vsub } from './detMath';
@@ -145,6 +146,13 @@ export function fireAt(ctx: AiContext, n: NpcState, targetId: string, opts: Fire
   const slot = findSlot(n, targetId);
   if (!tgt || !slot) return null;
   const a = arch(ctx, n);
+  if (tgt.isChild) return null; // children are untargetable (l)
+  if (a.class === 'companion') {
+    // k.2 fire discipline.
+    const c = companionFireCheck(ctx, n, targetId);
+    if (c === 'no') return null;
+    if (c === 'suppress' && (opts.forceMode === undefined || opts.forceMode === 'hit')) opts = { ...opts, forceMode: 'suppress' };
+  }
   const acc = ctx.data.accuracy;
   const w = ctx.ports.weapons.state(n.id);
   const wdef = w.weaponId ? ctx.data.weaponById[w.weaponId] : undefined;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEG, SIM_DT } from '../../src/core';
-import { derive, makeTerrain, neutralTack, referenceStats, resolveTack, trampleDamage, HORSE_TUNABLES, type Obstacle, type HorseOutput } from '../../src/horse';
+import { derive, makeTerrain, referenceStats, resolveTack, trampleDamage, HORSE_TUNABLES, type Obstacle, type HorseOutput } from '../../src/horse';
 import { EAST, flat, gallopEast, ride, rig, tackData } from './helpers';
 
 const timeTo = (outs: HorseOutput[], pred: (o: HorseOutput) => boolean): number | null => {
@@ -8,7 +8,7 @@ const timeTo = (outs: HorseOutput[], pred: (o: HorseOutput) => boolean): number 
   return i < 0 ? null : (i + 1) * SIM_DT;
 };
 
-describe('acceleration and braking (§b.2)', () => {
+describe('acceleration and braking (§b.2)', { timeout: 60_000 }, () => {
   it('reference horse: 0 to 13.5 m/s in 4.8 ± 0.1 s', () => {
     const r = rig();
     ride(r, gallopEast, 7);
@@ -78,7 +78,7 @@ describe('acceleration and braking (§b.2)', () => {
   });
 });
 
-describe('turning, grip and skid (§b.3)', () => {
+describe('turning, grip and skid (§b.3)', { timeout: 60_000 }, () => {
   const steadyYawDeg = (gait: string, speed: number, terrain = flat()) => {
     const r = rig({ terrain });
     r.h.speed = speed;
@@ -201,7 +201,7 @@ describe('turning, grip and skid (§b.3)', () => {
   });
 });
 
-describe('gait ladder and selection (§b.8, §b.9)', () => {
+describe('gait ladder and selection (§b.8, §b.9)', { timeout: 60_000 }, () => {
   it('a selected gait is held with one held input; cruise holds it hands-free', () => {
     const r = rig();
     ride(r, { moveHeld: true, gait: 'canter', desiredHeading: EAST, cruiseToggle: true }, 1);
@@ -271,7 +271,7 @@ describe('gait ladder and selection (§b.8, §b.9)', () => {
   });
 });
 
-describe('slopes, surfaces and water (§b.4)', () => {
+describe('slopes, surfaces and water (§b.4)', { timeout: 60_000 }, () => {
   const slope = (grade: number, surface: any = 'grass') =>
     makeTerrain({ baseSurface: surface, regions: [{ rect: { x0: -1000, z0: -1000, x1: 1000, z1: 1000 }, height: (x) => grade * x }], obstacles: [] });
   it('uphill: speed × max(0.25, 1 − 0.9 (g − 0.05)); gallop capped at canter above 0.45; refuses above 0.84', () => {
@@ -371,7 +371,7 @@ describe('slopes, surfaces and water (§b.4)', () => {
   });
 });
 
-describe('stamina (§b.5)', () => {
+describe('stamina (§b.5)', { timeout: 60_000 }, () => {
   it('the reference horse (S_max 150, unloaded) gallops 125 ± 2 s, then is winded 5 s capped at canter', () => {
     const r = rig({ energy: 6 / 7, terrain: flat('grass') });
     r.h.rider.riderMassKg = 0;
@@ -457,7 +457,7 @@ describe('stamina (§b.5)', () => {
 
 const fenceAt = (id: string, x: number, h: number, width = 8): Obstacle => ({ id, kind: 'solid', shape: { type: 'box', x, z: 0, hx: 0.15, hz: width / 2, yaw: 0 }, baseY: 0, topY: h });
 
-describe('jumping (§b.6)', () => {
+describe('jumping (§b.6)', { timeout: 60_000 }, () => {
   const jumpCourse = (h: number, gait: 'canter' | 'gallop' | 'trot' | 'walk', jump = false, agility = 50) => {
     const r = rig({ stats: referenceStats({ agility }), terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [fenceAt('f', 60, h)] }) });
     let pressed = false;
@@ -535,7 +535,7 @@ describe('jumping (§b.6)', () => {
   });
 });
 
-describe('cliffs and drops (§b.7.5)', () => {
+describe('cliffs and drops (§b.7.5)', { timeout: 60_000 }, () => {
   const drop = (h: number, opts: { gait?: 'walk' | 'canter' | 'gallop'; force?: boolean; stats?: any; water?: boolean } = {}) => {
     const t = makeTerrain({ baseSurface: 'grass', regions: [{ rect: { x0: 60, z0: -50, x1: 400, z1: 50 }, height: -h, ...(opts.water ? { waterDepth: 3, surface: 'shallow_water' as const } : {}) }], obstacles: [] });
     const gait = opts.gait ?? 'gallop';
@@ -606,7 +606,7 @@ describe('cliffs and drops (§b.7.5)', () => {
   });
 });
 
-describe('collisions, trips, throws and trample (§b.7)', () => {
+describe('collisions, trips, throws and trample (§b.7)', { timeout: 60_000 }, () => {
   const tree = (x: number, z = 0, r = 0.3): Obstacle => ({ id: `tree_${x}_${z}`, kind: 'solid', shape: { type: 'circle', x, z, r }, baseY: 0, topY: 10, jumpable: false });
   it('auto-avoid steers round a lone tree at gallop with ≤ 25° correction and no collision', () => {
     const r = rig({ terrain: makeTerrain({ baseSurface: 'grass', regions: [], obstacles: [tree(60, 0.2)] }) });

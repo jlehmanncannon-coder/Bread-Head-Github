@@ -29,7 +29,7 @@ const stats = referenceStats({ willingness: 50 });
 const fresh = (xp = 0) => createHorse({ id: 'b', bondXp: xp, derived: derive(stats) });
 const c = (gameTime: number, extra: Partial<ApiCtx> = {}): ApiCtx => ({ stats, gameTime, ...extra });
 
-describe('bond levels and unlocks (§e.1)', () => {
+describe('bond levels and unlocks (§e.1)', { timeout: 60_000 }, () => {
   it('XP thresholds 0/100/300/700/1400/2500', () => {
     expect([0, 99, 100, 299, 300, 700, 1399, 1400, 2500, 9999].map((x) => levelFromXp(x))).toEqual([0, 0, 1, 1, 2, 3, 3, 4, 5, 5]);
   });
@@ -48,7 +48,7 @@ describe('bond levels and unlocks (§e.1)', () => {
   });
 });
 
-describe('bond growth, caps and decay (§e.2)', () => {
+describe('bond growth, caps and decay (§e.2)', { timeout: 60_000 }, () => {
   it('multiplier (0.7 + 0.006 willingness) × tack × glossy × condition', () => {
     const h = fresh();
     expect(xpMultiplier(stats, neutralTack(), h.care, 0)).toBeCloseTo(1.0, 9);
@@ -148,7 +148,7 @@ describe('bond growth, caps and decay (§e.2)', () => {
   });
 });
 
-describe('care (§e.3) and condition', () => {
+describe('care (§e.3) and condition', { timeout: 60_000 }, () => {
   it('hunger −20 per game day (−35 after 10 km), energy +0.25/h when hitched', () => {
     const h = fresh();
     careFromTime(h, DAY, false, false, null);

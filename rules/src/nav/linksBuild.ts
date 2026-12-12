@@ -8,7 +8,7 @@ import type { NavAnchor, NavTileContents } from './ports';
 import type { NavLink, NavLinkExec, NavTileData, P3 } from './types';
 import { DIR_X, DIR_Z, NO_CON, cellAt, spanY } from './tile';
 import { T_COVER_LOW, T_LADDER, T_WINDOW, type BuildContext, type PrepBox } from './tileBuild';
-import { datan2, dcos, dsin } from './detmath';
+import { datan2, dcos, dsin, hyp } from './detmath';
 
 export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLink[] {
   const links: NavLink[] = [];
@@ -113,7 +113,7 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
   // door anchors without a door collider: open doorways
   for (const a of contents.anchors) {
     if (!/^door(_|$)/.test(a.name) || !inTile(a.x, a.z)) continue;
-    if (ctx.doorBoxes.some((b) => Math.hypot(b.cx - a.x, b.cz - a.z) < 1.2)) continue;
+    if (ctx.doorBoxes.some((b) => hyp(b.cx - a.x, b.cz - a.z) < 1.2)) continue;
     const fx = -dsin(a.yaw);
     const fz = -dcos(a.yaw);
     const sa = findSpan(a.x + fx * 0.4, a.y, a.z + fz * 0.4, FOOT, 0.7, 0.6);
@@ -161,7 +161,7 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
       });
       ladderEnds.push(pb, pt);
     } else {
-      const runLen = Math.hypot(pt.x - pb.x, pt.z - pb.z);
+      const runLen = hyp(pt.x - pb.x, pt.z - pb.z);
       const walked = footRegion(sb) !== 0 && footRegion(sb) === footRegion(st);
       add('stairs', sb, st, pb, pt, ((runLen + Math.abs(climb)) * cfg.stairsMult) / 1.5, FOOT, false, !walked, {
         kind: 'stairs',
@@ -205,11 +205,11 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
       if (rise < 0.6) continue;
       const pl = pos(lo);
       const ph = pos(hi);
-      if (links.some((l) => l.kind === 'stairs' && Math.hypot(l.a.x - pl.x, l.a.z - pl.z) < 1.5 && Math.abs(l.a.y - pl.y) < 0.5)) continue;
-      add('stairs', lo, hi, pl, ph, ((Math.hypot(ph.x - pl.x, ph.z - pl.z) + rise) * cfg.stairsMult) / 1.5, FOOT, false, false, {
+      if (links.some((l) => l.kind === 'stairs' && hyp(l.a.x - pl.x, l.a.z - pl.z) < 1.5 && Math.abs(l.a.y - pl.y) < 0.5)) continue;
+      add('stairs', lo, hi, pl, ph, ((hyp(ph.x - pl.x, ph.z - pl.z) + rise) * cfg.stairsMult) / 1.5, FOOT, false, false, {
         kind: 'stairs',
         rise_m: rise,
-        run_m: Math.hypot(ph.x - pl.x, ph.z - pl.z),
+        run_m: hyp(ph.x - pl.x, ph.z - pl.z),
       });
     }
   }
@@ -218,7 +218,7 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
   for (const b of ctx.boxes) {
     if (b.tag !== T_LADDER) continue;
     if (!inTile(b.cx, b.cz)) continue;
-    if (ladderEnds.some((p) => Math.hypot(p.x - b.cx, p.z - b.cz) < 1.6)) continue;
+    if (ladderEnds.some((p) => hyp(p.x - b.cx, p.z - b.cz) < 1.6)) continue;
     const ax = axes(b);
     const off = ax.half + 0.45;
     let best: { sb: number; st: number } | null = null;
@@ -253,7 +253,7 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
   // plain 'ladder' anchors (at the foot) and 'roof_access' anchors (at the top)
   for (const a of contents.anchors) {
     if ((a.name !== 'ladder' && a.name !== 'roof_access') || !inTile(a.x, a.z)) continue;
-    if (ladderEnds.some((p) => Math.hypot(p.x - a.x, p.z - a.z) < 1.6 && Math.abs(p.y - a.y) < 1.0)) continue;
+    if (ladderEnds.some((p) => hyp(p.x - a.x, p.z - a.z) < 1.6 && Math.abs(p.y - a.y) < 1.0)) continue;
     let sb = -1;
     let st = -1;
     if (a.name === 'ladder') {
@@ -372,7 +372,7 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
   // --- fords and bridges from world.json road_crossings ---
   for (const cr of contents.crossings) {
     if (!inTile(cr.x, cr.z)) continue;
-    const dl = Math.hypot(cr.dirX, cr.dirZ) || 1;
+    const dl = hyp(cr.dirX, cr.dirZ) || 1;
     const dx = cr.dirX / dl;
     const dz = cr.dirZ / dl;
     if (cr.kind === 'ford') {
@@ -429,7 +429,7 @@ export function buildLinks(ctx: BuildContext, contents: NavTileContents): NavLin
       const pb = pos(ends[1]!);
       add('bridge', ends[0]!, ends[1]!, pa, pb, 0, allMask, false, false, {
         kind: 'bridge',
-        length_m: Math.hypot(pb.x - pa.x, pb.z - pa.z),
+        length_m: hyp(pb.x - pa.x, pb.z - pa.z),
         ...(cr.name ? { name: cr.name } : {}),
         chokepoint: true,
       });

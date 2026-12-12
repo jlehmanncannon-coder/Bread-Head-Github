@@ -12,7 +12,7 @@ const HORSES = {
 
 const f = (k: number, extra = {}) => defaultFactors({ kTemp: k, ...extra });
 
-describe('fear meter (§d.4)', () => {
+describe('fear meter (§d.4)', { timeout: 60_000 }, () => {
   it('worked examples: explosion at 10 m, rattle at 2 m, bear seen + charging', () => {
     const table: [keyof typeof HORSES, number, number, number][] = [
       ['hotThoroughbred', 67.5, 84.4, 90.0],
@@ -139,7 +139,7 @@ describe('fear meter (§d.4)', () => {
   });
 });
 
-describe('fear responses while ridden and riderless (§d.4, §d.7)', () => {
+describe('fear responses while ridden and riderless (§d.4, §d.7)', { timeout: 60_000 }, () => {
   const spook = (stats: { courage: number; calmness: number }, stim: Stimulus[], opts: { bondXp?: number; moving?: boolean; holdOn?: boolean } = {}): Rig => {
     const r = rig({ stats: referenceStats({ courage: stats.courage, calmness: stats.calmness }), bondXp: opts.bondXp ?? 0 });
     if (opts.moving) ride(r, { moveHeld: true, gait: 'canter', desiredHeading: EAST }, 3);

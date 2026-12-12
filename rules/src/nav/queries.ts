@@ -6,7 +6,7 @@ import type { Rng } from '../core';
 import { NavFlag } from './config';
 import type { DistanceEstimate, EscapeRoute, FleeResult } from './api';
 import { abstractRoute } from './abstractSearch';
-import { circleDirs, dcos, dsin } from './detmath';
+import { circleDirs, dcos, dsin, hyp } from './detmath';
 import { IdHeap } from './heap';
 import type { RoadGraph } from './roadGraph';
 import { hasLineOfWalk, lineWalk } from './smooth';
@@ -72,7 +72,7 @@ export function lineOfWalk(world: NavWorld, a: P3, b: P3, p: number): boolean {
 
 /** A path length estimate without a full cell search. */
 export function pathDistanceEstimate(world: NavWorld, roads: RoadGraph | null, a: P3, b: P3, p: number): DistanceEstimate {
-  const straight = Math.hypot(b.x - a.x, b.z - a.z);
+  const straight = hyp(b.x - a.x, b.z - a.z);
   const la = world.tileAtPoint(a.x, a.z);
   const lb = world.tileAtPoint(b.x, b.z);
   if (la && lb) {
@@ -98,7 +98,7 @@ export function pathDistanceEstimate(world: NavWorld, roads: RoadGraph | null, a
       let len = 0;
       let prev = { x: a.x, z: a.z };
       for (const q of [...r.points, b]) {
-        len += Math.hypot(q.x - prev.x, q.z - prev.z);
+        len += hyp(q.x - prev.x, q.z - prev.z);
         prev = q;
       }
       return { distance_m: len, method: 'abstract', reachable: true };
@@ -160,13 +160,13 @@ export function fleeDirection(world: NavWorld, pos: P3, threats: P3[], p: number
     for (const t of threats) {
       const vx = start.x - t.x;
       const vz = start.z - t.z;
-      const l = Math.hypot(vx, vz) || 1;
+      const l = hyp(vx, vz) || 1;
       away += (d.x * vx + d.z * vz) / l;
       // closest approach of the lane to the threat
       const along = Math.max(0, Math.min(free, -(vx * d.x + vz * d.z)));
       const cx = start.x + d.x * along - t.x;
       const cz = start.z + d.z * along - t.z;
-      if (Math.hypot(cx, cz) < 3) near++;
+      if (hyp(cx, cz) < 3) near++;
     }
     const n = Math.max(1, threats.length);
     const score = free / dist + away / n - near;
@@ -241,7 +241,7 @@ export function escapeRoutes(world: NavWorld, pos: P3, p: number, opts: EscapeOp
     if (opts.horse) {
       const hx = opts.horse.x - start.x;
       const hz = opts.horse.z - start.z;
-      const hl = Math.hypot(hx, hz);
+      const hl = hyp(hx, hz);
       // within 20° of the lane: cos 20° = 0.9397
       if (hl <= 60 && hl > 1e-6 && (hx * d.x + hz * d.z) / hl >= 0.9396926) horseOnLane = true;
     }

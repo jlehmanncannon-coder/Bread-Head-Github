@@ -27,10 +27,10 @@ export const FX = {
 /** First-person viewmodel placement (metres in camera space: +X right, +Y up, -Z forward). */
 export const VIEWMODEL = {
   /** Hip position of the grip for one-handed and two-handed guns. */
-  hipOneHanded: { x: 0.2, y: -0.2, z: -0.42 },
-  hipTwoHanded: { x: 0.19, y: -0.18, z: -0.3 },
+  hipOneHanded: { x: 0.2, y: -0.19, z: -0.56 },
+  hipTwoHanded: { x: 0.17, y: -0.17, z: -0.36 },
   /** Distance of the sight line in front of the eye when aimed (m); the `aim` anchor sits on the view axis here. */
-  adsEyeRelief: { one_handed: 0.36, two_handed: 0.16 },
+  adsEyeRelief: { one_handed: 0.62, two_handed: 0.2 },
   /** Hip cant (radians about the bore) for the relaxed carry look. */
   hipCant: 0.06,
   /** Holstered: how far below the view the gun sits. */
@@ -49,6 +49,9 @@ export const THIRD_PERSON = {
   /** E.6 camera offsets (right, up, back) in m, hip and aimed. */
   hip: { right: 0.45, up: 0.25, back: 1.6 },
   ads: { right: 0.55, up: 0.2, back: 0.9 },
+  /** The engine rig's closest orbit distance is 1.4 m; aiming pulls in to it and widens the shoulder. */
+  adsZoomM: 1.4,
+  adsShoulderM: 0.62,
   /** Eye-line origin: 0.15 m toward the weapon side of the eyes (E.6). */
   eyeSide: 0.15,
   /** Blocked-shot test length (m). */

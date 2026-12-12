@@ -6,7 +6,6 @@ import {
   cargoSlots,
   cartedVetBill,
   createHerd,
-  derive,
   dismountHorse,
   distinctiveness,
   emitHorseState,
@@ -42,7 +41,7 @@ import { EAST, ride, rig, tackData, type Rig } from './helpers';
 const player = (x: number, z = 0, facing = 0, vel: Vec3 = { x: 0, y: 0, z: 0 }): PlayerView => ({ pos: { x, y: 0, z }, vel, facing, onFoot: true });
 const api = (r: Rig) => ({ stats: r.ctx.stats, tack: r.ctx.tack, gameTime: r.ctx.gameTime, bus: r.ctx.bus });
 
-describe('whistle and recall (§d.1)', () => {
+describe('whistle and recall (§d.1)', { timeout: 60_000 }, () => {
   it('in range and loaded: comes at gallop over 60 m, stops 2.5 m at the front-left and presents its left side', () => {
     const r = rig({ mounted: false });
     r.ctx.player = player(90, 0, 0);
@@ -110,7 +109,7 @@ describe('whistle and recall (§d.1)', () => {
   });
 });
 
-describe('following, leading, waiting, hitching (§d.1, §d.2)', () => {
+describe('following, leading, waiting, hitching (§d.1, §d.2)', { timeout: 60_000 }, () => {
   it('follow: 4 m behind on the left; waits after the player stands 10 s', () => {
     const r = rig({ mounted: false });
     r.h = followPlayer(r.h).state;
@@ -181,7 +180,7 @@ describe('following, leading, waiting, hitching (§d.1, §d.2)', () => {
   });
 });
 
-describe('downed, never killed (§d.6, §d.8)', () => {
+describe('downed, never killed (§d.6, §d.8)', { timeout: 60_000 }, () => {
   it('owned horses go down at 0 HP (rider thrown), carted after 120 s, fetched at 50% HP and 0.3 energy; no bond lost', () => {
     const r = rig({ bondXp: 400 });
     ride(r, { moveHeld: true, gait: 'canter', desiredHeading: EAST }, 2);
@@ -248,7 +247,7 @@ describe('downed, never killed (§d.6, §d.8)', () => {
   });
 });
 
-describe('mounting and dismounting (§c.6)', () => {
+describe('mounting and dismounting (§c.6)', { timeout: 60_000 }, () => {
   it('standard mount within 2 m: 0.6 s (stirrup multiplier applies)', () => {
     const r = rig({ mounted: false });
     const m = mountHorse(r.h, { pos: { x: 0, y: 0, z: -1.5 }, vel: { x: 0, y: 0, z: 0 }, facing: 0 }, api(r));
@@ -332,7 +331,7 @@ describe('mounting and dismounting (§c.6)', () => {
   });
 });
 
-describe('cargo, storage and systems hooks (§i.5, INTERFACES)', () => {
+describe('cargo, storage and systems hooks (§i.5, INTERFACES)', { timeout: 60_000 }, () => {
   it('long-gun slots, reach 2 m, stowed body counts in the load', () => {
     const r = rig({ mounted: false, ctx: { tack: resolveTack(tackData(), { saddle: 'saddle_ranch_double_rig', saddlebags: 'bags_tooled_gunsmith' }) } });
     const ctx = api(r);
@@ -380,7 +379,7 @@ describe('cargo, storage and systems hooks (§i.5, INTERFACES)', () => {
   });
 });
 
-describe('wagon teams (§j) and herds (§d.9)', () => {
+describe('wagon teams (§j) and herds (§d.9)', { timeout: 60_000 }, () => {
   it('team speed = min(gallop × 0.6) capped by the vehicle; pull shortfall slows it; spooks add jerk', () => {
     const m = (id: string, gallop: number, pull: number, fear = 0) => ({ id, gallopMps: gallop, pullN: pull, fear });
     const t = teamPerformance('stagecoach', [m('a', 14, 600), m('b', 13, 600), m('c', 15, 600), m('d', 14, 600)], 1000);

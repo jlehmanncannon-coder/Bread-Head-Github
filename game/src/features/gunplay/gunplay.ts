@@ -640,6 +640,18 @@ export class Gunplay {
     rig.lookScale *= lookWant / this.applied.look;
     this.applied.look = lookWant;
 
+    // --- third-person aim camera (E.6): pull in to the shoulder while aiming
+    if (rig.mode === 'tp') {
+      const a = easeAds(out?.ads ?? 0);
+      const r = rig as unknown as { zoom: number; distance: number };
+      if (a > 0.001 && this.userZoom === null) { this.userZoom = r.zoom; this.userShoulder = rig.settings.shoulderOffset; }
+      if (this.userZoom !== null) {
+        r.zoom = this.userZoom + (THIRD_PERSON.adsZoomM - this.userZoom) * a;
+        if (r.distance > r.zoom) r.distance = r.zoom;
+        rig.settings.shoulderOffset = this.userShoulder + (THIRD_PERSON.adsShoulderM - this.userShoulder) * a;
+        if (a <= 0.001) { r.zoom = this.userZoom; rig.settings.shoulderOffset = this.userShoulder; this.userZoom = null; }
+      }
+    }
     // --- models and poses
     const pose = p.pose;
     const main = this.mainWeapon(p);
@@ -672,11 +684,13 @@ export class Gunplay {
       const pos = this.muzzleWorld(m.shooterId, fp, this.tmpV, this.tmpV2);
       const mp = pos ? { x: this.tmpV.x, y: this.tmpV.y, z: this.tmpV.z } : { x: m.px + m.dx * 0.4, y: m.py + m.dy * 0.4 - 0.1, z: m.pz + m.dz * 0.4 };
       const md = { x: m.dx, y: m.dy, z: m.dz };
+      // first person: the cloud starts a little past the muzzle so it never fogs the sights for longer than a puff
+      const sp = m.shooterId === p.id && fp ? { x: mp.x + md.x * 0.5, y: mp.y + md.y * 0.5, z: mp.z + md.z * 0.5 } : mp;
       if (m.flash) {
         if (m.shooterId === p.id && fp) this.vm.flash(1 + m.chargeG * 0.08);
         else this.fx.muzzle(mp, md, 0, 0, 1 + m.chargeG * 0.05, night);
         // smoke in the world either way
-        this.fx.muzzle(mp, md, m.chargeG, m.smokeMult * this.tuning.smoke, 0, night);
+        this.fx.muzzle(sp, md, m.chargeG, m.smokeMult * this.tuning.smoke, 0, night);
       }
       if (m.casing && this.caseOnShot(m.shooterId)) this.ejectCase(m.shooterId, fp, mp);
     }
@@ -721,6 +735,8 @@ export class Gunplay {
     this.sound.listener(rig.pos, this.fwdTmp, UP);
   }
   goldenStreaks = false;
+  private userZoom: number | null = null;
+  private userShoulder = 0.55;
   /** The Gilded Hour (rules): state, config, the Nerve port and this step's modifiers. */
   readonly gh: GildedState = createGildedHour();
   ghCfg: GildedConfig = { tier: 1, preset: 'hand' };

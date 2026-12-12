@@ -4,7 +4,7 @@
 import { clamp, gameDay, type Effect } from '../core';
 import { gangWitness, slipDeedType, tierToSeverity, type Deed } from '../deeds';
 import { chapter, difficulty, now, realSToGameS, recordDeed, today, traitsOf, type CoverCtx } from './context';
-import { coverOnDeed, type CoverSinkHolder } from './gains';
+import { coverOnDeed, hunchGain, type CoverSinkHolder } from './gains';
 import { addHunch, meanHunch, refreshCover } from './hunch';
 import { addPolish, polishSlipMult } from './polish';
 import type { GangView } from './ports';
@@ -194,9 +194,29 @@ function resolveStifled(ctx: CoverCtx): ActionResult {
   s.reflex = null;
   const r = ctx.cfg.data.reflex;
   addPolish(ctx, r.stifle_polish);
+  stifleLeak(ctx, card);
   pushHistory(ctx, { slipId: card.slipId, deedSeq: null, t: now(ctx), outcome: 'stifled', witnesses: card.witnesses.map((w) => w.id), excuse: null, category: card.category });
   ctx.bus?.emit('slip_resolved', { slipId: card.slipId, outcome: 'stifled', excuse: null, gains: {} });
   return { ok: true, effects: [{ kind: 'nerve', delta: -r.stifle_nerve_cost }] };
+}
+
+/**
+ * A stifle is not invisible (D54): the strangled pause is seen. Each witness gains `stifled_hunch_frac` of what the
+ * slip would have cost (same formula, legends and shield apply; no Fib, no gossip, no deed).
+ */
+export function stifleLeak(ctx: CoverCtx, card: ReflexCard): Record<string, number> {
+  const frac = ctx.cfg.data.reflex.stifled_hunch_frac ?? 0;
+  const out: Record<string, number> = {};
+  if (frac <= 0 || !card.witnesses.length) return out;
+  const cat = ctx.cfg.data.categories[card.category];
+  const base = (typeof cat?.base === 'number' ? cat.base : 3) * (ctx.cfg.data.reflex.slip_gain_mult ?? 1);
+  for (const w of card.witnesses) {
+    const weight = w.view === 'clear' ? ctx.cfg.extras.gang_clear_weight : ctx.cfg.extras.gang_peripheral_weight;
+    const g = hunchGain(ctx, w.id, { category: card.category, base, severity: tierToSeverity(card.tier), weight }) * frac;
+    if (g > 0) out[w.id] = addHunch(ctx, w.id, g, { firstHand: true, director: card.director, noRefresh: true });
+  }
+  refreshCover(ctx);
+  return out;
 }
 
 /** The slip happens (failed Stifle or Indulge): record the deed, open the Fib window if anyone saw. */

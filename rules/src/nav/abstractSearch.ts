@@ -4,6 +4,7 @@
  * borders. Used for middle-distance trips across several loaded tiles; the cell search then refines the next two
  * tiles of the route lazily.
  */
+import { hyp } from './detmath';
 import { IdHeap } from './heap';
 import type { P3 } from './types';
 import { macroDijkstra, macroOfSpan } from './tileAbstract';
@@ -78,7 +79,7 @@ export function abstractGraph(world: NavWorld, p: number): AbsGraph {
           const ib = g.bySlot.get(os)![b]!;
           const ea = g.ents[ia]!;
           const eb = g.ents[ib]!;
-          const w = Math.hypot(ea.x - eb.x, ea.z - eb.z) * 10 + 1;
+          const w = hyp(ea.x - eb.x, ea.z - eb.z) * 10 + 1;
           g.adj[ia]!.push({ to: ib, w });
           g.adj[ib]!.push({ to: ia, w });
         });
@@ -106,7 +107,7 @@ function localCosts(world: NavWorld, g: AbsGraph, node: number): { id: number; w
     const e = g.ents[id]!;
     if (e.region !== region) continue;
     const d = dist[macroOfSpan(t, world.cellOf(rec, nodeSpan(e.node)))]!;
-    const straight = Math.hypot(e.x - here.x, e.z - here.z);
+    const straight = hyp(e.x - here.x, e.z - here.z);
     out.push({ id, w: (Number.isFinite(d) ? Math.max(d, straight * 0.8) : straight * 1.5) * 10 });
   }
   return out;
@@ -131,7 +132,7 @@ export function abstractRoute(world: NavWorld, p: number, a: number, b: number):
   const goalIn = new Map<number, number>();
   for (const { id, w } of localCosts(world, g, b)) goalIn.set(id, w);
   const heap = new IdHeap(256);
-  const hOf = (i: number) => (i >= N ? 0 : Math.hypot(g.ents[i]!.x - pb.x, g.ents[i]!.z - pb.z) * 6);
+  const hOf = (i: number) => (i >= N ? 0 : hyp(g.ents[i]!.x - pb.x, g.ents[i]!.z - pb.z) * 6);
   gScore[START] = 0;
   heap.push(START, 0);
   let expansions = 0;

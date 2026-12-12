@@ -3,6 +3,7 @@
  * roads, trails and rails, at bridges, fords and ferries, and one node per settlement. Built once at world load from
  * world.json (`roads`, `rails`, `road_crossings`, `settlements`). Travel costs depend on the agent profile.
  */
+import { hyp } from './detmath';
 import type { NavProfile } from './config';
 import { IdHeap } from './heap';
 import type { NavRoadData } from './ports';
@@ -111,7 +112,7 @@ export class RoadGraph {
       let best = -1;
       let bestD = Infinity;
       for (let i = 0; i < roadNodeCount; i++) {
-        const d = Math.hypot(g.nodes[i]!.x - s.centre[0]!, g.nodes[i]!.z - s.centre[1]!);
+        const d = hyp(g.nodes[i]!.x - s.centre[0]!, g.nodes[i]!.z - s.centre[1]!);
         if (d < bestD) {
           bestD = d;
           best = i;
@@ -134,7 +135,7 @@ export class RoadGraph {
           let ln = -1;
           let lnD = Infinity;
           for (const i of ids) {
-            const d = Math.hypot(g.nodes[i]!.x - st.pos[0]!, g.nodes[i]!.z - st.pos[1]!);
+            const d = hyp(g.nodes[i]!.x - st.pos[0]!, g.nodes[i]!.z - st.pos[1]!);
             if (d < lnD) {
               lnD = d;
               ln = i;
@@ -143,7 +144,7 @@ export class RoadGraph {
           let rn = -1;
           let rnD = Infinity;
           for (let i = 0; i < roadNodeCount; i++) {
-            const d = Math.hypot(g.nodes[i]!.x - st.pos[0]!, g.nodes[i]!.z - st.pos[1]!);
+            const d = hyp(g.nodes[i]!.x - st.pos[0]!, g.nodes[i]!.z - st.pos[1]!);
             if (d < rnD) {
               rnD = d;
               rn = i;
@@ -152,7 +153,7 @@ export class RoadGraph {
           if (ln >= 0 && rn >= 0 && rnD < 400) g.addEdge(ln, rn, 'access', `station:${st.name}`);
           if (ln >= 0 && st.settlement && g.settlementNodes.has(st.settlement)) {
             const sn = g.settlementNodes.get(st.settlement)!;
-            if (Math.hypot(g.nodes[sn]!.x - g.nodes[ln]!.x, g.nodes[sn]!.z - g.nodes[ln]!.z) < 600) g.addEdge(ln, sn, 'access', `station:${st.name}`);
+            if (hyp(g.nodes[sn]!.x - g.nodes[ln]!.x, g.nodes[sn]!.z - g.nodes[ln]!.z) < 600) g.addEdge(ln, sn, 'access', `station:${st.name}`);
           }
         }
       }
@@ -181,7 +182,7 @@ export class RoadGraph {
     const na = this.nodes[a]!;
     const nb = this.nodes[b]!;
     const e = this.edges.length;
-    this.edges.push({ a, b, length_m: Math.hypot(nb.x - na.x, nb.z - na.z), kind, line });
+    this.edges.push({ a, b, length_m: hyp(nb.x - na.x, nb.z - na.z), kind, line });
     this.adj[a]!.push(e);
     this.adj[b]!.push(e);
   }
@@ -193,7 +194,7 @@ export class RoadGraph {
       const p = pts[i]!;
       if (prev >= 0) {
         const a = this.nodes[prev]!;
-        const len = Math.hypot(p.x - a.x, p.z - a.z);
+        const len = hyp(p.x - a.x, p.z - a.z);
         const parts = Math.ceil(len / spacing - 1e-9);
         for (let k = 1; k < parts; k++) {
           const t = k / parts;
@@ -247,7 +248,7 @@ export class RoadGraph {
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i]!;
       if (roadOnly && n.kind === 'settlement') continue;
-      const d = Math.hypot(n.x - x, n.z - z);
+      const d = hyp(n.x - x, n.z - z);
       if (d <= maxDist) cand.push({ i, d });
     }
     cand.sort((a, b) => a.d - b.d || a.i - b.i);
@@ -266,7 +267,7 @@ export class RoadGraph {
     const accessSpeed = (SPEED[profile.id] ?? SPEED.foot!).access ?? 2.5;
     const mk = (x: number, z: number) =>
       this.nearestNodes(x, z, k, 3000, true).map((node) => {
-        const d = Math.hypot(this.nodes[node]!.x - x, this.nodes[node]!.z - z) * OFFROAD_FACTOR;
+        const d = hyp(this.nodes[node]!.x - x, this.nodes[node]!.z - z) * OFFROAD_FACTOR;
         return { node, dist: d / OFFROAD_FACTOR, cost: metric === 'length' ? d : d / accessSpeed };
       });
     const starts = mk(from.x, from.z);
@@ -296,7 +297,7 @@ export class RoadGraph {
     const heap = new IdHeap(256);
     const hOf = (i: number) => {
       const n = this.nodes[i]!;
-      const d = Math.hypot(n.x - to.x, n.z - to.z);
+      const d = hyp(n.x - to.x, n.z - to.z);
       return metric === 'length' ? d : d / vmax; // admissible: access legs cost at least the straight distance
     };
     for (const s of starts) {
@@ -341,12 +342,12 @@ export class RoadGraph {
     for (let i = 0; i + 1 < nodes.length; i++) {
       const a = this.nodes[nodes[i]!]!;
       const b = this.nodes[nodes[i + 1]!]!;
-      length += Math.hypot(b.x - a.x, b.z - a.z);
+      length += hyp(b.x - a.x, b.z - a.z);
     }
     const first = this.nodes[nodes[0]!]!;
     const last = this.nodes[nodes[nodes.length - 1]!]!;
-    const acc0 = Math.hypot(first.x - from.x, first.z - from.z);
-    const acc1 = Math.hypot(last.x - to.x, last.z - to.z);
+    const acc0 = hyp(first.x - from.x, first.z - from.z);
+    const acc1 = hyp(last.x - to.x, last.z - to.z);
     const points = [{ x: from.x, z: from.z, node: -1 }, ...nodes.map((i) => ({ x: this.nodes[i]!.x, z: this.nodes[i]!.z, node: i })), { x: to.x, z: to.z, node: -1 }];
     return { nodes, points, length_m: length + acc0 + acc1, cost: bestCost, access_m: [acc0, acc1], expansions };
   }
@@ -383,5 +384,5 @@ function segDist(a: { x: number; z: number }, b: { x: number; z: number }, x: nu
   const L2 = dx * dx + dz * dz;
   let t = L2 > 0 ? ((x - a.x) * dx + (z - a.z) * dz) / L2 : 0;
   t = t < 0 ? 0 : t > 1 ? 1 : t;
-  return { d: Math.hypot(a.x + dx * t - x, a.z + dz * t - z), t };
+  return { d: hyp(a.x + dx * t - x, a.z + dz * t - z), t };
 }

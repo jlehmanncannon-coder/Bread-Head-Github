@@ -117,3 +117,119 @@ export function twoStorey(bx: number, bz: number, y: number, opts: { ladderToRoo
 }
 
 export type { NavBox };
+
+import { Rng } from '../../src/core';
+
+/** A one-storey building with walls, a door gap with a door collider, floor slab, roof, porch. */
+export function shack(bx: number, bz: number, y: number, w: number, d: number, id: string, doorState: 'open' | 'closed' | 'locked' = 'closed'): NavBox[] {
+  const t = 0.2;
+  const H = 3.2;
+  const dx = bx + w / 2;
+  const out: NavBox[] = [
+    box([bx, y, bz], [dx - 0.6, y + H, bz + t], 'wall'),
+    box([dx + 0.6, y, bz], [bx + w, y + H, bz + t], 'wall'),
+    box([dx - 0.6, y + 2.3, bz], [dx + 0.6, y + H, bz + t], 'wall'),
+    box([dx - 0.6, y, bz + 0.05], [dx + 0.6, y + 2.2, bz + 0.15], 'door', { id: `${id}:door`, doorState }),
+    box([bx, y, bz + d - t], [bx + w, y + H, bz + d], 'wall'),
+    box([bx, y, bz], [bx + t, y + H, bz + d], 'wall'),
+    box([bx + w - t, y, bz], [bx + w, y + H, bz + d], 'wall'),
+    box([bx, y, bz], [bx + w, y + 0.2, bz + d], 'floor'),
+    box([bx - 0.3, y + H, bz - 0.3], [bx + w + 0.3, y + H + 0.25, bz + d + 0.3], 'roof'),
+    // porch boards and its roof on posts
+    box([bx, y, bz - 2], [bx + w, y + 0.3, bz], 'floor'),
+    box([bx, y + 2.6, bz - 2], [bx + w, y + 2.7, bz], 'roof'),
+    box([bx, y, bz - 2], [bx + 0.15, y + 2.6, bz - 1.85], 'prop'),
+    box([bx + w - 0.15, y, bz - 2], [bx + w, y + 2.6, bz - 1.85], 'prop'),
+  ];
+  // furniture inside
+  out.push(box([bx + 1, y + 0.2, bz + d - 1.5], [bx + 2.2, y + 1.0, bz + d - 0.7], 'flippable'));
+  out.push(box([bx + w - 2.5, y + 0.2, bz + 1], [bx + w - 0.4, y + 1.1, bz + 1.6], 'cover_low'));
+  return out;
+}
+
+/** A small town block for one 64 m tile: a street, 6 shacks, crates, barrels, a trough and a fence. */
+export function townBlock(tx: number, tz: number, y: number, seed = 1): NavBox[] {
+  const rng = new Rng(seed);
+  const x0 = tx * 64;
+  const z0 = tz * 64;
+  const out: NavBox[] = [];
+  for (let k = 0; k < 3; k++) {
+    out.push(...shack(x0 + 4 + k * 20, z0 + 10, y, 12, 9, `n${k}`));
+    out.push(...shack(x0 + 4 + k * 20, z0 + 44, y, 12, 9, `s${k}`));
+  }
+  for (let k = 0; k < 14; k++) {
+    const cx = x0 + 4 + rng.range(0, 56);
+    const cz = z0 + 24 + rng.range(0, 16);
+    const kind = rng.int(0, 2);
+    if (kind === 0) out.push(box([cx, y, cz], [cx + 1, y + 1, cz + 1], 'cover_low'));
+    else if (kind === 1) out.push(box([cx, y, cz], [cx + 0.6, y + 1.0, cz + 0.6], 'prop'));
+    else out.push({ cx, cy: y + 0.45, cz, sx: 2.4, sy: 0.9, sz: 0.6, yaw: rng.range(0, 3.14), tag: 'cover_low' });
+  }
+  // a fence along the east edge with a gate
+  out.push(box([x0 + 62, y, z0 + 20], [x0 + 62.1, y + 1.1, z0 + 30], 'cover_low'));
+  out.push(box([x0 + 62, y, z0 + 32], [x0 + 62.1, y + 1.1, z0 + 42], 'cover_low'));
+  return out;
+}
+
+/** A dense city block: a grid of 2 to 3 storey buildings with stairs, interior walls and lots of clutter. */
+export function cityBlock(tx: number, tz: number, y: number, seed = 7): NavBox[] {
+  const rng = new Rng(seed);
+  const x0 = tx * 64;
+  const z0 = tz * 64;
+  const out: NavBox[] = [];
+  let id = 0;
+  for (let gx = 0; gx < 4; gx++) {
+    for (let gz = 0; gz < 4; gz++) {
+      const bx = x0 + 2 + gx * 15.5;
+      const bz = z0 + 2 + gz * 15.5;
+      const storeys = rng.int(2, 3);
+      const W = 12;
+      const D = 11;
+      const t = 0.25;
+      const H = 3.2;
+      const Ht = storeys * H;
+      const dx = bx + W / 2;
+      out.push(box([bx, y, bz], [dx - 0.7, y + Ht, bz + t], 'wall'));
+      out.push(box([dx + 0.7, y, bz], [bx + W, y + Ht, bz + t], 'wall'));
+      out.push(box([dx - 0.7, y + 2.4, bz], [dx + 0.7, y + Ht, bz + t], 'wall'));
+      out.push(box([dx - 0.7, y, bz + 0.05], [dx + 0.7, y + 2.3, bz + 0.2], 'door', { id: `c${id}:door`, doorState: 'closed' }));
+      out.push(box([bx, y, bz + D - t], [bx + W, y + Ht, bz + D], 'wall'));
+      out.push(box([bx, y, bz], [bx + t, y + Ht, bz + D], 'wall'));
+      out.push(box([bx + W - t, y, bz], [bx + W, y + Ht, bz + D], 'wall'));
+      // windows on the front (glass in the wall plane)
+      for (let k = 0; k < 4; k++) out.push(box([bx + 1 + k * 2.8, y + 1, bz], [bx + 2 + k * 2.8, y + 2, bz + t], 'window'));
+      out.push(box([bx, y, bz], [bx + W, y + 0.15, bz + D], 'floor'));
+      // interior wall with a doorway
+      out.push(box([bx + 6, y, bz + t], [bx + 6.15, y + H, bz + 4], 'wall'));
+      out.push(box([bx + 6, y, bz + 5.2], [bx + 6.15, y + H, bz + D - t], 'wall'));
+      for (let s = 1; s < storeys; s++) {
+        const fy = y + s * H;
+        out.push(box([bx + 4, fy, bz + t], [bx + W - t, fy + 0.15, bz + D - t], 'floor'));
+        out.push(box([bx + t, fy, bz + 2.0], [bx + 4, fy + 0.15, bz + D - t], 'floor'));
+        // a stair run along +x from bx+0.4 in the stairwell (z from bz+0.25 to bz+2.0)
+        const steps = Math.round(H / 0.2);
+        const run = 3.6 / steps;
+        for (let k = 0; k < steps; k++) {
+          const sx0 = bx + 0.4 + k * run;
+          const top = fy - H + 0.15 + (k + 1) * 0.2;
+          out.push(box([sx0, top - 0.05, bz + 0.25], [sx0 + run, top, bz + 2.0], 'stairs'));
+        }
+      }
+      out.push(box([bx - 0.2, y + Ht, bz - 0.2], [bx + W + 0.2, y + Ht + 0.3, bz + D + 0.2], 'roof'));
+      out.push(box([bx - 0.2, y + Ht + 0.3, bz - 0.2], [bx + W + 0.2, y + Ht + 1.0, bz], 'cover_low')); // parapet
+      // clutter inside and outside
+      for (let k = 0; k < 10; k++) {
+        const px = bx + 0.6 + rng.range(0, W - 2);
+        const pz = bz + 2.5 + rng.range(0, D - 3.5);
+        out.push(box([px, y + 0.15, pz], [px + rng.range(0.4, 1.2), y + 0.15 + rng.range(0.4, 1.2), pz + rng.range(0.4, 1.2)], rng.chance(0.5) ? 'prop' : 'cover_low'));
+      }
+      for (let k = 0; k < 4; k++) {
+        const px = bx + rng.range(0, W);
+        const pz = bz - rng.range(1.5, 3);
+        out.push(box([px, y, pz], [px + 0.7, y + 1, pz + 0.7], 'cover_low'));
+      }
+      id++;
+    }
+  }
+  return out;
+}

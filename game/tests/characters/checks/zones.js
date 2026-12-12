@@ -58,8 +58,8 @@ for (const zone of ['head', 'hat', 'torso', 'buckle', 'arm_l', 'arm_r', 'hand_l'
 {
   const sid = lab.ids.shooter[0];
   const restArm = lab.zones(sid).filter((z) => z.zone === 'arm_r')[1];
-  lab.shooter(true, 100);
-  c.brains.get(sid).timerS = 50;
+  const brain = c.brains.get(sid);
+  c.brains.delete(sid);
   c.setPose(sid, { aim: 1, aimPitch: 0 });
   await sleep(700);
   const up = lab.zones(sid).filter((z) => z.zone === 'arm_r')[1];
@@ -69,7 +69,8 @@ for (const zone of ['head', 'hat', 'torso', 'buckle', 'arm_l', 'arm_r', 'hand_l'
   out.raisedArm = { restForearmY: +restArm.c[1].toFixed(3), aimForearmY: +up.c[1].toFixed(3), hit: h && h.entityId === sid ? h.zone : h };
   if (!(up.c[1] > restArm.c[1] + 0.2)) out.failures.push('forearm did not rise when aiming');
   if (!h || h.entityId !== sid || h.zone !== 'arm_r') out.failures.push('raised arm not hit');
-  lab.shooter(false);
+  c.setPose(sid, { aim: 0 });
+  c.brains.set(sid, brain);
 }
 c.despawn(id);
 out.pass = out.failures.length === 0;

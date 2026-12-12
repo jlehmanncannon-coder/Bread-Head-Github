@@ -18,6 +18,8 @@ export interface RenderOptions {
   timeScale?: number;
   maxSeconds?: number;
   engine?: EngineOptions;
+  /** Context times a scene suspends at itself (the progressive scheduler avoids them). */
+  reservedSuspends?: number[];
 }
 
 export interface RenderResult {
@@ -30,6 +32,8 @@ export interface RenderResult {
 }
 
 const START = 0.05;
+const STEP = 0.5;
+const LOOKAHEAD = 1.0;
 
 /** How long will this event last? Runs the sound function against a throwaway context. */
 export function probeLength(def: EventDef, params: SoundParams, sampleRate: number, timeScale = 1): number {
@@ -79,7 +83,21 @@ export async function renderScene(reg: Record<string, EventDef>, seconds: number
   const origPlay = engine.play.bind(engine);
   engine.play = (id, params = {}, o = {}) => origPlay(id, params, { ...o, when: o.when ?? (params.when as number | undefined) ?? START });
   setup(engine, START);
-  engine.scheduleUntil(seconds + START);
+  // Schedule progressively, exactly like live play: suspend every STEP seconds and let loops
+  // schedule LOOKAHEAD ahead. (Scheduling a 20 s loop up front builds thousands of idle nodes
+  // that all cost render time.)
+  const total = seconds + START;
+  engine.scheduleUntil(Math.min(total, START + LOOKAHEAD));
+  const reserved = new Set<number>(opts.reservedSuspends ?? []);
+  for (let ts = STEP; ts < total; ts += STEP) {
+    const q = Math.round((ts * sr) / 128) * 128 / sr;
+    if ([...reserved].some((r) => Math.abs(r - q) < 256 / sr)) continue;
+    void ctx.suspend(q).then(() => {
+      engine.update();
+      engine.scheduleUntil(Math.min(total, q + LOOKAHEAD));
+      void ctx.resume();
+    });
+  }
   const t = performance.now();
   const buffer = await ctx.startRendering();
   return { buffer, renderMs: performance.now() - t, seconds: seconds + START, startAt: START };

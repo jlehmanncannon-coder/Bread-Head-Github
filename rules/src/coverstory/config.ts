@@ -53,6 +53,10 @@ export interface CoverData {
     stifle_push_pct_per_s_per_tier?: number; stiff_line_frac?: number; over_stifle_fail_frac?: number; success_time_in_band_s?: number;
     /** Randomise the wobble phase per card from the `slips` stream (D54). */
     random_phase?: boolean;
+    /** D54: share of a slip's Hunch cost that witnesses still gain when it is stifled (the strangled pause). */
+    stifled_hunch_frac?: number;
+    /** D54: multiplier on the category base for slip deeds (tag `slip`) and stifle leaks. */
+    slip_gain_mult?: number;
     stifle_nerve_cost: number; stifle_polish: number; indulge_polish: number; tier_by_severity: Record<string, number>;
   };
   fib: {

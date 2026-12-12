@@ -15,7 +15,9 @@ const view = async (id, yawOff, dist, h, name) => {
 game.setCameraMode('fly');
 const pp = game.player.transform.pos; game.player.components.avatar.root.visible = false;
 game.overlay.setVisible(false);
+await sleep(1500);
 await view(ids[0], Math.PI / 2, 5.5, 0.75, 'side_mine.png');
+await view(ids[0], -Math.PI / 2, 5.5, 0.75, 'side_mine_r.png');
 await view(ids[0], Math.PI / 4, 5, 1.1, 'q_mine.png');
 for (let i = 1; i < ids.length; i++) await view(ids[i], -Math.PI / 3 , 4.2 * w.horses.get(ids[i]).components.horse.dims.s, 1.0, `q_${i}.png`);
 return { tris: w.horses.get(ids[0]).components.horse.rig.triangles };

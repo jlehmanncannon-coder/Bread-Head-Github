@@ -49,7 +49,7 @@
       "taste"
     ],
     "worldliness_base": 0.4,
-    "daily_decay": 2,
+    "daily_decay": 1,
     "residue_thresholds": [
       25,
       50,
@@ -233,7 +233,7 @@
       "horseshoes_win": -1,
       "arm_wrestle_win": -3
     },
-    "rough_daily_cap_per_member": -10,
+    "rough_daily_cap_per_member": -4,
     "grime_camp_threshold": 50,
     "grime_camp_daily": -1,
     "yarn_listener_min": -3,
@@ -275,7 +275,7 @@
       55
     ],
     "bias_band": 15,
-    "bias_high": 1.3,
+    "bias_high": 2.0,
     "bias_low": 0.6,
     "no_repeat_window": 12,
     "director_cannot_cross_from_below": 90,
@@ -298,6 +298,7 @@
     "success_time_below_s": 1.8,
     "success_time_in_band_s": 2.0,
     "random_phase": true,
+    "stifled_hunch_frac": 0.4,
     "stifle_nerve_cost": 10,
     "stifle_polish": 1,
     "indulge_polish": -8,
@@ -306,7 +307,8 @@
       "moderate": 2,
       "major": 3
     },
-    "rule": "Two-sided gauge (DECISIONS D54): marker starts at 50%, rises 36 + 12 x tier %/s, holding Stifle pushes 72 + 24 x tier %/s (net fall = rise), wobble 5 x tier % at 0.6 Hz with a random phase per card. Success = 2.0 s of the 3.0 s window inside the composure band (42% to 75%), never touching 100% (urge wins) or 0% (over-stifled). success_time_below_s is the legacy one-sided rule, unused while stiff_line_frac is set."
+    "rule": "Two-sided gauge (DECISIONS D54): marker starts at 50%, rises 36 + 12 x tier %/s, holding Stifle pushes 72 + 24 x tier %/s (net fall = rise), wobble 5 x tier % at 0.6 Hz with a random phase per card. Success = 2.0 s of the 3.0 s window inside the composure band (42% to 75%), never touching 100% (urge wins) or 0% (over-stifled). success_time_below_s is the legacy one-sided rule, unused while stiff_line_frac is set.",
+    "slip_gain_mult": 3
   },
   "fib": {
     "window_s": 4.0,
@@ -958,7 +960,7 @@
     "probation_fine_c_per_chapter": 10000,
     "probation_return_hunch": 45,
     "probation_return_job": "solo_ht_train_robbery",
-    "post_trial_grace_game_days": 3,
+    "post_trial_grace_game_days": 7,
     "note": "D55: verdicts only lower Hunch (to 40 acquitted, 45 after probation), then 3 game days of grace with no director slips and no new trial."
   },
   "family_purse": {

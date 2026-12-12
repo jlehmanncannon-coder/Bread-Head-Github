@@ -1,0 +1,3839 @@
+{
+ "note": "Generated from audio/src/events.ts by `npm run events`. Do not edit by hand.",
+ "buses": [
+  "weapons",
+  "foley",
+  "creatures",
+  "ambience",
+  "voice",
+  "music",
+  "interface"
+ ],
+ "events": [
+  {
+   "id": "weapon_fire",
+   "family": "firearms",
+   "bus": "weapons",
+   "priority": 90,
+   "trigger": "Any weapon discharges (player or NPC): on the shot frame. Bows, thrown weapons, melee and lasso map to their release, throw or swing.",
+   "description": "Gunshot assembled from the gunplay doc J.2 layers, driven by the weapon data (calibre, muzzle energy, barrel, propellant, action). Crossfades to a distant report with distance.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": true,
+   "ref_distance_m": 12,
+   "max_distance_m": 1500,
+   "max_instances": 12,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "weapon_id",
+     "type": "enum",
+     "options": [
+      "bellweather_arbiter",
+      "bellweather_arbiter_shopkeeper",
+      "bellweather_quickstep",
+      "bellweather_swingside",
+      "gristmill_breaktop_no3",
+      "sawtell_frontier_1875",
+      "ironbark_navy_conversion",
+      "kettleby_pocket_persuader",
+      "duquesne_grapeshot",
+      "ostrander_m93",
+      "ht_presentation_arbiter",
+      "thackeray_m66_brassback",
+      "thackeray_m73_homesteader",
+      "thackeray_m73_saddle_carbine",
+      "lockley_front_loader",
+      "gristmill_buttstock_repeater",
+      "thackeray_m86_buffalo",
+      "thackeray_m92_quickhand",
+      "gristmill_trapdoor",
+      "sawtell_rolling_block",
+      "thackeray_bolt_repeater",
+      "nordvik_side_gate",
+      "vandermeer_hide_rifle",
+      "gristmill_creedmoor_match",
+      "pomfrey_hexbore",
+      "pomfrey_express_double",
+      "kettleby_sparrow_22",
+      "kettleby_coach_gun",
+      "pomfrey_best_grade",
+      "thackeray_m87_lever_scattergun",
+      "thackeray_m93_slide_scattergun",
+      "kettleby_farmhand_goose_gun",
+      "whisperpine_self_bow",
+      "pomfrey_archery_longbow",
+      "muleskinner_throwing_knife",
+      "muleskinner_trade_hatchet",
+      "territory_blasting_stick",
+      "hollows_moonshine_firebomb",
+      "muleskinner_hollows_knife",
+      "pomfrey_silver_cane",
+      "homemade_camp_skillet",
+      "crankworth_battery_gun",
+      "big_lonesome_lariat",
+      "plunkett_parcel_gun",
+      "kettleby_signal_pistol"
+     ],
+     "default": "bellweather_arbiter",
+     "description": "Weapon id from data/weapons/weapons.json."
+    },
+    {
+     "name": "distance",
+     "type": "number",
+     "min": 0,
+     "max": 1500,
+     "default": 0,
+     "description": "Distance to listener. Filled in by the engine from position; set by hand only for non-positioned previews.",
+     "unit": "m"
+    },
+    {
+     "name": "environment",
+     "type": "enum",
+     "options": [
+      "open_plain",
+      "canyon",
+      "forest",
+      "street",
+      "interior",
+      "cave"
+     ],
+     "default": "open_plain",
+     "description": "Acoustic environment at the source (engine default if omitted)."
+    }
+   ]
+  },
+  {
+   "id": "crank_gun_burst",
+   "family": "firearms",
+   "bus": "weapons",
+   "priority": 88,
+   "trigger": "Crankworth Battery Gun: while the crank turns. Trigger one burst per crank stroke group (rounds, rpm).",
+   "description": "Rapid .45-70 shots with gear and feed clatter.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": true,
+   "ref_distance_m": 12,
+   "max_distance_m": 1500,
+   "max_instances": 2,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "rounds",
+     "type": "number",
+     "min": 1,
+     "max": 40,
+     "default": 10,
+     "description": "Rounds in this burst."
+    },
+    {
+     "name": "rpm",
+     "type": "number",
+     "min": 200,
+     "max": 700,
+     "default": 400,
+     "description": "Rounds per minute.",
+     "unit": "rpm"
+    },
+    {
+     "name": "distance",
+     "type": "number",
+     "min": 0,
+     "max": 1500,
+     "default": 0,
+     "description": "Distance to listener. Filled in by the engine from position; set by hand only for non-positioned previews.",
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "revolver_fanning",
+   "family": "firearms",
+   "bus": "weapons",
+   "priority": 90,
+   "trigger": "Fanning a single-action revolver: once per fan sequence (shots = rounds fired).",
+   "description": "Palm slaps on the hammer and rapid shots at the weapon's fan interval.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": true,
+   "ref_distance_m": 12,
+   "max_distance_m": 1500,
+   "max_instances": 2,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "weapon_id",
+     "type": "enum",
+     "options": [
+      "bellweather_arbiter",
+      "bellweather_arbiter_shopkeeper",
+      "gristmill_breaktop_no3",
+      "sawtell_frontier_1875",
+      "ironbark_navy_conversion",
+      "duquesne_grapeshot",
+      "ht_presentation_arbiter"
+     ],
+     "default": "bellweather_arbiter",
+     "description": "Single-action revolver id."
+    },
+    {
+     "name": "shots",
+     "type": "number",
+     "min": 1,
+     "max": 9,
+     "default": 6,
+     "description": "Shots fanned."
+    },
+    {
+     "name": "distance",
+     "type": "number",
+     "min": 0,
+     "max": 1500,
+     "default": 0,
+     "description": "Distance to listener. Filled in by the engine from position; set by hand only for non-positioned previews.",
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "dry_fire",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 40,
+   "trigger": "Trigger pulled on an empty chamber.",
+   "description": "Hammer fall on nothing.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "hammer_cock",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 40,
+   "trigger": "Single-action cock (thumb) or double-action trigger pull start.",
+   "description": "Thumb drag and the two-stage click as the cylinder advances.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "action",
+     "type": "enum",
+     "options": [
+      "single_action_revolver",
+      "double_action_revolver"
+     ],
+     "default": "single_action_revolver",
+     "description": "Action type."
+    }
+   ]
+  },
+  {
+   "id": "cylinder_spin",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 40,
+   "trigger": "Player spins the cylinder (idle flourish or after loading).",
+   "description": "Decelerating ratchet clicks.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "clicks",
+     "type": "number",
+     "min": 4,
+     "max": 30,
+     "default": 16,
+     "description": "Number of pawl clicks."
+    }
+   ]
+  },
+  {
+   "id": "cylinder_click",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 40,
+   "trigger": "Cylinder advanced by one chamber while loading through the gate.",
+   "description": "Single pawl click.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "loading_gate",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 40,
+   "trigger": "Loading gate opened (reload start) or closed (reload end).",
+   "description": "Small spring-loaded gate snap.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "state",
+     "type": "enum",
+     "options": [
+      "open",
+      "close"
+     ],
+     "default": "open",
+     "description": "Open or close."
+    }
+   ]
+  },
+  {
+   "id": "round_insert",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 40,
+   "trigger": "One cartridge inserted (each insert_commit_frac point of the reload).",
+   "description": "Brass into a cylinder chamber, a tube magazine past the gate, or a single-shot chamber.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "into",
+     "type": "enum",
+     "options": [
+      "cylinder",
+      "tube",
+      "chamber"
+     ],
+     "default": "cylinder",
+     "description": "Where the round goes."
+    }
+   ]
+  },
+  {
+   "id": "shell_insert",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 40,
+   "trigger": "One shotgun shell inserted (tube or break-action chamber).",
+   "description": "Paper hull with brass head: duller than a cartridge.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "lever_throw",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 55,
+   "trigger": "Lever action cycled (after each shot, cycle_s).",
+   "description": "Open, bolt back, eject, close, latch: three clacks.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "speed",
+     "type": "number",
+     "min": 0.5,
+     "max": 2,
+     "default": 1,
+     "description": "Cycle speed multiplier (upgrades, Gilded Hour player rate)."
+    },
+    {
+     "name": "eject",
+     "type": "boolean",
+     "default": true,
+     "description": "Include the ejected case."
+    }
+   ]
+  },
+  {
+   "id": "pump_cycle",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 55,
+   "trigger": "Slide action racked after a shot.",
+   "description": "Rack back with the hull ejected, chunky lockup forward.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "bolt_open",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 55,
+   "trigger": "Bolt lifted and drawn back.",
+   "description": "Unlock, travel, case flicked out.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "eject",
+     "type": "boolean",
+     "default": true,
+     "description": "Include the ejected case."
+    }
+   ]
+  },
+  {
+   "id": "bolt_close",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 55,
+   "trigger": "Bolt pushed forward and turned down.",
+   "description": "Travel, chamber, lock.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "break_open",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 50,
+   "trigger": "Break action opened for reload.",
+   "description": "Top lever, hinge swing, extractor.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "eject",
+     "type": "boolean",
+     "default": true,
+     "description": "Include extractor lift."
+    }
+   ]
+  },
+  {
+   "id": "snap_shut",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 50,
+   "trigger": "Break action closed.",
+   "description": "Heavy satisfying lockup.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "magazine_swap",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 50,
+   "trigger": "Ostrander M93 magazine change.",
+   "description": "Release, out, in, slide release.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "muzzle_load",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 45,
+   "trigger": "Pomfrey Hexbore full reload.",
+   "description": "Powder pour, three ramrod strokes, cap.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "case_eject_land",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 15,
+   "trigger": "An ejected case or hull reaches the ground (300-600 ms after ejection).",
+   "description": "Brass bounces (FM bell) on hard ground; a soft tap on dirt; paper hulls knock.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 1.5,
+   "max_distance_m": 20,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "wood",
+      "stone",
+      "dirt",
+      "grass",
+      "sand",
+      "metal"
+     ],
+     "default": "wood",
+     "description": "Ground material."
+    },
+    {
+     "name": "case",
+     "type": "enum",
+     "options": [
+      "brass",
+      "shell"
+     ],
+     "default": "brass",
+     "description": "Cartridge case or shotgun hull."
+    }
+   ]
+  },
+  {
+   "id": "bow_draw",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 45,
+   "trigger": "Bow drawn (aim start).",
+   "description": "Limb and string creak, nock click.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 25,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "draw_time",
+     "type": "number",
+     "min": 0.4,
+     "max": 2,
+     "default": 0.9,
+     "description": "Draw duration.",
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "bow_release",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 70,
+   "trigger": "Arrow loosed (also produced by weapon_fire for bows).",
+   "description": "String slap, limb thump, arrow leaving.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 60,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "size",
+     "type": "number",
+     "min": 0.8,
+     "max": 1.4,
+     "default": 1,
+     "description": "Bow size: 1 self bow, 1.25 longbow."
+    }
+   ]
+  },
+  {
+   "id": "arrow_flight",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 50,
+   "trigger": "An arrow passes within 4 m of the listener.",
+   "description": "Fletching flutter with Doppler drop.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "arrow_hit",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 55,
+   "trigger": "Arrow strikes something.",
+   "description": "Thunk and shaft quiver in wood; soft thud in figures, straw, cloth; dirt.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 60,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "material",
+     "type": "enum",
+     "options": [
+      "wood",
+      "dirt",
+      "flesh",
+      "straw",
+      "cloth"
+     ],
+     "default": "wood",
+     "description": "Material hit."
+    }
+   ]
+  },
+  {
+   "id": "thrown_whoosh",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 50,
+   "trigger": "Thrown weapon released.",
+   "description": "Arm swing plus the spinning object (knife flicker, hatchet chop-chop, fused stick, sloshing jug).",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "kind",
+     "type": "enum",
+     "options": [
+      "knife",
+      "hatchet",
+      "blasting_stick",
+      "firebomb"
+     ],
+     "default": "knife",
+     "description": "What was thrown."
+    }
+   ]
+  },
+  {
+   "id": "melee_swing",
+   "family": "weapon_foley",
+   "bus": "foley",
+   "priority": 45,
+   "trigger": "Melee swing starts (hit or miss).",
+   "description": "Air whoosh by object.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 25,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "kind",
+     "type": "enum",
+     "options": [
+      "fist",
+      "knife",
+      "cane",
+      "skillet"
+     ],
+     "default": "fist",
+     "description": "What is swung."
+    }
+   ]
+  },
+  {
+   "id": "lasso_throw",
+   "family": "weapon_foley",
+   "bus": "foley",
+   "priority": 45,
+   "trigger": "Lasso swung and cast.",
+   "description": "Overhead loops then the cast.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "dynamite_fuse",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 70,
+   "trigger": "Blasting stick fuse lit; stop the voice when it explodes or is snuffed.",
+   "description": "Match flare then a crackling sizzle (loop).",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "explosion",
+   "family": "weapon_foley",
+   "bus": "weapons",
+   "priority": 95,
+   "trigger": "Dynamite, powder keg, boiler: on detonation.",
+   "description": "Snap, saturated sub drop, roar, debris rain; distant rumble with distance.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": true,
+   "ref_distance_m": 20,
+   "max_distance_m": 3000,
+   "max_instances": 4,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "size",
+     "type": "number",
+     "min": 0.3,
+     "max": 3,
+     "default": 1,
+     "description": "Charge size (1 = one blasting stick)."
+    },
+    {
+     "name": "distance",
+     "type": "number",
+     "min": 0,
+     "max": 1500,
+     "default": 0,
+     "description": "Distance to listener. Filled in by the engine from position; set by hand only for non-positioned previews.",
+     "unit": "m"
+    },
+    {
+     "name": "environment",
+     "type": "enum",
+     "options": [
+      "open_plain",
+      "canyon",
+      "forest",
+      "street",
+      "interior",
+      "cave"
+     ],
+     "default": "open_plain",
+     "description": "Acoustic environment at the source (engine default if omitted)."
+    }
+   ]
+  },
+  {
+   "id": "holster",
+   "family": "weapon_foley",
+   "bus": "foley",
+   "priority": 30,
+   "trigger": "Sidearm holstered.",
+   "description": "Leather slide and seat.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 20,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "draw",
+   "family": "weapon_foley",
+   "bus": "foley",
+   "priority": 35,
+   "trigger": "Sidearm drawn (quick for duels and Draw Points).",
+   "description": "Leather slide and a metal whisper.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 20,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "quick",
+     "type": "boolean",
+     "default": false,
+     "description": "Quick-draw timing."
+    }
+   ]
+  },
+  {
+   "id": "bullet_whizz",
+   "family": "impacts",
+   "bus": "weapons",
+   "priority": 70,
+   "trigger": "A subsonic projectile passes within 1.5 m of the listener (closest approach).",
+   "description": "Bandpassed whoosh with a Doppler glide (J.2 layer 12).",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 1.5,
+   "max_distance_m": 10,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "bullet_crack",
+   "family": "impacts",
+   "bus": "weapons",
+   "priority": 75,
+   "trigger": "A supersonic projectile (above 340 m/s) passes within 4 m of the listener.",
+   "description": "N-wave snap and air tear (J.2 layer 9).",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 15,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "ricochet",
+   "family": "impacts",
+   "bus": "weapons",
+   "priority": 65,
+   "trigger": "A projectile ricochets (gunplay B.7).",
+   "description": "Spark crack and a descending whine with vibrato (J.2 layer 11).",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 6,
+   "max_distance_m": 200,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "bullet_impact",
+   "family": "impacts",
+   "bus": "weapons",
+   "priority": 60,
+   "trigger": "A projectile hits something (at time of flight). Material from the hit collider.",
+   "description": "Impact by material (J.2, J.5). Figures are toys: flesh is a padded thud, head a woody tok.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 120,
+   "max_instances": 10,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "material",
+     "type": "enum",
+     "options": [
+      "wood",
+      "metal",
+      "glass",
+      "stone",
+      "dirt",
+      "sand",
+      "water",
+      "cloth",
+      "straw",
+      "snow",
+      "flesh",
+      "head"
+     ],
+     "default": "dirt",
+     "description": "Material hit."
+    },
+    {
+     "name": "energy",
+     "type": "number",
+     "min": 0.2,
+     "max": 4,
+     "default": 1,
+     "description": "Relative impact energy (1 = pistol round)."
+    }
+   ]
+  },
+  {
+   "id": "bottle_shatter",
+   "family": "impacts",
+   "bus": "weapons",
+   "priority": 60,
+   "trigger": "A bottle or lantern is shot or smashed.",
+   "description": "Body tink, burst, shards tumbling.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 120,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "full",
+     "type": "boolean",
+     "default": false,
+     "description": "Had liquid in it."
+    }
+   ]
+  },
+  {
+   "id": "tin_can_ping",
+   "family": "impacts",
+   "bus": "weapons",
+   "priority": 60,
+   "trigger": "A tin can target is hit (shooting range).",
+   "description": "Bright ping, then it clatters down.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 6,
+   "max_distance_m": 150,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "target_gong",
+   "family": "impacts",
+   "bus": "weapons",
+   "priority": 65,
+   "trigger": "A steel plate or gong target is hit.",
+   "description": "Steel plate modes 420/1130/2210 Hz ringing 1.2 s (J.2).",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 400,
+   "max_instances": 4,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "size",
+     "type": "number",
+     "min": 0.5,
+     "max": 2,
+     "default": 1,
+     "description": "Plate size (bigger = lower)."
+    }
+   ]
+  },
+  {
+   "id": "hat_fly_off",
+   "family": "impacts",
+   "bus": "foley",
+   "priority": 60,
+   "trigger": "A hat is shot off (comedy weak point, C.6) or blown off by wind.",
+   "description": "Felt pop and flutter, soft landing.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 60,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "hit_confirm",
+   "family": "impacts",
+   "bus": "interface",
+   "priority": 85,
+   "trigger": "The player's projectile hits an NPC (at impact time, J.1). Non-spatial, layered on the world impact.",
+   "description": "Small dry confirm; a head hit is the toy \"tok\".",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": 4,
+   "slow_motion": "unscaled (real time)",
+   "params": [
+    {
+     "name": "zone",
+     "type": "enum",
+     "options": [
+      "body",
+      "limb",
+      "head"
+     ],
+     "default": "body",
+     "description": "Hit zone."
+    }
+   ]
+  },
+  {
+   "id": "kill_confirm",
+   "family": "impacts",
+   "bus": "interface",
+   "priority": 86,
+   "trigger": "The player's hit kills or downs an NPC (gold reticle pulse, J.1).",
+   "description": "Two-stroke \"tok-tonk\" with a faint ring. Confirms, never celebrates.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": 3,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "footstep",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 25,
+   "trigger": "Foot plant event from the character animation (each foot).",
+   "description": "Heel strike and toe roll by surface and pace; optional spurs.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 40,
+   "max_instances": 8,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "boardwalk",
+      "dirt",
+      "grass",
+      "sand",
+      "snow",
+      "mud",
+      "stone",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground material under the foot."
+    },
+    {
+     "name": "pace",
+     "type": "enum",
+     "options": [
+      "walk",
+      "jog",
+      "run",
+      "sprint"
+     ],
+     "default": "walk",
+     "description": "Locomotion pace."
+    },
+    {
+     "name": "weight",
+     "type": "number",
+     "min": 0.5,
+     "max": 1.5,
+     "default": 1,
+     "description": "Body weight / load."
+    },
+    {
+     "name": "spurs",
+     "type": "boolean",
+     "default": false,
+     "description": "Wearing spurs."
+    }
+   ]
+  },
+  {
+   "id": "jump",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 35,
+   "trigger": "Jump takeoff.",
+   "description": "Push-off scuff and cloth.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "boardwalk",
+      "dirt",
+      "grass",
+      "sand",
+      "snow",
+      "mud",
+      "stone",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground material under the foot."
+    }
+   ]
+  },
+  {
+   "id": "land",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 40,
+   "trigger": "Landing after a fall or jump (height = fall height).",
+   "description": "Two-foot landing, body thud, gear settling.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "boardwalk",
+      "dirt",
+      "grass",
+      "sand",
+      "snow",
+      "mud",
+      "stone",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground material under the foot."
+    },
+    {
+     "name": "height",
+     "type": "number",
+     "min": 0.2,
+     "max": 6,
+     "default": 1,
+     "description": "Fall height.",
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "slide",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 35,
+   "trigger": "Slide start (sprint slide, slope slide). Pass duration.",
+   "description": "Scrape by surface and a stop.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "boardwalk",
+      "dirt",
+      "grass",
+      "sand",
+      "snow",
+      "mud",
+      "stone",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground material under the foot."
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "min": 0.2,
+     "max": 2,
+     "default": 0.8,
+     "description": "Slide length.",
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "mantle",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 35,
+   "trigger": "Mantle or vault start.",
+   "description": "Hands slap, haul, boots land.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 25,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "wood",
+      "stone"
+     ],
+     "default": "wood",
+     "description": "Ledge material."
+    }
+   ]
+  },
+  {
+   "id": "cloth_rustle",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 10,
+   "trigger": "Sharp body movement: aim raise, turn, crouch (rate-limit to 4 per second).",
+   "description": "Duster, leather or silk rustle.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 1.5,
+   "max_distance_m": 12,
+   "max_instances": 4,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "description": "Movement size."
+    },
+    {
+     "name": "fabric",
+     "type": "enum",
+     "options": [
+      "duster",
+      "leather",
+      "silk"
+     ],
+     "default": "duster",
+     "description": "Outfit fabric (silk for the posh outfit)."
+    }
+   ]
+  },
+  {
+   "id": "spur_jingle",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 15,
+   "trigger": "Footsteps with spurs (also an AI tell: gunplay J.8 visualiser).",
+   "description": "Rowel jingle.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 25,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.2,
+     "max": 1.5,
+     "default": 1,
+     "description": "Step force."
+    }
+   ]
+  },
+  {
+   "id": "punch",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 60,
+   "trigger": "Fist or melee contact frame.",
+   "description": "Knuckle slap and padded thud; jaw shots add the toy tok. Never gory.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.3,
+     "max": 1.5,
+     "default": 1,
+     "description": "Hit strength."
+    },
+    {
+     "name": "target",
+     "type": "enum",
+     "options": [
+      "body",
+      "face",
+      "block"
+     ],
+     "default": "body",
+     "description": "What was hit."
+    }
+   ]
+  },
+  {
+   "id": "grapple",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 45,
+   "trigger": "Grapple or tackle in progress (duration).",
+   "description": "Cloth grabs, scuffs, shoves.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 30,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "duration",
+     "type": "number",
+     "min": 0.3,
+     "max": 3,
+     "default": 1.2,
+     "description": "Length.",
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "body_fall",
+   "family": "movement",
+   "bus": "foley",
+   "priority": 55,
+   "trigger": "A figure hits the ground (knocked flat, ragdoll settle).",
+   "description": "Big thud, limb bounce, gear clatter.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 50,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "boardwalk",
+      "dirt",
+      "grass",
+      "sand",
+      "snow",
+      "mud",
+      "stone",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground material under the foot."
+    }
+   ]
+  },
+  {
+   "id": "door",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 40,
+   "trigger": "Door opened, closed, or kicked.",
+   "description": "Latch, creak, knock and slam.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "action",
+     "type": "enum",
+     "options": [
+      "open",
+      "close",
+      "slam"
+     ],
+     "default": "open",
+     "description": "Action."
+    }
+   ]
+  },
+  {
+   "id": "saloon_doors",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 45,
+   "trigger": "Batwing doors pushed (force by speed).",
+   "description": "Hinge squeaks and flap knocks decaying.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "force",
+     "type": "number",
+     "min": 0.3,
+     "max": 1.5,
+     "default": 1,
+     "description": "Push force."
+    }
+   ]
+  },
+  {
+   "id": "chair_scrape",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 25,
+   "trigger": "Chair pushed back or dragged.",
+   "description": "Stick-slip chatter on floorboards.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 25,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "duration",
+     "type": "number",
+     "min": 0.2,
+     "max": 1.5,
+     "default": 0.45,
+     "description": "Length.",
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "table_flip",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 55,
+   "trigger": "A table is flipped for cover.",
+   "description": "Scrape, crash, glassware and cards.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 50,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "crate_break",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 50,
+   "trigger": "A crate or barrel breaks.",
+   "description": "Plank splits, collapse, splinters.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 60,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "coins",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 30,
+   "trigger": "Coins picked up, paid, dropped (On the Account spills coins).",
+   "description": "Bright coin pings.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 20,
+   "max_instances": 4,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "count",
+     "type": "number",
+     "min": 1,
+     "max": 20,
+     "default": 5,
+     "description": "Number of coins."
+    }
+   ]
+  },
+  {
+   "id": "banknotes",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 30,
+   "trigger": "Bills counted, paid or looted.",
+   "description": "Crisp flicks and snaps.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 15,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "count",
+     "type": "number",
+     "min": 1,
+     "max": 12,
+     "default": 4,
+     "description": "Number of bills."
+    }
+   ]
+  },
+  {
+   "id": "shop_bell",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 35,
+   "trigger": "A shop door opens.",
+   "description": "Brass bell on a spring.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "cash_register",
+   "family": "foley",
+   "bus": "foley",
+   "priority": 40,
+   "trigger": "A purchase completes at a counter, or a register is robbed.",
+   "description": "Keys, crank, bell, drawer.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "horse_hoof",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 35,
+   "trigger": "Each hoof plant event (horses.md c.3). Use HoofTracker with the animation's stride phase to generate these exactly on the legs.",
+   "description": "One hoof by surface; fore hooves are heavier; shod iron clips on stone.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 80,
+   "max_instances": 12,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "dirt",
+      "grass",
+      "stone",
+      "planks",
+      "sand",
+      "mud",
+      "snow",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground under the hoof."
+    },
+    {
+     "name": "gait",
+     "type": "enum",
+     "options": [
+      "walk",
+      "trot",
+      "amble",
+      "canter",
+      "gallop"
+     ],
+     "default": "trot",
+     "description": "Current gait (sets weight)."
+    },
+    {
+     "name": "leg",
+     "type": "enum",
+     "options": [
+      "LF",
+      "RF",
+      "LH",
+      "RH"
+     ],
+     "default": "LF",
+     "description": "Which hoof."
+    },
+    {
+     "name": "shod",
+     "type": "boolean",
+     "default": true,
+     "description": "Horseshoes."
+    }
+   ]
+  },
+  {
+   "id": "horse_gait",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 45,
+   "trigger": "Loop while a horse moves; update({gait, speed, surface, phase}) every frame or on change.",
+   "description": "Hoofbeats with the right rhythm per gait (walk 4-beat, trot 2-beat, canter 3-beat, gallop 4-beat), tack jingle and stride-locked breath.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 100,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "gait",
+     "type": "enum",
+     "options": [
+      "walk",
+      "trot",
+      "amble",
+      "canter",
+      "gallop"
+     ],
+     "default": "trot",
+     "description": "Gait."
+    },
+    {
+     "name": "speed",
+     "type": "number",
+     "min": 0,
+     "max": 18,
+     "default": 0,
+     "description": "Speed (0 = gait reference speed).",
+     "unit": "m/s"
+    },
+    {
+     "name": "stride_hz",
+     "type": "number",
+     "min": 0,
+     "max": 3,
+     "default": 0,
+     "description": "Override stride frequency (0 = from speed).",
+     "unit": "Hz"
+    },
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "dirt",
+      "grass",
+      "stone",
+      "planks",
+      "sand",
+      "mud",
+      "snow",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground under the hoof."
+    },
+    {
+     "name": "shod",
+     "type": "boolean",
+     "default": true,
+     "description": "Horseshoes."
+    },
+    {
+     "name": "height",
+     "type": "number",
+     "min": 1.2,
+     "max": 1.8,
+     "default": 1.6,
+     "description": "Withers height.",
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "horse_whinny",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 55,
+   "trigger": "Greeting, called from afar, excitement (horses.md d).",
+   "description": "Rising trill falling into nasal huffs.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 8,
+   "max_distance_m": 300,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "pitch",
+     "type": "number",
+     "min": 0.8,
+     "max": 1.25,
+     "default": 1,
+     "description": "Voice pitch (foals higher)."
+    }
+   ]
+  },
+  {
+   "id": "horse_snort",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 45,
+   "trigger": "Alert or annoyed; stamina below 35% (horses.md b.5).",
+   "description": "Nostril flutter burst.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 60,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "horse_blow",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 30,
+   "trigger": "Relaxed: idle, after being brushed, after a run.",
+   "description": "Lip-flutter \"brrr\".",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "horse_nicker",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 45,
+   "trigger": "Rider returns, whistle answered out of view, feeding time (horses.md F8).",
+   "description": "Low pulsed \"huh-huh-huh\".",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 60,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "horse_scream",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 70,
+   "trigger": "Spook at fear threshold (horses.md d.4), hit by gunfire.",
+   "description": "Snort, then a high harsh broken whinny.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 8,
+   "max_distance_m": 300,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "horse_breathing",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 20,
+   "trigger": "Loop while mounted; update({exertion}) from stamina drain (0 rest to 1 push).",
+   "description": "Breath cycle at 0.25-1.6 Hz with occasional snorts.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 20,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "exertion",
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "default": 0.3,
+     "description": "Exertion."
+    }
+   ]
+  },
+  {
+   "id": "tack_creak",
+   "family": "horses",
+   "bus": "foley",
+   "priority": 15,
+   "trigger": "Saddle shifting: mounted idle, turns, stops.",
+   "description": "Leather creak and buckle jingle.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 2,
+   "max_distance_m": 15,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "saddle_mount",
+   "family": "horses",
+   "bus": "foley",
+   "priority": 40,
+   "trigger": "Mount animation start.",
+   "description": "Stirrup jingle, leather haul, weight lands, horse shifts.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 25,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "saddle_dismount",
+   "family": "horses",
+   "bus": "foley",
+   "priority": 40,
+   "trigger": "Dismount animation start.",
+   "description": "Leather, swing, boots land.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 25,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "horse_skid",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 55,
+   "trigger": "Skid or Hard Plant (horses.md b.3).",
+   "description": "Hind hooves scrape 0.6 s with dust.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 80,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "dirt",
+      "grass",
+      "stone",
+      "planks",
+      "sand",
+      "mud",
+      "snow",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground under the hoof."
+    }
+   ]
+  },
+  {
+   "id": "horse_jump",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 55,
+   "trigger": "Jump takeoff.",
+   "description": "Fore plant, double hind push, tack rattle.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 80,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "dirt",
+      "grass",
+      "stone",
+      "planks",
+      "sand",
+      "mud",
+      "snow",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground under the hoof."
+    }
+   ]
+  },
+  {
+   "id": "horse_land",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 60,
+   "trigger": "Jump landing (height = drop height).",
+   "description": "Fore pair, hind pair, grunt of breath.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 80,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "dirt",
+      "grass",
+      "stone",
+      "planks",
+      "sand",
+      "mud",
+      "snow",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Ground under the hoof."
+    },
+    {
+     "name": "height",
+     "type": "number",
+     "min": 0.3,
+     "max": 3,
+     "default": 1,
+     "description": "Drop height.",
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "horse_splash",
+   "family": "horses",
+   "bus": "creatures",
+   "priority": 55,
+   "trigger": "Entering water at speed.",
+   "description": "Sheet splash, spray, droplets.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 80,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "speed",
+     "type": "number",
+     "min": 0.3,
+     "max": 1.5,
+     "default": 1,
+     "description": "Relative speed."
+    }
+   ]
+  },
+  {
+   "id": "player_whistle",
+   "family": "horses",
+   "bus": "voice",
+   "priority": 60,
+   "trigger": "Player whistles for the horse (horses.md d.1).",
+   "description": "Two-note finger whistle.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 200,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "steam_chuff",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 60,
+   "trigger": "Loop per locomotive; update({speed, throttle}) every frame.",
+   "description": "Four exhausts per driver-wheel revolution (1.6 m drivers), rods clank; standing hiss and air pump at 0.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "speed",
+     "type": "number",
+     "min": 0,
+     "max": 30,
+     "default": 6,
+     "description": "Train speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "throttle",
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "default": 0.7,
+     "description": "Throttle."
+    }
+   ]
+  },
+  {
+   "id": "train_whistle",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 80,
+   "trigger": "Engineer pulls the whistle cord (code by situation).",
+   "description": "Three-chime steam whistle; codes: long, two_short, three_short, crossing, long_short, four_short.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 30,
+   "max_distance_m": 5000,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "code",
+     "type": "enum",
+     "options": [
+      "long",
+      "two_short",
+      "three_short",
+      "crossing",
+      "long_short",
+      "four_short"
+     ],
+     "default": "long",
+     "description": "Whistle code."
+    }
+   ]
+  },
+  {
+   "id": "train_bell",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 55,
+   "trigger": "Loop while the locomotive bell rings (stations, crossings).",
+   "description": "Bronze bell struck twice per swing.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 800,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "swing_period",
+     "type": "number",
+     "min": 0.5,
+     "max": 3,
+     "default": 1.1,
+     "description": "Swing period.",
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "brake_squeal",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 60,
+   "trigger": "Train brakes applied hard (duration of the stop).",
+   "description": "Wandering iron squeal and air release.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 600,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "duration",
+     "type": "number",
+     "min": 0.5,
+     "max": 8,
+     "default": 2.5,
+     "description": "Squeal length.",
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "rail_clatter",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 50,
+   "trigger": "Loop while riding or beside moving cars; update({speed}).",
+   "description": "Four axle hits per 12 m rail joint (\"clickety-clack\") plus rumble.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 6,
+   "max_distance_m": 400,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "speed",
+     "type": "number",
+     "min": 1,
+     "max": 30,
+     "default": 15,
+     "description": "Train speed.",
+     "unit": "m/s"
+    }
+   ]
+  },
+  {
+   "id": "coupling_clank",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 55,
+   "trigger": "Cars couple or the slack runs in at a start or stop.",
+   "description": "Knuckle slam, shudder, chain rattle.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 8,
+   "max_distance_m": 300,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "wagon_wheels",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 40,
+   "trigger": "Loop per wagon or cart; update({speed}).",
+   "description": "Wheel rumble, gravel, hub knock and axle creak per revolution.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 120,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "speed",
+     "type": "number",
+     "min": 0.3,
+     "max": 12,
+     "default": 3,
+     "description": "Speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "load",
+     "type": "number",
+     "min": 0.3,
+     "max": 2,
+     "default": 1,
+     "description": "Load."
+    }
+   ]
+  },
+  {
+   "id": "harness_jingle",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 20,
+   "trigger": "Team starts, stops or turns; per stride for close teams.",
+   "description": "Chains, rings, leather.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.3,
+     "max": 1.5,
+     "default": 1,
+     "description": "Movement size."
+    }
+   ]
+  },
+  {
+   "id": "stagecoach",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 55,
+   "trigger": "Loop per stagecoach; update({speed, surface}).",
+   "description": "Four-horse team (trot, gallop above 7 m/s), heavy wheels, thoroughbrace creak sway, harness.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 6,
+   "max_distance_m": 200,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "speed",
+     "type": "number",
+     "min": 1,
+     "max": 12,
+     "default": 4,
+     "description": "Speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "surface",
+     "type": "enum",
+     "options": [
+      "dirt",
+      "grass",
+      "stone",
+      "planks",
+      "sand",
+      "mud",
+      "snow",
+      "water",
+      "gravel"
+     ],
+     "default": "dirt",
+     "description": "Road surface."
+    }
+   ]
+  },
+  {
+   "id": "paddle_wheel",
+   "family": "vehicles",
+   "bus": "foley",
+   "priority": 45,
+   "trigger": "Loop per riverboat; update({rpm}).",
+   "description": "Ten paddle slaps per revolution, churn, engine exhaust.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 15,
+   "max_distance_m": 600,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "rpm",
+     "type": "number",
+     "min": 4,
+     "max": 40,
+     "default": 20,
+     "description": "Wheel revolutions per minute.",
+     "unit": "rpm"
+    }
+   ]
+  },
+  {
+   "id": "coyote",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 30,
+   "trigger": "Coyote call (dusk and night, nature.md).",
+   "description": "Yips, wavering howl, yips.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 20,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "wolf_howl",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 35,
+   "trigger": "Wolf howl (night; x2 at full moon).",
+   "description": "Long pure howl.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 30,
+   "max_distance_m": 3000,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "crow",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 20,
+   "trigger": "Crow caws (day), or startled by gunfire.",
+   "description": "Harsh rough caws.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 15,
+   "max_distance_m": 600,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "calls",
+     "type": "number",
+     "min": 1,
+     "max": 5,
+     "default": 3,
+     "description": "Number of caws."
+    }
+   ]
+  },
+  {
+   "id": "hawk",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 25,
+   "trigger": "Hawk scream overhead (open country, day).",
+   "description": "Raspy descending scream.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 30,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "owl",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 20,
+   "trigger": "Owl hoots (night).",
+   "description": "Hoo, h-hoo, hoo, hoo.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 15,
+   "max_distance_m": 800,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "rattlesnake",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 75,
+   "trigger": "Loop while a rattlesnake warns (player within its threat radius). High priority: it is a hazard tell.",
+   "description": "Keratin rattle buzz at about 50 Hz in bursts.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 3,
+   "max_distance_m": 40,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "cattle",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 20,
+   "trigger": "Cattle lowing (herds, cattle drives).",
+   "description": "Mmm-ooo-uh.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 600,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "sheep",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 15,
+   "trigger": "Sheep bleat.",
+   "description": "Tremolo \"aah\".",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 8,
+   "max_distance_m": 300,
+   "max_instances": 6,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "chicken",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 15,
+   "trigger": "Chickens in yards and camps.",
+   "description": "Clucks and a squawk.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 120,
+   "max_instances": 4,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "dog",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 30,
+   "trigger": "Dog barks (alarm or greeting).",
+   "description": "Two or three barks.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 600,
+   "max_instances": 4,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "barks",
+     "type": "number",
+     "min": 1,
+     "max": 6,
+     "default": 3,
+     "description": "Barks."
+    },
+    {
+     "name": "size",
+     "type": "number",
+     "min": 0.6,
+     "max": 1.6,
+     "default": 1,
+     "description": "Dog size (bigger = lower)."
+    }
+   ]
+  },
+  {
+   "id": "cat",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 15,
+   "trigger": "Cat in town or a saloon.",
+   "description": "Mee-ow.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 4,
+   "max_distance_m": 60,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "frog",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 10,
+   "trigger": "Frog near water (single call; choruses are ambience).",
+   "description": "Bullfrog jug-o-rum or tree-frog peeps.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 6,
+   "max_distance_m": 200,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "kind",
+     "type": "enum",
+     "options": [
+      "bullfrog",
+      "tree"
+     ],
+     "default": "bullfrog",
+     "description": "Species."
+    }
+   ]
+  },
+  {
+   "id": "goose",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 20,
+   "trigger": "Geese honking (farms, migration overhead).",
+   "description": "Nasal honks.",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 800,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "songbird",
+   "family": "creatures",
+   "bus": "creatures",
+   "priority": 5,
+   "trigger": "A single songbird phrase near the listener.",
+   "description": "An original generated phrase (never a real species' song verbatim).",
+   "loop": false,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 6,
+   "max_distance_m": 150,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": []
+  },
+  {
+   "id": "ambience_region",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 80,
+   "trigger": "One loop around the listener; replace (crossfade) when region, time band or weather changes.",
+   "description": "Plays a region's palette from data/nature/ambient.json: beds plus Poisson events at distance, muted by weather, ducked by rain and storms.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "region",
+     "type": "enum",
+     "options": [
+      "hollerhorn_mountains",
+      "the_whisperpines",
+      "buttermilk_valley",
+      "hickory_hollows",
+      "big_lonesome",
+      "the_gilded_delta",
+      "mudcat_bayou",
+      "the_scorch"
+     ],
+     "default": "big_lonesome",
+     "description": "Region id (world.json)."
+    },
+    {
+     "name": "time_of_day",
+     "type": "enum",
+     "options": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+     ],
+     "default": "day",
+     "description": "Time band."
+    },
+    {
+     "name": "weather",
+     "type": "enum",
+     "options": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "fog",
+      "rain",
+      "storm",
+      "snow",
+      "blizzard",
+      "dust_storm",
+      "supercell",
+      "scorching",
+      "muggy"
+     ],
+     "default": "clear",
+     "description": "Weather state (weather.json)."
+    },
+    {
+     "name": "season",
+     "type": "enum",
+     "options": [
+      "spring",
+      "summer",
+      "autumn",
+      "winter"
+     ],
+     "default": "summer",
+     "description": "Season."
+    },
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_wind_grass",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: wind_in_grass, wind_bed, meadowlark.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_wind_pines",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: wind_in_needles, wind_bed, tree_creak.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_desert",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: wind_bed, heat_tick, canyon_echo_wind, hawk_scream.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_swamp",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: insect_drone, frog_chorus, drip, katydids, mosquito_whine.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_mountain_wind",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: wind_over_rock, wind_bed, mountain_gust.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_city",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: crowd_murmur, cart_traffic, distant_industry, streetcar_bell, yard_hammering, steam_whistle.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_night_crickets",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: crickets, wind_bed, owl_hoot.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_rain",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: rain_bed.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_snow",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: snow_hush.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_dust_storm",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: dust_storm_bed.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_river",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: creek, river_flow.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "amb_campfire",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 70,
+   "trigger": "Bed loop for this situation (use when the region palette does not fit, e.g. inside a city or at camp).",
+   "description": "Named ambience: campfire.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "wind",
+     "type": "number",
+     "min": 0,
+     "max": 8,
+     "default": 3,
+     "description": "Wind speed.",
+     "unit": "m/s"
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0.1,
+     "max": 1.5,
+     "default": 0.7,
+     "description": "Rain intensity (amb_rain)."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Overall level."
+    }
+   ]
+  },
+  {
+   "id": "ambience_layer",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 40,
+   "trigger": "A single recipe as a positioned emitter: a creek along water, a church bell in town, a stamp mill near Pickaxe.",
+   "description": "Any ambient.json recipe (or ours) on its own.",
+   "loop": true,
+   "spatial": true,
+   "distance_aware": false,
+   "ref_distance_m": 10,
+   "max_distance_m": 2000,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "recipe",
+     "type": "enum",
+     "options": [
+      "wind_bed",
+      "wind_over_rock",
+      "wind_in_needles",
+      "wind_in_grass",
+      "creek",
+      "creek_roar",
+      "rain_bed",
+      "surf",
+      "cicadas",
+      "crickets",
+      "katydids",
+      "insect_drone",
+      "mosquito_whine",
+      "bee_hum",
+      "frog_chorus",
+      "songbird_dawn",
+      "drip",
+      "canyon_echo_wind",
+      "brass_band",
+      "stamp_mill",
+      "windmill_creak",
+      "snow_hush",
+      "dust_storm_bed",
+      "crowd_murmur",
+      "distant_industry",
+      "river_flow",
+      "campfire",
+      "mountain_gust",
+      "thunder",
+      "owl_hoot",
+      "coyote_yips",
+      "wolf_howl",
+      "hawk_scream",
+      "crow_caw",
+      "goose_honk",
+      "cattle_low",
+      "rattle",
+      "elk_bugle",
+      "meadowlark",
+      "eagle_chirp",
+      "turkey_gobble",
+      "prairie_chicken_boom",
+      "grouse_drum",
+      "woodpecker_drum",
+      "marmot_whistle",
+      "pika_eep",
+      "gull_laugh",
+      "heron_croak",
+      "gator_bellow",
+      "dove_coo",
+      "squirrel_chatter",
+      "cowbell",
+      "goat_bell",
+      "church_bell",
+      "distant_dynamite",
+      "distant_axe",
+      "saw_whine",
+      "banjo_drift",
+      "hound_baying",
+      "accordion_porch",
+      "train_whistle_far",
+      "steam_whistle",
+      "foghorn",
+      "streetcar_bell",
+      "yard_hammering",
+      "heat_tick",
+      "spadefoot_bleat",
+      "tree_creak",
+      "cart_traffic"
+     ],
+     "default": "creek",
+     "description": "Recipe id."
+    },
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 1,
+     "description": "Level."
+    }
+   ]
+  },
+  {
+   "id": "thunder",
+   "family": "ambience",
+   "bus": "ambience",
+   "priority": 85,
+   "trigger": "Lightning flash: play with when = flash time + distance / 343.",
+   "description": "Rolling brown-noise thunder; near strikes add the white crack and tearing.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "scaled",
+   "params": [
+    {
+     "name": "distance_m",
+     "type": "number",
+     "min": 100,
+     "max": 8000,
+     "default": 1500,
+     "description": "Strike distance.",
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "ui_tick",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 50,
+   "trigger": "Menu focus moves.",
+   "description": "Tiny wooden click.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": 3,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "ui_select",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Menu item chosen.",
+   "description": "Two-tap wooden click, rising.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "ui_back",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Menu back / cancel.",
+   "description": "Two-tap wooden click, falling.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "map_open",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Map opened.",
+   "description": "Paper unfolds and snaps flat.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "map_close",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Map closed.",
+   "description": "Paper folds.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "journal_write",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Journal entry added.",
+   "description": "Pencil strokes.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": [
+    {
+     "name": "words",
+     "type": "number",
+     "min": 1,
+     "max": 10,
+     "default": 4,
+     "description": "Words written."
+    }
+   ]
+  },
+  {
+   "id": "purchase",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Purchase confirmed in a shop menu.",
+   "description": "Coins and a small register bell.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "objective_updated",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Mission objective added or updated.",
+   "description": "Two soft piano notes and a pencil mark.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "mission_passed",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 90,
+   "trigger": "Mission complete card.",
+   "description": "Sincere guitar and fiddle resolution in D.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "mission_failed",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 90,
+   "trigger": "Mission fail card.",
+   "description": "Low piano and a falling fiddle, played straight.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "wanted",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 85,
+   "trigger": "Wanted level rises (law alerted).",
+   "description": "Bass tremolo, snare roll swell, minor-second stab.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "all_clear",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 80,
+   "trigger": "Wanted cleared / lost the law.",
+   "description": "Resolving guitar chords and a harmonica note.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "slip_warning",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 85,
+   "trigger": "A slip fires: the Reflex card slides down (systems 6.5).",
+   "description": "Card slide and a porcelain cup touching its saucer.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "reflex_stifle",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Reflex: stifled successfully.",
+   "description": "Quiet exhale and a low piano note.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "reflex_indulge",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Reflex: indulged on purpose.",
+   "description": "A small music-box flourish.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "reflex_fail",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Reflex: failed (slip happens).",
+   "description": "The cup rattles in its saucer.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "decency_up",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Decency rises.",
+   "description": "Rising major sixth on the piano.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "decency_down",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 70,
+   "trigger": "Decency falls.",
+   "description": "Falling minor second, low.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "gilded_hour_enter",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 90,
+   "trigger": "The Gilded Hour starts (gunplay F.5).",
+   "description": "Reverse cymbal swell, 0.4 s.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "gilded_hour_exit",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 90,
+   "trigger": "The Gilded Hour ends.",
+   "description": "Coin ting (2.9 and 4.3 kHz).",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "gilded_tick",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 95,
+   "trigger": "Each Tick of the heirloom watch (F.1a). Schedule ahead with when = tick time from TickClock: it starts on the exact sample.",
+   "description": "3 ms click bandpassed at 4 kHz plus a 2.2 kHz ping (60 ms).",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": 4,
+   "slow_motion": "unscaled (real time)",
+   "params": [
+    {
+     "name": "level",
+     "type": "number",
+     "min": 0,
+     "max": 1.5,
+     "default": 1,
+     "description": "Level."
+    }
+   ]
+  },
+  {
+   "id": "gilded_chain",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 90,
+   "trigger": "An on-tick hit raises the chain.",
+   "description": "Chime at 880 Hz x 1.122^chain, 80 ms.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": [
+    {
+     "name": "chain",
+     "type": "number",
+     "min": 0,
+     "max": 6,
+     "default": 1,
+     "description": "Chain value."
+    }
+   ]
+  },
+  {
+   "id": "gilded_tick_track",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 95,
+   "trigger": "Convenience loop: the Tick for a whole activation; update({chain}) on chain change.",
+   "description": "Sample-accurate ticks at the chain interval (0.60 s to 0.40 s).",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": [
+    {
+     "name": "chain",
+     "type": "number",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "description": "Chain value."
+    },
+    {
+     "name": "interval_s",
+     "type": "number",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "description": "Override interval (0 = from chain).",
+     "unit": "s"
+    }
+   ]
+  },
+  {
+   "id": "agency_bell",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 85,
+   "trigger": "A Plunkett agent announces himself, a capture card, an engraved invitation.",
+   "description": "One polite desk-bell ding.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "capture_whistle",
+   "family": "interface",
+   "bus": "interface",
+   "priority": 90,
+   "trigger": "Captured: the Courtesy's whistle.",
+   "description": "Two cheerful, slightly pompous toots.",
+   "loop": false,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": []
+  },
+  {
+   "id": "music",
+   "family": "music",
+   "bus": "music",
+   "priority": 100,
+   "trigger": "One per playing piece (use MusicPlayer). update({intensity}) crossfades explore / tension / combat / triumph.",
+   "description": "Sequencer for audio/music/*.json on synthesised period instruments.",
+   "loop": true,
+   "spatial": false,
+   "distance_aware": false,
+   "ref_distance_m": 5,
+   "max_distance_m": 1500,
+   "max_instances": null,
+   "slow_motion": "unscaled (real time)",
+   "params": [
+    {
+     "name": "piece",
+     "type": "enum",
+     "options": [
+      "prairie_ride",
+      "saloon_rag",
+      "gunfight_ostinato"
+     ],
+     "default": "prairie_ride",
+     "description": "Piece id."
+    },
+    {
+     "name": "intensity",
+     "type": "number",
+     "min": 0,
+     "max": 3,
+     "default": 0,
+     "description": "explore 0, tension 1, combat 2, triumph 3 (fractions blend)."
+    },
+    {
+     "name": "crossfade_s",
+     "type": "number",
+     "min": 0.05,
+     "max": 20,
+     "default": 2,
+     "description": "Crossfade time.",
+     "unit": "s"
+    },
+    {
+     "name": "loops",
+     "type": "number",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "description": "Loops to play (0 = forever)."
+    }
+   ]
+  }
+ ]
+}

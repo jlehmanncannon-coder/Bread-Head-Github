@@ -5,6 +5,7 @@
  * - entrances: runs of walkable border spans, at most 8 per side, split every 16 m;
  * - an intra-tile distance table between each profile's entrances.
  */
+import { hyp } from './detmath';
 import { NavFlag } from './config';
 import { IdHeap } from './heap';
 import type { NavEntrance, NavTileData } from './types';
@@ -175,7 +176,7 @@ export function buildAbstract(ctx: BuildContext): void {
         const d = dist[targets[b]!]!;
         const pa = spanXZ(t, ctx.spanCellOf[ea.span]!);
         const pb = spanXZ(t, ctx.spanCellOf[eb.span]!);
-        const straight = Math.hypot(pa.x - pb.x, pa.z - pb.z);
+        const straight = hyp(pa.x - pb.x, pa.z - pb.z);
         const v = Number.isFinite(d) ? Math.max(d, straight * 0.8) : straight * 1.5;
         table[a * kk + b] = v;
         table[b * kk + a] = v;

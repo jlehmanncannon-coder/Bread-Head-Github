@@ -16,7 +16,6 @@ import {
   arcLengths, centroid, closestOnPolyline, corners, Grid2, hash01, obbBounds, obbOverlap, pointAt, pointInPolygon, Prng,
   segObbDist, toWorld, yawFacing, type OBB, type Vec2,
 } from './geom';
-import { PAINT_HEX } from './kinds';
 import { signFor } from './names';
 import type { BuildingPlan, PropPlan, ReservedPlan, SettlementPlan, StreetPlan } from './types';
 import type { Corridor, PlanContext, RawDistrict, RawGrandTerminus, RawLandmark, RawSettlement } from './worldData';

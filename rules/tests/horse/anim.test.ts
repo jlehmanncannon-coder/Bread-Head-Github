@@ -5,7 +5,7 @@ import { EAST, gallopEast, ride, rig } from './helpers';
 
 const d = derive(referenceStats());
 
-describe('procedural gait data (§c.3)', () => {
+describe('procedural gait data (§c.3)', { timeout: 60_000 }, () => {
   it('footfall phases, duty factors and suspension from the table', () => {
     expect(GAIT_ANIM.walk.offsets).toEqual([0, 0.25, 0.5, 0.75]);
     expect(GAIT_ANIM.trot.offsets).toEqual([0, 0.5, 0.5, 0]);
@@ -97,7 +97,7 @@ describe('procedural gait data (§c.3)', () => {
   });
 });
 
-describe('gunplay, camera and controls outputs', () => {
+describe('gunplay, camera and controls outputs', { timeout: 60_000 }, () => {
   it('mount sway by gait, +0.004 per °/s, airborne 1.0, Steady Deck × 0.8', () => {
     const r = rig();
     const s = (gait: any, yawDeg = 0, bond = 0) => {

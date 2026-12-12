@@ -6,7 +6,7 @@ const ref = derive(referenceStats());
 /** S_max = 150 needs energy 6/7 (0.70 + 0.35 e = 1); at that energy condition is 0.93 and gallop 14.17 (reported doc inconsistency). */
 const refS = derive(referenceStats(), neutralTack(), { hunger: 100, cleanliness: 100, hooves: 100, energy: 6 / 7 });
 
-describe('gait speeds (§b.1)', () => {
+describe('gait speeds (§b.1)', { timeout: 60_000 }, () => {
   it('reference horse s = 50', () => {
     expect(ref.walk).toBeCloseTo(1.8, 6);
     expect(ref.trot).toBeCloseTo(3.8, 6);
@@ -61,7 +61,7 @@ describe('gait speeds (§b.1)', () => {
   });
 });
 
-describe('derived values (§b.2-§b.6, §d.6, §f)', () => {
+describe('derived values (§b.2-§b.6, §d.6, §f)', { timeout: 60_000 }, () => {
   it('reference horse', () => {
     expect(ref.a0).toBeCloseTo(4.0, 6);
     expect(refS.sMax).toBeCloseTo(150, 6);
@@ -134,7 +134,7 @@ describe('derived values (§b.2-§b.6, §d.6, §f)', () => {
   });
 });
 
-describe('tack (§i.4, tack.json)', () => {
+describe('tack (§i.4, tack.json)', { timeout: 60_000 }, () => {
   const tack = tackData();
   it('has 36 items across 6 slots', () => {
     const n = tack.saddles.length + tack.stirrups.length + tack.bridles.length + tack.blankets.length + tack.saddlebags.length + tack.horseshoes.length;

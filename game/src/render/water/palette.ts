@@ -45,7 +45,7 @@ export interface WaterLook {
 export function waterLook(character: WaterCharacter, regionId: string): WaterLook {
   const w = hex(REGION_WATER[regionId] ?? DEFAULT_WATER);
   switch (character) {
-    case 'mountain': return { shallow: mix(w, ICE, 0.6), deep: mul(mix(w, hex('#2a6aa0'), 0.3), 0.72), clarity: 3.2, duckweed: 0 };
+    case 'mountain': return { shallow: mix(w, ICE, 0.35), deep: mul(mix(w, hex('#2a6aa0'), 0.3), 0.72), clarity: 2.4, duckweed: 0 };
     case 'big_river': return { shallow: mix(w, OCHRE, 0.6), deep: mul(mix(w, SILT, 0.42), 0.7), clarity: 1.1, duckweed: 0 };
     case 'river': return { shallow: mix(w, OCHRE, 0.45), deep: mul(mix(w, SILT, 0.18), 0.68), clarity: 1.7, duckweed: 0 };
     case 'bayou': return { shallow: mix(w, TEA, 0.45), deep: mul(mix(w, TEA, 0.5), 0.55), clarity: 0.55, duckweed: 1 };

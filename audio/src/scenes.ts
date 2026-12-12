@@ -131,6 +131,7 @@ add({
   name: 'music_crossfade__prairie_explore_to_combat',
   family: 'music_crossfade',
   seconds: 22,
+  opts: { reservedSuspends: [9.6] },
   setup: (e) => {
     const v = e.play('music', { piece: 'prairie_ride', intensity: 0, all_tracks: true, crossfade_s: 3, duration: 21 }, { seed: 1 });
     const ctx = e.ctx as OfflineAudioContext;

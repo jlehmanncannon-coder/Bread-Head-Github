@@ -65,7 +65,7 @@ export class Catalog {
   }
 
   building(b: BuildingPlan, o: { interior: boolean; lit: boolean }): KitModel {
-    const options = { ...b.options, lit: o.lit };
+    const options: Record<string, unknown> = { ...b.options, lit: o.lit };
     if ('interior' in options || b.entry.startsWith('town_')) options.interior = o.interior;
     if (b.entry === 'city_block' || b.entry === 'city_tenement') options.interiorGround = o.interior;
     return this.build(b.entry, options, b.seed, () => buildStandin(b.kind === 'house' ? 'box' : 'box', {

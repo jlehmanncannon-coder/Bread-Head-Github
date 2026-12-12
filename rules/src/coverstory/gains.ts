@@ -166,7 +166,10 @@ export function coverMeaning(ctx: CoverCtx, deed: Deed): { category: string; bas
     return { category: 'money', base, flat: false };
   }
   const base = typeof c.base === 'number' ? c.base : num(deed, 'base');
-  return base === undefined ? null : { category: cat, base, flat: false };
+  if (base === undefined) return null;
+  // D54: slips (director, bait, Habit Checks) carry their own multiplier so their weight can be tuned apart from other deeds.
+  const slipMult = deed.tags?.includes('slip') ? data.reflex.slip_gain_mult ?? 1 : 1;
+  return { category: cat, base: base * slipMult, flat: false };
 }
 
 /**

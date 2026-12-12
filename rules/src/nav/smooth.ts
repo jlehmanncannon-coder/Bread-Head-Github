@@ -4,6 +4,7 @@
  * than the path it replaces, and when it passes a cell corner both cells beside the corner are walkable, so a
  * smoothed path never cuts a corner through an obstacle.
  */
+import { hyp } from './detmath';
 import type { NavLink, P3 } from './types';
 import { nodeSlot, nodeSpan, type NavWorld } from './world';
 
@@ -39,7 +40,7 @@ export function lineWalk(world: NavWorld, from: number, x: number, z: number, ch
   const a = world.pos(from, { x: 0, y: 0, z: 0 });
   const dx = x - a.x;
   const dz = z - a.z;
-  const len = Math.hypot(dx, dz);
+  const len = hyp(dx, dz);
   const rec0 = world.tiles[nodeSlot(from)]!;
   let stepLen = rec0.data.cell_m / 4;
   const endRec = world.tileAtPoint(x, z);

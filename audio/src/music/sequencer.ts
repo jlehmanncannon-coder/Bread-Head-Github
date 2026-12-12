@@ -181,9 +181,13 @@ export function layerWeight(layer: Layer, intensity: number): number {
   return Math.max(0, 1 - Math.abs(intensity - LAYERS.indexOf(layer)));
 }
 
-/** A track plays at the loudest of its layers. */
+/**
+ * A track's weight is the sum of its layers' weights, capped at 1. The triangular weights of
+ * neighbouring layers sum to 1, so a track in [tension, combat] stays at full level all the way
+ * between them instead of dipping at 1.5.
+ */
 export function trackWeight(layers: Layer[], intensity: number): number {
-  return layers.reduce((a, l) => Math.max(a, layerWeight(l, intensity)), 0);
+  return Math.min(1, layers.reduce((a, l) => a + layerWeight(l, intensity), 0));
 }
 
 /** Note events in [fromBeat, toBeat) over a looping piece, with absolute beats. */

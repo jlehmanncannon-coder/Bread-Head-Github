@@ -117,8 +117,8 @@ export class Viewmodel {
     const mat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 30, specular: 0x202020, flatShading: true });
     const pal = DEFAULT_PALETTE;
     const sleeve = coloredBox(1, 1, 1, pal.shirt);
-    this.armR = new Limb(sleeve, mat, 0.1);
-    this.armL = new Limb(sleeve, mat, 0.1);
+    this.armR = new Limb(sleeve, mat, 0.085);
+    this.armL = new Limb(sleeve, mat, 0.085);
     const hand = coloredBox(0.085, 0.095, 0.1, pal.skin);
     const cuff = coloredBox(0.105, 0.105, 0.04, pal.vest);
     this.handR = new THREE.Mesh(hand, mat);
@@ -265,7 +265,7 @@ export class Viewmodel {
     _hand.set(0, -0.045, 0.02).applyMatrix4(this.gunHolder.matrixWorld);
     this.handR.position.copy(_hand);
     this.handR.quaternion.copy(this.gunHolder.quaternion);
-    const elbowR = _v2.set(0.34 + hip * 0.05, -0.5, 0.12 + ads * 0.05);
+    const elbowR = _v2.set(0.3 + hip * 0.04, -0.46, -0.16 + ads * 0.04);
     this.cuffR.position.copy(_hand).lerp(elbowR, 0.18);
     this.cuffR.quaternion.copy(this.handR.quaternion);
     this.armR.set(this.cuffR.position, elbowR);
@@ -287,7 +287,7 @@ export class Viewmodel {
     if (showL) {
       this.handL.position.copy(_support);
       this.handL.quaternion.copy(this.gunHolder.quaternion);
-      const elbowL = _v.set(-0.28, -0.52, 0.05);
+      const elbowL = _v.set(-0.26, -0.46, -0.14);
       this.cuffL.position.copy(_support).lerp(elbowL, 0.18);
       this.cuffL.quaternion.copy(this.handL.quaternion);
       this.armL.set(this.cuffL.position, elbowL);

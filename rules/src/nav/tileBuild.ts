@@ -312,7 +312,10 @@ export function buildNavTile(input: TileBuildInput, sample: NavHeightSampler): N
             if (b.bottom < y + footHeight && b.top > y + footStep) doorBox = b.index;
             continue;
           }
-          if (b.top > y + footStep) {
+          // a box resting on (or rooted below) the surface blocks when it rises above step height; a box hovering
+          // above the surface is a ceiling at its underside whatever its top (a stair tread over a slab)
+          // (treads only count when they cover the cell centre: a neighbouring tread is a step, not a ceiling)
+          if (b.top > y + footStep || (listInside[r] && b.bottom > y + 0.05 && b.top > y + 0.05)) {
             const room = b.bottom - y;
             if (room < ceil) ceil = room < 0 ? 0 : room;
           }

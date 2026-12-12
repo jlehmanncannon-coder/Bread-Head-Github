@@ -4,6 +4,7 @@
  * The search state is plain typed arrays owned by the request, so several requests can be in flight and the result
  * never depends on how the work was sliced.
  */
+import { hyp } from './detmath';
 import { NavFlag, SURFACE_COST } from './config';
 import { IdHeap, IntIndex } from './heap';
 import type { NavLink, P3 } from './types';
@@ -70,7 +71,9 @@ export class CellSearch {
     readonly opts: SearchOptions,
   ) {
     const pr = world.profiles[opts.p]!;
-    this.hScale = Math.min(...SURFACE_COST) * Math.min(pr.roadMult, pr.offRoadMult);
+    // Base ground cost (10) per metre, not the road's 8: a tight heuristic keeps a 25 m town move to a few hundred
+    // expansions (d.4); on roads it overestimates by at most 25 %, so a road path may be up to 25 % longer than optimal.
+    this.hScale = SURFACE_COST[0]! * Math.min(pr.roadMult, pr.offRoadMult);
     this.speed = pr.speed_mps;
     const i = this.add(start, 0, -1, null);
     const h = this.h(start);
@@ -114,7 +117,8 @@ export class CellSearch {
     const dx = Math.abs(a.x - this.goalPos.x);
     const dz = Math.abs(a.z - this.goalPos.z);
     const oct = dx > dz ? dx + (SQRT2 - 1) * dz : dz + (SQRT2 - 1) * dx;
-    return oct * this.hScale;
+    // climbing or dropping costs at least 4 per metre (a 3.5 m jump-down costs 14): keeps storeys apart
+    return oct * this.hScale + Math.abs(a.y - this.goalPos.y) * 4;
   }
 
   private inWindow(n: number): boolean {
@@ -194,7 +198,7 @@ export class CellSearch {
         if (!this.ok(v) || !w.stepOk(u, v, p)) continue;
         orth[d] = v;
         const pv = w.pos(v, this.tmpA);
-        const dist = Math.hypot(pv.x - ux, pv.z - uz);
+        const dist = hyp(pv.x - ux, pv.z - uz);
         this.relax(ui, v, this.walkCost(u, v, dist), null);
       }
       for (const [d1, d2] of DIAG) {
@@ -204,7 +208,7 @@ export class CellSearch {
         const v = w.diagonal(u, d1, d2);
         if (!this.ok(v) || !w.stepOk(a, v, p) || !w.stepOk(b, v, p)) continue;
         const pv = w.pos(v, this.tmpA);
-        const dist = Math.hypot(pv.x - ux, pv.z - uz);
+        const dist = hyp(pv.x - ux, pv.z - uz);
         this.relax(ui, v, this.walkCost(u, v, dist), null);
       }
       const rec = w.tiles[nodeSlot(u)]!;

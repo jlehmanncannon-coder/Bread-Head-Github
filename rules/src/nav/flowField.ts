@@ -5,6 +5,7 @@
  * All fleeing civilians descend the same field: zero per-NPC path cost. At most 3 live fields; a new source within
  * 30 m of a live panic field updates it. Built in slices from the path budget.
  */
+import { hyp } from './detmath';
 import type { NavConfig } from './config';
 import { IdHeap } from './heap';
 import { MACRO_E, MACRO_OPEN, MACRO_S } from './tileAbstract';
@@ -77,7 +78,7 @@ export class FlowFields {
 
   request(req: FlowFieldRequest): number {
     if (req.kind === 'panic') {
-      const near = this.fields.find((f) => f.kind === 'panic' && Math.hypot(f.source.x - req.source.x, f.source.z - req.source.z) <= this.cfg.flowMergeRadius_m);
+      const near = this.fields.find((f) => f.kind === 'panic' && hyp(f.source.x - req.source.x, f.source.z - req.source.z) <= this.cfg.flowMergeRadius_m);
       if (near) {
         // update the existing field: move its source to the midpoint and rebuild
         near.req = { ...near.req, source: { x: (near.source.x + req.source.x) / 2, y: req.source.y, z: (near.source.z + req.source.z) / 2 } };
@@ -126,7 +127,7 @@ export class FlowFields {
       for (let i = 0; i < n; i++) {
         const x = f.x0 + (i + 0.5) * c;
         const z = f.z0 + (j + 0.5) * c;
-        const dS = Math.hypot(x - req.source.x, z - req.source.z);
+        const dS = hyp(x - req.source.x, z - req.source.z);
         if (dS > R) continue;
         const rec = w.tileAtPoint(x, z);
         if (!rec) continue;
@@ -171,7 +172,7 @@ export class FlowFields {
         for (const l of t.links) {
           if (l.exec.kind !== 'door' || l.exec.state === 'locked') continue;
           for (const end of [l.a, l.b]) {
-            const d = Math.hypot(end.x - req.source.x, end.z - req.source.z);
+            const d = hyp(end.x - req.source.x, end.z - req.source.z);
             if (d < minDoor || d > R) continue;
             const i = Math.floor((end.x - f.x0) / c);
             const j = Math.floor((end.z - f.z0) / c);
@@ -249,7 +250,7 @@ export class FlowFields {
     const tz = f.z0 + (((next / n) | 0) + 0.5) * f.cell_m;
     const dx = tx - pos.x;
     const dz = tz - pos.z;
-    const l = Math.hypot(dx, dz);
+    const l = hyp(dx, dz);
     if (l < 1e-9) return { x: 0, z: 0, atGoal: false };
     return { x: dx / l, z: dz / l, atGoal: false };
   }
@@ -305,5 +306,5 @@ function segDist(a: P3, b: P3, x: number, z: number): number {
   const L2 = dx * dx + dz * dz;
   let t = L2 > 0 ? ((x - a.x) * dx + (z - a.z) * dz) / L2 : 0;
   t = t < 0 ? 0 : t > 1 ? 1 : t;
-  return Math.hypot(a.x + dx * t - x, a.z + dz * t - z);
+  return hyp(a.x + dx * t - x, a.z + dz * t - z);
 }

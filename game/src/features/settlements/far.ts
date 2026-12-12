@@ -256,8 +256,6 @@ export class FarLod {
     if (!this.dirty) return;
     this.dirty = false;
     const merge = (list: Emitter[], normals: boolean): THREE.BufferGeometry => {
-      const e = new Emitter(normals);
-      for (const x of list) { e.pos.push(...[]); }
       let n = 0; for (const x of list) n += x.pos.length;
       const pos = new Float32Array(n), col = new Float32Array(n), nor = normals ? new Float32Array(n) : null, cell = new Float32Array(n / 3);
       let o = 0, oc = 0;
