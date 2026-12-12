@@ -3864,7 +3864,7 @@
     "gallop_speed_mult": 0.82,
     "max_slope_deg": 48,
     "carry_mult": 1.3,
-    "spook_threshold_bonus": 15,
+    "fear_mult": 0.7,
     "refuses_unsafe_terrain": true
    },
    "notes": "Jack donkey x horse mare. Cannot breed. Best pack animal; refuses obviously stupid orders (drops > 3 m) even when pushed."
@@ -3893,7 +3893,7 @@
     "gallop_speed_mult": 0.78,
     "max_slope_deg": 48,
     "carry_mult": 1.2,
-    "spook_threshold_bonus": 15,
+    "fear_mult": 0.7,
     "refuses_unsafe_terrain": true
    },
    "notes": "Horse stallion x donkey jenny. Rarer because conception chance is x0.5."
@@ -3924,7 +3924,7 @@
     "gallop_speed_mult": 0.65,
     "max_slope_deg": 50,
     "carry_mult": 1.4,
-    "spook_threshold_bonus": 20,
+    "fear_mult": 0.6,
     "refuses_unsafe_terrain": true
    },
    "notes": "Prospector's companion. Brays at predators (early warning, radius 60 m)."

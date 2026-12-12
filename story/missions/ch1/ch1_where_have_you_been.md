@@ -254,9 +254,9 @@ Sergeant the dog lies at Cash's feet. Everyone eats with their hands or a spoon.
 
 > **CAPTAIN:** *(standing, raising her tin cup)* Children. To Cash. Who came back.
 > **ALL:** *(raggedly)* To Cash.
-> **CAPTAIN:** And to Step Two. Day after tomorrow, the H.T. paymaster's coach comes through Coffin Bend with wages for the track gangs and a strongbox for the company. We take the company's share and leave the men's.
-> **VIRGIL:** That's a *lot* less.
-> **CAPTAIN:** It's a lot more *right*, Virgil. Step Two.
+> **CAPTAIN:** And to Step Two. Coffin Bend, day after tomorrow. The H.T. paymaster.
+> **VIRGIL:** How much?
+> **CAPTAIN:** Less than you want, Virgil. More than we've got. Step Two.
 > **GANG:** *(without enthusiasm)* Step Two.
 
 **[LETTIE sits beside Cash. She doesn't look at him.]**

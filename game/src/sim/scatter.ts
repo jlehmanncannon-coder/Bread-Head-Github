@@ -23,14 +23,14 @@ export interface ScatterLayer {
 }
 
 export const SCATTER_LAYERS: ScatterLayer[] = [
-  { name: 'large', tileSize: 256, radius: 2200, kinds: [ScatterKind.Conifer, ScatterKind.Broadleaf, ScatterKind.Rock, ScatterKind.Cactus] },
+  { name: 'large', tileSize: 256, radius: 1900, kinds: [ScatterKind.Conifer, ScatterKind.Broadleaf, ScatterKind.Rock, ScatterKind.Cactus] },
   { name: 'small', tileSize: 64, radius: 200, kinds: [ScatterKind.Shrub, ScatterKind.Grass] },
 ];
 
 /** Grid cell size per kind (metres): max one instance per cell. */
 const CELL: Record<ScatterKind, number> = { 0: 6, 1: 7, 2: 9, 3: 8, 4: 5, 5: 2.2 };
 /** Max render distance per kind (metres); renderers cull beyond this. */
-export const SCATTER_MAX_DIST: Record<ScatterKind, number> = { 0: 2200, 1: 2200, 2: 1400, 3: 1600, 4: 200, 5: 140 };
+export const SCATTER_MAX_DIST: Record<ScatterKind, number> = { 0: 1800, 1: 1800, 2: 1400, 3: 1600, 4: 200, 5: 140 };
 
 /** Floats per instance in the output: kind, x, y, z, rotY, scale. */
 export const SCATTER_STRIDE = 6;

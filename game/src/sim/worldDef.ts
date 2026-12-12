@@ -36,9 +36,14 @@ export interface RegionNoise {
   persistence: number;
   /** Constant offset added to the region's contribution, metres. Optional. */
   offset_m?: number;
-  /** Height step for terraces/mesas, metres. 0 or absent disables. */
+  /** Domain-warp distance for this region's noise, metres (organic shapes). Optional. */
+  warp_m?: number;
+  /**
+   * Procedural mesas: tier height in metres (two tiers: 2.2x and 1.3x this). 0 or absent disables.
+   * Use for regions without authored `plateaus`.
+   */
   terrace_m?: number;
-  /** 0..1 how much of the region is terraced (masked by low-frequency noise). */
+  /** 0..1 how much of the region is covered by procedural mesas (masked by low-frequency noise). */
   terrace_strength?: number;
 }
 
@@ -98,6 +103,36 @@ export interface SplineDef {
   depth_m?: number;
   /** Length of the profile smoothing window, metres (roads ~200, rails ~600). */
   smoothing_m?: number;
+  /**
+   * Optional authored profile, one value per point: river bed / road or rail deck elevation,
+   * metres. Replaces the profile computed from the terrain. Rivers are still forced downhill.
+   */
+  elevations_m?: number[];
+  /** Optional per-point full width, metres (overrides width_m along the curve). */
+  widths_m?: number[];
+  /** Optional per-point water depth for rivers, metres (water surface = bed + depth). */
+  depths_m?: number[];
+}
+
+/** A circular terrain feature: a flat-topped mesa (raise only) or a settlement pad (flatten). */
+export interface PlateauDef {
+  id: string;
+  mode: 'mesa' | 'pad';
+  centre_m: Point2;
+  radius_m: number;
+  /** Width of the side slope (mesa cliff / pad embankment), metres. */
+  edge_m: number;
+  elevation_m: number;
+}
+
+/** A lake: water surface over a carved basin. */
+export interface LakeDef {
+  id: string;
+  polygon_m: Point2[];
+  surface_m: number;
+  depth_m: number;
+  /** False for dry lakes (salt playas): basin colour, no water. Default true. */
+  has_water?: boolean;
 }
 
 export interface WorldColors {
@@ -122,5 +157,9 @@ export interface WorldDef {
   /** Region used where no polygon covers a point (e.g. open sea). Must match a region id. */
   default_region_id: string;
   splines: SplineDef[];
+  /** Optional authored mesas and settlement pads, applied after region noise, before splines. */
+  plateaus?: PlateauDef[];
+  /** Optional lakes, carved after splines. */
+  lakes?: LakeDef[];
   colors: WorldColors;
 }

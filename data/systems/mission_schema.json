@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://off-the-rails.example/schemas/systems/mission.json",
+  "title": "Off the Rails mission",
+  "description": "Data-driven mission format. Owner: systems. Authors: story. See design/systems.md section 17.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "meta",
+    "cast",
+    "start",
+    "stages",
+    "dialogues",
+    "rewards",
+    "embellishments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^mission_[a-z0-9_]+$"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "title_id",
+        "chapter",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "type": {
+          "enum": [
+            "story",
+            "gang_job",
+            "stranger",
+            "systemic",
+            "capture"
+          ]
+        },
+        "giver_role": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "region": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "no_agency": {
+          "type": "boolean"
+        },
+        "no_slips": {
+          "type": "boolean"
+        },
+        "music": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "placeholders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cast": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cast_member"
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Rail DSL expression (design/systems.md 17.3)"
+      }
+    },
+    "start": {
+      "type": "object",
+      "required": [
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Rail DSL expression (design/systems.md 17.3)"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "prompt_line_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        }
+      }
+    },
+    "vars": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "boolean",
+          "string"
+        ]
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    },
+    "dialogues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/dialogue"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "choice"
+              ]
+            }
+          }
+        }
+      },
+      "description": "Owner requirement: every mission has at least one dialogue with at least one player choice."
+    },
+    "fail_states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "when",
+          "fail_text_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Rail DSL expression (design/systems.md 17.3)"
+          },
+          "fail_text_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        }
+      }
+    },
+    "rewards": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cash_c": {
+          "type": "integer"
+        },
+        "kitty_c": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        },
+        "unlocks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        },
+        "known_take": {
+          "type": "boolean"
+        }
+      }
+    },
+    "deltas": {
+      "$ref": "#/$defs/deltas"
+    },
+    "embellishments": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name_id",
+          "when"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          },
+          "name_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Rail DSL expression (design/systems.md 17.3)"
+          },
+          "evaluate": {
+            "enum": [
+              "on_complete",
+              "continuous"
+            ]
+          },
+          "reward": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "sandboxed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "capture_override": {
+      "type": "object",
+      "description": "Optional authored capture-car scenario parameters (agency.json capture block keys)."
+    }
+  },
+  "$defs": {
+    "cast_member": {
+      "type": "object",
+      "required": [
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "bind": {
+          "type": "string",
+          "description": "story character id, 'player', or archetype:<id>"
+        },
+        "spawn_at": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "essential": {
+          "type": "boolean"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "knows_harrowgate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "type": {
+          "enum": [
+            "goto",
+            "follow",
+            "escort",
+            "ride_with",
+            "talk",
+            "palaver",
+            "collect",
+            "deliver",
+            "kill",
+            "subdue",
+            "defend",
+            "survive",
+            "stealth",
+            "use",
+            "wait",
+            "disguise",
+            "reflex",
+            "minigame",
+            "dialogue",
+            "escape_area",
+            "lose_pursuit",
+            "custom"
+          ]
+        },
+        "params": {
+          "type": "object"
+        },
+        "hud_text_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "timer_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "do"
+      ],
+      "properties": {
+        "do": {
+          "enum": [
+            "set_var",
+            "inc_var",
+            "spawn",
+            "despawn",
+            "say",
+            "scene",
+            "objective_add",
+            "objective_complete",
+            "objective_fail",
+            "stage_goto",
+            "checkpoint",
+            "hud_text",
+            "music",
+            "delta",
+            "slip",
+            "agency_encounter",
+            "law_alert",
+            "give_item",
+            "take_item",
+            "set_outfit",
+            "timer_start",
+            "timer_stop",
+            "camera",
+            "fade",
+            "fail",
+            "complete",
+            "embellish",
+            "dialogue",
+            "set_flag",
+            "clear_flag"
+          ]
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "required": [
+        "id",
+        "when",
+        "do"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Rail DSL expression (design/systems.md 17.3)"
+        },
+        "once": {
+          "type": "boolean"
+        },
+        "do": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": [
+        "id",
+        "objectives"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "checkpoint": {
+          "type": "boolean"
+        },
+        "objectives_mode": {
+          "enum": [
+            "all",
+            "any",
+            "sequence"
+          ]
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/objective"
+          }
+        },
+        "on_enter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "on_complete": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trigger"
+          }
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "deltas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hunch": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "gossip": {
+          "type": "number"
+        },
+        "decency": {
+          "type": "number"
+        },
+        "trail": {
+          "type": "number"
+        },
+        "dossier": {
+          "type": "number"
+        },
+        "cash_c": {
+          "type": "integer"
+        },
+        "kitty_c": {
+          "type": "integer"
+        },
+        "fondness": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "polish": {
+          "type": "number"
+        },
+        "grime": {
+          "type": "number"
+        },
+        "standing": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "option_id",
+        "text_id",
+        "tone",
+        "next"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "option_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "text_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "tone": {
+          "enum": [
+            "warm",
+            "wry",
+            "hard",
+            "cool",
+            "ask",
+            "posh"
+          ]
+        },
+        "requires": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Rail DSL expression (design/systems.md 17.3)"
+        },
+        "reflex": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "reply": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "speaker_role",
+              "line_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "speaker_role": {
+                "type": "string",
+                "pattern": "^[a-z0-9_.:]+$"
+              },
+              "line_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_.:]+$"
+              }
+            }
+          }
+        },
+        "deltas": {
+          "$ref": "#/$defs/deltas"
+        },
+        "set_flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        },
+        "clear_flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        },
+        "next": {
+          "type": "string"
+        }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "required": [
+        "choice_id",
+        "options"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "choice_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "prompt_line_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "timer_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "default_option": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "speaker_role",
+              "line_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "speaker_role": {
+                "type": "string",
+                "pattern": "^[a-z0-9_.:]+$"
+              },
+              "line_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_.:]+$"
+              }
+            }
+          }
+        },
+        "choice": {
+          "$ref": "#/$defs/choice"
+        },
+        "next": {
+          "type": "string"
+        }
+      }
+    },
+    "dialogue": {
+      "type": "object",
+      "required": [
+        "id",
+        "participants",
+        "entry",
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.:]+$"
+          }
+        },
+        "entry": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:]+$"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      }
+    }
+  }
+}

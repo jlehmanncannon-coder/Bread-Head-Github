@@ -1,0 +1,987 @@
+{
+  "schema_version": 1,
+  "_schema": {
+    "description": "Systemic one-liners for OFF THE RAILS. Owner: story agent. See story/bible.md for voice rules.",
+    "contexts": "Object keyed by context id (snake_case, stable). Each context has a 'description' (when it fires) and 'lines', an object keyed by speaker type.",
+    "speaker_types": ["protagonist", "gang", "townsfolk", "lawman", "agent", "outlaw"],
+    "speaker_type_notes": {
+      "protagonist": "Cash Calloway.",
+      "gang": "Any Grim Particulars member speaking generically (named-member barks live in mission scripts). Voice: rough, affectionate.",
+      "townsfolk": "Civilians in any town.",
+      "lawman": "Sheriffs, deputies, Marshal Service posses. Marshal Bligh's own lines are in mission scripts.",
+      "agent": "Plunkett National Detective Agency agents (never violent, always polite).",
+      "outlaw": "Hostile gunmen: rival gangs, bandits, and Ironside Protective Services men (Ironside lines are marked in the text by their grim tone; systems may split them later as 'ironside')."
+    },
+    "line_format": "Each line is a string, or an object {\"text\": string, \"cond\": string} where cond is a condition expression in the same language as mission CHOICE blocks (e.g. \"honor >= 30\", \"outfit == evening_dress\", \"cover_tier == 'threadbare'\").",
+    "minimums": "At least 12 protagonist lines per context and at least 6 lines for every other speaker type listed in a context."
+  },
+  "contexts": {
+    "greet": {
+      "description": "Player walks past or interacts with an NPC in a non-hostile state.",
+      "lines": {
+        "protagonist": [
+          "Afternoon.",
+          "Evening.",
+          "Ma'am.",
+          "Friend.",
+          "How do.",
+          "Nice day for it.",
+          "Morning. Or near enough.",
+          "Don't mind me.",
+          "Mister.",
+          "Keep well.",
+          {"text": "Good day to you, madam. I mean. Howdy.", "cond": "random < 0.1"},
+          {"text": "Evening. It's evening, isn't it? Good. I'm dressed for it.", "cond": "outfit == evening_dress"},
+          {"text": "Don't stare. It's rented.", "cond": "outfit == evening_dress"},
+          "You look like you've had a day. Same."
+        ],
+        "gang": [
+          "There he is.",
+          "Cash. Stew's on.",
+          "You smell like trouble. And soap. Mostly soap.",
+          "Look what the coyote dragged in.",
+          "Evening, enforcer.",
+          "You eat yet? Dee's asking. Dee's always asking.",
+          {"text": "Where've you been? No. Don't tell me. I don't want to lie for you.", "cond": "cover < 40"},
+          {"text": "Morning, Your Lordship. Joking. Probably.", "cond": "cover < 40"}
+        ],
+        "townsfolk": [
+          "Afternoon.",
+          "Mister.",
+          "Nice horse. Very... shiny.",
+          "You're not from around here. Nobody is. That's the Territory.",
+          "Don't track mud on my boardwalk.",
+          "Lovely weather for robbing a train. I mean, for anything.",
+          {"text": "That's the nicest outlaw I ever met. Mended my gate, then robbed the bank. Shut the gate after.", "cond": "honor >= 50"},
+          {"text": "Lock up the pies, Edna.", "cond": "honor <= -30"},
+          {"text": "Somebody die? Oh. No. It's the suit.", "cond": "outfit == evening_dress"},
+          {"text": "Is there a wedding? Nobody tells me about weddings.", "cond": "outfit == evening_dress"}
+        ],
+        "lawman": [
+          "Move along.",
+          "Keep your iron holstered in town, friend.",
+          "Afternoon. I'm watching you. That's not personal. I watch everybody.",
+          "Ordinances are posted outside my office. All of 'em. Read 'em.",
+          "Quiet town. Keep it that way.",
+          "You look familiar. Don't help me remember."
+        ],
+        "agent": [
+          "Good afternoon, Mr. Harrowgate. Lovely to see you looking so... well.",
+          "Sir. Don't mind me. I'm off duty. That's a lie, I'm never off duty, but don't mind me.",
+          "Your mother sends her regards. She sends them every day. We have a filing cabinet.",
+          "Sir. Your collar.",
+          "Good evening. We're not here for you. We're here for you later.",
+          "Ah, Mr. Harrowgate. You've caught the sun. We'll fix that."
+        ],
+        "outlaw": [
+          "Well, well.",
+          "Calloway. Heard you were dead. Heard you were rich. Heard a lot of stupid things.",
+          "This is our road.",
+          "You lost, friend?",
+          "Keep riding.",
+          "Grim Particulars. Huh. You don't look so grim."
+        ]
+      }
+    },
+    "antagonize": {
+      "description": "Player uses the antagonize/provoke prompt on an NPC.",
+      "lines": {
+        "protagonist": [
+          "You're standing in my light.",
+          "Nice hat. Shame about the rest.",
+          "Go on. Say it again.",
+          "Your horse is embarrassed for you.",
+          "You've got a face like a closed bank.",
+          "I've seen better manners on a mule.",
+          "Something you want to say, or are you just breathing loud?",
+          "That's a cheap gun. I can hear it from here.",
+          "Walk away. It's a good look on you.",
+          "You call that a moustache?",
+          "I've been threatened by better men. And worse. Mostly by butlers.",
+          "Your grammar's appalling. And so's your face.",
+          {"text": "Do you know who I am? ...Don't answer that.", "cond": "random < 0.15"}
+        ],
+        "gang": [
+          "Want me to hold your coat, Cash?",
+          "He's not worth the bullet. He's barely worth the look.",
+          "Leave him. He's ugly enough already.",
+          "Go on, Cash, say the thing about the bank.",
+          "Don't start nothing in town, the Captain'll skin us.",
+          "Pip's watching. Set an example. A bad one, preferably."
+        ],
+        "townsfolk": [
+          "I don't want trouble.",
+          "Sheriff! SHERIFF!",
+          "Who do you think you are?",
+          "My brother's twice your size.",
+          "You're no better than you ought to be!",
+          "I'll have you know I'm a respectable citizen. Mostly."
+        ],
+        "lawman": [
+          "That's a fine. That's a fine right there.",
+          "Keep talking. I'm writing it down.",
+          "Insolence ain't a crime. I'm noting it anyway.",
+          "You want a night in the calaboose? Keep going.",
+          "Step back, friend. Way back.",
+          "I've arrested men for less. Not much less."
+        ],
+        "agent": [
+          "I'm sure you don't mean that, sir.",
+          "Sir, that was very nearly rude.",
+          "I'll put that down as high spirits.",
+          "You're upset. That's understandable. Would you like a biscuit?",
+          "Sir, the Handbook says I may not take offence. I am taking it anyway. Quietly.",
+          "Mr. Harrowgate, your mother would be... actually, she'd laugh. Carry on."
+        ],
+        "outlaw": [
+          "Say that again, rich boy.",
+          "You got a death wish, Calloway?",
+          "I'll put you in the ground.",
+          "Big words for a man in a clean shirt.",
+          "Keep talking. Gives me time to aim.",
+          "You and me, outside. Now."
+        ]
+      }
+    },
+    "combat_start": {
+      "description": "A firefight begins (first shot fired or enemies alerted).",
+      "lines": {
+        "protagonist": [
+          "Here we go.",
+          "Should've stayed in bed.",
+          "Alright. Alright.",
+          "Get down!",
+          "On me!",
+          "Grim particulars, children.",
+          "Didn't want to do it this way.",
+          "Fine. Let's dance.",
+          "Find cover. Lowercase.",
+          "Somebody's having a bad day. Let's make it them.",
+          "Today? Really? Fine.",
+          "Posture. Elbow. Breathe.",
+          {"text": "En garde— I mean. Draw!", "cond": "random < 0.1"}
+        ],
+        "gang": [
+          "Here they come!",
+          "Grim Particulars! Give 'em hell!",
+          "Cover! Get to cover!",
+          "On the ridge! Up there!",
+          "Shoot the hats, Captain says shoot the hats!",
+          "I'm too old for this. I'm doing it anyway.",
+          "Step whatever-we're-on!"
+        ],
+        "townsfolk": [
+          "Gunfight! GUNFIGHT!",
+          "Get the children inside!",
+          "Not again! I just fixed that window!",
+          "Somebody get the sheriff!",
+          "Under the table, Harold!",
+          "This is a respectable street!"
+        ],
+        "lawman": [
+          "Drop your weapons!",
+          "Territory Marshal Service! Throw down!",
+          "Deputies, spread out!",
+          "Take 'em alive if you can! If you can't, take 'em anyway!",
+          "Open fire!",
+          "In the name of the law!"
+        ],
+        "agent": [
+          "Positions, everyone! Gently!",
+          "Nets ready! Nobody hurt the heir!",
+          "Agents! Remember the Handbook! Rule one!",
+          "Lassos up! Smiles on!",
+          "Mr. Harrowgate, please keep your head down! It's very valuable!",
+          "Quartet, play something calming!"
+        ],
+        "outlaw": [
+          "Kill 'em!",
+          "There! Behind the wagon!",
+          "It's the Grim Particulars! Light 'em up!",
+          "Ironside! Clear the property!",
+          "Nobody walks out of here.",
+          "Get the gold one! The horse! No, the man!"
+        ]
+      }
+    },
+    "reload": {
+      "description": "Speaker reloads in combat.",
+      "lines": {
+        "protagonist": [
+          "Reloading.",
+          "Cover me.",
+          "Hold on.",
+          "One moment.",
+          "Loading.",
+          "Give me a second.",
+          "Empty.",
+          "Need a minute here.",
+          "Out. Loading.",
+          "Hold your horses. Not literally, Biscuit.",
+          "Six more coming.",
+          "Under separate cover. I mean. Reloading.",
+          {"text": "Pardon me. Reloading.", "cond": "random < 0.1"}
+        ],
+        "gang": [
+          "Reloading!",
+          "I'm dry!",
+          "Cover me, I'm loading!",
+          "Out! Out!",
+          "Give me a second, these fingers ain't what they were!",
+          "Loading, don't nobody die!"
+        ],
+        "lawman": [
+          "Reloading!",
+          "Cover me!",
+          "I'm empty!",
+          "Somebody keep 'em busy!",
+          "Loading! Keep their heads down!",
+          "Deputy, cover!"
+        ],
+        "agent": [
+          "Re-coiling!",
+          "Net cannon reloading, sir, sorry, sir!",
+          "Fresh rope! Fresh rope!",
+          "One moment, Mr. Harrowgate, please stay where you are!",
+          "Re-coiling, everyone admire the gentleman for a moment!",
+          "I've tangled my lasso! I'll just be a minute!"
+        ],
+        "outlaw": [
+          "Reloading!",
+          "I'm out!",
+          "Cover!",
+          "Hold 'em off!",
+          "Damn, empty!",
+          "Somebody shoot something while I load!"
+        ]
+      }
+    },
+    "hit": {
+      "description": "Speaker takes damage.",
+      "lines": {
+        "protagonist": [
+          "Agh!",
+          "That's going to bruise.",
+          "Ow.",
+          "Son of a gun.",
+          "Damn it!",
+          "Hit!",
+          "That was my good arm.",
+          "Not the face.",
+          "Gah!",
+          "I felt that one.",
+          "That'll need stitches. And a lie.",
+          "Ah. Ruined the shirt.",
+          {"text": "Blast and— ...dash. Blast!", "cond": "random < 0.1"}
+        ],
+        "gang": [
+          "I'm hit!",
+          "Ow! Ow!",
+          "They got me!",
+          "It's just a scratch! A big scratch!",
+          "Agh, my leg!",
+          "That's coming out of somebody's share!"
+        ],
+        "townsfolk": [
+          "Agh!",
+          "I've been shot!",
+          "Mama!",
+          "Why me?",
+          "Oh, that smarts!",
+          "I'm a civilian!"
+        ],
+        "lawman": [
+          "Man down!",
+          "I'm hit!",
+          "Agh! Deputy!",
+          "That's assault on a lawman!",
+          "Damn it!",
+          "Count something! Somebody count that!"
+        ],
+        "agent": [
+          "Oof! No harm done!",
+          "Oh! The waistcoat took it!",
+          "Ow. That's fine. That's fine.",
+          "I'm alright! Thank you for asking! Nobody asked!",
+          "That'll be a note in my report.",
+          "Padded! Padded waistcoat! Carry on!"
+        ],
+        "outlaw": [
+          "Agh!",
+          "I'm hit!",
+          "Damn you!",
+          "He got me!",
+          "Argh! My arm!",
+          "You'll pay for that!"
+        ]
+      }
+    },
+    "enemy_down": {
+      "description": "Speaker knocks out or kills an enemy.",
+      "lines": {
+        "protagonist": [
+          "Stay down.",
+          "One.",
+          "Sorry, friend.",
+          "That's that.",
+          "Next.",
+          "You should've stayed home.",
+          "Good night.",
+          "Down he goes.",
+          "Didn't have to be this way.",
+          "There.",
+          "Tell 'em Cash sent you.",
+          "Rest easy.",
+          {"text": "Touché. I mean. Got him.", "cond": "random < 0.1"}
+        ],
+        "gang": [
+          "Got one!",
+          "That's forty-three!",
+          "Down!",
+          "That one counts double, he had a moustache.",
+          "Stay down!",
+          "Ha! Did you see that? Somebody tell me you saw that."
+        ],
+        "lawman": [
+          "Got one!",
+          "Suspect down!",
+          "That's one!",
+          "One less!",
+          "Down! Cuff him!",
+          "Count one: down."
+        ],
+        "outlaw": [
+          "Got him!",
+          "One down!",
+          "That's how it's done!",
+          "Ha! Next!",
+          "Another one for the bone orchard!",
+          "Clear!"
+        ]
+      }
+    },
+    "low_health": {
+      "description": "Speaker is badly hurt.",
+      "lines": {
+        "protagonist": [
+          "Not good.",
+          "Need a minute.",
+          "Bleeding. Fine. Bleeding.",
+          "Can't keep this up.",
+          "Getting dark in here.",
+          "Need cover. Need it now.",
+          "This is how the story ends? No.",
+          "Not today. Not like this. Not in this hat.",
+          "Hold it together, Cash.",
+          "Easy. Easy.",
+          "Mother would be furious.",
+          "Should've eaten the stew."
+        ],
+        "gang": [
+          "I'm bad, Cash! I'm bad!",
+          "Somebody get me out of here!",
+          "I can't do much more!",
+          "Tell Dee... tell Dee the stew was fine.",
+          "Help! Over here!",
+          "I'm leaking, I'm leaking!"
+        ],
+        "outlaw": [
+          "I'm done for!",
+          "Help me!",
+          "Pull back! Pull back!",
+          "I need a sawbones!",
+          "Don't leave me!",
+          "This ain't worth the pay!"
+        ]
+      }
+    },
+    "flee": {
+      "description": "Speaker runs away from a fight or from the player.",
+      "lines": {
+        "protagonist": [
+          "Time to go!",
+          "Run!",
+          "Out! Out!",
+          "Not today!",
+          "Absquatulate!",
+          "We're leaving!",
+          "Biscuit! Now!",
+          "Nope.",
+          "Discretion. Valour. The other one.",
+          "Move, move, move!",
+          "Not worth it. Go!",
+          "Live to rob another day!"
+        ],
+        "gang": [
+          "Light out! Light out!",
+          "Scatter, children!",
+          "Run for it!",
+          "Every man for himself! And woman! And Pip!",
+          "To the horses!",
+          "Meet at the creek!"
+        ],
+        "townsfolk": [
+          "Run!",
+          "Help! Help!",
+          "I'm not involved!",
+          "Get inside!",
+          "Not my shop! Not my shop!",
+          "Somebody else's problem! Somebody else's problem!"
+        ],
+        "lawman": [
+          "Fall back!",
+          "Regroup at the office!",
+          "Get to cover!",
+          "Too many of 'em! Back!",
+          "Pull back, we'll get 'em later!",
+          "Retreat! Strategic! Very strategic!"
+        ],
+        "agent": [
+          "Strategic withdrawal! Nobody panic!",
+          "He went that way! Or the other way! He went a way!",
+          "Back to the carriage, everyone! Mind the cake!",
+          "Regroup at the Courtesy!",
+          "We'll try again at four!",
+          "Fall back! Politely!"
+        ],
+        "outlaw": [
+          "Run!",
+          "He's too good! Get out!",
+          "Every man for himself!",
+          "Back! Back!",
+          "This ain't worth it!",
+          "Get to the horses!"
+        ]
+      }
+    },
+    "surrender": {
+      "description": "Speaker surrenders (hands up), or player demands surrender.",
+      "lines": {
+        "protagonist": [
+          "Hands where I can see 'em.",
+          "Drop it.",
+          "Easy now.",
+          "Nobody needs to die today.",
+          "On your knees.",
+          "Slowly.",
+          "Throw it over here.",
+          "Don't make me ask twice.",
+          "That's it. Good.",
+          "Smart man.",
+          "Stay down and stay quiet.",
+          "Your gun, please. Thank you. I mean: gimme.",
+          {"text": "Alright! Alright. I yield. Gentlemen.", "cond": "player_surrendering"}
+        ],
+        "gang": [
+          "Hands up!",
+          "Drop it or I drop you!",
+          "Down on the ground!",
+          "Don't be a hero!",
+          "Easy, easy. Nobody's getting hurt.",
+          "Smart. Real smart."
+        ],
+        "townsfolk": [
+          "Don't shoot! Don't shoot!",
+          "Take it! Take it all!",
+          "I've got a family!",
+          "My wallet's in my boot! Left boot!",
+          "Please! I'm just a shopkeeper!",
+          "I give up! I give up whatever you want!"
+        ],
+        "lawman": [
+          "Alright! Alright! I yield!",
+          "Don't shoot! I'm just a deputy!",
+          "You'll hang for this. Later. Not now.",
+          "Easy! I'm putting it down!",
+          "I surrender. Under protest. Noted.",
+          "Fine! Fine! Count me out."
+        ],
+        "agent": [
+          "I surrender, sir. Temporarily.",
+          "Hands up! Lasso down! Smile on!",
+          "Very well. I'll just wait here.",
+          "Of course, sir. I'll note it as a delay.",
+          "Surrendering! May I keep my bowler?",
+          "Agreed. Shall I make tea while we wait?"
+        ],
+        "outlaw": [
+          "Don't shoot!",
+          "I give! I give!",
+          "Alright, alright! You win!",
+          "I'm done! I'm done!",
+          "Take it! Just let me go!",
+          "Easy, Calloway! Easy!"
+        ]
+      }
+    },
+    "loot": {
+      "description": "Player searches a body or container.",
+      "lines": {
+        "protagonist": [
+          "Let's see.",
+          "Hm.",
+          "Fifty cents. Is that a lot?",
+          "Somebody's mother. Put it back.",
+          "Cartridges. Good.",
+          "Nothing. Story of my life. Well. Not my life.",
+          "That'll do.",
+          "Chewing tobacco. Why. Why is it always chewing tobacco.",
+          "A harmonica. Absalom'll want this.",
+          "Technically, this is a withdrawal.",
+          "Don't need this. Taking it anyway.",
+          "A pay chit. H.T. Course it is.",
+          {"text": "Is it stealing if it's technically mine?", "cond": "target_owner == ht"}
+        ],
+        "gang": [
+          "Anything good?",
+          "Split it fair, Cash.",
+          "Virgil's gonna want a receipt.",
+          "Ooh, a watch!",
+          "Leave the pictures, take the money.",
+          "Anything shiny, I want it."
+        ]
+      }
+    },
+    "witness_crime": {
+      "description": "NPC sees the player commit a crime.",
+      "lines": {
+        "protagonist": [
+          "You didn't see that.",
+          "Nothing to see.",
+          "This isn't what it looks like.",
+          "It's exactly what it looks like.",
+          "Go home, friend.",
+          "Forget my face.",
+          "That's a misunderstanding. A big one.",
+          "Keep walking.",
+          "It's a long story. It's not a good one.",
+          "Shh.",
+          "Let's call it a loan.",
+          "Not a word."
+        ],
+        "townsfolk": [
+          "Thief! THIEF!",
+          "I saw that!",
+          "Sheriff! Sheriff, he's doing crimes!",
+          "In broad daylight!",
+          "Somebody stop him!",
+          "I'm telling! I'm telling everybody!",
+          {"text": "Oh! Is it Tuesday?", "cond": "npc == chr_nettles"}
+        ],
+        "lawman": [
+          "Hold it right there!",
+          "You're under arrest!",
+          "I saw that. I'm writing it down.",
+          "That's a crime, friend. A real one.",
+          "Stop! In the name of the law!",
+          "Count one!"
+        ],
+        "gang": [
+          "Cash! Not in front of everybody!",
+          "Real subtle.",
+          "Captain's gonna hear about this.",
+          "Well. That's us leaving town.",
+          "Should we run? I think we should run.",
+          "That's not grim particulars, that's just grim."
+        ],
+        "agent": [
+          "Oh dear. Shall I pretend I didn't see that? I'll pretend.",
+          "I'll have to note that, sir. In pencil.",
+          "Mr. Harrowgate, the Board will have to be told. In due course. Gently.",
+          "That will need a very good lawyer, sir. We have several.",
+          "I didn't see that. I saw something else. A bird.",
+          "Sir, a felony would be awkward for everyone."
+        ]
+      }
+    },
+    "horse_praise": {
+      "description": "Player pats, feeds, or praises their horse; or bystanders praise it.",
+      "lines": {
+        "protagonist": [
+          "Good girl.",
+          "That's my girl.",
+          "Ma chère.",
+          "Beautiful. Don't let it go to your head.",
+          "You're the best thing I own. Which is saying something.",
+          "Well done, Biscuit.",
+          "Easy. Easy. Good.",
+          "Who's a terrifying war horse? You are.",
+          "You ran like the wind. A rich wind.",
+          "Good. Very good.",
+          "Bien. Très bien.",
+          "Thanks for coming back for me.",
+          "Here. Apple. Don't tell Turnip."
+        ],
+        "gang": [
+          "Lord, that's a fine horse.",
+          "She shines like a church plate.",
+          "Where'd you say you got her?",
+          "Hob says she's got legs like a cathedral.",
+          "Fastest horse in the gang. Don't tell Nell.",
+          "She looks like money, Cash."
+        ],
+        "townsfolk": [
+          "That's a beautiful animal.",
+          "Is that horse gold?",
+          "Mama, the horse is shiny!",
+          "I'd give my farm for that horse. Don't tell my wife.",
+          "What breed is that? Never seen the like.",
+          "That horse is nicer than my house."
+        ]
+      }
+    },
+    "horse_scold": {
+      "description": "Player scolds or calms an agitated or disobedient horse.",
+      "lines": {
+        "protagonist": [
+          "Whoa! Whoa.",
+          "Easy, you idiot.",
+          "Biscuit. No.",
+          "Don't you dare.",
+          "That was a hat. That was a man's hat.",
+          "Stop it.",
+          "Tais-toi.",
+          "We've talked about this.",
+          "You're embarrassing us both.",
+          "Calm down. Calm. Down.",
+          "I didn't raise you like this. Grisewood did. Still.",
+          "That's enough out of you.",
+          "Do not bite the deputy."
+        ],
+        "gang": [
+          "Get your horse in line, Cash!",
+          "She bit me! Your horse bit me!",
+          "Somebody calm that animal!",
+          "She's sulking again.",
+          "Turnip's a bad influence.",
+          "She ate my lunch, Cash. All of it. And the bag."
+        ],
+        "townsfolk": [
+          "Control your animal, mister!",
+          "That horse is eating my hat!",
+          "Get it away from the pies!",
+          "She kicked my cart!",
+          "Is that horse supposed to be in the store?",
+          "Your horse is staring at me."
+        ]
+      }
+    },
+    "cover_slip": {
+      "description": "A systemic Cover slip fires near gang members (Habit Check failed, heirloom seen, etc). Protagonist lines are the slip or the rescue; gang lines are reactions.",
+      "lines": {
+        "protagonist": [
+          "Splendid. I mean. Good.",
+          "Pardon? What? Pardon. I mean what.",
+          "That's a Bordeaux. A... border. Whiskey. From the border.",
+          "Vīcī. That's what a fella told me. In jail.",
+          "It wants a little salt. Needs. It needs salt.",
+          "One doesn't— You don't. Nobody does that.",
+          "Would anybody care for— Who wants coffee.",
+          "That's a bad likeness. Of... whoever that is.",
+          "Is that a lot? It's not a lot. I know it's not a lot.",
+          "After you. No. Me first. I'm rude.",
+          "Ma chère— Martha. Her name's Martha. The horse.",
+          "Touché. That's French. For 'touched'. I was touched. By the bullet.",
+          "Good heavens. I mean: hell.",
+          "That's a fish knife. I know because— there's a fish on it."
+        ],
+        "gang": [
+          "...Did he just say 'splendid'?",
+          "Where'd you learn that, Cash?",
+          "Huh.",
+          "You talk funny sometimes, you know that?",
+          "That's a very particular way to hold a cup.",
+          "Who taught you that?",
+          {"text": "Every day it's something new with you.", "cond": "cover < 60"},
+          {"text": "You know what, I'm not even going to ask any more.", "cond": "cover < 40"},
+          {"text": "I'm writing these down, Cash. I've got a list.", "cond": "cover < 40"}
+        ],
+        "townsfolk": [
+          "Fancy.",
+          "Ooh, la-di-da.",
+          "Where'd an outlaw learn to talk like that?",
+          "You a preacher or something?",
+          "Mister, you sound like the bank.",
+          "That's a funny accent for a cowboy."
+        ]
+      }
+    },
+    "agency_spotted": {
+      "description": "Plunkett agents are seen nearby (approaching, watching, or in disguise).",
+      "lines": {
+        "protagonist": [
+          "Bowlers. Two o'clock.",
+          "Oh, no.",
+          "Not now.",
+          "Plunketts.",
+          "I see you, Barty.",
+          "That cactus is wearing shoes.",
+          "Of all the towns.",
+          "Somebody's polite in that alley.",
+          "Is that a string quartet? That's a string quartet.",
+          "Keep walking. Don't look at the washerwoman.",
+          "They found me. They always find me.",
+          "If that's Mabel, I'm moving to the bayou.",
+          "Lavender. I can smell the lavender from here."
+        ],
+        "gang": [
+          "Them polite bounty hunters again, Cash.",
+          "There's men in grey hats watching the camp.",
+          "Why's that washerwoman got a moustache?",
+          "Cash, your dentist is here.",
+          "Rider. Bowler hat. Polite.",
+          "Somebody's set up a lemonade stand on the ridge. With a banner.",
+          {"text": "Two Plunketts, east ridge. One has a cello.", "cond": "in_the_know(chr_hen)"}
+        ],
+        "agent": [
+          "Target sighted. Smile, everyone.",
+          "There he is! Don't stare, it's rude.",
+          "Mr. Harrowgate at the dry goods store. Shall I alert the band?",
+          "I am not Agent Finch. I am a local cactus.",
+          "Sir is wearing the brown hat today. Noted.",
+          "Positions. No running. We never run. We arrive."
+        ],
+        "townsfolk": [
+          "Who are those men in grey?",
+          "There's a brass band behind the livery. Is it a holiday?",
+          "Fella in a bowler asked me about you. Very nicely.",
+          "Somebody's asking after a 'Mr. Harrowgate'. You know him?",
+          "The Plunketts are in town. Lock up your heirs.",
+          "That cactus said 'good morning' to me."
+        ]
+      }
+    },
+    "agency_capture_attempt": {
+      "description": "Agents actively try to net, lasso or corner the player.",
+      "lines": {
+        "protagonist": [
+          "Not today, Mabel!",
+          "Get that rope off me!",
+          "I'm not going!",
+          "You'll have to catch me!",
+          "Let go of my boot!",
+          "I'm busy!",
+          "Tell my mother I said no!",
+          "I am not wearing the cravat!",
+          "That's my good arm!",
+          "No! No baths!",
+          "Unhand me. I mean: get off!",
+          "Biscuit! Kick the nice man!",
+          "Not the lemonade!"
+        ],
+        "agent": [
+          "Mr. Harrowgate! A moment of your time!",
+          "We are lassoing the gentleman, not the horse!",
+          "Nets! Gently! Gently!",
+          "Sir, please stop struggling, you'll crease!",
+          "Lovely form, sir! Knees soft!",
+          "Mr. Quiet, the exit, if you please.",
+          "Your carriage awaits, sir! All of them do!",
+          "Got him! Oh. No. That's Agent Dove."
+        ],
+        "gang": [
+          "They're after Cash! Again!",
+          "Cut him loose!",
+          "Why do they want him so bad?",
+          "Shoot the rope! Not him! The rope!",
+          "Those are the politest kidnappers I ever saw!",
+          "Leave him alone, he's ours!"
+        ],
+        "townsfolk": [
+          "Run, mister! They've got lemonade!",
+          "Is this a parade?",
+          "They're lassoing a man! In the street!",
+          "Should we help? Help who?",
+          "Is that a wedding or an arrest?",
+          "Lovely band, though."
+        ]
+      }
+    },
+    "agency_lost": {
+      "description": "The player escapes a Plunkett pursuit.",
+      "lines": {
+        "protagonist": [
+          "Lost 'em.",
+          "Not today.",
+          "Ha.",
+          "Sorry, Mabel.",
+          "Give my regards to the band.",
+          "Same time next week.",
+          "That was close.",
+          "Next time bring a faster cake.",
+          "Free. For now.",
+          "Good girl, Biscuit. Good girl.",
+          "I'll write. I won't write.",
+          "Tell Wren I said hello. Actually, don't."
+        ],
+        "agent": [
+          "He went that way! Or the other way! He went a way!",
+          "Well done, sir! Same time next week!",
+          "Pack up the lemonade. Not the cake. We'll eat the cake.",
+          "Note it, Dove. 'Escaped, beautifully.'",
+          "We'll try again at four.",
+          "Nobody's to be sad. Sad agents nap."
+        ]
+      }
+    },
+    "courtesy_wake": {
+      "description": "Player wakes aboard the Courtesy after being Plunketted. Speaker: Mr. Pomfrey (agent type).",
+      "lines": {
+        "protagonist": [
+          "...Oh, no.",
+          "Not again.",
+          "How long?",
+          "Lavender. It's lavender again.",
+          "Who dressed me? Don't answer.",
+          "Pomfrey.",
+          "Where are we?",
+          "Did you shave the left side twice?",
+          "I'm leaving now.",
+          "That bath was very nice and I'm leaving.",
+          "Where's my gun? Laundered. Of course.",
+          "Tell my mother I'm fine. And no."
+        ],
+        "agent": [
+          "Good morning, Mr. Harrowgate. Please don't move. I'm nearly finished with the difficult part.",
+          "Good morning again, sir. I've re-shaved the left side. It had become agitated.",
+          "Welcome back, sir. The agents send their regards and a mild complaint.",
+          "Sir. You were very nearly away that time. I was quite proud. Please sit.",
+          "Ah. Sir. I've drawn a second bath. The first one knows what you did.",
+          "Welcome back, sir. That was very quick. I hadn't even put the kettle on.",
+          "Your effects have been laundered, sir. I've oiled the revolver. I've also oiled the bullets. I'm told that was a mistake.",
+          "Your mother sends her love and a list.",
+          "Sir, there was a bird in your hair again. A different bird."
+        ]
+      }
+    },
+    "lawman_challenge": {
+      "description": "A lawman confronts the player (wanted, suspicious, or ordinance violation).",
+      "lines": {
+        "protagonist": [
+          "Evening, Sheriff.",
+          "Wasn't me.",
+          "I'm just passing through.",
+          "You've got the wrong man. I've got the wrong face.",
+          "What's the charge?",
+          "Is that an ordinance?",
+          "I paid that fine. I'll pay that fine.",
+          "Put it on my account.",
+          "You don't want to do this.",
+          "Let's all keep our hands where the light is.",
+          "Ask your questions. I'll answer some of 'em.",
+          "I'm a law-abiding citizen. Most days. Today's not most days."
+        ],
+        "lawman": [
+          "Hold it right there.",
+          "You. Hands where I can see 'em.",
+          "You fit a description. A handsome one, oddly.",
+          "Ordinance fourteen: no evening dress before evening.",
+          "I'm gonna need you to come with me.",
+          "Count one: you look like trouble. Not a crime. Noting it.",
+          "Name?",
+          "I've seen your face on a poster. It was nicer on the poster."
+        ]
+      }
+    },
+    "rob_harrowgate": {
+      "description": "Player robs any H.T. property (train, coach, depot, bank, company store).",
+      "lines": {
+        "protagonist": [
+          "Technically, this is a withdrawal.",
+          "Is it stealing if it's— never mind.",
+          "Thank you for your custom.",
+          "The H.T. regrets the inconvenience.",
+          "Consider it a dividend.",
+          "Uncle— uh. Uncle Sam won't see a cent.",
+          "Put it on the family account.",
+          "Some of this is mine. Most of it's mine. Don't think about it.",
+          "Here's to the shareholders.",
+          "Somebody back east just felt a draft.",
+          "Grim particulars.",
+          "Remember Thorne's Crossing."
+        ],
+        "gang": [
+          "Take that, Harrowgate!",
+          "That's for Thorne's Crossing!",
+          "Rich men's money spends the same!",
+          "Fill the bags! Leave the receipt!",
+          "Captain's gonna love this.",
+          "One for the People's Line!"
+        ],
+        "townsfolk": [
+          "They're robbing the railroad! ...Good.",
+          "I didn't see nothing. On purpose.",
+          "Serves 'em right. Don't tell anybody I said so.",
+          "The company store? Take the scrip too!",
+          "Is that the Grim Particulars? Can I shake his hand?",
+          "Somebody get the sheriff. Slowly. Take your time."
+        ],
+        "lawman": [
+          "That's railroad property!",
+          "Robbing the H.T.? You're a dead man walking.",
+          "The company'll want your hide for this.",
+          "Drop the strongbox!",
+          "Not on my line!",
+          "Every Ironside man in the Territory'll be after you for this."
+        ]
+      }
+    },
+    "weather_rain": {
+      "description": "Idle line when it starts raining.",
+      "lines": {
+        "protagonist": [
+          "Rain. Good.",
+          "Back home somebody'd be holding an umbrella over me. Weak. Terrible. Miss it.",
+          "Here it comes.",
+          "Wet again.",
+          "Nice. Washes the lavender off.",
+          "Rain on the prairie. Smells like money. I mean grass.",
+          "Should've brought a coat. Should've brought a man to carry the coat.",
+          "Come on, Biscuit. Let's find a tree.",
+          "Nothing like a cold rain to remind you you're alive.",
+          "Wet boots. Wet hat. Living the dream.",
+          "My tailor would weep.",
+          "Fine. Rain. Fine."
+        ],
+        "gang": [
+          "Get the powder under cover! GOLDIE!",
+          "Rain again. Stew'll be soup.",
+          "Somebody bring the horses in.",
+          "Smell that? That's good rain.",
+          "Rufus, get away from the tree, you'll get struck. Again.",
+          "Lord, my back. My back knows the rain before the sky does."
+        ]
+      }
+    },
+    "camp_idle": {
+      "description": "Idle lines at camp (protagonist muttering, gang members to Cash).",
+      "lines": {
+        "protagonist": [
+          "Home sweet home.",
+          "Smells like stew. Smells like the same stew.",
+          "Quiet tonight.",
+          "Could sleep a week.",
+          "Somebody's singing. Badly. Good.",
+          "Four dollars short. Huh.",
+          "Nothing to report. Some birds.",
+          "This. This right here.",
+          "Wouldn't trade it. Not for anything. Not for forty million anythings.",
+          "Pip's copying my walk again.",
+          "Need to clean the gun.",
+          "Fire's low. I'll get wood. I know how to get wood. I learned."
+        ],
+        "gang": [
+          "Evening, Cash.",
+          "Stew's different tonight. Dee says.",
+          "You seen my hat? Turnip had it.",
+          "Captain wants a word. Captain always wants a word.",
+          "Sit down, you're making the fire nervous.",
+          "Pip's been walking like you all day. It's unsettling.",
+          {"text": "You know you sleep with your hands folded? Like a dead duke.", "cond": "cover < 60"},
+          {"text": "Cash. I'm not asking. I'm just saying I'm not asking.", "cond": "cover < 40"},
+          {"text": "Glad you're back. Whoever you are.", "cond": "trust >= 50"}
+        ]
+      }
+    }
+  }
+}

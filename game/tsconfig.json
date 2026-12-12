@@ -17,5 +17,5 @@
     "types": ["vite/client", "node"],
     "allowImportingTsExtensions": false
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "tests", "bench", "vite.config.ts"]
 }

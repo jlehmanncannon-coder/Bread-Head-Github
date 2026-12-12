@@ -114,6 +114,7 @@ export class AvatarSystem implements System<Game> {
         crouching: motor.crouching,
         seated: false,
         lookPitch: e.components.localPlayer ? -g.cameraRig.pitch : 0,
+        armsForward: e.components.localPlayer && g.cameraRig.mode === 'fp' ? 1 : 0,
       }, dt);
       avatar.applyPose(pose);
       if (e.components.localPlayer) avatar.setHeadVisible(g.cameraRig.mode !== 'fp');

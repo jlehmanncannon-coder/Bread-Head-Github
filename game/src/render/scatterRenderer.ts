@@ -47,7 +47,7 @@ const GEOMETRY: Record<string, Box[]> = {
     [1.5, 1.5, 1.5, 0, 4.9, 0, '#3c7540'],
     [0.6, 0.9, 0.6, 0, 6.0, 0, '#3c7540', Q],
   ],
-  conifer_far: [[0.5, 1.4, 0.5, 0, 0.7, 0, '#6b4528'], [2.6, 4.6, 2.6, 0, 3.6, 0, '#2f5d34']],
+  conifer_far: [[2.6, 5.4, 2.6, 0, 3.3, 0, '#2f5d34']], // trunk dropped: invisible at this range
   broadleaf: [
     [0.5, 2.2, 0.5, 0, 1.1, 0, '#74502f'],
     [0.9, 0.2, 0.25, 0.4, 2.0, 0, '#74502f'],
@@ -55,11 +55,11 @@ const GEOMETRY: Record<string, Box[]> = {
     [2.4, 1.3, 2.4, 0.3, 4.9, -0.2, '#6fad44', 0.5],
     [1.6, 1.2, 1.6, -1.2, 2.7, 0.8, '#5a9238', 0.3],
   ],
-  broadleaf_far: [[0.5, 2.2, 0.5, 0, 1.1, 0, '#74502f'], [3.6, 3.2, 3.4, 0, 3.6, 0, '#5f9a3c']],
+  broadleaf_far: [[3.6, 3.6, 3.4, 0, 3.4, 0, '#5f9a3c']],
   rock: [
-    [1.6, 0.9, 1.3, 0, 0.3, 0, '#8d8a84'],
-    [1.0, 0.7, 0.9, 0.35, 0.85, -0.1, '#a09c94', 0.5],
-    [0.7, 0.45, 0.6, -0.7, 0.15, 0.4, '#7e7a74', 0.9],
+    [1.6, 0.9, 1.3, 0, 0.3, 0, '#a8a296'],
+    [1.0, 0.7, 0.9, 0.35, 0.85, -0.1, '#b8b2a4', 0.5],
+    [0.7, 0.45, 0.6, -0.7, 0.15, 0.4, '#9a9488', 0.9],
   ],
   cactus: [
     [0.42, 3.0, 0.42, 0, 1.5, 0, '#4f8a3c'],
@@ -80,10 +80,18 @@ const GEOMETRY: Record<string, Box[]> = {
 };
 
 interface Batch { mesh: THREE.InstancedMesh; capacity: number; kind: ScatterKind; far: boolean; tris: number }
-interface Tile { key: string; x0: number; z0: number; size: number; data: Float32Array | null; layer: ScatterLayer }
+interface Tile {
+  key: string; x0: number; z0: number; size: number; layer: ScatterLayer;
+  data: Float32Array | null;
+  /** Per instance, precomputed once: cos*scale, sin*scale, tint, green tint, far-thinning hash. */
+  pre: Float32Array | null;
+}
+const PRE = 5;
 
 /** Distance beyond which trees switch to the simple variant and start thinning. */
-const TREE_NEAR = 450;
+const TREE_NEAR = 350;
+/** Camera movement (m) that triggers an instance rebuild. */
+const REBUILD_DIST = 40;
 
 export class ScatterRenderer {
   readonly group = new THREE.Group();
@@ -131,7 +139,7 @@ export class ScatterRenderer {
       this.lastTileCheckX = camX; this.lastTileCheckZ = camZ;
       this.updateTiles(camX, camZ);
     }
-    if (this.dirty || Math.hypot(camX - this.lastX, camZ - this.lastZ) > 24) this.rebuild(camX, camZ);
+    if (this.dirty || Math.hypot(camX - this.lastX, camZ - this.lastZ) > REBUILD_DIST) this.rebuild(camX, camZ);
   }
 
   private updateTiles(camX: number, camZ: number): void {
@@ -153,13 +161,14 @@ export class ScatterRenderer {
     req.sort((a, b) => a.d - b.d);
     for (const r of req) {
       const key = `${r.layer.name}_${r.x0 / r.layer.tileSize}_${r.z0 / r.layer.tileSize}`;
-      const tile: Tile = { key, x0: r.x0, z0: r.z0, size: r.layer.tileSize, data: null, layer: r.layer };
+      const tile: Tile = { key, x0: r.x0, z0: r.z0, size: r.layer.tileSize, data: null, pre: null, layer: r.layer };
       this.tiles.set(key, tile);
       this.pool.run<Extract<WorkerResponse, { type: 'scatter' }>>({ type: 'scatter', x0: r.x0, z0: r.z0, size: r.layer.tileSize, kinds: r.layer.kinds })
         .then((res) => {
           this.tileBuildMs.total += res.ms; this.tileBuildMs.n++;
           if (this.tiles.get(key) !== tile) return;
           tile.data = res.data;
+          tile.pre = precompute(res.data);
           this.dirty = true;
         })
         .catch((e) => console.error(e));
@@ -185,35 +194,37 @@ export class ScatterRenderer {
     const ox = this.origin.x, oz = this.origin.z;
     const maxD2 = new Float64Array(SCATTER_KIND_COUNT);
     for (let k = 0; k < SCATTER_KIND_COUNT; k++) maxD2[k] = SCATTER_MAX_DIST[k as ScatterKind] ** 2;
+    const near2 = TREE_NEAR * TREE_NEAR;
     for (const tile of this.tiles.values()) {
-      const d = tile.data;
-      if (!d) continue;
-      for (let i = 0; i < d.length; i += SCATTER_STRIDE) {
-        const kind = d[i] as ScatterKind, x = d[i + 1], y = d[i + 2], z = d[i + 3];
+      const d = tile.data, pre = tile.pre;
+      if (!d || !pre) continue;
+      // whole-tile reject
+      const tdx = Math.max(tile.x0 - camX, 0, camX - (tile.x0 + tile.size)), tdz = Math.max(tile.z0 - camZ, 0, camZ - (tile.z0 + tile.size));
+      if (tdx * tdx + tdz * tdz > SCATTER_MAX_DIST[ScatterKind.Conifer] ** 2) continue;
+      for (let i = 0, j = 0; i < d.length; i += SCATTER_STRIDE, j += PRE) {
+        const kind = d[i] as ScatterKind, x = d[i + 1], z = d[i + 3];
         const dx = x - camX, dz = z - camZ;
         const d2 = dx * dx + dz * dz;
         if (d2 > maxD2[kind]) continue;
         const pair = this.byKind[kind];
         let batch = pair.near;
-        if (pair.far && d2 > TREE_NEAR * TREE_NEAR) {
+        if (pair.far && d2 > near2) {
           batch = pair.far;
           // thin distant forests: keep fewer the farther they are
-          const keep = 1 - 0.55 * Math.min(1, (Math.sqrt(d2) - TREE_NEAR) / 1500);
-          if (hash2f(Math.floor(x * 4), Math.floor(z * 4), 77) > keep) continue;
+          const keep = 1 - 0.6 * Math.min(1, (Math.sqrt(d2) - TREE_NEAR) / 1400);
+          if (pre[j + 4] > keep) continue;
         }
         const n = counts.get(batch)!;
         if (n >= batch.capacity) continue;
-        const rot = d[i + 4], s = d[i + 5];
-        const c = Math.cos(rot) * s, sn = Math.sin(rot) * s;
+        const c = pre[j], sn = pre[j + 1], s = d[i + 5];
         const m = batch.mesh.instanceMatrix.array as Float32Array;
         const o = n * 16;
         m[o] = c; m[o + 1] = 0; m[o + 2] = -sn; m[o + 3] = 0;
         m[o + 4] = 0; m[o + 5] = s; m[o + 6] = 0; m[o + 7] = 0;
         m[o + 8] = sn; m[o + 9] = 0; m[o + 10] = c; m[o + 11] = 0;
-        m[o + 12] = x - ox; m[o + 13] = y - 0.05; m[o + 14] = z - oz; m[o + 15] = 1;
-        const tint = 0.85 + hash2f(Math.floor(x * 8), Math.floor(z * 8), 5) * 0.3;
+        m[o + 12] = x - ox; m[o + 13] = d[i + 2] - 0.05; m[o + 14] = z - oz; m[o + 15] = 1;
         const ca = batch.mesh.instanceColor!.array as Float32Array;
-        ca[n * 3] = tint; ca[n * 3 + 1] = tint * (0.96 + 0.08 * hash2f(Math.floor(x), Math.floor(z), 9)); ca[n * 3 + 2] = tint;
+        ca[n * 3] = pre[j + 2]; ca[n * 3 + 1] = pre[j + 3]; ca[n * 3 + 2] = pre[j + 2];
         counts.set(batch, n + 1);
       }
     }
@@ -245,4 +256,20 @@ export class ScatterRenderer {
   }
 
   get drawCalls(): number { return this.batches.filter((b) => b.mesh.count > 0).length; }
+}
+
+/** Per-instance constants computed once per tile (trig, tints, thinning hash). */
+function precompute(d: Float32Array): Float32Array {
+  const n = d.length / SCATTER_STRIDE;
+  const pre = new Float32Array(n * PRE);
+  for (let k = 0; k < n; k++) {
+    const i = k * SCATTER_STRIDE, x = d[i + 1], z = d[i + 3], rot = d[i + 4], s = d[i + 5];
+    const tint = 0.85 + hash2f(Math.floor(x * 8), Math.floor(z * 8), 5) * 0.3;
+    pre[k * PRE] = Math.cos(rot) * s;
+    pre[k * PRE + 1] = Math.sin(rot) * s;
+    pre[k * PRE + 2] = tint;
+    pre[k * PRE + 3] = tint * (0.96 + 0.08 * hash2f(Math.floor(x), Math.floor(z), 9));
+    pre[k * PRE + 4] = hash2f(Math.floor(x * 4), Math.floor(z * 4), 77);
+  }
+  return pre;
 }

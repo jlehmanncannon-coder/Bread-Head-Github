@@ -13,7 +13,8 @@
       "2. for each locus in order coat_loci, performance_loci, special_trait_loci: u_sire (allele pick: index 0 if u < 0.5 else 1), u_dam (same), u_mut_sire, u_mut_dam",
       "3. for each polygenic trait in order, for each of 10 loci: u_sire, u_dam, u_mut (one mutation draw per locus covering both slots: flip slot (u_mut*1e6) % 2 if u_mut < polygenic_flip_rate*2)",
       "4. for each polygenic trait in order: gaussian z_env (two draws)",
-      "5. conception draw happens BEFORE step 1, on the same stream"
+      "5. conception draw happens BEFORE step 1, on the same stream",
+      "6. favourite treat: u_inherit (< 0.5 -> dam's treat), then u_pick (index = floor(u_pick * 6) into [apple, carrot, sugar_cube, peppermint, oat_cake, molasses_lick]); both draws always consumed"
     ]
   },
   "coat_loci": [
@@ -560,10 +561,10 @@
       ],
       "expressed_when": "homozygous_recessive",
       "effect": {
-        "night_spook_mult": 0.5,
+        "night_fear_mult_override": 1.0,
         "night_speed_cap_removed": true
       },
-      "display": "Owl-Eyed: rides at full speed at night, half the night spooking.",
+      "display": "Owl-Eyed: rides at full speed at night and is no more fearful at night than by day.",
       "wild_default_freq_recessive": 0.015
     },
     {
@@ -605,7 +606,7 @@
       ],
       "expressed_when": "homozygous_recessive",
       "effect": {
-        "gunfire_spook_mult": 0.4
+        "gunfire_fear_mult": 0.4
       },
       "display": "Stoneheart: gunfire barely registers.",
       "wild_default_freq_recessive": 0.015
@@ -1201,10 +1202,10 @@
       "id": "mcoa",
       "trigger": "has silver_z",
       "effect_het": {
-        "night_spook_threshold_delta": -2
+        "night_fear_mult": 1.05
       },
       "effect_hom": {
-        "night_spook_threshold_delta": -6
+        "night_fear_mult": 1.15
       },
       "display": "Silver eyes: harmless by day, a touch jumpy at night.",
       "real_basis": "Multiple congenital ocular anomalies linked to PMEL17 silver."
@@ -1213,7 +1214,7 @@
       "id": "csnb",
       "trigger": "leopard is leopard_lp/leopard_lp",
       "effect_hom": {
-        "night_spook_threshold_delta": -12,
+        "night_fear_mult": 1.4,
         "night_speed_cap_mps": 6.5
       },
       "display": "Night blind: will not gallop after dark and spooks easily at night.",

@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview --port 4173 --strictPort",
-    "test": "vitest run",
+    "test": "vitest run tests",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "smoke": "node scripts/smoke.cjs"
+    "smoke": "node scripts/smoke.cjs",
+    "bench": "vitest run bench"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

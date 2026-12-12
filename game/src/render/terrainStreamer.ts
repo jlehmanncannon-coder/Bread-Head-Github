@@ -47,7 +47,7 @@ export class TerrainStreamer {
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkirt = skirt;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vSkirt;')
-        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, step(0.5, vSkirt)));');
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, step(0.0001, vSkirt)));');
     };
   }
 

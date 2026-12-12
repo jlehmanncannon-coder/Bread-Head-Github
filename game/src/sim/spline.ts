@@ -6,8 +6,14 @@ import type { Point2, SplineDef } from './worldDef';
 
 /** Sample a centripetal Catmull-Rom curve through `pts` at roughly `step_m` spacing. */
 export function sampleCatmullRom(pts: Point2[], step_m: number): Point2[] {
-  if (pts.length < 2) return pts.slice();
+  return sampleCatmullRomParam(pts, step_m).pts;
+}
+
+/** As sampleCatmullRom, plus `u`: the fractional control-point index of every sample. */
+export function sampleCatmullRomParam(pts: Point2[], step_m: number): { pts: Point2[]; u: number[] } {
+  if (pts.length < 2) return { pts: pts.slice(), u: pts.map((_, i) => i) };
   const out: Point2[] = [];
+  const u: number[] = [];
   const n = pts.length;
   const P = (i: number): Point2 => {
     if (i < 0) return [2 * pts[0][0] - pts[1][0], 2 * pts[0][1] - pts[1][1]];
@@ -30,10 +36,18 @@ export function sampleCatmullRom(pts: Point2[], step_m: number): Point2[] {
       const A1 = lerpP(p0, p1, t0, t1), A2 = lerpP(p1, p2, t1, t2), A3 = lerpP(p2, p3, t2, t3);
       const B1 = lerpP(A1, A2, t0, t2), B2 = lerpP(A2, A3, t1, t3);
       out.push(lerpP(B1, B2, t1, t2));
+      u.push(i + s / steps);
     }
   }
   out.push([pts[n - 1][0], pts[n - 1][1]]);
-  return out;
+  u.push(n - 1);
+  return { pts: out, u };
+}
+
+/** Linear interpolation of a per-control-point array at fractional index u. */
+export function atControl(values: number[], u: number): number {
+  const i = Math.min(Math.floor(u), values.length - 2), t = u - i;
+  return values[i] + (values[i + 1] - values[i]) * t;
 }
 
 /** A spline baked for fast queries. */
@@ -48,23 +62,31 @@ export interface BakedSpline {
   target: Float64Array;
   /** water surface height at each sample (rivers only) */
   water: Float64Array;
+  /** fractional control-point index of each sample (for per-point authored data) */
+  u: Float64Array;
+  /** half width of the core at each sample */
+  half: Float64Array;
+  /** widest half width */
   halfWidth: number;
-  reach: number; // halfWidth + falloff
+  reach: number; // max half width + falloff
   length: number;
 }
 
 export function bakeSpline(def: SplineDef, index: number, step_m = 10): BakedSpline {
-  const pts = sampleCatmullRom(def.points_m, step_m);
+  const { pts, u: uu } = sampleCatmullRomParam(def.points_m, step_m);
   const n = pts.length;
-  const xs = new Float64Array(n), zs = new Float64Array(n), s = new Float64Array(n);
+  const xs = new Float64Array(n), zs = new Float64Array(n), s = new Float64Array(n), u = new Float64Array(uu), half = new Float64Array(n);
+  let maxHalf = 0;
   for (let i = 0; i < n; i++) {
     xs[i] = pts[i][0]; zs[i] = pts[i][1];
     if (i > 0) s[i] = s[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
+    half[i] = (def.widths_m ? atControl(def.widths_m, u[i]) : def.width_m) / 2;
+    maxHalf = Math.max(maxHalf, half[i]);
   }
   return {
-    def, index, xs, zs, s,
+    def, index, xs, zs, s, u, half,
     target: new Float64Array(n), water: new Float64Array(n),
-    halfWidth: def.width_m / 2, reach: def.width_m / 2 + def.falloff_m, length: s[n - 1],
+    halfWidth: maxHalf, reach: maxHalf + def.falloff_m, length: s[n - 1],
   };
 }
 

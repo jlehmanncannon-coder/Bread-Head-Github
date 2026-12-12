@@ -582,6 +582,17 @@
       "indulge_reward": "kitty_bonus_5pct"
     },
     {
+      "id": "copperplate_signature",
+      "category": "learning",
+      "tier": 1,
+      "contexts": [
+        "mission_social",
+        "store"
+      ],
+      "urge_text": "You are signing a register. Your hand wants to write in perfect copperplate.",
+      "indulge_reward": "decency_1"
+    },
+    {
       "id": "i_say",
       "category": "speech",
       "tier": 1,

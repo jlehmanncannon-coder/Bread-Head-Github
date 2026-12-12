@@ -207,6 +207,7 @@ real bullets, and the chapter ends in fire.
 - **Set piece:** a covered-bridge crossing with a posse on the far bank; Goldie drops the bridge behind them.
 - **Cover / honor:** naming the families who own each estate (-2 each, three opportunities); Hen notes it.
 - **Best joke:** Cash: "That's the Pennywhistle place. Eleven pugs. Lovely drainage." Hen: "How do you know about the drainage?"
+- **Main choice:** At the covered bridge: drop it behind you (Goldie's charge; strands a farmer's wagon on the far side, honor -2) or hold the posse off by gunfire (harder, honor +2).
 
 #### `ch2_humble_pie`: Humble Pie
 - **Giver:** Dee. **Start:** Humble Pie town green, Harvest Fair.
@@ -219,6 +220,7 @@ real bullets, and the chapter ends in fire.
   Barty's invitation arrives baked into the winning pie (-10 if Dee cuts it in front of the gang; the
   scripted fix is Cash eating the slice, invitation and all).
 - **Best joke:** Barty, from inside the pie: "I am not Agent Finch. I am a regional pie."
+- **Main choice:** Barty's pie slice: eat it whole, invitation and all (Cover safe, health -), blame the baker, or hand it to Dee ('Is this paper, Cash?').
 
 #### `ch2_the_stud_book`: The Stud Book (horse breeding intro)
 - **Giver:** Hob. **Start:** Sweetbriar Stud, south of Humble Pie.
@@ -230,6 +232,7 @@ real bullets, and the chapter ends in fire.
 - **Showcases:** breeding system tutorial, stable, stealth (stealing the page), social.
 - **Cover / honor:** the stud book page (-20 if Hob reads it; scripted stealth lets you prevent it).
 - **Best joke:** Widow Fairweather: "Imperial Consequence. What a name. What on earth was the consequence?" Cash: "Me."
+- **Main choice:** When the Widow reads out 'Imperial Consequence': claim Biscuit was stolen from the Harrowgates (+5), claim it's a common name, or ask Hob about his book (deflect).
 - **Mechanics assumed:** breeding produces a foal later (horse agent decides timescale); Hob's foal
   forecast UI is introduced here.
 
@@ -243,6 +246,7 @@ real bullets, and the chapter ends in fire.
 - **Cover / honor:** "guessing" the layout correctly (-2 each guess; three guesses; answering wrong on
   purpose +2 each, but the plan then has a dead end Cash must fix himself during the Ball).
 - **Best joke:** the Captain: "You've a gift for houses, Cash." Cash: "I've robbed a lot of houses." Captain: "You've robbed four." Cash: "I've looked at a lot of houses."
+- **Main choice:** Each of three layout 'guesses': answer right (impress the Captain, Cover -2) or wrong on purpose (Cover +2, creates a dead end to fix in the Ball).
 
 #### `ch2_below_stairs`: Below Stairs
 - **Giver:** none (Cash alone, night). **Start:** Harrowgate Hall kitchen garden.
@@ -253,6 +257,7 @@ real bullets, and the chapter ends in fire.
 - **Showcases:** stealth (night, house guards, dogs who know him), social.
 - **Cover / honor:** no gang present. Honor +5 for keeping the gang safe.
 - **Best joke:** Grisewood: "I have laid out your riding things, sir. I didn't know where you'd be. I laid them out in several places."
+- **Main choice:** Grisewood asks if he should tell Mrs. Harrowgate: yes (sets `mother_forewarned`, she covers him at the Ball), no, or 'tell her I'm well and to stop writing' (she writes more).
 
 #### ★ `ch2_harvest_ball`: The Harvest Ball (SET PIECE: gala heist)
 - **Giver:** the Captain. **Start:** Harrowgate Hall, servants' entrance, evening.
@@ -263,7 +268,9 @@ real bullets, and the chapter ends in fire.
   him across the ballroom, walks up, and says "Have we met?" Then the fireworks, the getaway, and the
   silver.
 - **Showcases:** social stealth (disguise, suspicion meters for named NPCs), dance minigame, heist,
-  getaway carriage chase.
+  getaway carriage chase. Running gag through the Ball: every time something breaks (a vase, a
+  champagne tower, an ice swan), Cash murmurs its price without meaning to ("Four hundred."
+  "Eleven hundred." "That was a wedding gift. Nine."), and Pratt starts keeping a list.
 - **Set piece:** the strongroom during the fireworks; the getaway down the poplar avenue with Nell
   driving a stolen landau and Plunkett carriages in pursuit.
 - **Cover / honor:** the most Cover-dangerous mission in the game. Per-NPC suspicion: mother (scripted
@@ -272,6 +279,7 @@ real bullets, and the chapter ends in fire.
 - **Reward:** the Harrowgate armoury: a family heirloom rifle (engraved, unlocks engraving upgrades;
   also a Cover item).
 - **Best joke:** Honoria, offering her hand: "Have we met?" Cash: "No, madam." Honoria: "Pity. You look like someone who'd write to his mother."
+- **Main choice:** Honoria's 'Have we met?': say no, say 'Not since you last stood me in a corner', or kiss her hand (Grisewood weeps audibly; Cover -10 if Pratt is near).
 
 #### `ch2_clementine`: The Bounty Hunter
 - **Giver:** none (ambush). **Start:** Applejack Orchard, morning after.
@@ -282,6 +290,7 @@ real bullets, and the chapter ends in fire.
 - **Showcases:** horse chase through tight terrain, lasso (Clementine uses one), social.
 - **Cover / honor:** if Pip sees her (scripted risk in the orchard): -5.
 - **Best joke:** Clementine: "We were promised to each other at six. I bit you. You cried. It was the happiest day of my life."
+- **Main choice:** In the cider press: flirt, deflect, or offer her a cut of the silver to go away (sets `romance_clementine` true / false / 'business').
 - **Flags:** opens `romance_clementine` (choice at the end: flirt / deflect).
 
 #### `ch2_a_civic_donation`: A Civic Donation
@@ -294,6 +303,7 @@ real bullets, and the chapter ends in fire.
 - **Showcases:** gunfight in a riverside town, cover-based shooting, escape.
 - **Cover / honor:** none. Introduces Ironside enemy type.
 - **Best joke:** Coldwell, to an agent who protests: "Plunkett sends invitations. I send men."
+- **Main choice:** Ironside corners Hob: draw on them in the open (protect Hob, honor +5) or run for the silver (keep the loot, Hob is wounded, loyalty -).
 
 #### `ch2_orchard_fire`: The Orchard Fire
 - **Giver:** the Captain. **Start:** Applejack Orchard, night.
@@ -305,6 +315,7 @@ real bullets, and the chapter ends in fire.
 - **Cover / honor:** honor +5 per gang horse saved (6). This is the chapter's straight beat: no joke in
   the final scene.
 - **Best joke (earlier in the fight):** Rufus, on fire, briefly: "It's fine! It's fine. It's out. I'm lucky."
+- **Main choice:** Deacon is down and the horse line is burning: go to Deacon first (he insists you didn't need to) or to the horses (he insists you were right). Both are right; it sets who thanks you on the ride.
 
 **Chapter close:** in Splinter's direction, the gang rides through the dark. The twins don't play.
 Title card: **"Old money burns slow."**
@@ -328,6 +339,7 @@ counting.
 - **Showcases:** minigames (axe throw, log roll, sawing rhythm), social.
 - **Cover / honor:** a waltz step on the log (-2, Pip copies it at camp: another -2).
 - **Best joke:** logger: "Where'd you learn feet like that?" Cash: "Fights." Logger: "What kind?" Cash: "...Cotillions."
+- **Main choice:** The log-rolling final against a champion logger: win with the waltz step (Cover -2), lose on purpose to keep the loggers sweet, or push him off (honor -2, prize money).
 
 #### `ch3_company_town`: Company Scrip
 - **Giver:** Deacon (from his sickbed). **Start:** the H.T. company store, Splinter.
@@ -339,6 +351,7 @@ counting.
 - **Cover / honor:** honor +10 for giving out the goods; a logger says "God bless you, sir" (tiny slip
   -2 if Cash answers "You're welcome, my good man").
 - **Best joke:** Cash, reading the scrip: "This is... a promise to pay you in more of this?" Deacon: "Now you're learning economics."
+- **Main choice:** A logger says 'God bless you, sir': 'You're welcome, my good man' (Cover -2), 'Don't thank me, thank the Captain' (loyalty +), or say nothing and tip your hat.
 
 #### `ch3_flume_ride`: The Flume
 - **Giver:** none (agency ambush). **Start:** the high flume above Splinter.
@@ -351,6 +364,7 @@ counting.
   sees the agents' banner ("WELCOME HOME MR. HARROWGATE") at the bottom: -10 unless Cash shoots it down
   in time (timed shot).
 - **Best joke:** Mabel, sailing past on a log: "Lovely form, Mr. Harrowgate! Knees soft!"
+- **Main choice:** At the bottom, Mabel's 'WELCOME HOME' banner: shoot it down, ride through it, or let Pip read it while you say it's for a different Harrowgate.
 
 #### `ch3_the_timetable`: The Timetable
 - **Giver:** the Captain. **Start:** Splinter depot.
@@ -361,6 +375,7 @@ counting.
 - **Cover / honor:** Pratt is lookout: if the salute is seen (-10). The player can avoid the
   stationmaster entirely for a quieter run.
 - **Best joke:** stationmaster, saluting: "Never saw you, sir. Never saw you at your christening, either. Lovely day."
+- **Main choice:** Caught by the stationmaster: return his salute (Cover -10 if Pratt sees), tie him up (honor -2), or ask him to go back to bed (he does).
 
 #### `ch3_footplate`: The Footplate (driving a train)
 - **Giver:** Nell. **Start:** the logging railway yard at Sawdust Hollow.
@@ -371,6 +386,7 @@ counting.
 - **Showcases:** train driving, light gunfight with yard watchmen.
 - **Cover / honor:** "That's a Class Four, it'll prime if you over-fill it" (-5 unless Nell is too happy to notice: she is; deltas halved this mission).
 - **Best joke:** Nell, at full regulator, weeping: "Don't talk to me. I'm in church."
+- **Main choice:** Nell asks if she can drive the Comet in the heist: promise her (she drives the Shay block well; flag), say 'one day', or tell her women aren't allowed on the footplate as a joke (she doesn't laugh; loyalty -2).
 
 #### `ch3_corny_on_watch`: Corny on Watch
 - **Giver:** none (night, camp). **Start:** Sawdust Hollow lookout post.
@@ -381,6 +397,7 @@ counting.
 - **Showcases:** social, a short stealth tail (follow Corny to the telegraph line first).
 - **Cover / honor:** Corny becomes In the Know (+10 Cover: he starts actively helping). Honor +5 for forgiveness.
 - **Best joke:** Corny: "I'm awake. I'm resting my eyes in a vigilant manner." Cash: "You're a Plunkett." Corny: "...Certainly not. We never nap."
+- **Main choice:** Corny's confession: threaten him, forgive him, or laugh. Sets Corny's loyalty tone for Chapters 3 to 6.
 
 #### `ch3_the_bear_facts`: The Bear Facts (hunting intro)
 - **Giver:** Miss Opaline Fairbanks (dime novelist). **Start:** Splinter boarding house.
@@ -391,6 +408,7 @@ counting.
 - **Showcases:** hunting, tracking, skinning, comedy chase.
 - **Cover / honor:** Opaline's serial (if bought later) prints "the Prussian Prince theory" (+5: decoy).
 - **Best joke:** Barty, in the bear suit: "I am not Agent Finch. I am a local bear. Grr. Please come with me."
+- **Main choice:** Opaline asks for 'your tragic secret': consumption, gambling, a lost love, or gout. Her serial prints whichever you pick.
 
 #### ★ `ch3_gilded_comet`: The Gilded Comet (SET PIECE: grand train heist)
 - **Giver:** the Captain. **Start:** Widowmaker Trestle.
@@ -407,6 +425,7 @@ counting.
 - **Cover / honor:** the portrait (disaster -20 if a gang member reaches the parlour first; scripted so
   Cash can always get there first if fast). Honor +5 for sparing the passengers' valuables.
 - **Best joke:** a steward, as bullets fly: "Will the gentleman be dining with us, sir? There's a sole."
+- **Main choice:** In the parlour car, the steward offers the sole: decline, accept (eat at speed in a gunfight; health +, Cover risk if Pratt arrives), or tip him (honor +1).
 
 #### `ch3_receipts`: Receipts
 - **Giver:** the Captain. **Start:** Sawdust Hollow.
@@ -418,6 +437,7 @@ counting.
 - **Cover / honor:** "C.P.H." slip (-5; flag `virgil_suspects`). The invitation (-10 unless Corny
   pockets it first: decoy, if Corny is In the Know he always does).
 - **Best joke:** Virgil: "Initials, Cash? Since when do you have *three*?" Cash: "...Cash Pays Half." Virgil: "You've never paid half of anything."
+- **Main choice:** Virgil: 'Initials, Cash? Three?' Answer 'Cash Pays Half', 'Cash, Plain and Honest', or blame Pratt's encyclopaedia ('it's how scholars sign').
 
 #### `ch3_sawmill`: The Sawmill
 - **Giver:** Hen (warning). **Start:** Splinter's great sawmill.
@@ -429,6 +449,7 @@ counting.
   the catwalks.
 - **Cover / honor:** honor +5 for not shooting Bligh's deputies (non-lethal takedowns, systems).
 - **Best joke:** Bligh, through a megaphone: "Count nine: robbery of a scrip store. Count ten: that was actually decent of you. Not a crime. Noting it."
+- **Main choice:** Bligh is pinned under a log carriage: free her (honor +10, `bligh_owes`) or leave her to her deputies.
 
 **Chapter close:** the gang climbs into snow. Title card: **"Timber."**
 
@@ -448,6 +469,7 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
 - **Showcases:** social con minigame, Habit Checks in Latin (respond in Latin = slip; respond badly = success).
 - **Cover / honor:** "Corneli" heard by Pratt (-5; Pratt's theory: "a defrocked professor!" is a +5 decoy).
 - **Best joke:** Penhallow: "The vocative, Cornelius! Even in danger! *Especially* in danger!"
+- **Main choice:** Penhallow says 'Salve, Corneli!': answer in perfect Latin (Cover -5), in Pratt's Latin ('Salve, vamoose'), or pretend he's speaking to Corny.
 
 #### `ch4_snow_tracks`: Snow Tracks
 - **Giver:** Hen. **Start:** Frostbite Ridge, tracking an elk.
@@ -458,6 +480,7 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
 - **Cover / honor:** confess: Hen In the Know (+10 effective, Trust bonus later). Lie: +5 Cover, but
   Hen's Chapter 5 trial line is "He lied to me in the snow."
 - **Best joke:** Hen: "Your boots were handmade. Five years ago. Resoled since, badly. By you."
+- **Main choice:** Hen waits for the truth: confess (Hen In the Know), lie, or say 'Ask me in the spring' (she will, in Chapter 5).
 
 #### `ch4_avalanche_season`: Avalanche Season
 - **Giver:** Rufus (by being buried). **Start:** the high pass.
@@ -468,6 +491,7 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
 - **Showcases:** traversal, rescue, cold survival, sled.
 - **Cover / honor:** honor +5.
 - **Best joke:** Rufus, dug out: "Oh good. I was worried it'd be a bear again."
+- **Main choice:** Rufus asks what Cash is hiding: deflect, tell him a true small thing (that he can't wash a shirt), or tell him everything (Rufus forgets by morning).
 
 #### `ch4_dead_latin`: Dead Latin
 - **Giver:** Penhallow. **Start:** Penhallow's office.
@@ -479,6 +503,7 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
 - **Cover / honor:** the password (Pratt hears: -5). Virgil overhears "back pay" (flag
   `virgil_suspects` +1; no Cover change, but Virgil's barks get sharper).
 - **Best joke:** Penhallow: "I'm not blackmailing you. I'm merely observing I'm owed eleven years' back pay and you're standing right there."
+- **Main choice:** Penhallow's price: pay with the assay heist, pay with a promise (he laughs; he remembers your promises), or offer him a job on the People's Line (flag for endings).
 
 #### `ch4_mabels_wedding`: A Winter Wedding
 - **Giver:** an invitation (not engraved for once; it's a wedding invitation from a Pickaxe couple).
@@ -492,6 +517,7 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
 - **Cover / honor:** being seen dancing too well (-5 per round); the gang's reaction to the cake topper
   (it's him, in sugar) -10 if not destroyed.
 - **Best joke:** Mabel: "Tonight's theme is Winter Wonderland, and you are the wonder, Mr. Harrowgate."
+- **Main choice:** Mabel asks for the first dance: dance well (Cover -5 per round), dance terribly on purpose (Mabel: 'You're doing that on PURPOSE'), or bolt before the music.
 
 #### `ch4_hard_currency`: Hard Currency
 - **Giver:** the Captain. **Start:** the Glory Hole Mine head-frame.
@@ -501,13 +527,15 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
 - **Showcases:** mine-cart traversal, scouting, light stealth.
 - **Cover / honor:** none. Sets up the arena.
 - **Best joke:** Goldie, in the dynamite store: "Oh, this is the happiest I've been since the bridge."
+- **Main choice:** Goldie wants to test a charge in the vault gallery: let her (it opens a shortcut used in the battle), or forbid it.
 
 #### ★ `ch4_glory_hole`: The Glory Hole (SET PIECE: the cave battle)
 - **Giver:** the Captain. **Start:** Glory Hole Mine, night shift.
 - **Summary:** The vault job goes well for nine minutes. Then Ironside and the Marshal seal the mine.
   A multi-stage running battle through the cave system: (1) the vault gallery, holding against Ironside
   in the dark by lamp-light; (2) the main haulage, fighting from runaway ore carts; (3) the crystal
-  caves, where FOCUS reflections confuse enemies and allies alike; (4) the underground lake, crossing on
+  caves, where every gunshot echoes three times, Ironside men shout "WHO SAID THAT?" at the echoes,
+  and Cash can throw his voice off the crystals to split them up; (4) the underground lake, crossing on
   a barge under fire; (5) the flooded lower workings, where a cave-in splits the gang. **The choice:**
   Cash can reach Hob and Pip (trapped by rising water) or Virgil and Goldie (pinned by Ironside). The
   group he doesn't reach is captured by the Marshal. Throughout, a Plunkett invitation is carved into a
@@ -519,6 +547,7 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
   sealed earlier; his Chapter 5 dialogue changes). If Pip is left behind, Pip's Chapter 5 jailbreak line
   is "You came. You always come. Why do you always come?"
 - **Best joke:** Mr. Quiet's carved wall: "MR. QUIET REGRETS THE INCONVENIENCE. RSVP."
+- **Main choice:** The cave-in: reach Hob and Pip, or Virgil and Goldie (`cave_saved`).
 
 #### `ch4_down_the_mountain`: Down the Mountain
 - **Giver:** Nell. **Start:** Glory Hole lower adit.
@@ -528,6 +557,7 @@ Everything builds to the Glory Hole, a mine where Ironside and the Marshal trap 
 - **Showcases:** train escape, gunfight from a moving train, handcar enemies.
 - **Cover / honor:** none.
 - **Best joke:** Nell, as they drop 400 metres in ninety seconds: "She's not braking. She's thinking about braking."
+- **Main choice:** The ore train's brakes fail: let Nell try the regulator trick, or uncouple the rear ore cars onto the pursuing Ironside handcars.
 
 **Chapter close:** two of them are in irons. Title card: **"Down."**
 
@@ -548,6 +578,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Showcases:** camp, canyon traversal, social.
 - **Cover / honor:** Cash's reaction to "Harrowgate Savings & Trust" (Habit Check: flinch vs. spit).
 - **Best joke:** Wick: "I dug this canyon." Hen: "With what?" Wick: "Patience."
+- **Main choice:** The Captain announces the Savings & Trust: flinch (Cover -5), spit (Cover +2), or say 'Banks are where the money sleeps' (Pratt writes it down).
 
 #### `ch5_fort_contrition`: Fort Contrition
 - **Giver:** the Captain. **Start:** Fort Contrition, the Marshal's desert stockade.
@@ -557,6 +588,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Showcases:** stealth or assault, jailbreak, wagon escape.
 - **Cover / honor:** honor +5 for no deputy deaths.
 - **Best joke:** Gage: "Count four, Marshal? Or are we on five?" (the Marshal isn't there.)
+- **Main choice:** Gage, holding the keys: knock him out, talk him into handing them over (he's very bad at saying no), or tie him up and read him his own charges.
 
 #### `ch5_taking_the_waters`: Taking the Waters
 - **Giver:** Pratt. **Start:** the Last Resort Grand Thermal Spa (mostly empty).
@@ -566,6 +598,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Showcases:** social stealth, exploring the steam tunnels.
 - **Cover / honor:** spa expertise (-2 per Habit Check fail; 3 checks).
 - **Best joke:** Cash, to the attendant: "It's a degree too warm. Not for me. For the... principle of the thing."
+- **Main choice:** The spa manager asks if the water's to sir's liking: complain like a lord (Cover -2, he trusts you completely), say it's fine, or ask about the tunnels directly.
 
 #### `ch5_nanny`: Elbows
 - **Giver:** none (agency scheme). **Start:** Last Resort main street.
@@ -576,6 +609,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Showcases:** comic chase (inverted: you sprint, she strolls, and pathing guarantees she cuts you off).
 - **Cover / honor:** if a gang member sees her say "Cornelius, elbows" (-10).
 - **Best joke:** Nanny: "I have outlived four husbands and a war, young man. I can outlast you on a staircase."
+- **Main choice:** Cornered on the stairs, Nanny says 'Elbows': fix your elbows (she lets you go, out of pride), run, or hug her (she lets you go, out of shock).
 
 #### `ch5_high_noon_ish`: High Noon, Roughly
 - **Giver:** Elroy Parch (challenge). **Start:** Last Resort main street.
@@ -587,6 +621,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Cover / honor:** "Name your second" (slip -5; the gang thinks it's the coolest thing they've ever
   seen: net 0 if Lettie is his second, scripted).
 - **Best joke:** Elroy: "Delroy says that was a fair fight. Delroy nodded. That's a nod."
+- **Main choice:** Name your second: Lettie, Old Wick, or Pip. Then: kill Delroy or disarm him.
 
 #### `ch5_dynamite_run`: Dynamite Run
 - **Giver:** Goldie. **Start:** Red Shelf Quarry.
@@ -598,6 +633,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Cover / honor:** Hen (or Corny, if present) can tail Virgil: if the player follows him instead of
   finishing, they see him enter the telegraph office but cannot stop the message (fixed). It plants doubt.
 - **Best joke:** Goldie: "Little stick for the lock, big stick for the feelings."
+- **Main choice:** Virgil rides off 'to telegraph my sister': let him go, follow him (miss the wagon timing), or send Corny/Hen.
 
 #### ★ `ch5_one_last_job`: One Last Job (SET PIECE: the bank job that goes wrong)
 - **Giver:** the Captain. **Start:** Last Resort Grand Thermal Spa steam tunnels.
@@ -613,6 +649,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Cover / honor:** **the reveal. Cover is retired.** Trust is computed (bible 6.1). Virgil is missing
   at the rendezvous.
 - **Best joke:** the manager: "Shall I have the trust fund brought up, sir, or will you be robbing it yourself?"
+- **Main choice:** The manager offers the trust fund: refuse in front of the gang, take it all, or say 'Give it to them'. All fail to stop the reveal; each changes the trial lines.
 
 #### `ch5_the_long_ride`: The Long Ride
 - **Giver:** the Captain. **Start:** outskirts of Last Resort.
@@ -626,6 +663,7 @@ job" and "the bank job that goes wrong". It ends with the reveal.
 - **Cover / honor:** Trust established. This is the chapter's straight beat; the only joke allowed is
   Corny's confession, which lands as both.
 - **Best joke:** Corny, standing: "While we're doing this, I'm a Plunkett agent." Silence. Wick: "I knew your father."
+- **Main choice:** At the trial, the Captain asks the price of Thorne's Crossing: say the number, say 'I don't know' (a lie; Trust -), or say 'Too much.'
 
 **Chapter close:** Cash and Corny ride east into the dark. Title card: **"Dry."**
 
@@ -646,6 +684,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** boats, fishing/trapping, economy.
 - **Cover / honor:** Trust +2 (word gets back). Honor +2.
 - **Best joke:** Cash, holding forty cents: "Is that a lot?" Corny: "No, sir." Cash: "It feels like a lot."
+- **Main choice:** Your first forty cents: keep them, give them to Corny, or put them in a church box.
 
 #### `ch6_tea_with_wren`: Tea with Mr. Wren
 - **Giver:** Wren. **Start:** Wren's houseboat at Crawdad Landing.
@@ -656,6 +695,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** social; a short boat ride to the meeting.
 - **Cover / honor:** none.
 - **Best joke:** Wren: "I have pursued forty-one heirs, sir. Forty enjoyed their inheritance. I suspect you might be the one who deserves it."
+- **Main choice:** Wren offers the agency's help: accept, refuse (it helps anyway, more politely), or ask him to stop pursuing you (he can't; it's in the Handbook).
 
 #### `ch6_bottomfeeders`: The Bottomfeeders
 - **Giver:** Ophelia Gristle. **Start:** the Bottomfeeders' flatboat camp.
@@ -665,6 +705,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** card minigame, boat gunfight.
 - **Cover / honor:** none (there's nothing left to hide). Honor + for fair play.
 - **Best joke:** Ophelia: "I know a rich man's tell. You got about nine."
+- **Main choice:** Ophelia's last hand: play honest and lose a little, cheat and win (honor -5; she knows), or fold and challenge her to a fight instead.
 
 #### `ch6_the_prosperity`: The Prosperity
 - **Giver:** Wren / Winnie (who has arrived with her father's travel itinerary). **Start:** the bayou channel.
@@ -675,6 +716,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** stealth, optional loud escape on boats.
 - **Cover / honor:** honor +5 for a no-kill run.
 - **Best joke:** Thaddeus, to Virgil: "Vice-President of Relocations. It's a real title. I made it this morning."
+- **Main choice:** Overhearing Virgil and Thaddeus: reveal yourself now (loud escape, honor neutral) or listen to the end (learn Stiltwater is the target; stealth).
 
 #### `ch6_rain_check`: Rain Check
 - **Giver:** Lettie. **Start:** a flooded cemetery on the edge of the bayou.
@@ -685,6 +727,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** shooting minigame, social.
 - **Cover / honor:** Trust +15. The final score on her hat band is the player's real result.
 - **Best joke:** Lettie: "Forty-one to forty. Don't say it was the rain." Cash: "It's raining." Lettie: "Don't say it."
+- **Main choice:** Lettie asks why he never told her: 'I was scared you'd stop', 'I was having fun', or tell her the name of the river (the true answer; Trust highest).
 
 #### `ch6_bligh`: The Marshal's Ledger
 - **Giver:** Cash. **Start:** Bligh's camp at the bayou crossing.
@@ -695,6 +738,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** social, tense walk-in.
 - **Cover / honor:** honor +10 for delivering.
 - **Best joke:** Bligh: "Count fourteen: walking into a Marshal's camp unarmed. Not a crime. Very stupid. Noting it."
+- **Main choice:** Give Bligh the Ledger (`ledger_delivered`) or keep it as leverage.
 
 #### ★ `ch6_stiltwater`: Stiltwater (SET PIECE: bayou siege)
 - **Giver:** Hen (or Corny's agency contact). **Start:** Crawdad Landing, then Stiltwater.
@@ -706,6 +750,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Set piece:** the stilt village collapsing shack by shack while the gang retreats across rope bridges.
 - **Cover / honor:** Trust +15. Honor +5 per gang member personally protected.
 - **Best joke:** Dee, firing a shotgun from a stilt house: "It's a different stew tonight! It's got LEAD in it!"
+- **Main choice:** Coldwell's launch has the Captain and a burning boathouse has Dee and Pip: choose the order (both survive; who reaches safety first changes one trial-vote line in ch6_the_vote).
 
 #### `ch6_the_vote`: The Second Vote
 - **Giver:** the Captain. **Start:** the burnt-out Stiltwater dock.
@@ -718,6 +763,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** social.
 - **Cover / honor:** Trust outcome. Honest confession honor +10.
 - **Best joke:** the Captain: "Step Twelve: we take the rich boy to his party. I can't believe I'm saying Step Twelve."
+- **Main choice:** Confess everything, offer to buy them back, or say nothing and leave.
 
 #### `ch6_settling_accounts`: Settling Accounts
 - **Giver:** Hen. **Start:** Virgil's hiding place, a sunken paddle steamer.
@@ -727,6 +773,7 @@ betrayal, and the gang's choice. The play: Trust rises through what Cash *does*,
 - **Showcases:** gunfight in a wreck, moral choice.
 - **Cover / honor:** see choices.
 - **Best joke:** Virgil: "We're four dollars short. It was me. It was always me. I'm sorry. Here." *(hands over four dollars)*
+- **Main choice:** Virgil's fate: spare him, kill him, or hand him to Bligh.
 
 **Chapter close:** the gang rides out of the swamp together. The twins play. Title card: **"Low water. Rising."**
 
@@ -748,6 +795,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
 - **Showcases:** city traversal, trams, shops, gun upgrades tier 3.
 - **Cover / honor:** none.
 - **Best joke:** Séverine: "You hold a revolver like a fish knife, darling."
+- **Main choice:** Séverine offers to fence the family heirlooms you still carry: sell (money), refuse, or give them to Pip.
 
 #### `ch7_the_velvet_hand`: The Velvet Hand
 - **Giver:** Séverine. **Start:** the Velvet Hand's base in the shuttered Imperial Opera House.
@@ -757,6 +805,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
 - **Showcases:** social stealth, heist.
 - **Cover / honor:** none; honor neutral.
 - **Best joke:** club member: "Harrowgate! Haven't seen you since school. You look *awful*." Cash: "Thank you."
+- **Main choice:** A schoolfriend at the Club asks if you're really an outlaw now: say yes and rob him on the spot, say no, or say 'only on weekdays'.
 
 #### `ch7_measured`: Measured
 - **Giver:** Wren. **Start:** Sloane & Sons, Tailors.
@@ -767,6 +816,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
 - **Showcases:** social comedy, short gunfight.
 - **Cover / honor:** none.
 - **Best joke:** the tailor: "Your inseam has changed, sir. You've been riding. It shows in the inseam. Everything shows in the inseam."
+- **Main choice:** The minor directors ask to pre-seat you: sit (they weep with joy; nothing changes), refuse politely, or seat them instead (Mabel is delighted).
 
 #### `ch7_mother`: Mother
 - **Giver:** Honoria. **Start:** the Harrowgate townhouse.
@@ -776,6 +826,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
 - **Showcases:** social; a horse ride with his mother through the city park (she rides better than he does).
 - **Cover / honor:** none.
 - **Best joke:** Honoria: "Your father wrote me memoranda. You write me nothing. I'm not sure which is worse."
+- **Main choice:** Honoria asks what he wants: 'the seat', 'the gang', or 'I don't know yet' (she says that's the first honest thing he's told her in six years).
 
 #### ★ `ch7_terminus_by_night`: Terminus by Night (SET PIECE: city shootout 1)
 - **Giver:** none (ambush). **Start:** leaving the townhouse.
@@ -788,6 +839,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
   fireworks.
 - **Cover / honor:** honor +5 for protecting civilians (systemic).
 - **Best joke:** Barty, staggering back in Cash's clothes: "Sir. I've done it. I'm *you*. Nobody looked at me *at all*."
+- **Main choice:** On the tram, Ironside threaten the driver: jump to save him (honor +5, harder route) or ride on.
 
 #### `ch7_the_courthouse`: In Absentia
 - **Giver:** Bligh (if she joined) or Winnie. **Start:** Territory Courthouse.
@@ -798,6 +850,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
 - **Showcases:** stealth, courtroom gunfight.
 - **Cover / honor:** `ledger_delivered` last chance.
 - **Best joke:** Judge Stroud: "Order! Order! I'll have order or I'll have lunch."
+- **Main choice:** Judge Stroud offers to dismiss the case if Cash swears to take the Chair: swear (binding; locks out The Walk-Out), refuse, or object on a point of charter law (he's thrilled).
 
 #### ★ `ch7_union_terminal`: Union Terminal (SET PIECE: city shootout 2)
 - **Giver:** the Captain. **Start:** Grand Terminus Union Terminal.
@@ -810,16 +863,21 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
   *Iron Sovereign* as it pulls out.
 - **Cover / honor:** honor +5 per hostage saved without collateral.
 - **Best joke:** station announcer, calm, over the gunfire: "The 4:15 to Humble Pie is delayed due to an heir on the line."
+- **Main choice:** Hostages: Lettie or the Captain first (both survive; first-freed fights beside you for the rest of the mission).
 
 #### `ch7_through_the_wall`: Through the Wall
 - **Giver:** Nell. **Start:** aboard the *Iron Sovereign*.
 - **Summary:** The Exposition's Palace of Progress has a display spur running into the hall. The gates
   are closed and guarded. Nell drives the *Iron Sovereign* through the city on the exhibition line with
   Ironside on pursuing engines; Goldie prepares a charge for the Palace wall. A rail-chase set piece
-  ending with the engine bursting into the Convention hall.
+  ending with the engine bursting into the Convention hall. In the cab, Cash finds a brass plate on
+  the brake stand: *Presented to Master Cornelius on his ninth birthday, with the compliments of the
+  Board.* He drove this engine once, on temporary track around the Harrowgate lawn, aged nine. Nell
+  has never been so jealous of anything.
 - **Showcases:** train chase, train-to-train combat.
 - **Cover / honor:** none.
 - **Best joke:** Nell, aiming at a wall: "Someday, I said. Someday."
+- **Main choice:** The Palace wall: let Goldie blow it (big bang) or tell Nell to just go through (bigger bang; Nell's line of the game).
 
 #### ★ `ch7_roll_call`: Roll Call (SET PIECE: the Convention finale)
 - **Giver:** none. **Start:** the Palace of Progress, Convention floor.
@@ -832,6 +890,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
 - **Set piece:** fighting on and between the display engines; the turntable duel.
 - **Cover / honor:** the ending check.
 - **Best joke:** Mrs. Plunkett, as Cash, filthy, bleeding, hatless, steps off the engine: "Four minutes to spare. Somebody find him a cravat."
+- **Main choice:** The ending choice (bible Section 7).
 
 #### `ch7_the_ride`: The Ride
 - **Giver:** none. **Start:** outside the Palace of Progress.
@@ -841,6 +900,7 @@ holds the city. Two great city shootouts, a train through a wall, and the choice
   as the newspapers roll behind them. The twins sing the final verse of the Ballad.
 - **Showcases:** cinematic ride.
 - **Best joke:** People's Line: Cash, braking the train two hundred metres short of the station: "Is that a lot?" Nell: "Yes."
+- **Main choice:** Who rides beside him (any gang member at Trust >= 50, Clementine, or Biscuit alone).
 
 ---
 
@@ -855,6 +915,7 @@ open world unlocks fully.
   is accurate.
 - **Showcases:** social, free roam.
 - **Best joke:** Pip, now fifteen, bows to a lady and then robs her, perfectly.
+- **Main choice:** Who you visit first: the Captain, Lettie, Corny, or your mother (sets the epilogue's opening scene).
 
 #### `ep_the_jug_line`: The Jug Line
 - **Giver:** Granny Sorrow (Hollow Jug Society). **Start:** the Hollow Jug still.
@@ -862,6 +923,7 @@ open world unlocks fully.
   Chairman ending, Cash's own railroad police). Proof that the fun survives the truth.
 - **Showcases:** wagon/rail chase, gunfight.
 - **Best joke:** Granny Sorrow: "We don't make whiskey, son. We make decisions you regret."
+- **Main choice:** When the revenue men stop the jug train: bluff as the Chairman/heir, shoot it out, or let Granny Sorrow talk.
 
 #### `ep_last_invitation`: The Last Invitation
 - **Giver:** Wren. **Start:** a hilltop above Second Thoughts.
@@ -870,3 +932,4 @@ open world unlocks fully.
   gang. The credits roll over the picnic.
 - **Showcases:** social; a final shooting contest with Lettie.
 - **Best joke:** Wren's invitation: "You are cordially invited. You are, for once, not surrounded."
+- **Main choice:** Wren's final invitation: accept, decline (he laughs for the first time in the game), or invite him to the gang.

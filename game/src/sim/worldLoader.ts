@@ -89,6 +89,7 @@ export function validateWorldDef(input: unknown, source = 'WorldDef'): WorldDef 
       num(n, 'ridged', np, { min: 0, max: 1 });
       num(n, 'persistence', np, { min: 0, max: 1 });
       num(n, 'offset_m', np, { optional: true });
+      num(n, 'warp_m', np, { optional: true, min: 0 });
       num(n, 'terrace_m', np, { optional: true, min: 0 });
       num(n, 'terrace_strength', np, { optional: true, min: 0, max: 1 });
     }
@@ -125,7 +126,40 @@ export function validateWorldDef(input: unknown, source = 'WorldDef'): WorldDef 
     num(s, 'falloff_m', p, { min: 0 });
     num(s, 'depth_m', p, { optional: true, min: 0 });
     num(s, 'smoothing_m', p, { optional: true, min: 0 });
+    const npts = Array.isArray(s.points_m) ? s.points_m.length : 0;
+    for (const k of ['elevations_m', 'widths_m', 'depths_m']) {
+      const v = s[k];
+      if (v === undefined) continue;
+      if (!Array.isArray(v) || v.length !== npts || !v.every((x) => typeof x === 'number' && Number.isFinite(x))) {
+        issues.push(`${p}.${k}: expected ${npts} finite numbers (one per point)`);
+      }
+    }
   });
+
+  if (w.plateaus !== undefined) {
+    if (!Array.isArray(w.plateaus)) issues.push('plateaus: expected an array');
+    else w.plateaus.forEach((q, i) => {
+      const p = `plateaus[${i}]`;
+      if (!isObj(q)) { issues.push(`${p}: expected an object`); return; }
+      str(q, 'id', p, ID_RE, 'snake_case id');
+      if (q.mode !== 'mesa' && q.mode !== 'pad') issues.push(`${p}.mode: expected "mesa" | "pad", got ${JSON.stringify(q.mode)}`);
+      if (!Array.isArray(q.centre_m) || q.centre_m.length !== 2 || !q.centre_m.every((c) => typeof c === 'number')) issues.push(`${p}.centre_m: expected [x, z]`);
+      num(q, 'radius_m', p, { min: 1 });
+      num(q, 'edge_m', p, { min: 0 });
+      num(q, 'elevation_m', p);
+    });
+  }
+  if (w.lakes !== undefined) {
+    if (!Array.isArray(w.lakes)) issues.push('lakes: expected an array');
+    else w.lakes.forEach((l, i) => {
+      const p = `lakes[${i}]`;
+      if (!isObj(l)) { issues.push(`${p}: expected an object`); return; }
+      str(l, 'id', p, ID_RE, 'snake_case id');
+      points(l, 'polygon_m', p, 3);
+      num(l, 'surface_m', p);
+      num(l, 'depth_m', p, { min: 0 });
+    });
+  }
 
   if (!isObj(w.colors)) issues.push('colors: expected an object');
   else for (const k of ['shore', 'water_shallow', 'water_deep', 'road', 'rail_bed', 'river_bed']) str(w.colors, k, 'colors', HEX_RE, '"#rrggbb"');

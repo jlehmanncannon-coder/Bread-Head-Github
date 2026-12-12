@@ -116,7 +116,7 @@ the door):
 > *Carriages at your convenience. Evening dress.*
 > *R.S.V.P. is not required. You are already attending.*
 
-**Wren's Itinerary, page 1** (collectible; one page per chapter, 30 in the game, each predicting
+**Wren's Itinerary, page 1** (collectible; 30 pages across the game, three in Chapter 1, each predicting
 Cash's escape to the minute, because the agency plans for failure as carefully as for success):
 > *9:40. Depart Adequate siding.*
 > *10:15. Mr. H. wakes. Pomfrey to shave.*

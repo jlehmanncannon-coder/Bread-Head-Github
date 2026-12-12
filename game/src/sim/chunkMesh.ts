@@ -29,7 +29,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
   const heights = new Float64Array(b * b);
   const sample = new TerrainSample(terrain.regions.length);
   const weights: Float64Array[] = [];
-  const surf = new Float32Array(n * n * 3); // road, rail, river overlays per inner vertex
+  const surf = new Float32Array(n * n * 4); // road, rail, river, lake overlays per inner vertex
   const regionIdx = new Uint8Array(n * n);
 
   for (let j = 0; j < b; j++) {
@@ -40,7 +40,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       if (i >= 1 && i <= n && j >= 1 && j <= n) {
         const k = (j - 1) * n + (i - 1);
         weights[k] = sample.weights.slice();
-        surf[k * 3] = sample.road; surf[k * 3 + 1] = sample.rail; surf[k * 3 + 2] = sample.river;
+        surf[k * 4] = sample.road; surf[k * 4 + 1] = sample.rail; surf[k * 4 + 2] = sample.river; surf[k * 4 + 3] = sample.lake;
         regionIdx[k] = sample.region;
       }
     }
@@ -67,7 +67,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       if (h > maxY) maxY = h;
       sample.height = h;
       sample.weights.set(weights[k]);
-      sample.road = surf[k * 3]; sample.rail = surf[k * 3 + 1]; sample.river = surf[k * 3 + 2];
+      sample.road = surf[k * 4]; sample.rail = surf[k * 4 + 1]; sample.river = surf[k * 4 + 2]; sample.lake = surf[k * 4 + 3];
       sample.region = regionIdx[k];
       terrain.color(x0 + i * step, z0 + j * step, sample, 1 - ny, col, 0);
       colors[k * 3] = toLinear8(col[0]); colors[k * 3 + 1] = toLinear8(col[1]); colors[k * 3 + 2] = toLinear8(col[2]);

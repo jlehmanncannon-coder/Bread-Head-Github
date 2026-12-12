@@ -1,0 +1,728 @@
+{
+  "schema_version": 1,
+  "id": "mission_soup_to_nuts",
+  "meta": {
+    "title_id": "msn.soup_to_nuts.title",
+    "chapter": 2,
+    "type": "gang_job",
+    "giver_role": "gang_planner",
+    "region": "buttermilk_valley",
+    "no_agency": false,
+    "no_slips": true,
+    "music": "cue_garden_party_heist",
+    "summary": "Cash and the gang's planner pose as hired waiters at an orchard garden party to lift the guests' jewellery. A society matron thinks she recognises him.",
+    "placeholders": [
+      "story:gang_planner -> story agent binds a gang member",
+      "poi_placeholder_orchard_estate -> world agent POI",
+      "line ids msn.soup_to_nuts.* -> story agent writes the lines"
+    ]
+  },
+  "cast": [
+    {
+      "role": "player",
+      "bind": "player"
+    },
+    {
+      "role": "gang_planner",
+      "bind": "story:gang_planner",
+      "spawn_at": "poi_placeholder_orchard_estate_road",
+      "essential": true
+    },
+    {
+      "role": "hostess",
+      "bind": "archetype:lady_of_means",
+      "spawn_at": "poi_placeholder_orchard_estate_lawn",
+      "essential": true
+    },
+    {
+      "role": "matron",
+      "bind": "archetype:gentry_visitor",
+      "spawn_at": "poi_placeholder_orchard_estate_lawn",
+      "knows_harrowgate": 0.9,
+      "tags": [
+        "recogniser"
+      ]
+    },
+    {
+      "role": "guests",
+      "bind": "archetype:gentry_visitor",
+      "spawn_at": "poi_placeholder_orchard_estate_lawn",
+      "count": 8
+    },
+    {
+      "role": "head_butler",
+      "bind": "archetype:butler",
+      "spawn_at": "poi_placeholder_orchard_estate_kitchen",
+      "knows_harrowgate": 0.6
+    }
+  ],
+  "requirements": [
+    "story.chapter >= 2",
+    "flag(\"global.camp_buttermilk\")"
+  ],
+  "start": {
+    "when": "in_area(\"camp\") && time.hour >= 9 && time.hour <= 14",
+    "at": "camp",
+    "prompt_line_id": "msn.soup_to_nuts.offer"
+  },
+  "vars": {
+    "guests_served": 0,
+    "jewels": 0,
+    "detections": 0,
+    "stifle_fails": 0,
+    "alarm_raised": false
+  },
+  "stages": [
+    {
+      "id": "s1_ride",
+      "objectives_mode": "all",
+      "objectives": [
+        {
+          "id": "o_ride",
+          "type": "ride_with",
+          "params": {
+            "role": "gang_planner",
+            "max_dist_m": 40,
+            "to": "poi_placeholder_orchard_estate_gate",
+            "radius_m": 20
+          },
+          "hud_text_id": "msn.soup_to_nuts.o_ride"
+        },
+        {
+          "id": "o_ride_talk",
+          "type": "dialogue",
+          "params": {
+            "dialogue_id": "d_ride_plan"
+          }
+        }
+      ],
+      "on_enter": [
+        {
+          "do": "dialogue",
+          "dialogue_id": "d_ride_plan",
+          "async": true
+        }
+      ],
+      "next": "s2_disguise"
+    },
+    {
+      "id": "s2_disguise",
+      "checkpoint": true,
+      "objectives_mode": "sequence",
+      "objectives": [
+        {
+          "id": "o_tent",
+          "type": "goto",
+          "params": {
+            "to": "poi_placeholder_orchard_estate_servants_tent",
+            "radius_m": 3
+          },
+          "hud_text_id": "msn.soup_to_nuts.o_tent"
+        },
+        {
+          "id": "o_uniform",
+          "type": "disguise",
+          "params": {
+            "outfit_tag": "waiter_uniform"
+          },
+          "hud_text_id": "msn.soup_to_nuts.o_uniform"
+        }
+      ],
+      "on_complete": [
+        {
+          "do": "say",
+          "role": "gang_planner",
+          "line_id": "msn.soup_to_nuts.planner_you_look_born_to_it"
+        }
+      ],
+      "next": "s3_soup"
+    },
+    {
+      "id": "s3_soup",
+      "checkpoint": true,
+      "objectives_mode": "all",
+      "objectives": [
+        {
+          "id": "o_serve",
+          "type": "use",
+          "params": {
+            "interactable": "soup_tureen_serve",
+            "target_role": "guests",
+            "count_var": "guests_served",
+            "count": 6
+          },
+          "hud_text_id": "msn.soup_to_nuts.o_serve"
+        },
+        {
+          "id": "o_fork",
+          "type": "reflex",
+          "params": {
+            "slip_id": "correct_fork",
+            "must_stifle": false
+          },
+          "optional": true
+        }
+      ],
+      "on_enter": [
+        {
+          "do": "slip",
+          "slip_id": "correct_fork",
+          "severity": "moderate",
+          "witness_roles": [
+            "gang_planner"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "id": "t_vintage",
+          "when": "var.guests_served == 3",
+          "once": true,
+          "do": [
+            {
+              "do": "slip",
+              "slip_id": "vintage_named",
+              "severity": "moderate",
+              "witness_roles": [
+                "gang_planner",
+                "head_butler"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "t_stifle_fail",
+          "when": "event(\"reflex_failed\")",
+          "do": [
+            {
+              "do": "inc_var",
+              "var": "stifle_fails",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "t_matron",
+          "when": "dist(\"player\",\"matron\") < 10 && !player.masked",
+          "once": true,
+          "do": [
+            {
+              "do": "scene",
+              "scene_id": "sc_matron_squints"
+            },
+            {
+              "do": "dialogue",
+              "dialogue_id": "d_matron"
+            }
+          ]
+        },
+        {
+          "id": "t_butler_quiz",
+          "when": "var.guests_served >= 5 && chance(0.5)",
+          "once": true,
+          "do": [
+            {
+              "do": "say",
+              "role": "head_butler",
+              "line_id": "msn.soup_to_nuts.butler_which_spoon"
+            }
+          ]
+        }
+      ],
+      "next": "s4_jewels"
+    },
+    {
+      "id": "s4_jewels",
+      "checkpoint": true,
+      "objectives_mode": "all",
+      "objectives": [
+        {
+          "id": "o_lift",
+          "type": "collect",
+          "params": {
+            "item_tag": "guest_jewellery",
+            "from_role": "guests",
+            "count": 5,
+            "count_var": "jewels",
+            "hold_s": 0.4
+          },
+          "hud_text_id": "msn.soup_to_nuts.o_lift"
+        },
+        {
+          "id": "o_quiet",
+          "type": "stealth",
+          "params": {
+            "zone": "poi_placeholder_orchard_estate_lawn",
+            "max_detections": 2,
+            "count_var": "detections"
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "id": "t_old_friend",
+          "when": "var.jewels >= 3 && agency.tier >= 2",
+          "once": true,
+          "do": [
+            {
+              "do": "agency_encounter",
+              "template": "agency_old_friend",
+              "at": "poi_placeholder_orchard_estate_lawn"
+            }
+          ]
+        },
+        {
+          "id": "t_alarm",
+          "when": "var.detections > 2",
+          "once": true,
+          "do": [
+            {
+              "do": "set_var",
+              "var": "alarm_raised",
+              "value": true
+            },
+            {
+              "do": "law_alert",
+              "tier": 2
+            },
+            {
+              "do": "stage_goto",
+              "stage": "s5_escape"
+            }
+          ]
+        }
+      ],
+      "next": "s5_escape"
+    },
+    {
+      "id": "s5_escape",
+      "objectives_mode": "all",
+      "objectives": [
+        {
+          "id": "o_escape",
+          "type": "escape_area",
+          "params": {
+            "center": "poi_placeholder_orchard_estate_lawn",
+            "radius_m": 300,
+            "with_role": "gang_planner"
+          },
+          "hud_text_id": "msn.soup_to_nuts.o_escape"
+        },
+        {
+          "id": "o_lose_law",
+          "type": "lose_pursuit",
+          "params": {
+            "system": "law"
+          },
+          "optional": true
+        }
+      ],
+      "on_complete": [
+        {
+          "do": "dialogue",
+          "dialogue_id": "d_debrief"
+        },
+        {
+          "do": "complete"
+        }
+      ],
+      "next": null
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "d_ride_plan",
+      "participants": [
+        "player",
+        "gang_planner"
+      ],
+      "entry": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "lines": [
+            {
+              "speaker_role": "gang_planner",
+              "line_id": "msn.soup_to_nuts.plan_1"
+            },
+            {
+              "speaker_role": "gang_planner",
+              "line_id": "msn.soup_to_nuts.plan_2"
+            }
+          ],
+          "next": "n2"
+        },
+        {
+          "id": "n2",
+          "choice": {
+            "choice_id": "c_ever_been",
+            "prompt_line_id": "msn.soup_to_nuts.planner_ever_been_to_one",
+            "timer_s": 0,
+            "default_option": "opt_snails",
+            "options": [
+              {
+                "option_id": "opt_rob_em",
+                "text_id": "msn.soup_to_nuts.opt_only_to_rob_em",
+                "tone": "wry",
+                "reply": [
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.reply_thats_my_boy"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": -2
+                  },
+                  "fondness": {
+                    "gang_planner": 2
+                  }
+                },
+                "set_flags": [
+                  "claims_party_experience"
+                ],
+                "next": "n3"
+              },
+              {
+                "option_id": "opt_snails",
+                "text_id": "msn.soup_to_nuts.opt_do_they_eat_snails",
+                "tone": "warm",
+                "reply": [
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.reply_snails_and_worse"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": -3
+                  },
+                  "fondness": {
+                    "gang_planner": 3
+                  }
+                },
+                "next": "n3"
+              },
+              {
+                "option_id": "opt_one_attends",
+                "text_id": "msn.soup_to_nuts.opt_one_attends_rather",
+                "tone": "posh",
+                "reflex": "i_say",
+                "reply": [
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.reply_one_what_now"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": 6
+                  },
+                  "polish": 2
+                },
+                "set_flags": [
+                  "posh_tell_planner"
+                ],
+                "next": "n3"
+              },
+              {
+                "option_id": "opt_less_talk",
+                "text_id": "msn.soup_to_nuts.opt_less_talk_more_riding",
+                "tone": "hard",
+                "reply": [
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.reply_touchy"
+                  }
+                ],
+                "deltas": {
+                  "fondness": {
+                    "gang_planner": -2
+                  }
+                },
+                "next": "end"
+              }
+            ]
+          }
+        },
+        {
+          "id": "n3",
+          "lines": [
+            {
+              "speaker_role": "gang_planner",
+              "line_id": "msn.soup_to_nuts.planner_waiter_jokes"
+            }
+          ],
+          "next": "end"
+        }
+      ]
+    },
+    {
+      "id": "d_matron",
+      "participants": [
+        "player",
+        "matron",
+        "gang_planner"
+      ],
+      "entry": "m1",
+      "nodes": [
+        {
+          "id": "m1",
+          "lines": [
+            {
+              "speaker_role": "matron",
+              "line_id": "msn.soup_to_nuts.matron_cornelius_is_that_you"
+            }
+          ],
+          "next": "m2"
+        },
+        {
+          "id": "m2",
+          "choice": {
+            "choice_id": "c_hush_matron",
+            "timer_s": 4,
+            "default_option": "opt_wrong_fella",
+            "options": [
+              {
+                "option_id": "opt_wrong_fella",
+                "text_id": "msn.soup_to_nuts.opt_wrong_fella_maam",
+                "tone": "warm",
+                "reply": [
+                  {
+                    "speaker_role": "matron",
+                    "line_id": "msn.soup_to_nuts.matron_my_spectacles"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": 1
+                  }
+                },
+                "set_flags": [
+                  "matron_doubts"
+                ],
+                "next": "end"
+              },
+              {
+                "option_id": "opt_spit",
+                "text_id": "msn.soup_to_nuts.opt_never_heard_spits",
+                "tone": "wry",
+                "reply": [
+                  {
+                    "speaker_role": "matron",
+                    "line_id": "msn.soup_to_nuts.matron_how_vulgar"
+                  },
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.planner_stifled_laugh"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": -2
+                  },
+                  "grime": 5,
+                  "standing": {
+                    "buttermilk_valley": -2
+                  }
+                },
+                "set_flags": [
+                  "matron_offended",
+                  "matron_doubts"
+                ],
+                "next": "end"
+              },
+              {
+                "option_id": "opt_cousin",
+                "text_id": "msn.soup_to_nuts.opt_you_mistake_me_for_my_cousin",
+                "tone": "posh",
+                "reflex": "my_good_man",
+                "reply": [
+                  {
+                    "speaker_role": "matron",
+                    "line_id": "msn.soup_to_nuts.matron_the_resemblance"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": 8
+                  },
+                  "trail": 15
+                },
+                "set_flags": [
+                  "cousin_story_told"
+                ],
+                "next": "end"
+              },
+              {
+                "option_id": "opt_bribe",
+                "text_id": "msn.soup_to_nuts.opt_two_dollars_says_spectacles",
+                "tone": "ask",
+                "requires": "player.cash_c >= 200",
+                "reply": [
+                  {
+                    "speaker_role": "matron",
+                    "line_id": "msn.soup_to_nuts.matron_pockets_it"
+                  }
+                ],
+                "deltas": {
+                  "cash_c": -200,
+                  "decency": -1
+                },
+                "set_flags": [
+                  "matron_bribed",
+                  "matron_doubts"
+                ],
+                "next": "end"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_debrief",
+      "participants": [
+        "player",
+        "gang_planner"
+      ],
+      "entry": "x1",
+      "nodes": [
+        {
+          "id": "x1",
+          "lines": [
+            {
+              "speaker_role": "gang_planner",
+              "line_id": "msn.soup_to_nuts.debrief_that_old_bird"
+            }
+          ],
+          "next": "x2"
+        },
+        {
+          "id": "x2",
+          "choice": {
+            "choice_id": "c_explain_matron",
+            "options": [
+              {
+                "option_id": "opt_rich_face",
+                "text_id": "msn.soup_to_nuts.opt_i_got_one_of_them_faces",
+                "tone": "wry",
+                "requires": "flag(\"matron_doubts\")",
+                "reply": [
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.reply_a_rich_face_ha"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": -4
+                  }
+                },
+                "next": "end"
+              },
+              {
+                "option_id": "opt_change_subject",
+                "text_id": "msn.soup_to_nuts.opt_did_you_see_the_size_of_that_ruby",
+                "tone": "warm",
+                "reply": [
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.reply_i_did_indeed"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": -1
+                  },
+                  "fondness": {
+                    "gang_planner": 2
+                  }
+                },
+                "next": "end"
+              },
+              {
+                "option_id": "opt_cousin_again",
+                "text_id": "msn.soup_to_nuts.opt_my_cousin_valets",
+                "tone": "ask",
+                "requires": "flag(\"cousin_story_told\")",
+                "reply": [
+                  {
+                    "speaker_role": "gang_planner",
+                    "line_id": "msn.soup_to_nuts.reply_you_got_a_lot_of_cousins"
+                  }
+                ],
+                "deltas": {
+                  "hunch": {
+                    "gang_planner": 3
+                  }
+                },
+                "set_flags": [
+                  "global.planner_heard_cousin"
+                ],
+                "next": "end"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "fail_states": [
+    {
+      "id": "f_planner_down",
+      "when": "!alive(\"gang_planner\")",
+      "fail_text_id": "msn.soup_to_nuts.fail_planner"
+    },
+    {
+      "id": "f_hostess_down",
+      "when": "!alive(\"hostess\")",
+      "fail_text_id": "msn.soup_to_nuts.fail_hostess"
+    },
+    {
+      "id": "f_left_party",
+      "when": "(stage_is(\"s3_soup\") || stage_is(\"s4_jewels\")) && !in_area(\"poi_placeholder_orchard_estate\")",
+      "fail_text_id": "msn.soup_to_nuts.fail_left"
+    }
+  ],
+  "rewards": {
+    "cash_c": 4000,
+    "kitty_c": 6000,
+    "items": [
+      "trinket_garden_party_napkin_ring"
+    ],
+    "known_take": true
+  },
+  "deltas": {
+    "decency": -3,
+    "standing": {
+      "buttermilk_valley": -5
+    }
+  },
+  "embellishments": [
+    {
+      "id": "e_not_a_drop",
+      "name_id": "msn.soup_to_nuts.e_not_a_drop",
+      "when": "var.stifle_fails == 0 && var.guests_served >= 6",
+      "evaluate": "on_complete",
+      "reward": "outfit_piece_waiters_bow_tie"
+    },
+    {
+      "id": "e_butler_did_it",
+      "name_id": "msn.soup_to_nuts.e_butler_did_it",
+      "when": "var.detections == 0 && !var.alarm_raised",
+      "evaluate": "on_complete"
+    },
+    {
+      "id": "e_charmed",
+      "name_id": "msn.soup_to_nuts.e_charmed_im_sure",
+      "when": "flag(\"matron_doubts\") && !flag(\"cousin_story_told\") && !flag(\"matron_bribed\")",
+      "evaluate": "on_complete",
+      "reward": "excuse_wrong_fella_upgrade"
+    }
+  ],
+  "replay": {
+    "allowed": true,
+    "sandboxed": true
+  }
+}

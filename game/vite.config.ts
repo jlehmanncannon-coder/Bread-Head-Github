@@ -12,7 +12,7 @@ export default defineConfig({
     sourcemap: true,
   },
   test: {
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/**/*.test.ts', 'bench/**/*.perf.ts'],
     environment: 'node',
   },
 });

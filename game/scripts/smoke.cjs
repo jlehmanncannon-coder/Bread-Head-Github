@@ -92,6 +92,33 @@ async function main() {
     log(`first chunks settled in ${firstMs} ms (${Date.now() - tBoot} ms after navigation)`);
     if (errors.length) throw new Error(`errors during boot:\n${errors.join('\n')}`);
 
+    // ---- movement check: real keyboard input through the action map, physics and animation
+    const pos = () => page.evaluate(() => { const g = window.__game.game; const p = g.player.transform.pos; const m = g.player.components.motor; return { x: p.x, y: p.y, z: p.z, agl: p.y - g.terrain.height(p.x, p.z), speed: Math.hypot(m.vel.x, m.vel.z), grounded: m.grounded, crouching: m.crouching }; });
+    const p0 = await pos();
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(1500);
+    const p1 = await pos();
+    await page.keyboard.down('ShiftLeft');
+    await page.waitForTimeout(1200);
+    const p2 = await pos();
+    await page.screenshot({ path: path.join(SHOTS, 'sprinting.png') });
+    await page.keyboard.up('ShiftLeft');
+    await page.keyboard.press('Space');
+    let maxRise = 0;
+    for (let i = 0; i < 10; i++) { await page.waitForTimeout(50); const p = await pos(); maxRise = Math.max(maxRise, p.agl); }
+    await page.keyboard.up('KeyW');
+    await page.waitForTimeout(800);
+    await page.keyboard.down('KeyC');
+    await page.waitForTimeout(600);
+    const pc = await pos();
+    await page.keyboard.up('KeyC');
+    const moved = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+    log(`movement: walked ${moved.toFixed(2)} m north in 1.5 s (dz=${(p1.z - p0.z).toFixed(2)}), speed run=${p1.speed.toFixed(2)} sprint=${p2.speed.toFixed(2)} m/s, jump height above ground=${maxRise.toFixed(2)} m, crouching=${pc.crouching}, grounded=${pc.grounded}`);
+    if (!(p1.z - p0.z < -3)) throw new Error('movement check failed: W did not move the player north');
+    if (!(p2.speed > 6.5)) throw new Error('movement check failed: sprint speed not reached');
+    if (!(maxRise > 0.3)) throw new Error('movement check failed: jump did not leave the ground');
+    if (!pc.crouching) throw new Error('movement check failed: crouch');
+
     const results = [];
     for (const loc of LOCATIONS) {
       for (const t of TIMES) {
@@ -126,7 +153,7 @@ async function main() {
     await waitSettled();
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(SHOTS, 'character_closeup.png') });
-    await page.evaluate(() => window.__game.setCamera('fp', 160, -62));
+    await page.evaluate(() => window.__game.setCamera('fp', 160, -30));
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(SHOTS, 'first_person_body.png') });
 

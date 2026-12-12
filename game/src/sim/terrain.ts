@@ -5,16 +5,42 @@
 import { clamp, hexToRgb, lerp, smoothstep } from './math';
 import { Simplex2 } from './noise';
 import { hash2f, hashString } from './rng';
-import { atHit, bakeSpline, monotonicDownhill, smoothProfile, SplineIndex, type BakedSpline, type SplineHit } from './spline';
-import type { RegionDef, WorldDef } from './worldDef';
+import { atControl, atHit, bakeSpline, monotonicDownhill, smoothProfile, SplineIndex, type BakedSpline, type SplineHit } from './spline';
+import type { LakeDef, PlateauDef, RegionDef, WorldDef } from './worldDef';
 
 type RGB = [number, number, number];
 
-interface RegionRuntime {
+interface Poly { px: Float64Array; pz: Float64Array; minX: number; maxX: number; minZ: number; maxZ: number }
+interface LakeRuntime extends Poly { def: LakeDef }
+interface PlateauRuntime { def: PlateauDef; cx: number; cz: number; outer: number }
+
+/** Signed distance to a closed polygon: negative inside. */
+function polygonSignedDistance(r: Poly, x: number, z: number): number {
+  const px = r.px, pz = r.pz, n = px.length;
+  let inside = false, best = Infinity;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const ax = px[j], az = pz[j], bx = px[i], bz = pz[i];
+    if ((bz > z) !== (az > z) && x < ((ax - bx) * (z - bz)) / (az - bz) + bx) inside = !inside;
+    const dx = bx - ax, dz = bz - az;
+    const l2 = dx * dx + dz * dz;
+    let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const ex = ax + dx * t - x, ez = az + dz * t - z;
+    const d2 = ex * ex + ez * ez;
+    if (d2 < best) best = d2;
+  }
+  const d = Math.sqrt(best);
+  return inside ? -d : d;
+}
+
+function makePoly(points: [number, number][]): Poly {
+  const px = new Float64Array(points.map((p) => p[0])), pz = new Float64Array(points.map((p) => p[1]));
+  return { px, pz, minX: Math.min(...px), maxX: Math.max(...px), minZ: Math.min(...pz), maxZ: Math.max(...pz) };
+}
+
+interface RegionRuntime extends Poly {
   def: RegionDef;
   index: number;
-  minX: number; maxX: number; minZ: number; maxZ: number;
-  px: Float64Array; pz: Float64Array;
   halfBlend: number;
   ox: number; oz: number; // noise offsets derived from id
   freq: number;
@@ -34,6 +60,8 @@ export class TerrainSample {
   river = 0;
   /** Water surface height if inside a river channel, else -Infinity. */
   riverWater = -Infinity;
+  /** 0..1 inside a lake basin (or dry playa). */
+  lake = 0;
   constructor(nRegions: number) { this.weights = new Float64Array(nRegions); }
 }
 
@@ -41,7 +69,9 @@ export class Terrain {
   readonly def: WorldDef;
   readonly regions: RegionRuntime[];
   readonly splines: BakedSpline[];
+  readonly lakes: LakeRuntime[];
   readonly seaLevel: number;
+  private readonly plateaus: PlateauRuntime[];
   private readonly noise: Simplex2;
   private readonly splineIndex: SplineIndex;
   private readonly defaultRegion: number;
@@ -54,12 +84,9 @@ export class Terrain {
     this.seaLevel = def.sea_level_m;
     this.noise = new Simplex2(def.seed);
     this.regions = def.regions.map((r, index) => {
-      const px = new Float64Array(r.polygon_m.map((p) => p[0]));
-      const pz = new Float64Array(r.polygon_m.map((p) => p[1]));
       const h = hashString(r.id);
       return {
-        def: r, index, px, pz,
-        minX: Math.min(...px), maxX: Math.max(...px), minZ: Math.min(...pz), maxZ: Math.max(...pz),
+        def: r, index, ...makePoly(r.polygon_m),
         halfBlend: Math.max(1, r.blend_m / 2),
         ox: (h & 0xffff) * 0.731, oz: ((h >>> 16) & 0xffff) * 0.593,
         freq: 1 / r.noise.wavelength_m,
@@ -74,6 +101,8 @@ export class Terrain {
       rail: hexToRgb(def.colors.rail_bed), riverBed: hexToRgb(def.colors.river_bed),
     };
     this.tmp = new TerrainSample(this.regions.length);
+    this.plateaus = (def.plateaus ?? []).map((p) => ({ def: p, cx: p.centre_m[0], cz: p.centre_m[1], outer: p.radius_m * 1.15 + p.edge_m }));
+    this.lakes = (def.lakes ?? []).map((l) => ({ def: l, ...makePoly(l.polygon_m) }));
 
     // Splines: roads and rails first (flatten), then rivers (carve), in file order within a kind.
     const order = { road: 0, rail: 1, river: 2 } as const;
@@ -89,9 +118,26 @@ export class Terrain {
     const n = sp.xs.length;
     const raw = new Float64Array(n);
     for (let i = 0; i < n; i++) raw[i] = this.naturalHeight(sp.xs[i], sp.zs[i], null);
+    const authored = sp.def.elevations_m;
+    if (authored) {
+      const prof = new Float64Array(n);
+      for (let i = 0; i < n; i++) prof[i] = atControl(authored, sp.u[i]);
+      const target = sp.def.kind === 'river' ? monotonicDownhill(prof) : prof;
+      for (let i = 0; i < n; i++) {
+        sp.target[i] = target[i];
+        if (sp.def.kind === 'river') {
+          const depth = sp.def.depths_m ? atControl(sp.def.depths_m, sp.u[i]) : (sp.def.depth_m ?? 2);
+          sp.water[i] = Math.max(target[i] + depth, this.seaLevel);
+        } else sp.water[i] = -Infinity;
+      }
+      return;
+    }
     if (sp.def.kind === 'river') {
       const depth = sp.def.depth_m ?? 3;
+      // smooth the downhill profile, but never above the natural centreline, so the channel is
+      // always at least depth_m deep, and keep it monotonic (rivers never flow uphill)
       const surface = smoothProfile(monotonicDownhill(raw), sp.s, sp.def.smoothing_m ?? 150);
+      for (let i = 0; i < n; i++) surface[i] = Math.min(surface[i], raw[i]);
       const mono = monotonicDownhill(surface);
       for (let i = 0; i < n; i++) {
         sp.water[i] = Math.max(mono[i] - depth * 0.35, this.seaLevel);
@@ -120,25 +166,6 @@ export class Terrain {
     return cubic(row(iz - 1), row(iz), row(iz + 1), row(iz + 2), tz);
   }
 
-  /** Signed distance to a region polygon: negative inside. */
-  private regionSignedDistance(r: RegionRuntime, x: number, z: number): number {
-    const px = r.px, pz = r.pz, n = px.length;
-    let inside = false, best = Infinity;
-    for (let i = 0, j = n - 1; i < n; j = i++) {
-      const ax = px[j], az = pz[j], bx = px[i], bz = pz[i];
-      if ((bz > z) !== (az > z) && x < ((ax - bx) * (z - bz)) / (az - bz) + bx) inside = !inside;
-      const dx = bx - ax, dz = bz - az;
-      const l2 = dx * dx + dz * dz;
-      let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
-      t = t < 0 ? 0 : t > 1 ? 1 : t;
-      const ex = ax + dx * t - x, ez = az + dz * t - z;
-      const d2 = ex * ex + ez * ez;
-      if (d2 < best) best = d2;
-    }
-    const d = Math.sqrt(best);
-    return inside ? -d : d;
-  }
-
   /** Fill normalised region weights; returns the dominant region index. */
   regionWeights(x: number, z: number, out: Float64Array): number {
     let sum = 0;
@@ -149,7 +176,7 @@ export class Terrain {
       const hb = r.halfBlend;
       let w = 0;
       if (wx >= r.minX - hb && wx <= r.maxX + hb && wz >= r.minZ - hb && wz <= r.maxZ + hb) {
-        w = smoothstep(hb, -hb, this.regionSignedDistance(r, wx, wz));
+        w = smoothstep(hb, -hb, polygonSignedDistance(r, wx, wz));
       }
       out[r.index] = w;
       sum += w;
@@ -166,7 +193,12 @@ export class Terrain {
   private regionNoise(r: RegionRuntime, x: number, z: number): number {
     const n = r.def.noise;
     if (n.amplitude_m <= 0 && !n.offset_m) return 0;
-    const fx = (x + r.ox) * r.freq, fz = (z + r.oz) * r.freq;
+    let fx = (x + r.ox) * r.freq, fz = (z + r.oz) * r.freq;
+    if (n.warp_m) {
+      const wf = r.freq * 0.5;
+      fx += this.noise.noise(x * wf + 13.7, z * wf) * n.warp_m * r.freq;
+      fz += this.noise.noise(x * wf, z * wf - 29.1) * n.warp_m * r.freq;
+    }
     let v = 0;
     if (n.ridged < 1) v += (1 - n.ridged) * this.noise.fbm(fx, fz, n.octaves, 2, n.persistence);
     if (n.ridged > 0) v += n.ridged * (this.noise.ridged(fx, fz, n.octaves, 2, n.persistence) * 2 - 1);
@@ -195,6 +227,20 @@ export class Terrain {
       const tier2 = smoothstep(th + 0.2, th + 0.24, m);
       h += (tier1 * 2.2 + tier2 * 1.3) * terraceStep;
     }
+    for (const p of this.plateaus) {
+      const dx = x - p.cx, dz = z - p.cz;
+      if (Math.abs(dx) > p.outer || Math.abs(dz) > p.outer) continue;
+      const d = Math.sqrt(dx * dx + dz * dz);
+      if (p.def.mode === 'mesa') {
+        // irregular outline, flat (slightly rough) top, steep sides
+        const dd = d + this.noise.noise(x * 0.008 + 5.5, z * 0.008 - 2.5) * p.def.radius_m * 0.12;
+        const w = smoothstep(p.def.radius_m + p.def.edge_m, p.def.radius_m, dd);
+        if (w > 0) h = Math.max(h, lerp(h, p.def.elevation_m + this.noise.noise(x * 0.02, z * 0.02) * 1.5, w));
+      } else {
+        const w = smoothstep(p.def.radius_m + p.def.edge_m, p.def.radius_m, d);
+        if (w > 0) h = lerp(h, p.def.elevation_m, w);
+      }
+    }
     return h;
   }
 
@@ -204,23 +250,38 @@ export class Terrain {
     out.road = 0; out.rail = 0; out.river = 0; out.riverWater = -Infinity;
     if (this.splines.length) {
       this.splineIndex.query(x, z, (sp, hit) => {
-        const core = smoothstep(sp.reach, sp.halfWidth, hit.dist);
+        const half = atHit(sp.half, hit);
+        const core = smoothstep(half + sp.def.falloff_m, half, hit.dist);
         if (core <= 0) return;
         const target = atHit(sp.target, hit);
         if (sp.def.kind === 'river') {
           // carve only: never raise terrain toward the bed
           const carved = Math.min(h, target);
           h = lerp(h, carved, core);
-          const inner = smoothstep(sp.halfWidth + sp.def.falloff_m * 0.35, sp.halfWidth * 0.8, hit.dist);
+          const inner = smoothstep(half + sp.def.falloff_m * 0.35, half * 0.8, hit.dist);
           if (inner > out.river) out.river = inner;
-          if (hit.dist < sp.halfWidth + sp.def.falloff_m * 0.5) out.riverWater = Math.max(out.riverWater, atHit(sp.water, hit));
+          if (hit.dist < half + sp.def.falloff_m * 0.5) out.riverWater = Math.max(out.riverWater, atHit(sp.water, hit));
         } else {
           h = lerp(h, target, core);
-          const surf = smoothstep(sp.halfWidth + 1, sp.halfWidth * 0.6, hit.dist);
+          const surf = smoothstep(half + 1, half * 0.6, hit.dist);
           if (sp.def.kind === 'road') out.road = Math.max(out.road, surf);
           else out.rail = Math.max(out.rail, surf);
         }
       }, this.hits);
+    }
+    out.lake = 0;
+    for (const l of this.lakes) {
+      if (x < l.minX - 40 || x > l.maxX + 40 || z < l.minZ - 40 || z > l.maxZ + 40) continue;
+      const sd = polygonSignedDistance(l, x, z);
+      if (sd > 40) continue;
+      const blend = smoothstep(40, 0, sd);
+      if (l.def.has_water === false) {
+        h = lerp(h, l.def.surface_m, smoothstep(40, -20, sd)); // dry playa: flat pan
+      } else {
+        const bottom = l.def.surface_m - 0.6 - l.def.depth_m * smoothstep(0, 150, -sd);
+        h = Math.min(h, lerp(h, bottom, blend));
+      }
+      out.lake = Math.max(out.lake, smoothstep(10, -10, sd));
     }
     out.height = h;
     return out;
@@ -272,6 +333,7 @@ export class Terrain {
     const shore = smoothstep(this.seaLevel + 3.5, this.seaLevel + 0.8, h) * (1 - smoothstep(0.25, 0.4, slope));
     r = lerp(r, this.colors.shore[0], shore); g = lerp(g, this.colors.shore[1], shore); b = lerp(b, this.colors.shore[2], shore);
     if (s.river > 0) { const k = s.river; r = lerp(r, this.colors.riverBed[0], k); g = lerp(g, this.colors.riverBed[1], k); b = lerp(b, this.colors.riverBed[2], k); }
+    if (s.lake > 0) { const k = s.lake * 0.8; r = lerp(r, this.colors.shore[0], k); g = lerp(g, this.colors.shore[1], k); b = lerp(b, this.colors.shore[2], k); }
     if (s.road > 0) { const k = s.road; r = lerp(r, this.colors.road[0], k); g = lerp(g, this.colors.road[1], k); b = lerp(b, this.colors.road[2], k); }
     if (s.rail > 0) { const k = s.rail; r = lerp(r, this.colors.rail[0], k); g = lerp(g, this.colors.rail[1], k); b = lerp(b, this.colors.rail[2], k); }
     // sedimentary strata on cliffs (mesas, canyon walls)

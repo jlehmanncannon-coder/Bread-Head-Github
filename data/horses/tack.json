@@ -1,5 +1,14 @@
 {
  "schema_version": 1,
+ "design_rule": "No item is a strict upgrade: every item except the free starter in each slot and the plain keg shoes (the farrier baseline) has at least one downside on the same card. The stable fitting screen shows before/after values in real units (m/s, m, s).",
+ "loadout_caps": {
+  "gallop_speed_mult_max": 1.06,
+  "stamina_drain_mult_min": 0.8,
+  "turn_rate_mult_max": 1.1,
+  "accel_mult_max": 1.06,
+  "rider_throw_resist_add_max": 30
+ },
+ "saddle_kit_rule": "Saddle, stirrups, blanket and saddlebags (with contents) form the rider's saddle kit and move with the rider when switching horses (2 s). Bridle and shoes belong to the horse.",
  "stacking": "Multipliers (*_mult) multiply across all equipped items; adds (*_add*) sum. surface_speed_mult entries multiply the surface table value for that surface only. Missing effect = neutral.",
  "slots": [
   "saddle",
@@ -9,6 +18,7 @@
   "saddlebags",
   "shoes"
  ],
+ "grip_note": "surface_grip_mult multiplies the surface grip G of design/horses.md b.4 for that surface; missing surfaces = 1.0. Shoes wear out after wear_life_km and the horse is then barefoot until a farrier refits (shoe price + $2).",
  "durability_note": "durability in riding-km before a repair at a stable (cost 10% of price, min $1). Broken tack keeps working at half its effects.",
  "price_note": "1893 dollars, approximate. Systems agent owns final economy.",
  "saddles": [
@@ -39,7 +49,7 @@
     "rider_throw_resist_add": 14,
     "turn_rate_mult": 1.06,
     "accel_mult": 1.02,
-    "stamina_drain_mult": 1.0
+    "stamina_drain_mult": 1.04
    },
    "historical_basis": "Low-cantle western working saddle for cattle work",
    "weapon_slots_long": 2,
@@ -56,7 +66,8 @@
     "rider_throw_resist_add": 18,
     "turn_rate_mult": 1.0,
     "lasso_hold_strength_mult": 1.4,
-    "stamina_drain_mult": 1.03
+    "stamina_drain_mult": 1.03,
+    "accel_mult": 0.97
    },
    "historical_basis": "Californio/Mexican vaquero saddle with wide flat horn for dallying",
    "weapon_slots_long": 2,
@@ -140,7 +151,10 @@
    "mass_kg": 8.0,
    "effects": {
     "carry_capacity_add_kg": 25,
-    "rider_allowed": false
+    "rider_allowed": false,
+    "gallop_speed_mult": 0.9,
+    "accel_mult": 0.85,
+    "max_jump_height_m": 0.8
    },
    "historical_basis": "Sawbuck pack saddle for mules and pack horses",
    "weapon_slots_long": 2,
@@ -169,7 +183,8 @@
    "effects": {
     "rider_throw_resist_add": 6,
     "drag_on_throw_chance_mult": 0.0,
-    "brush_damage_mult": 0.5
+    "brush_damage_mult": 0.0,
+    "mount_time_mult": 1.15
    },
    "historical_basis": "Hooded tapaderos: keep the foot from going through and protect from brush"
   },
@@ -218,8 +233,9 @@
    "effects": {
     "turn_rate_mult": 1.1,
     "turn_response_tau_mult": 0.8,
+    "skid_stamina_cost_add": -4,
     "bond_gain_mult": 0.85,
-    "spook_recover_time_mult": 0.8
+    "fear_on_skid_add_below_bond_4": 20
    },
    "historical_basis": "Spade/curb bit for a finished horse: precise, harsh in bad hands"
   },
@@ -231,7 +247,9 @@
    "effects": {
     "turn_rate_mult": 0.94,
     "bond_gain_mult": 1.25,
-    "taming_settle_mult": 1.15
+    "calm_rate_mult": 1.3,
+    "taming_settle_mult": 1.15,
+    "brake_decel_mult": 0.9
    },
    "historical_basis": "Bosal hackamore (bitless)"
   },
@@ -241,9 +259,10 @@
    "price_usd": 12,
    "mass_kg": 1.2,
    "effects": {
-    "spook_threshold_add": 12,
-    "peripheral_spook_mult": 0.5,
-    "turn_rate_mult": 0.97
+    "spook_fear_mult": 0.85,
+    "peripheral_fear_mult": 0.5,
+    "turn_rate_mult": 0.97,
+    "auto_avoid_probe_mult": 0.85
    },
    "historical_basis": "Blinkered driving bridle"
   },
@@ -280,7 +299,8 @@
    "mass_kg": 1.5,
    "effects": {
     "stamina_drain_mult": 0.98,
-    "saddle_sore_mult": 0.5
+    "saddle_sore_mult": 0.5,
+    "stamina_drain_mult_hot": 1.05
    },
    "historical_basis": "Felt saddle pad"
   },
@@ -292,7 +312,8 @@
    "effects": {
     "stamina_drain_mult": 0.97,
     "cold_resist_c": 6,
-    "bond_gain_mult": 1.05
+    "bond_gain_mult": 1.05,
+    "stamina_drain_mult_hot": 1.15
    },
    "historical_basis": "Sheepskin pad"
   },
@@ -303,7 +324,8 @@
    "mass_kg": 0.8,
    "effects": {
     "heat_resist_c": 8,
-    "stamina_drain_mult_hot": 0.9
+    "stamina_drain_mult_hot": 0.77,
+    "stamina_drain_mult_cold": 1.1
    },
    "historical_basis": "Linen cooler for heat"
   },
@@ -352,7 +374,8 @@
    "mass_kg": 3.0,
    "effects": {
     "inventory_slots": 16,
-    "volume_l": 45
+    "volume_l": 45,
+    "stamina_drain_mult": 1.03
    },
    "historical_basis": "Large cantle saddlebags"
   },
@@ -362,12 +385,26 @@
    "price_usd": 38,
    "mass_kg": 4.5,
    "effects": {
-    "inventory_slots": 16,
+    "inventory_slots": 14,
     "volume_l": 40,
     "weapon_slots_long_add": 1,
-    "ammo_capacity_mult": 1.5
+    "ammo_capacity_mult": 1.5,
+    "open_time_add_s": 0.2
    },
    "historical_basis": "Saddlebags with an extra rifle scabbard"
+  },
+  {
+   "id": "bags_waxed_sealed",
+   "display_name": "Oilskin Dry Bags",
+   "price_usd": 40,
+   "mass_kg": 5.0,
+   "effects": {
+    "inventory_slots": 10,
+    "volume_l": 28,
+    "open_time_add_s": 0.3
+   },
+   "historical_basis": "Waxed/oilskin sealed saddlebags",
+   "sealed": true
   },
   {
    "id": "bags_mule_panniers",
@@ -396,10 +433,16 @@
      "stone": 0.85,
      "rail_ballast": 0.85
     },
-    "noise_mult": 0.8
+    "surface_grip_mult": {
+     "road": 0.95,
+     "sand": 1.06
+    },
+    "noise_mult": 0.8,
+    "sore_hooves_after_road_km_per_day": 15
    },
    "historical_basis": "Unshod hooves",
-   "starter": true
+   "starter": true,
+   "wear_life_km": null
   },
   {
    "id": "shoes_plain_steel",
@@ -408,12 +451,10 @@
    "mass_kg": 2.0,
    "effects": {
     "hoof_wear_mult": 0.3,
-    "surface_speed_mult": {
-     "stone": 1.0,
-     "rail_ballast": 1.0
-    }
+    "surface_grip_mult": {}
    },
-   "historical_basis": "Factory keg shoes, the standard"
+   "historical_basis": "Factory keg shoes, the baseline",
+   "wear_life_km": 60
   },
   {
    "id": "shoes_racing_plates",
@@ -422,31 +463,44 @@
    "mass_kg": 0.8,
    "effects": {
     "hoof_wear_mult": 0.6,
-    "gallop_speed_mult": 1.02,
+    "gallop_speed_mult": 1.03,
     "accel_mult": 1.02,
-    "surface_speed_mult": {
-     "stone": 0.95,
-     "ice": 0.7
+    "surface_grip_mult": {
+     "grass": 0.97,
+     "sand": 0.94,
+     "mud": 0.92,
+     "snow_shallow": 0.86,
+     "snow_deep": 0.86,
+     "shallow_water": 0.9,
+     "ice": 0.9
     }
    },
-   "historical_basis": "Light aluminium-style racing plates (iron in 1893; game-light)",
-   "race_legal": true
+   "historical_basis": "Light racing plates",
+   "race_legal": true,
+   "wear_life_km": 12
   },
   {
    "id": "shoes_ice_studs",
-   "display_name": "Hob-Nail Ice Shoes",
+   "display_name": "Frost-Nail Shoes",
    "price_usd": 7,
    "mass_kg": 2.4,
    "effects": {
     "hoof_wear_mult": 0.4,
-    "surface_speed_mult": {
-     "ice": 1.0,
-     "snow_shallow": 1.05,
-     "stone": 0.95
-    },
-    "slip_chance_ice_mult": 0.0
+    "surface_grip_mult": {
+     "road": 0.9,
+     "grass": 1.0,
+     "sand": 0.94,
+     "mud": 1.08,
+     "snow_shallow": 1.31,
+     "snow_deep": 1.31,
+     "shallow_water": 1.1,
+     "ice": 2.0,
+     "boardwalk": 0.94,
+     "stone": 0.94
+    }
    },
-   "historical_basis": "Calked/studded winter shoes"
+   "historical_basis": "Frost nails / studded winter shoes",
+   "wear_life_km": 30
   },
   {
    "id": "shoes_mud_caulks",
@@ -456,11 +510,58 @@
    "effects": {
     "hoof_wear_mult": 0.4,
     "surface_speed_mult": {
-     "mud": 1.15,
-     "sand": 0.95
+     "mud": 1.1
+    },
+    "surface_grip_mult": {
+     "road": 0.95,
+     "grass": 1.05,
+     "mud": 1.2,
+     "snow_shallow": 1.2,
+     "snow_deep": 1.2,
+     "boardwalk": 0.85,
+     "stone": 0.9
     }
    },
-   "historical_basis": "Toe-and-heel caulks for soft ground"
+   "historical_basis": "Toe-and-heel caulks for soft ground",
+   "wear_life_km": 40
+  },
+  {
+   "id": "shoes_sand_plates",
+   "display_name": "Wide Sand Plates",
+   "price_usd": 6,
+   "mass_kg": 2.6,
+   "effects": {
+    "hoof_wear_mult": 0.4,
+    "accel_mult": 0.97,
+    "surface_grip_mult": {
+     "road": 0.95,
+     "sand": 1.19,
+     "mud": 1.03,
+     "snow_shallow": 0.93,
+     "snow_deep": 0.93
+    }
+   },
+   "historical_basis": "Wide-web plates for sand",
+   "wear_life_km": 45
+  },
+  {
+   "id": "shoes_gutta_percha",
+   "display_name": "Gutta-Percha Pads",
+   "price_usd": 9,
+   "mass_kg": 2.3,
+   "effects": {
+    "hoof_wear_mult": 0.35,
+    "noise_mult": 0.5,
+    "surface_grip_mult": {
+     "road": 0.95,
+     "mud": 0.92,
+     "snow_shallow": 0.93,
+     "snow_deep": 0.93,
+     "shallow_water": 1.2
+    }
+   },
+   "historical_basis": "Gutta-percha (natural rubber) pads under the shoe",
+   "wear_life_km": 20
   },
   {
    "id": "shoes_bar_corrective",
@@ -473,7 +574,8 @@
     "accel_mult": 0.97,
     "lameness_recover_mult": 2.0
    },
-   "historical_basis": "Bar shoes for hoof problems"
+   "historical_basis": "Bar shoes for hoof problems",
+   "wear_life_km": 50
   }
  ]
 }

@@ -40,6 +40,11 @@ export interface AnimInput {
   seated: boolean;
   /** Camera pitch for head look, radians (> 0 looks down). */
   lookPitch: number;
+  /**
+   * 0..1: raise both forearms into view, following lookPitch (first-person "ready" hands,
+   * and the base for an aiming pose). Optional; defaults to 0.
+   */
+  armsForward?: number;
 }
 
 /** Gait keyframes by speed: idle, walk, run, sprint. */
@@ -71,6 +76,7 @@ export class Animator {
   air = 0;
   crouch = 0;
   seat = 0;
+  armsFwd = 0;
   speed = 0;
   private time = 0;
   readonly pose: Pose = restPose();
@@ -84,6 +90,7 @@ export class Animator {
     this.air = lerp(this.air, inp.grounded ? 0 : 1, dampFactor(inp.grounded ? 0.04 : 0.08, dt));
     this.crouch = lerp(this.crouch, inp.crouching ? 1 : 0, dampFactor(0.07, dt));
     this.seat = lerp(this.seat, inp.seated ? 1 : 0, dampFactor(0.1, dt));
+    this.armsFwd = lerp(this.armsFwd, inp.armsForward ?? 0, dampFactor(0.05, dt));
 
     const P = this.pose;
     const a = this.phase * Math.PI * 2;
@@ -155,6 +162,16 @@ export class Animator {
       }
       for (const arm of [P.armL, P.armR]) {
         arm.swing = lerp(arm.swing, 0.7, st); arm.bend = lerp(arm.bend, 0.9, st); arm.spread = lerp(arm.spread, 0.05, st);
+      }
+    }
+    // --- arms-forward layer (first-person hands / aim base): forearms follow the view pitch
+    const af = this.armsFwd;
+    if (af > 0.001) {
+      const pitch = clamp(inp.lookPitch, -1.2, 1.2);
+      for (const [arm, side] of [[P.armL, -1], [P.armR, 1]] as const) {
+        arm.swing = lerp(arm.swing, 1.25 - pitch + side * s * 0.05 * moving, af);
+        arm.bend = lerp(arm.bend, 0.75, af);
+        arm.spread = lerp(arm.spread, -0.12, af);
       }
     }
     return P;

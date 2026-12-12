@@ -463,7 +463,7 @@ As in D.5, with "pump" in place of "lever". `cycle_s` 0.36. **Slam-fire:** if fi
 
 - "Cycle on release" lets the player hold the trigger to watch the hit through the sights, then cycle. ADS and the scope are kept during the bolt throw.
 
-### D.8 Break action (Coach Gun, Best Grade, Goose Gun, Pocket Persuader, Parcel Gun, Signal Pistol)
+### D.8 Break action (Coach Gun, Best Grade, Goose Gun, Express Double Rifle, Pocket Persuader, Parcel Gun, Signal Pistol)
 
 | From | Input | To | Time |
 |---|---|---|---|
@@ -473,9 +473,9 @@ As in D.5, with "pump" in place of "lever". `cycle_s` 0.36. **Slam-fire:** if fi
 | Ready | reload | Open (`start_s` 0.28–0.40; ejectors throw the empties) → for each spent barrel: pluck (`per_spent_extra_s` 0.18 without ejectors) → Insert (0.30–0.35) → Close (`end_s` 0.18–0.25) | |
 | Open | fire | Close immediately with whatever is loaded (pays `end_s`), then fire | |
 
-- Coach Gun, both spent: 0.30 + 2 × (0.18 + 0.32) + 0.22 = **1.52 s**. Best Grade with ejectors: 0.28 + 2 × 0.30 + 0.18 = **1.06 s**. Sawn-off barrels move a break-action shotgun into the sidearm slot (one-handed).
+- Coach Gun, both spent: 0.30 + 2 × (0.18 + 0.32) + 0.22 = **1.52 s**. Best Grade with ejectors: 0.28 + 2 × 0.30 + 0.18 = **1.06 s**. Express Double Rifle: 0.30 + 2 × 0.40 + 0.22 = **1.32 s**; its barrels converge at 75 m. Sawn-off barrels move a break-action shotgun into the sidearm slot (one-handed).
 
-### D.9 Single-shot block actions: rolling, falling, trapdoor (Trapdoor, Rolling Block, Hide Rifle, Creedmoor)
+### D.9 Single-shot block actions: rolling, falling, trapdoor (Trapdoor, Rolling Block, Sparrow .22, Hide Rifle, Creedmoor)
 
 The shot leaves the weapon `Spent`. The reload is the cycle.
 
@@ -1032,7 +1032,9 @@ The weapons are where the body carries them. There is no radial wheel and no pau
 
 ### J.1 Hit marker policy: honest hits
 
-- Default: a **reticle pulse** (60 ms dot grow, white for a hit and gold for a kill, nothing on a miss) plus a non-spatial **confirm sound** layered on the world impact sound. Classic crossed markers are an option (off by default).
+- Default: a **reticle pulse** (60 ms dot grow, white for a hit and gold for a kill, nothing on a miss) plus a non-spatial **confirm sound** layered on the world impact sound. Classic markers are an option (off by default) and use shape as well as colour: cross for a body hit, diamond for a head hit, circle for a kill.
+- **Target-pose freeze:** the hit NPC's pose holds for 33 ms on a body hit, 50 ms on a head hit, and 60 ms on a kill (90 ms for the .45-110 and .577). Only the target freezes. There is no global hit-stop, because freezing the world would delay the player's next input and fight time-of-flight feedback.
+- Every shot gives four kinds of feedback within 50 ms: a sound, a flash, a camera response and (if it hit something within 15 m) an impact.
 - Head shot: a woody "tok" (toy-figure identity) instead of the flesh thwack.
 - Long-range hits confirm at the moment of impact (time of flight), not at the trigger. The pause before the "tok" at 400 m is the payoff.
 - Toy-style impacts: a hit on a figure releases a puff of paint-chip cubes in the clothing colour and a small dark-red dust puff (tone: slapstick, not gore). The engine or art direction may swap the palette.
@@ -1062,7 +1064,9 @@ Impact sounds: flesh = low thwack (sine 180 Hz, 40 ms, plus noise lowpass 1 kHz)
 
 - Black powder per shot: `N = 6 + 4 × charge_g` billboard particles (Arbiter about 16, .45-70 about 24, .45-110 about 34). Size 0.4 → 1.2 m. Initial velocity along the bore 6 m/s, decaying to the wind velocity over 1 s. Lifetime 4–7 s. Toon-shaded off-white grey (#D8D4CC). Smokeless ×0.15.
 - **Smoke matters:** accumulated density along a line of sight above 0.6 blocks AI vision (one cheap test per sight check against a coarse 1 m smoke grid). It also gives away shooters' positions.
+- Lifetime doubles indoors (8–14 s). Six shots in a saloon create real cover.
 - Global cap 400 particles; the oldest recycle first.
+- Muzzle flash: 2 frames, plus a 0.5 s ember glow at night. Flash and shake never hide a target for more than 0.5 s (A.2 #13).
 
 ### J.4 Tracers and streaks
 
@@ -1105,33 +1109,118 @@ Uses Gamepad API `vibrationActuator.playEffect('dual-rumble', …)` where availa
 | Hit confirm | 0 | 0.25 | 25 ms |
 | Kill confirm | 0.2 | 0.3 | 40 ms |
 | Crank gun | 0.35 constant + per-shot pulses of 0.1 | | while firing |
+| Gilded Hour tick (optional cue) | 0 | 0.15 | 15 ms |
+
+### J.8 Accessibility
+
+- Hold or toggle for aim, crouch, steady breath and the Gilded Hour.
+- Hit markers by shape as well as colour (J.1).
+- Sound visualiser: gunfire, spur jingles, fuses and barks shown as direction arcs.
+- Subtitles name the speaker and show the direction of off-screen barks.
+- Separate sliders for camera shake (0–100%), muzzle flash brightness (25–100%) and smoke density (opacity floor 40%, because smoke is a mechanic).
+- Gilded Hour tick cues as audio, visual, haptic or any combination; Relaxed widens the window to ±150 ms.
+- One-handed gamepad preset: aim and fire on one trigger (half pull aims, full pull fires).
+- Remappable everything; separate invert-Y per device (G.3).
 
 ---
 
 ## K. Enemy gunfight behaviour requirements
 
-The AI agent or engine agent builds the AI. Gunplay depends on these behaviours:
+The AI agent or engine agent builds the AI. Gunplay depends on these behaviours. The guiding idea: enemies are readable caricatures who take turns and announce what they are about to do. A surprise hit from off-screen is a bug.
 
-1. **Same rules as the player.** NPCs use the same projectiles, weapon data, state machines and timings. An outlaw with an Arbiter really does take 3.25 s to reload, and you can hear the gate clicks. That window is a readable opportunity.
-2. **Accuracy model (fair and readable):**
+### K.1 Same rules as the player
 
-   ```
-   aim_error_deg = base_err(archetype) * M_range * M_target_motion * M_visibility * M_suppression * M_flinch * M_first
-   base_err: rookie 2.5, bandit 1.6, gunslinger 0.9, sharpshooter 0.35, Plunkett agent 1.2
-   M_range = max(1, d / weapon.effective_range_m)^1.5
-   M_target_motion = 1 + 0.12 * player_speed_mps  (x0.7 if the player moves straight toward or away from the shooter)
-   M_visibility: full 1.0, partial cover 1.6, in smoke 2.5, night unlit 2.0
-   M_first: first 2 shots after acquiring the player are deliberate near misses (impacts 0.5–1.5 m off, visible puffs)
-   ```
+NPCs use the same projectiles, weapon data, state machines and timings. An outlaw with an Arbiter really does take 3.25 s to reload, and you can hear the gate clicks. That window is a readable opportunity. NPC elites may carry the H.6b builds.
 
-3. **Attack tokens:** at most 2 enemies (3 on Hard) may fire "intent to hit" shots at the player at once. Others fire suppression shots at cover with error ×3. Tokens rotate every 3–5 s.
-4. **Telegraphs:** an aimed shot has a raise-and-settle pause of 0.35–0.6 s (gunslinger 0.25). Sharpshooters beyond 100 m show a sight or scope glint for 0.5 s before firing. Muzzle flash and smoke always mark shooters.
-5. **Cover:** use world-tagged cover points (low or high, peek directions) and know the cover **material**. Prefer brick, stone or iron over wood. After 2 penetrating hits through their cover, relocate. Never stand in the open reloading if cover is within 6 m.
-6. **Suppression:** 0–1. +0.15 per near miss within 1.5 m, +0.3 per hit on their cover, decay 0.3/s. Above 0.6: stays down and blind-fires (error ×4). Above 0.9 with morale below 30%: flee or surrender.
-7. **Flinch:** on being hit, aim error +3° decaying over 0.5 s and the next shot delayed 0.3 s; near miss +1°.
-8. **Reactions to comedy hooks:** hat, disarm, buckle and rope responses as in C.6, with the hat chase as a morale-dependent choice.
-9. **Plunkett agents fight nonlethally:** nets, lassos, rock salt and leg shots (they aim at legs: zone bias). They never shoot to kill the heir. They may still hit gang members lethally (story agent to confirm).
-10. **Horses:** enemies shoot riders, not horses, unless the archetype is "horse thief" (wants the horse) or desperate.
+### K.2 Roles
+
+| Role | Behaviour | Typical weapons | Preferred range (m) |
+|---|---|---|---|
+| Rusher | Closes fast, cover to cover; barks before charging | Coach Gun, '93 Slide Scattergun | 0–10 |
+| Flanker | Moves to 60–120° off the player's facing while others hold the player | Arbiter, Break-Top | 10–25 |
+| Suppressor | Fires steadily at the player's cover; chips blocks | '66, '73 | 25–60 |
+| Marksman | Holds high ground; telegraphs with a glint | Trapdoor, Hide Rifle | 60–200 |
+| Leader | Calls orders; when downed, every ally takes morale −40 | '73, Arbiter | 20–40 |
+
+### K.3 Attack tokens, hit chance and damage
+
+**Tokens:** only token holders fire "intent to hit" shots at the player. Others reposition, reload, bark or fire suppression shots at cover (which may still hit if the player stands up into them). Tokens rotate every 3–5 s. A token holder fires a hit-intent shot about every 1.5 s (telegraph + weapon cycle + 0.3–0.9 s re-aim).
+
+| Difficulty | Tokens | NPC damage to player × | Default assist preset | Gilded Hour world scale |
+|---|---|---|---|---|
+| Relaxed | 2 | 0.35 | Relaxed | 0.30 |
+| Standard | 3 | 0.50 | Standard | 0.40 |
+| Hard | 4 | 0.75 | Precision | 0.55 |
+| Legend | 5 | 1.00 | Off | 0.70 |
+
+**Hit chance** (rolled per hit-intent shot, so the player can see why they were hit):
+
+```
+P_hit = P_base(d) × m_move × m_cover × m_visibility × m_flinch × m_diff
+P_base(d) = 0.55 × exp(-d / R0),   R0 = 40 m × (weapon.effective_range_m / 45)   // 40 m for a revolver, ~107 m for a '73, ~530 m for a Hide Rifle
+m_move:       player standing 1.0, walking 0.75, running/sprinting/sliding 0.5, mounted at gallop 0.5
+m_cover:      player in full cover 0 (cannot be targeted), peeking or leaning 0.35, blind-firing 0.15
+m_visibility: clear 1.0, in smoke 0.4, night unlit 0.5
+m_flinch:     0.5 for 0.5 s after the NPC is hit, 0.8 for 0.3 s after a near miss
+m_diff:       Relaxed 0.7, Standard 1.0, Hard 1.2, Legend 1.4
+first shot:   the first shot from any enemy the player has not seen is always a miss
+```
+
+**Shot placement:** the projectile is real either way. On a hit roll, aim at a random point on the player's exposed hit volumes with error 0.2°. On a miss roll, aim at a visible near miss: an impact point 0.5–2.0 m from the player on the ground or cover in view, so the player sees dirt kick up. Plunkett agents bias hit points to the legs (K.9).
+
+Check against C.1a: 3 token holders at 20 m with '73s against a standing player on Standard give 0.33 × 3 / 1.5 s ≈ 0.67 hits/s × 34 damage ≈ 23 damage/s, so 150 HP lasts about 6.5 s in the open and about 19 s peeking.
+
+### K.4 Telegraphs
+
+- Every hit-intent shot is preceded by a raise-and-hold of 0.6 s (Hard 0.4 s, Legend 0.35 s): the gun comes up, the muzzle points at the player and holds.
+- Marksmen beyond 60 m show a sight or scope glint for 1.0 s before firing. Scoped marksmen glint whenever they aim toward the player within 150 m.
+- Muzzle flash and black-powder smoke always mark shooters.
+- Rushers bark before charging; flankers' spurs jingle within 15 m.
+
+### K.5 Cover
+
+Use world-tagged cover points (low or high, peek directions) and know the cover **material**. Prefer stone, brick or iron over wood (B.6). After 2 penetrating hits through their cover, or when their cover block is destroyed, relocate. Never reload in the open if cover is within 6 m. Peeking exposes the head and gun arm (about 30% of the hit volume); blind fire exposes the gun arm only (about 15%) with spread +8°. The player's cover rules are the same (owned by the movement agent; gunplay supplies the blind-fire spread +8° and the exposure fractions).
+
+### K.6 Suppression and morale
+
+- **NPC suppression** 0–1: +0.15 per near miss within 1.5 m, +0.3 per hit on their cover, decay 0.3/s. Above 0.6: stays down and blind-fires (spread +8°). Above 0.9 with morale below 40: falls back.
+- **Morale** uses the C.3 table. Below 40: fall back. Below 15: surrender or flee.
+
+### K.7 Flinch and hit reactions
+
+On being hit, an NPC's next shot is delayed 0.3 s and its hit chance takes `m_flinch` 0.5 for 0.5 s. Stagger, limp and the other effects follow C.3.
+
+### K.8 Comedy hooks and barks
+
+- Hat, disarm, buckle and rope responses follow C.6. The hat chase is a morale-dependent choice.
+- Barks fire on AI state changes (charging, reloading, flanking, hat lost, surrendering), at most one bark every 2.5 s per group, so lines stay audible. Faction quirks and lines are owned by the story agent. Gunplay asks for one readable combat quirk per faction, for example a faction that poses after a kill (a 1 s opening) or one that calls for surrender every 3 s.
+
+### K.9 Plunkett agents
+
+They fight nonlethally: nets (Parcel Gun), lassos, rock salt, wax rounds and leg shots. They never shoot to kill the heir. Whether they hit gang members lethally is for the story agent to confirm.
+
+### K.10 Horses
+
+Enemies shoot riders, not horses, unless the archetype is "horse thief" (wants the horse) or desperate.
+
+### K.11 Quick-draw duels (gunplay ruleset)
+
+Duels are short, fair tests of reaction and aim that can be lost honestly. The story and systems agents decide when duels happen and what they mean for honour; gunplay owns the rules.
+
+1. **Stare-down** (2–6 s, random). Keep a needle inside a band by countering a gentle drift with the right stick or mouse. Drifting out makes the hand twitch, which the opponent reads as a draw: the fight starts early with no slow phase.
+2. **Signal.** A church bell, a crow, or a tumbleweed hitting a post. It is both a sound and a screen cue.
+3. **Draw and fire.** Press aim to draw. The player's draw time = reaction time + the weapon's `draw_s` (Arbiter 0.30, Shopkeeper 0.24). An aim phase of 0.8 s real time runs at world scale 0.4. The first landed hit wins.
+
+| Duel value | Number |
+|---|---|
+| Lightning draw | Draw input within 150 ms of the signal: +25 Poise and a one-time Tick chain of 3 (F.1a) |
+| Early draw (before the signal) | You can still win, but it is dishonourable (honour hook for the systems agent) and gives no Lightning bonus |
+| NPC draw time, signal to shot | Greenhorn 750 ms, Regular 600 ms, Gunslinger 480 ms, Legend 400 ms |
+| NPC first-shot hit chance | 60% / 70% / 80% / 90% |
+| Outcomes | Gun hand or weapon: disarm, honourable win. Head or torso: down. Hat: the opponent flees in shame (humiliation win) |
+| Relaxed difficulty | +60 ms to the Lightning window; Legend −30 ms |
+
+A typical player reacts in 220–280 ms. With the Arbiter that gives 520–580 ms, which beats a Regular and loses to a Gunslinger unless the player uses a Lightning draw or goes for a fast hand shot. Playtest target: 65–75% first-try win rate against a Regular (M.2).
 
 ---
 
@@ -1175,27 +1264,54 @@ The AI agent or engine agent builds the AI. Gunplay depends on these behaviours:
 | `MOUNT_SPREAD`, `MOUNT_BOB_DEG` | table E.7 | E.7 |
 | `STRIDE_APEX_SPREAD_MULT` | 0.6 | E.7 |
 | `DUAL_HIP_SPREAD_MULT`, `DUAL_KICK_MULT` | 1.5, 1.2 | E.8 |
-| `GH_WORLD_SCALE`, `GH_PLAYER_ACTION_SCALE`, `GH_PLAYER_MOVE_SCALE` | 0.30, 0.55, 0.5 | F.1 |
-| `GH_DRAIN_BASE`, `GH_DRAIN_RAMP`, `GH_SHOT_COST`, `GH_MIN_ENTER`, `GH_COOLDOWN_S` | 12, 0.15, 4, 10, 1.5 | F.1 |
+| `GH_WORLD_SCALE` by difficulty | 0.30 / 0.40 / 0.55 / 0.70 | F.1 |
+| `GH_PLAYER_ACTION_K`, `GH_PLAYER_MOVE_K` | 1.8, 1.25 (× world scale, capped at 1) | F.1 |
+| `GH_TICK_S`, `GH_TICK_STEP_S`, `GH_TICK_MIN_S` | 0.60, 0.04, 0.40 | F.1a |
+| `GH_TICK_WINDOW_MS` | ±110 (Relaxed ±150) | F.1a |
+| `GH_CHAIN_CAP`, `GH_FINALE_RADIUS_M`, `GH_FINALE_STUN_S` | 6, 6, 1.2 | F.1a |
+| `GH_TELL_SHIFT_S` | 1.5 | F.3 |
+| `GH_DRAIN_BASE`, `GH_DRAIN_RAMP`, `GH_SHOT_COST`, `GH_MIN_ENTER`, `GH_COOLDOWN_S` | 12, 0.15, 4, 35, 1.5 | F.1 |
+| `GH_PASSIVE_CAP` | 35 (50 when clean) | F.2 |
 | `GH_ACCOUNT_START_USD_S`, `_DOUBLING_S`, `_CAP` | 2, 2, 64 | F.3 |
 | `STICK_DEADZONE_IN`/`_OUT`, `STICK_GAMMA` | 0.10, 0.97, 2.0 | G.1 |
 | `STICK_YAW_MAX_DPS`, `TURN_BOOST_MULT` | 300, 1.6 | G.1 |
 | `ASSIST_FRICTION_HIP`/`_ADS` | 0.60 / 0.45 | G.2 |
 | `ASSIST_ADHESION_HIP`/`_ADS`, `_CAP_DPS` | 0.35 / 0.50, 30 | G.2 |
-| `ASSIST_SNAP_CONE_DEG` | pistol 6, rifle 5, long 3 | G.2 |
-| `ASSIST_SNAP_FRAC`, `_COOLDOWN_S` | 0.65, 1.0 | G.2 |
+| `ASSIST_PRESETS` | table G.2 (Standard: no snap) | G.2 |
+| `ASSIST_SETTLE_CONE_DEG` (Relaxed only) | 8 | G.2 |
+| `ASSIST_SETTLE_FRAC`, `_COOLDOWN_S` | 0.65, 1.0 | G.2 |
 | `MOUSE_DEG_PER_COUNT_PER_SENS` | 0.01 | G.3 |
-| `UPGRADE_CLAMPS` | H.2 | H.2 |
+| `TUNE_BUDGET` | 10 | H.2 |
+| `UPGRADE_CLAMPS` | default [0.6, 1.4]; exceptions H.2 | H.2 |
+| `LEGENDARY_MAX_PER_WEAPON` | 1 | H.2 |
 | `WEAR_PER_SHOT` | black powder 0.12, smokeless 0.03 | H.5 |
 | `CONDITION_THRESHOLDS` | 70 / 30, misfire 3% | H.5 |
-| `FAMILIARITY_HITS` | 100 / 300 / 800 | H.3 |
+| `MASTERY_XP` hit / kill / head-or-trick | 1 / 5 / 10 | H.3 |
+| `MASTERY_XP_TO_LEVEL(n)` | 100 × n^1.5, max level 10 | H.3 |
+| `GUNSMITH_REP_LEVELS` | 0 / 200 / 600 / 1400 / 3000 | H.6 |
+| `BUILD_POWER_FLAG`, `ROLE_TTK_FLAG` | 1.25, 0.8 | H.8 |
+| `PICKRATE_REVIEW` / `_ACT` | 50% / 65% (low 8% / 5%) | H.8 |
 | `SMOKE_CAP`, `SMOKE_PER_GRAM`, `SMOKE_LOS_BLOCK` | 400, 4, 0.6 | J.3 |
-| `AI_TOKENS_NORMAL`/`_HARD` | 2 / 3 | K |
-| `AI_BASE_ERR_DEG` | table K | K |
+| `PLAYER_HP` (proposal) | 150 | C.1 |
+| `NPC_BODY_HIT_CAP_VS_PLAYER` | 149 | C.1 |
+| `NPC_HP` | 90 / 100 / 120 / 130 / 160 / 400–600 | C.1 |
+| `MORALE_*` | table C.3; thresholds 40 / 15 | C.3 |
+| `BLOCK_HP` | table B.6 | B.6 |
+| `PLAYER_SUPPRESSION_PER_NEAR_MISS`, `_DECAY`, `_SWAY_MULT` | 0.25, 0.5/s, 1.15 | E.3 |
+| `AI_TOKENS` | 2 / 3 / 4 / 5 by difficulty | K.3 |
+| `NPC_DAMAGE_SCALE` | 0.35 / 0.5 / 0.75 / 1.0 | K.3 |
+| `AI_P_BASE`, `AI_R0_M` | 0.55, 40 × eff_range / 45 | K.3 |
+| `AI_M_MOVE`, `AI_M_COVER`, `AI_M_VIS`, `AI_M_DIFF` | K.3 | K.3 |
+| `AI_TELEGRAPH_S` | 0.6 / 0.6 / 0.4 / 0.35; marksman glint 1.0 | K.4 |
+| `AI_TOKEN_SHOT_INTERVAL_S` | about 1.5 | K.3 |
+| `BARK_MIN_INTERVAL_S` | 2.5 per group | K.8 |
+| `TARGET_FREEZE_MS` | body 33, head 50, kill 60 (90 heavy) | J.1 |
+| `DUEL_NPC_DRAW_MS` | 750 / 600 / 480 / 400 | K.11 |
+| `DUEL_LIGHTNING_MS` | 150 | K.11 |
 
 ### L.2 `weapons.json` schema
 
-Top level: `{ schema_version: 1, notes, constants: {damage_k, pellet_damage_factor, gas_factor}, manufacturers: Manufacturer[], weapons: Weapon[] }`
+Top level: `{ schema_version: 1, notes, constants: {tune_budget_per_weapon, damage_k, pellet_damage_factor, gas_factor}, manufacturers: Manufacturer[], weapons: Weapon[] }`
 
 `Manufacturer`: `{ id, name, blurb }`
 
@@ -1245,7 +1361,7 @@ Top level: `{ schema_version, notes, variants: {variant_id: Variant}, crafting_m
 
 `Variant`: `{ desc, velocity_mult, mass_mult, bc_mult, damage_mult, penetration_mult, spread_mult, smoke_mult, wear_mult, ricochet_mult, price_mult, effects[] }`
 
-`Ammo`: `{ id, caliber_id, variant, name, description, projectiles_per_shot, projectile_mass_kg, projectile_diameter_m, projectile_bc_g1, velocity_mult, damage_mult, penetration_mult, spread_mult, smoke_mult, wear_mult, ricochet_mult, effects[], price_usd_per_box, rounds_per_box, craftable, craft_yield_rounds?, craft_inputs?{material: qty}, craft_requires?, unlock{type, min_gunsmith_tier, shops?, story_flag?} }`
+`Ammo`: `{ id, caliber_id, variant, name, description, projectiles_per_shot, projectile_mass_kg, projectile_diameter_m, projectile_bc_g1, velocity_mult, damage_mult, penetration_mult, spread_mult, smoke_mult, wear_mult, ricochet_mult, effects[], price_usd_per_box, rounds_per_box, craftable, craft_yield_rounds?, craft_inputs?{material: qty}, craft_requires?, unlock{type: shop|craft_only, min_gunsmith_tier?, min_gunsmith_rep?, shops?, story_flag?} }`
 
 The weapon's `muzzle_velocity_mps` × the ammo's `velocity_mult` gives the launch speed. `effects` are strings `key` or `key:value`, for example `nonlethal`, `bleed_chance_add:0.25`, `entangle_s:6.0`, `ignite:1.0`, `fuse_s:3.5`, `blast_radius_m:4.5`.
 
@@ -1253,7 +1369,9 @@ The weapon's `muzzle_velocity_mps` × the ammo's `velocity_mult` gives the launc
 
 Top level: `{ schema_version, notes, slots[], class_cost_factor{category: number}, tier_cost_note, stat_keys[], upgrades: Upgrade[] }`
 
-`Upgrade`: `{ id, slot, name, tier (1–3), cost_usd_base, effects{stat_key: number|bool|object|string}, compat{requires_any_tag[], requires_all_tags[], excludes_tags[], categories[], action_types[]}, unlock{type: gunsmith|story|familiarity, min_gunsmith_tier?, shops?, story_flag?, familiarity_level?}, tradeoff, blurb }`
+`Upgrade`: `{ id, slot, name, tier (1–3), cost_usd_base, effects{stat_key: number|bool|object|string}, compat{requires_any_tag[], requires_all_tags[], excludes_tags[], categories[], action_types[]}, unlock{type: gunsmith|story|mastery|legendary, min_gunsmith_tier?, min_gunsmith_rep?, min_mastery?, shops?, story_flag?, mastery_level?, note?}, tune_cost (0–4), sources[] (shop|loot|commission|bounty|story|legendary|mastery), legendary (bool), tradeoff, blurb }`
+
+Top level also carries `tune_budget_per_weapon` (10), `legendary_max_per_weapon` (1) and `stat_clamp` (H.2).
 
 Compatibility test: `(requires_any_tag empty OR weapon.tags ∩ any ≠ ∅) AND requires_all_tags ⊆ weapon.tags AND weapon.tags ∩ excludes_tags = ∅ AND (categories empty OR category ∈ categories) AND slot ∈ weapon.upgrade_slots`.
 
@@ -1263,9 +1381,9 @@ Weapon tags in use: `revolver, single_action, double_action, semi_auto, derringe
 
 ### L.5 Data counts and validation
 
-- weapons.json: 43 weapons (10 sidearms, 7 repeaters, 4 rifles, 3 long rifles, 5 shotguns, 2 bows, 4 thrown, 3 melee, 5 specials) and 18 manufacturers.
-- ammo.json: 24 calibres, 15 variants, 69 ammo entries.
-- upgrades.json: 55 components across 10 slots.
+- weapons.json: 45 weapons (10 sidearms, 7 repeaters, 6 rifles, 3 long rifles, 5 shotguns, 2 bows, 4 thrown, 3 melee, 5 specials) and 18 manufacturers.
+- ammo.json: 26 calibres, 18 variants, 90 ammo entries.
+- upgrades.json: 61 components across 10 slots, 6 of them legendary.
 - Validated with Python's `json` parser. A cross-reference check confirmed that every `caliber_id`, `default_ammo_id`, `compatible_ammo_ids`, `secondary` ammo, `manufacturer_id`, shop ID and crafting material exists. It also confirmed that every slot listed on a weapon has at least one compatible component, and every component fits at least one weapon.
 
 ---
@@ -1284,11 +1402,38 @@ The goal is to prove the feel with one revolver before anything else exists.
 | 6 | '73 lever (tube reload, commit rule), Trapdoor (single-shot block), Coach Gun (pellets, break action). **Feel checkpoint 2** | Three families feel distinct; reload interrupt in 0.25 s or less |
 | 7 | Sight zeroing plus the Hide Rifle ladder sight; wind and visible smoke drift; 400 m shooting | Long-range hits land where the B.5 table predicts |
 | 8 | Third-person camera, eye-line origin, blocked reticle. **Parity test:** the same shooting drill in both views, with matching hit rates within 10% | |
-| 9 | Gamepad: stick curve, friction, adhesion, ADS settle; rail-driven moving dummies at 3–7 m/s | Tuning session logged |
+| 9 | Gamepad: stick curve, friction, adhesion, presets; rail-driven moving dummies at 3–7 m/s | Tuning session logged |
 | 10 | Penetration and ricochet; condition and cleaning | |
 | 11 | Gilded Hour tiers 1–2; golden projectile streaks | |
 | 12 | Draw Points, dual wield, throwables, bow | |
 | 13 | Telemetry to JSON (shots, hits by zone, time to kill, latency, reload interrupts) for tuning passes | |
+| 14 | AI bots for each K.2 role with tokens, telegraphs, P_hit, morale; destructible cover blocks. **Feel checkpoint 3:** first real gunfight | M.2 metrics measurable |
+
+### M.2 Gunfeel playtest plan and exit criteria
+
+Gunfeel is tuned in the range every week, and metrics decide changes, not opinion alone.
+
+**Test builds:** (1) the Range (week 1): static and moving targets at 5, 15, 25, 50, 100 and 200 m for every weapon, plus a bot of each AI role. (2) Main Street (week 3): a town block with destructible cover and 3–12 enemies. (3) Canyon Run (week 5): mounted fights and marksmen. (4) Duel Yard (week 5): 20 duels against all four NPC tiers.
+
+| Metric | Target |
+|---|---|
+| Fire input to flash (logic) | 0 frames, every shot (A.1) |
+| Time to first hit after an enemy becomes visible | 0.8–1.5 s |
+| Hit rate by range, Arbiter, ADS, standing human target, 10 / 25 / 50 m | 60% / 40% / 20% |
+| First-person versus third-person hit rate on the same drill | within 10% |
+| Deaths per Main Street encounter, Standard | 0.3–0.6 |
+| Duel win rate against a Regular, first try | 65–75% |
+| On-tick shots in the Gilded Hour, new players, session 1 | 40% or more |
+| Quit or retry within 10 s of a death | under 15% per encounter |
+| "Unfair death" survey flag | under 10% of deaths |
+| Gunfeel rating (1–7) per weapon | 5.5 or more |
+| Top weapon choice within its role | no weapon chosen by more than 30% of testers |
+
+Heatmaps record death spots, shooting positions, cover used and blocks destroyed. A cover piece that is never used, or used in more than 60% of fights, is redesigned.
+
+**A/B knobs** (one at a time, two groups of at least 12 players): ADS time ±0.03 s per class; kick ±15%; target-pose freeze on head shots 30 / 50 / 70 ms; NPC telegraph 0.4 / 0.6 / 0.8 s; tick window ±90 / 110 / 130 ms; smoke volume ±30%; NPC damage scale ±0.1.
+
+**Exit criteria:** gunfeel is done when every metric target is met two weeks in a row. **Cadence:** Monday build; Tuesday and Wednesday sessions with 8–12 players; Thursday data review and one change per knob; Friday internal blind check.
 
 ---
 
@@ -1300,11 +1445,11 @@ The goal is to prove the feel with one revolver before anything else exists.
 | Aim (ADS) / focus | RMB (hold; toggle option) | LT (hold; toggle option) |
 | Alt-fire (fan, both barrels, left gun when dual, cancel bow or throw) | MMB or F | RB |
 | Reload / alt-reload (hold 0.4 s: ammo type, cut-off, Grapeshot toggle) | R | X / Square |
-| Manual cock (optional mode) | hold Shift + R… or bind to MB4 | LB (when the manual-cock option is on) |
+| Manual cock (optional mode) | MB4 (bindable) | LB (when the manual-cock option is on) |
 | Gilded Hour | E | R3 |
 | Steady breath (while aiming) | Shift | L3 |
 | Zero up / down (adjustable sights, while aiming) | Mouse wheel | D-pad Up / Down while aiming |
-| Quick melee | V | R3 hold 0.2 s? (conflict, see open questions); default B / Circle tap while armed |
+| Quick melee | V | B / Circle tap while armed |
 | Draw Points | 1–7, Q last, H holster, T ammo | D-pad (I.2), Y last |
 | Shoulder swap (third person) | Z | L3 tap while not aiming |
 | Interact (never fire) | F (alt-fire moves to MMB if conflicting; see open questions) | A / Cross |
@@ -1315,17 +1460,25 @@ The worked examples in B.5 were computed with a Python prototype of exactly the 
 
 ## Appendix 3: Unverified figures
 
-Marked `verified: false` in data: muzzle velocities for .45 S&W, .44 Henry, .41 Long Colt, .38 Long Colt, .38 rimfire, .41 Short rimfire, the LeMat chamberings, 7.65 Borchardt, .56-50 Spencer, .50-70, .45-110, .44-90 and the Whitworth .451; **all ballistic coefficients**; all weapon weights except where noted; all capacities other than the '73 and Single Action Army; and all game timings (they are design values, not history). Verified against published references: .45 Colt original load (about 850–1000 fps; we use 885 fps), .44-40 (1,245 fps from 24 in), .45-70 (1,300–1,350 fps for the 405 gr rifle load), .30-40 Krag (about 2,000 fps), and hand-cranked Gatling rates (400–800 rpm reported; the 1893 model was .30 Army, so our crank gun is based on the 1883 .45-70 model).
+Marked `verified: false` in data: muzzle velocities for .577 BPE, .22 rimfire (black powder), .45 S&W, .44 Henry, .41 Long Colt, .38 Long Colt, .38 rimfire, .41 Short rimfire, the LeMat chamberings, 7.65 Borchardt, .56-50 Spencer, .50-70, .45-110, .44-90 and the Whitworth .451; **all ballistic coefficients**; all weapon weights except where noted; all capacities other than the '73 and Single Action Army; and all game timings (they are design values, not history). Verified against published references: .45 Colt original load (about 850–1000 fps; we use 885 fps), .44-40 (1,245 fps from 24 in), .45-70 (1,300–1,350 fps for the 405 gr rifle load), .30-40 Krag (about 2,000 fps), and hand-cranked Gatling rates (400–800 rpm reported; the 1893 model was .30 Army, so our crank gun is based on the 1883 .45-70 model).
 
 ## Appendix 4: Open questions for the owner or coordinator
 
-1. Health, regeneration and difficulty belong to systems? Gunplay assumes player HP 100 with damage-taken multipliers (C.1).
-2. Duels: who owns the duel mini-game? Gunplay can supply a quick-draw ruleset if asked.
-3. The Valet (Gilded Hour tier 3) introduces an imagined childhood servant. The story agent should name him and decide whether he appears elsewhere.
-4. "On the Account" spends money and creates Cover risk. The systems and economy agents must accept the money sink and the Cover hook.
-5. The interact key versus alt-fire on the keyboard (F). Proposal: alt-fire on MMB and F for interact. The owner should choose.
-6. Gore level: the doc assumes toy-style paint-chip hits with only a small dark-red puff. Confirm the tone.
-7. Shop and settlement IDs (`adequate`, `grand_terminus`, and so on) are assumed snake_case versions of the canon names. The world agent should confirm.
+1. Health and regeneration belong to systems? Gunplay assumes player HP 150 and NPC damage scales by difficulty (C.1, K.3). The project doc proposed regeneration of 20 / 15 / 10 HP/s after 4 / 5 / 6 s (Relaxed / Standard / Hard) and tonics only on Legend; systems should confirm.
+2. Duels: gunplay now supplies the quick-draw ruleset (K.11). Story and systems own when duels happen and the honour consequences.
+3. Gunsmith reputation and mastery (H.3, H.6) add progression gating that overlaps with the economy owner. Systems should confirm or simplify.
+4. Four difficulty levels (Relaxed, Standard, Hard, Legend) are assumed across systems. The coordinator should confirm the names.
+5. The Valet (Gilded Hour tier 3) introduces an imagined childhood servant. The story agent should name him and decide whether he appears elsewhere.
+6. "On the Account" spends money and creates Cover risk. The systems and economy agents must accept the money sink and the Cover hook.
+7. The interact key versus alt-fire on the keyboard (F). Proposal: alt-fire on MMB and F for interact. The owner should choose.
+8. Gore level: the doc assumes toy-style paint-chip hits with only a small dark-red puff. Confirm the tone.
+9. Shop and settlement IDs (`adequate`, `grand_terminus`, and so on) are assumed snake_case versions of the canon names. The world agent should confirm.
+
+## Appendix 5: Merged from the project doc ("Gunplay and horse mechanics design spec")
+
+Adopted (rewritten in our canon and units): NPC attack tokens by difficulty, the `P_hit` model, telegraph times, AI roles, morale numbers, player suppression, bark rate limit (K); NPC health tiers, player HP 150, the 149 body-hit cap, TTK targets (C.1, C.1a); destructible cover blocks (B.6); the Nerve rhythm, chain and moving tells, merged into the Gilded Hour as the Tick (F.6); quick-draw duels (K.11); target-pose freeze, flash duration, indoor smoke, readability rule, accessibility list (J); the Tune budget, ±40% clamp and hard caps, mastery that unlocks but adds no stats, gunsmith reputation, two-sources rule, commissions, legendary parts (re-authored), build archetypes, power-budget simulator, pick-rate thresholds, the five-shot feel test, upgrade and gunfeel playtest metrics with exit criteria (H, M.2); smokeless, wax and phosphorus ammo (H.7); the Express Double Rifle and a .22 small-game rifle (roster).
+
+Rejected: anything for PvP, netcode, server rewind, cloud streaming and the Unity engine; comparisons with a specific existing game's roster; that doc's maker and character names; its constant-k drag and linear damage falloff (ours are physical); lever throws taking the gun off target (ours keep the sights on); muzzle-origin third-person shots (our eye-line origin plus blocked reticle covers the same case with less parallax); a 70% fixed recoil return (ours is per weapon); a Nerve reward that ricochets bullets toward enemies (bends projectiles); explosive-tip bullets (too gamey; dynamite covers explosions); ammo as a Tune-costing slot (we switch ammo in the field); global hit-stop; a post-1893 pistol (Mauser C96, 1896).
 
 ## Sources consulted
 

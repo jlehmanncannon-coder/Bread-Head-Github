@@ -174,7 +174,7 @@ options:
 ```
 (No confess option: confession is reserved for Hard Questions scenes, bible 6.6.)
 
-> **CAPTAIN:** *(reading the signature over his shoulder)* Thaddeus Harrowgate. The brother. He ran the clearing at Thorne's Crossing. *(She closes the ledger with a soft, final sound.)* Take the Directors' purse. Leave the wages in the box. We'll drop it at the depot steps for the men.
+> **CAPTAIN:** *(reading the signature over his shoulder; very quietly)* Harrowgate. *(She closes the ledger with a soft, final sound, and for a moment says nothing at all. Then, briskly:)* Take the Directors' purse. Leave the wages in the box. We'll drop it at the depot steps for the men.
 
 ### 7. The wages (honor choice)
 **[DEACON rides down to the creek and looks at the bundle of envelopes. He picks one up. He reads the

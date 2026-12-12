@@ -45,7 +45,13 @@ export class Water {
           pos.set([sp.xs[i] + nx * half - ox, y, sp.zs[i] + nz * half - oz, sp.xs[i] - nx * half - ox, y, sp.zs[i] - nz * half - oz], k * 6);
         }
         const idx: number[] = [];
-        for (let k = 0; k < count - 1; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+        for (let k = 0; k < count - 1; k++) {
+          // the sea plane takes over where the river reaches sea level
+          if (sp.water[start + k] <= terrain.seaLevel + 0.01 && sp.water[start + k + 1] <= terrain.seaLevel + 0.01) continue;
+          const a = k * 2;
+          idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+        }
+        if (!idx.length) continue;
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
         geo.setIndex(idx);
