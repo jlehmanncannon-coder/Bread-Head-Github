@@ -21,7 +21,7 @@ import { buildVegPlan, type VegPlan } from './biomes';
 import { VegContext } from './context';
 import { getGrassGeometries, getLodGeometry, grassTris, lodBands, type LodGeometry } from './library';
 import { makeGrassMaterial, makePlantDepthMaterial, makePlantMaterial, vegUniforms } from './materials';
-import { GRASS_KINDS, GRASS_TILE, generateVegTile, SOLID_KINDS, SOLID_STRIDE, VEG_LAYERS, type GrassTileData, type LayerDef, type VegLayer, type VegTileData } from './placement';
+import { GRASS_TILE, generateVegTile, SOLID_KINDS, SOLID_STRIDE, VEG_LAYERS, type GrassTileData, type LayerDef, type VegLayer, type VegTileData } from './placement';
 import { SPECIES } from './species';
 import { VegPool } from './vegPool';
 import type { VegResponse } from './vegWorker';
@@ -97,6 +97,7 @@ export class VegetationRenderer {
   readonly quality: VegQuality;
   private q: QualityDef;
   private grassOn: boolean;
+  private galleryMode: boolean;
   private plan: VegPlan | null = null;
   private pool: VegPool | null = null;
   private mainCtx: VegContext | null = null;
@@ -135,6 +136,7 @@ export class VegetationRenderer {
     this.quality = p.quality;
     this.q = QUALITY[p.quality];
     this.grassOn = p.grass;
+    this.galleryMode = !!p.gallery;
     vegUniforms.uLod.value.set(this.q.lodScale, THIN_START, THIN_END, this.q.thin);
     vegUniforms.uGrass.value.set(this.q.grassR, this.q.grassR * 0.28, this.q.grassKeep, 0);
     this.api = { solidsNear: (x, z, r, out) => this.solidsNear(x, z, r, out), counts: () => this.counts() };
@@ -266,7 +268,7 @@ export class VegetationRenderer {
   }
 
   get pendingTiles(): number {
-    if (this.game.params && readParams().gallery) return 0;
+    if (this.galleryMode) return 0;
     if (!this.pool && !this.failed) return 1;
     let n = 0;
     for (const t of this.tiles.values()) if (!t.data && !t.grass) n++;

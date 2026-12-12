@@ -324,6 +324,8 @@ export interface HorseState {
   odo: { total: number; fast: number };
   /** Bookkeeping for metrics and HUD. */
   lastCollisionT: number;
+  /** Obstacle currently in contact (collision cues fire once per contact). */
+  contactId: string | null;
   /** Road follow active this step; cinematic travel on, and its stamina-managed gait (canter while recovering). */
   roadFollow: boolean;
   cinematic: boolean;

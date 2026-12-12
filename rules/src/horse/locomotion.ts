@@ -428,9 +428,10 @@ export function probeAhead(h: HorseState, env: Env, look: number): JumpProbe {
   let riseStart = -1;
   for (let s = step; s <= Math.min(look, best.dist); s += step) {
     const y = env.terrain.sample(h.pos.x + f.x * s, h.pos.z + f.z * s).height;
-    if (y - prev > step * tun.cliff.edgeGrade) {
+    if (y - prev > step * tun.cliff.edgeGrade && y > h.pos.y + tun.jump.stepHeight) {
+      // a steep rise whose top stands above the horse's own ground (not the far side of a gap)
       if (riseStart < 0) riseStart = s - step;
-      rise += y - prev;
+      rise = y - h.pos.y;
     } else if (riseStart >= 0) break;
     prev = y;
   }
@@ -706,10 +707,11 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
         h.avoidOverrideT = 0;
       }
     } else if (av.offset === 0) h.avoidOverrideT = 0;
-    if (h.avoidOverrideId && av.obstacleId !== h.avoidOverrideId && av.obstacleId === null) {
-      // keep the override until the obstacle is behind us
-      const near = env.terrain.obstacles(h.pos.x, h.pos.z, 4).find((o) => o.id === h.avoidOverrideId);
-      if (!near) h.avoidOverrideId = null;
+    if (h.avoidOverrideId) {
+      // keep the override until that obstacle is behind the horse (or far away)
+      const o = env.terrain.obstacles(h.pos.x, h.pos.z, 30).find((x) => x.id === h.avoidOverrideId);
+      const f = fwd(h.heading);
+      if (!o || (o.shape.x - h.pos.x) * f.x + (o.shape.z - h.pos.z) * f.z < -2) h.avoidOverrideId = null;
     }
     avoidOffsetTarget = av.offset;
     if (av.blocked) {
@@ -731,7 +733,8 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
     const lame = h.injuries.lame || h.hp / d.hpMax < tun.hp.lameFrac;
     const airT = GAIT_RANK[band] >= GAIT_RANK.canter ? tun.jump.airFast : tun.jump.airTrot;
     const dStop = (vAbs * vAbs) / (2 * tun.decelBrake * G);
-    const look = Math.max(dStop + 2, vAbs * airT * 0.5 + 2.5, 4);
+    // far enough to buffer a manual press up to 0.6 s early (the player never needs exact timing)
+    const look = Math.max(dStop + 2, vAbs * (airT * 0.5 + 0.6) + 2.5, 4);
     const jp = probeAhead(h, env, look);
     const bodyFront = (tun.body.length / 2) * (d.H / 1.6);
     const takeoffDist = Math.max(0.3, vAbs * airT * 0.5 - jp.depth / 2 - (bodyFront - tun.body.radius * (d.H / 1.6)));
@@ -1129,11 +1132,14 @@ function collide(h: HorseState, env: Env, prevX: number, prevZ: number, intent: 
     h.pos.x += seg.nx * pen;
     h.pos.z += seg.nz * pen;
     if (vN < 0.05) continue;
-    if (h.t - h.lastCollisionT < 0.25 && vN < c.bumpBelow) {
+    // a continuing contact with the same obstacle is one collision, not one per frame
+    const sameContact = h.contactId === o.id && h.t - h.lastCollisionT < 0.5;
+    h.contactId = o.id;
+    h.lastCollisionT = h.t;
+    if (sameContact && vN < c.bumpBelow) {
       projectOff(h, seg.nx, seg.nz);
       continue;
     }
-    h.lastCollisionT = h.t;
     const speedBefore = Math.abs(h.speed);
     if (o.kind === 'horse') {
       h.speed *= 1 - c.horseBumpLoss;

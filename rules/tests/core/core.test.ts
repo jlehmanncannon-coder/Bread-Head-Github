@@ -56,12 +56,14 @@ describe('purity', () => {
     [/from\s+['"]node:|from\s+['"]fs['"]|from\s+['"]path['"]/, 'imports a Node module'],
     [/\bMath\.random\s*\(/, 'uses Math.random (use Rng)'],
     [/\bDate\.now\s*\(|\bnew Date\s*\(|\bperformance\.now\s*\(/, 'reads the wall clock'],
-    [/\b(document|window|localStorage|navigator)\./, 'touches the browser'],
+    [/(?<![\w.$])(document|window|localStorage|navigator)\.[A-Za-z_$]/, 'touches the browser'],
   ];
+  /** Comments are prose: "the mercy window." must not count as touching the browser. */
+  const stripComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
   it('no rule module breaks the purity rules', () => {
     const problems: string[] = [];
     for (const f of files) {
-      const text = readFileSync(f, 'utf8');
+      const text = stripComments(readFileSync(f, 'utf8'));
       for (const [re, why] of banned) if (re.test(text)) problems.push(`${f.slice(src.length + 1)}: ${why}`);
     }
     expect(problems).toEqual([]);

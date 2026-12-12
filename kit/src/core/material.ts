@@ -126,9 +126,14 @@ void kitVertex() {
 	vec3 hz = cross( vec3( 0.0, 1.0, 0.0 ), n );
 	bool level = dot( hz, hz ) < 0.04;
 	vec3 ta = ax - n * dot( ax, n );
+	float sc = exp2( kitFrame.w * 4.0 );
+	vec2 fwh = kitEdge.zw * 64.0;
+	bool smallFace = fwh.x > 0.0 && fwh.y > 0.0 && max( fwh.x, fwh.y ) < 0.4 * sc;
 	bool endOn = dot( ta, ta ) < 0.04;
+	bool grainEnd = endOn && smallFace;
+	bool boards = cls == 2.0 && ! ( fwh.x > 0.0 && min( fwh.x, fwh.y ) < 0.32 * sc );
 	vec3 t;
-	if ( courses && ! level ) t = normalize( hz );
+	if ( ( courses || boards ) && ! level ) t = normalize( hz );
 	else if ( ! endOn ) t = normalize( ta );
 	else if ( ! level ) t = normalize( hz );
 	else t = normalize( vec3( 1.0, 0.0, 0.0 ) - n * n.x + vec3( 0.0, 0.0, 1e-3 ) );
@@ -139,7 +144,7 @@ void kitVertex() {
 	vKitT = vec4( t, cls );
 	vKitB = vec4( b, floor( kitSurf.y * 255.0 + 0.5 ) );
 	vKitN = vec4( n, kitSurf.z );
-	vKitW = vec4( mod( w, 128.0 ) / 127.0, exp2( kitFrame.w * 4.0 ), endOn ? 1.0 : 0.0, ground );
+	vKitW = vec4( mod( w, 128.0 ) / 127.0, sc, grainEnd ? 1.0 : 0.0, ground );
 	vKitP = position;
 	vKitE = kitEdge * 64.0;
 }
@@ -271,9 +276,9 @@ vec3 kitSurface( vec3 base ) {
 			// chipped paint: pale bare wood shows through, more near edges, more with wear
 			float chipN = kNoise( P / 0.09 + seed * 17.0 );
 			float edgeP = 1.0 - smoothstep( 0.0, 0.12 * s, eMin );
-			float chip = smoothstep( 0.0, 0.08, chipN - ( 1.0 - wear * 0.55 - edgeP * wear * 0.6 ) );
+			float chip = smoothstep( 0.0, 0.06, chipN - ( 1.0 - wear * 0.22 - edgeP * wear * 1.1 ) );
 			tint = vec3( 0.42, 0.36, 0.28 );
-			tintAmt = 0.75 * chip * kFade( 0.05, px );
+			tintAmt = 0.6 * chip * kFade( 0.05, px );
 		}
 	} else if ( c == 3 ) {
 		// ---------------- brick: 7.5 cm courses, light mortar ----------------
@@ -352,8 +357,8 @@ vec3 kitSurface( vec3 base ) {
 			d -= ghost * ( 0.04 + 0.12 * worn );
 		}
 		// a few hairline cracks
-		float cr = abs( kNoise( P / 0.6 + seed ) - 0.5 );
-		d -= 0.10 * ( 1.0 - smoothstep( 0.0, 0.015 + px * 0.6, cr ) ) * step( 0.55, kNoise( P / 2.0 ) ) * kFade( 0.1, px );
+		float cr = abs( kNoise( P / 0.35 + seed ) - 0.5 );
+		d -= 0.07 * ( 1.0 - smoothstep( 0.0, 0.01 + px * 0.6, cr ) ) * smoothstep( 0.72, 0.8, kNoise( P / 1.7 + 7.0 ) ) * ( 0.4 + wear ) * kFade( 0.1, px );
 	} else if ( c == 8 || c == 9 ) {
 		// ---------------- shingle, slate: staggered rows, dark row shadows ----------------
 		bool slate = c == 9;
@@ -364,12 +369,19 @@ vec3 kitSurface( vec3 base ) {
 		float off = slate ? mod( row, 2.0 ) * 0.5 : kHash( vec2( row, seed ) );
 		float su = U / sw + off;
 		float si = floor( su );
+		// jittered joint positions so shingles have different widths
+		float jA = slate ? 0.0 : ( kHash( vec2( row, si ) ) - 0.5 ) * 0.6;
+		float jB = slate ? 0.0 : ( kHash( vec2( row, si + 1.0 ) ) - 0.5 ) * 0.6;
+		float fu = su - si;
+		if ( fu < jA ) si -= 1.0;
+		else if ( fu > 1.0 + jB ) si += 1.0;
+		float jd = min( abs( fu - jA ), abs( fu - 1.0 - jB ) ) * sw;
 		float sh = kHash( vec2( row * 2.3 + seed, si ) );
 		float fadeR = kFade( rh, px );
 		d += ( sh - 0.5 ) * ( slate ? 0.14 : 0.18 ) * fadeR;
-		d -= 0.18 * smoothstep( 0.55, 1.0, fv ) * fadeR; // shadow under the next row's butt
+		d -= ( slate ? 0.16 : 0.22 ) * smoothstep( 0.5, 1.0, fv ) * fadeR; // shadow under the next row's butt
 		d += 0.06 * ( 1.0 - smoothstep( 0.0, 0.12, fv ) ) * fadeR; // butt edge catches light
-		d -= 0.14 * kLine( su * sw, sw, 0.006, px ) * step( fv, 0.97 );
+		d -= 0.16 * ( 1.0 - smoothstep( 0.006 - px * 0.5, 0.006 + px * 0.5, jd ) ) * kFade( sw, px ) * step( fv, 0.97 );
 #if KIT_Q == 2
 		if ( ! slate ) d += ( kNoise( vec2( U / 0.6, V / 0.02 ) + sh * 7.0 ) - 0.5 ) * 0.08 * kFade( 0.02, px );
 #endif
@@ -387,13 +399,16 @@ vec3 kitSurface( vec3 base ) {
 	} else if ( c == 11 || c == 21 ) {
 		// ---------------- thatch (strands down the fall), hay (crossed strands) ----------------
 		if ( c == 11 ) {
-			d += ( kNoise( vec2( U / 0.025, V / 0.5 ) ) - 0.5 ) * 0.22 * kFade( 0.025, px );
-			d -= 0.12 * smoothstep( 0.6, 1.0, fract( V / 0.3 ) ) * kFade( 0.3, px );
+			float cv = V + ( kNoise( vec2( U / 0.12, 3.0 ) ) - 0.5 ) * 0.08; // ragged course edge
+			d += ( kNoise( vec2( U / 0.04, V / 0.6 ) ) - 0.5 ) * 0.16 * kFade( 0.04, px );
+			d += ( kNoise( vec2( U / 0.15, V / 1.5 ) + seed ) - 0.5 ) * 0.10; // bundles
+			d -= 0.16 * smoothstep( 0.55, 1.0, fract( cv / 0.3 ) ) * kFade( 0.3, px );
 		} else {
-			vec2 cell = floor( P / 0.2 );
-			float a = kHash( cell + seed ) * 3.1416;
+			vec2 cell = floor( P / 0.12 );
+			float a = ( kHash( cell + seed ) - 0.5 ) * 1.2;
 			vec2 r = mat2( cos( a ), -sin( a ), sin( a ), cos( a ) ) * P;
-			d += ( kNoise( vec2( r.x / 0.4, r.y / 0.025 ) ) - 0.5 ) * 0.22 * kFade( 0.025, px );
+			d += ( kNoise( vec2( r.x / 0.15, r.y / 0.02 ) ) - 0.5 ) * 0.18 * kFade( 0.02, px );
+			d += ( kNoise( P / 0.3 ) - 0.5 ) * 0.08;
 		}
 	} else if ( c == 12 ) {
 		// ---------------- glass: sky reflection toward grazing angles, one diagonal glint ----------------

@@ -10,7 +10,7 @@ const view = async (id, yawOff, dist, h, name) => {
   rig.pos.x = f.pos.x - Math.sin(a) * dist; rig.pos.z = f.pos.z - Math.cos(a) * dist; rig.pos.y = f.pos.y + h * H;
   rig.yaw = a + Math.PI; rig.pitch = -Math.atan2(h * H - 0.8 * H, dist);
   await sleep(250);
-  await shot(name);
+  await shot('/tmp/claude-0/s/908304630804/scratchpad/shots/' + name);
 };
 game.setCameraMode('fly');
 game.overlay.setVisible(false);

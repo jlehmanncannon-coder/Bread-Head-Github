@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { surfaceOf, wearableSurfaceOf, remapForModelMaterial } from './surfaces';
+import { SURF, surfaceOf, wearableSurfaceOf, remapForModelMaterial } from './surfaces';
 
 /**
  * Per-vertex surface data for kit meshes. PartBuilder feeds this as shapes are added; build()
@@ -183,6 +183,7 @@ export class SurfaceRecorder {
     const surf = new Uint8Array(count * 4);
     const frame = new Int8Array(count * 4);
     const edge = new Uint16Array(count * 4);
+    if (maxDim < 0.9) for (let i = 0; i < count; i++) this.cls[i] = smallPartSurface(this.cls[i]!);
     const wearByte = Math.round(DEFAULT_WEAR * 127) + (ground ? 128 : 0);
     const scaleByte = encodeScale(scale);
     for (let i = 0; i < count; i++) {
@@ -264,6 +265,16 @@ export class SurfaceRecorder {
       for (let i = q.start; i < q.end; i++) flags[i] = f;
     }
   }
+}
+
+/**
+ * A part under 0.9 m (a gun, a tool, a lamp, a moving hammer) is not a wall or a roof: boards become
+ * fine wood, roofing and slate-grey sheet become iron (colour alone cannot tell a blued barrel from slate).
+ */
+export function smallPartSurface(cls: number): number {
+  if (cls === SURF.timber) return SURF.wood;
+  if (cls === SURF.slate || cls === SURF.tin || cls === SURF.shingle) return SURF.iron;
+  return cls;
 }
 
 /** Pattern scale for a part of this size: 1 for anything person-sized or bigger, finer below. */

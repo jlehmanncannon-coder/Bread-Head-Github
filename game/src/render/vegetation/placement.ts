@@ -227,7 +227,7 @@ class Occupancy {
 interface PlaceOpts { variant?: number; rot?: number; scale?: number; y?: number; noTilt?: boolean; stretch?: number }
 
 /** Shared instance writer: transform, tint, solid. */
-function emit(ctx: VegContext, out: Out, sp: SpeciesDef, si: number, x: number, z: number, h: number, gx: number, gz: number, hashSeed: number, stone: string, opts: PlaceOpts = {}): void {
+function emit(_ctx: VegContext, out: Out, sp: SpeciesDef, si: number, x: number, z: number, h: number, gx: number, gz: number, hashSeed: number, stone: string, opts: PlaceOpts = {}): void {
   const hs = (k: number) => hash2f(Math.floor(x * 16), Math.floor(z * 16), hashSeed + k);
   const scale = opts.scale ?? sp.scale[0] + (sp.scale[1] - sp.scale[0]) * hs(1);
   const stretch = opts.stretch ?? (sp.stretch ? sp.stretch[0] + (sp.stretch[1] - sp.stretch[0]) * hs(2) : 1);

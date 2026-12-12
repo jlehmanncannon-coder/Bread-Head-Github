@@ -116,6 +116,7 @@ export class Game {
     this.scene.add(this.scatter.group);
     this.water = new Water(terrain, this.origin);
     this.scene.add(this.water.group);
+    this.water.bind(this); // water: sky fallback, splash event, wading splashes
 
     this.overlay = new DebugOverlay(container);
     this.overlay.setVisible(params.debug);

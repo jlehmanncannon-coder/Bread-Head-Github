@@ -129,7 +129,7 @@ function derringer(w: WeaponData, spec: PistolSpec, options: Partial<WeaponOptio
   // the rib on top, with its little hump
   g.slab(bg, [[y1 + rb - 0.001, zBr], [y1 + rb + 0.006, zBr - 0.02], [y1 + rb + 0.004, muzzleZ + 0.01], [y1 + rb - 0.001, muzzleZ]], 0.003, 'barrel');
   g.bar(bg, 0, (y1 + y2) / 2, zBr, muzzleZ + 0.002, rb * 1.1, y1 - y2, 'barrel');
-  rig.part('barrel_group', bg, hp, rot('x', 1.1, 'open', { note: 'barrels pivot up on the top hinge' }));
+  rig.part('barrel_group', bg, hp, rot('x', 0.8, 'open', { note: 'barrels pivot up on the top hinge' }));
   // hammer
   const hm: Vec3 = [0, 0.026, 0.012];
   const ham = rig.pb(hm);

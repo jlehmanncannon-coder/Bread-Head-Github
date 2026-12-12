@@ -710,7 +710,7 @@ class Planner {
       want.push({ kind: b.kind === 'hotel' && this.shape === 'estate' ? 'estate_house' : b.kind, storeys: b.storeys, name: b.name, dist: dataDist(b) });
     }
     for (const sv of s.services) {
-      if (sv === 'train_station') continue;
+      if (sv === 'train_station' && this.buildings.some((b) => b.kind === 'train_station')) continue;
       if (!want.some((w) => w.kind === sv) && !have.has(sv)) want.push({ kind: sv, dist: 999 });
     }
     const prio = (k: string) => { const i = SERVICE_PRIORITY.indexOf(k); return i < 0 ? SERVICE_PRIORITY.length : i; };
@@ -799,7 +799,9 @@ class Planner {
       this.occupy(obb, b.id, 'boat_dock');
       return;
     }
-    this.warnings.push('no shore for the boat dock');
+    this.warnings.push('no water near: the boat dock stands as a landing shed on dry ground');
+    const b = this.placeOnStreets('boat_dock', 8, 10, { entry: 'standin:shed' }) ?? this.placeLoose('boat_dock', 8, 10, this.anchor, { entry: 'standin:shed' });
+    if (b) { b.entry = 'standin:shed'; b.options = { w: 8, d: 10, storeys: 1, signText: 'BOAT LANDING (DRY)' }; b.signText = 'BOAT LANDING (DRY)'; b.roof = 'gable'; b.height = 5; }
   }
 
   runEstate(want: { kind: string; storeys?: number }[]): void {

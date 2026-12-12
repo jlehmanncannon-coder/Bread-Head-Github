@@ -1,4 +1,4 @@
-import { ModelBuilder, PartBuilder } from '../../core';
+import { ModelBuilder, PartBuilder, shade } from '../../core';
 import type { KitEntry, KitModel, Vec3 } from '../../core';
 import { TRACK_RAIL_Y } from './common';
 import { americanLoco, consolidationLoco } from './locos';
@@ -190,7 +190,11 @@ export const demoTrestleTrain: KitEntry<Record<string, never>> = {
       const len = 20;
       const z = e * (30.2 + len / 2);
       const pb = new PartBuilder();
-      pb.box([8, railY - TRACK_RAIL_Y, len], [0, (railY - TRACK_RAIL_Y) / 2, 0], 0xa8916c);
+      const hgt = railY - TRACK_RAIL_Y;
+      const earth = 0xa8916c;
+      pb.box([4.6, hgt, len], [0, hgt / 2, 0], earth);
+      // side slopes at about 1:1.2
+      for (const sx of [-1, 1]) pb.wedge([len, hgt, hgt * 1.2], [sx * (2.3 + hgt * 0.6), hgt / 2, 0], shade(earth, -0.1), { rot: [0, (sx * Math.PI) / 2, 0] });
       const mesh = pb.build('embankment');
       mesh.position.set(0, 0, z);
       m.add(mesh);

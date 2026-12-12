@@ -127,6 +127,7 @@ export function createHorse(o: CreateHorseOptions): HorseState {
     tack: { ...(o.tack ?? {}) },
     odo: { total: 0, fast: 0 },
     lastCollisionT: -99,
+    contactId: null,
     roadFollow: false,
     cinematic: false,
     cinematicRecover: false,
