@@ -18,9 +18,13 @@ import {
   slipIneligibleReason,
   slipRatePerRealMin,
   stepGauge,
+  gaugeBand,
+  gaugeFailure,
+  playGaugeAsHuman,
   triggerSlip,
   advanceCover,
 } from '../../src/coverstory';
+import { Rng } from '../../src/core';
 import { queryDeeds } from '../../src/deeds';
 import { cfg, clear, coverData, makeWorld, roundTrip } from './world';
 
@@ -133,53 +137,71 @@ describe('Slip Director (doc 6.5.1)', () => {
   });
 });
 
-describe('the stifle gauge (doc 6.5.2)', () => {
+describe('the stifle gauge (doc 6.5.2, two-sided since D54)', () => {
   const r = cfg.data.reflex;
-  it('starts at 40%, rises 18 + 10 x tier %/s, wobbles 6 x tier % at 1.3 Hz', () => {
+  const rise = (tier: number) => r.rise_pct_per_s_base + r.rise_pct_per_s_per_tier * tier;
+  const push = (tier: number) => r.stifle_push_pct_per_s + (r.stifle_push_pct_per_s_per_tier ?? 0) * tier;
+  it('starts at urge_start, rises by tier, holding pushes by tier, wobbles by tier', () => {
     const g0 = createGauge(2, r);
-    expect(g0.marker).toBe(40);
-    const g1 = stepGauge(g0, 0.5, false, r);
-    expect(g1.base).toBeCloseTo(40 + 38 * 0.5, 9);
-    expect(g1.marker).toBeCloseTo(40 + 38 * 0.5 + 12 * Math.sin(2 * Math.PI * 1.3 * 0.5), 9);
-    const g2 = stepGauge(g0, 0.5, true, r);
-    expect(g2.base).toBeCloseTo(40 + (38 - 45) * 0.5, 9);
+    expect(g0.marker).toBe(r.urge_start_frac * 100);
+    const g1 = stepGauge(g0, 0.25, false, r);
+    expect(g1.base).toBeCloseTo(g0.base + rise(2) * 0.25, 9);
+    expect(g1.marker).toBeCloseTo(g1.base + r.wobble_amp_pct_per_tier * 2 * Math.sin(2 * Math.PI * r.wobble_hz * 0.25), 9);
+    const g2 = stepGauge(g0, 0.25, true, r);
+    expect(g2.base).toBeCloseTo(g0.base + (rise(2) - push(2)) * 0.25, 9);
   });
   it('is deterministic and frame-rate independent', () => {
     const hold = (t: number) => t > 0.3 && !(t > 1.5 && t < 1.7);
     const a = simulateGauge(3, r, hold, 1 / 60);
     const b = simulateGauge(3, r, hold, 1 / 60);
     expect(a).toEqual(b);
-    const c = simulateGauge(2, r, () => true, 1 / 30);
-    const d = simulateGauge(2, r, () => true, 1 / 120);
+    const c = simulateGauge(2, r, (t) => t < 0.4, 1 / 30);
+    const d = simulateGauge(2, r, (t) => t < 0.4, 1 / 120);
     expect(c.base).toBeCloseTo(d.base, 6);
   });
-  it('holding wins every tier; doing nothing loses every tier', () => {
+  it('holding the whole window over-stifles and fails every tier; doing nothing fails every tier', () => {
     for (const tier of [1, 2, 3]) {
-      expect(simulateGauge(tier, r, () => true).success).toBe(true);
+      const held = simulateGauge(tier, r, () => true);
+      expect(held.success).toBe(false);
+      expect(held.touchedBottom).toBe(true);
+      expect(gaugeFailure(held)).toBe('over_stifled');
       const idle = simulateGauge(tier, r, () => false);
       expect(idle.success).toBe(false);
+      expect(gaugeFailure(idle)).toBe('urge');
     }
   });
-  it('winnable within a human reaction window; higher tiers leave less time', () => {
-    const latest: number[] = [];
-    for (const tier of [1, 2, 3]) {
-      let last = -1;
-      for (let start = 0; start <= 2; start += 0.01) if (simulateGauge(tier, r, (t) => t >= start).success) last = start;
-      latest.push(last);
-      expect(simulateGauge(tier, r, (t) => t >= 0.3).success).toBe(true); // 300 ms reaction
-    }
-    expect(latest[0]!).toBeGreaterThan(latest[1]!);
-    expect(latest[1]!).toBeGreaterThan(latest[2]!);
-    expect(latest[2]!).toBeGreaterThan(0.5);
-    expect(latest[2]!).toBeLessThan(1.0);
+  it('a steady rhythm of short holds wins; skill matters more as the tier rises', () => {
+    const band = gaugeBand(r);
+    const mid = (band.stiff + band.breeding) / 2;
+    // A perfect player (no delay) holding whenever the marker is above mid-band wins every tier.
+    for (const tier of [1, 2, 3]) expect(simulateGauge(tier, r, (_t, g) => g.marker > mid).success).toBe(true);
+    const rng = new Rng(99);
+    const winRate = (tier: number, skill: { reactS: number; delayS: number; noisePct: number }) => {
+      let w = 0;
+      for (let i = 0; i < 200; i++) if (playGaugeAsHuman(tier, r, skill, () => rng.next(), { phase: rng.range(0, 2 * Math.PI) }).success) w++;
+      return w / 200;
+    };
+    const quick = { reactS: 0.3, delayS: 0.18, noisePct: 3 };
+    const slow = { reactS: 0.55, delayS: 0.4, noisePct: 10 };
+    expect(winRate(1, quick)).toBeGreaterThan(0.9);
+    expect(winRate(3, quick)).toBeGreaterThan(winRate(3, slow));
+    expect(winRate(1, slow)).toBeGreaterThan(winRate(3, slow));
+    expect(winRate(3, quick)).toBeLessThan(1);
   });
-  it('success needs >= 1.8 s below the 75% line in the 3.0 s window and never touching 100%', () => {
-    const g = simulateGauge(1, r, () => true);
-    expect(g.timeBelowS).toBeCloseTo(3.0, 6);
-    expect(g.windowS).toBe(3);
+  it('success needs the time in the composure band and never touching either end', () => {
+    const band = gaugeBand(r);
+    expect(band.stiff).toBeGreaterThan(0);
+    expect(band.breeding).toBe(r.breeding_line_frac * 100);
+    const g = simulateGauge(1, r, (_t, x) => x.marker > (band.stiff + band.breeding) / 2);
+    expect(g.timeInBandS).toBeGreaterThanOrEqual(r.success_time_in_band_s! - 1e-9);
+    expect(g.windowS).toBe(r.window_s);
     const touched = simulateGauge(3, r, () => false);
     expect(touched.touchedTop).toBe(true);
-    expect(touched.t).toBeLessThan(3);
+    expect(touched.t).toBeLessThan(r.window_s);
+  });
+  it('old one-sided data still works (no stiff line: holding wins)', () => {
+    const legacy = { ...r, stiff_line_frac: undefined, stifle_push_pct_per_s_per_tier: 0, stifle_push_pct_per_s: 45, urge_start_frac: 0.4, rise_pct_per_s_base: 18, rise_pct_per_s_per_tier: 10, wobble_amp_pct_per_tier: 6, wobble_hz: 1.3, success_time_below_s: 1.8 };
+    for (const tier of [1, 2, 3]) expect(simulateGauge(tier, legacy, () => true).success).toBe(true);
   });
 });
 

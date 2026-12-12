@@ -54,13 +54,13 @@ export const KINDS: Record<string, KindDef> = {
   bathhouse: T('town_bathhouse', [10, 15], 1, 'BATHHOUSE'),
   land_office: T('town_land_office', [8, 13], 1, 'LAND OFFICE'),
   boarding_house: T('town_boarding_house', [11, 15], 2, 'BOARDING HOUSE', { roof: 'gable' }),
-  bunkhouse: T('rural_bunkhouse', [10, 18], 1, 'BUNKHOUSE', { roof: 'gable', front: 0, shop: false }),
+  bunkhouse: T('rural_bunkhouse', [14, 9], 1, 'BUNKHOUSE', { roof: 'gable', front: 0, shop: false }),
   chop_house: T('town_chop_house', [10, 17], 1, 'CHOP HOUSE'),
   // shops with no model of their own: a storefront with the right sign
   butcher: T('town_chop_house', [9, 15], 1, 'BUTCHER'),
   bakery: T('town_chop_house', [9, 15], 1, 'BAKERY'),
   tea_room: T('town_chop_house', [9, 15], 1, 'TEA ROOM'),
-  cookhouse: T('rural_cookhouse', [12, 16], 1, 'COOKHOUSE', { roof: 'gable', front: 0 }),
+  cookhouse: T('rural_cookhouse', [16, 10], 1, 'COOKHOUSE', { roof: 'gable', front: 0 }),
   creamery: T('town_general_store', [11, 16], 1, 'CREAMERY'),
   cider_house: T('rural_cider_press_shed', [10, 12], 1, 'CIDER HOUSE', { roof: 'gable', front: 0 }),
   feed_store: T('town_general_store', [11, 16], 1, 'FEED & SEED'),
@@ -81,7 +81,7 @@ export const KINDS: Record<string, KindDef> = {
   yacht_club: T('city_gentlemens_club', [17, 19], 3, 'YACHT CLUB', { roof: 'flat', front: 0 }),
   grand_sanatorium: T('city_hospital', [47, 19], 4, 'GRAND SANATORIUM', { roof: 'flat', front: 0, role: 'civic' }),
   armory: T('town_sheriff', [10, 15], 1, 'ARMORY', { roof: 'gable', options: { style: 'hill_stone' } }),
-  barracks: T('rural_bunkhouse', [12, 30], 1, 'BARRACKS', { roof: 'gable', front: 0, shop: false, role: 'civic', options: { length: 28 } }),
+  barracks: T('rural_bunkhouse', [27, 9], 1, 'BARRACKS', { roof: 'gable', front: 0, shop: false, role: 'civic', options: { w: 24, bunks: 10 } }),
   // homes
   house: { entry: 'town_house_family', lot: [10, 12], storeys: 1, role: 'house', roof: 'gable', sign: '', front: 3.0 },
   cabin: { entry: 'rural_log_cabin', lot: [8, 9], storeys: 1, role: 'house', roof: 'gable', sign: '', front: 0 },
@@ -93,8 +93,8 @@ export const KINDS: Record<string, KindDef> = {
   stockyards: { entry: 'standin:pens', lot: [60, 40], storeys: 0, role: 'industry', roof: 'none', sign: 'STOCKYARDS' },
   corral: { entry: 'standin:pens', lot: [24, 20], storeys: 0, role: 'yard', roof: 'none', sign: '' },
   parade_ground: { entry: 'standin:yard', lot: [50, 50], storeys: 0, role: 'yard', roof: 'none', sign: '' },
-  sawmill: { entry: 'rural_sawmill', lot: [16, 26], storeys: 1, role: 'industry', roof: 'gable', sign: 'SAWMILL' },
-  grain_elevator: { entry: 'city_grain_elevator', lot: [20, 38], storeys: 7, role: 'industry', roof: 'gable', sign: 'GRAIN' },
+  sawmill: { entry: 'rural_sawmill', lot: [18, 24], storeys: 1, role: 'industry', roof: 'gable', sign: 'SAWMILL' },
+  grain_elevator: { entry: 'city_grain_elevator', lot: [40, 20], storeys: 7, role: 'industry', roof: 'gable', sign: 'GRAIN' },
   iron_works: { entry: 'city_factory', lot: [40, 46], storeys: 2, role: 'industry', roof: 'gable', sign: 'IRON WORKS', options: { stacks: 3 } },
   still: { entry: 'standin:still', lot: [8, 8], storeys: 1, role: 'industry', roof: 'gable', sign: '' },
   lookout: { entry: 'rural_lookout_tower', lot: [6, 6], storeys: 3, role: 'yard', roof: 'gable', sign: '' },
@@ -110,7 +110,7 @@ export const KINDS: Record<string, KindDef> = {
   glasshouse: { entry: 'standin:glasshouse', lot: [14, 36], storeys: 1, role: 'service', roof: 'gable', sign: '' },
   kennels: { entry: 'standin:shed', lot: [8, 18], storeys: 1, role: 'service', roof: 'gable', sign: 'KENNELS' },
   boathouse: { entry: 'rural_boathouse', lot: [10, 16], storeys: 1, role: 'service', roof: 'gable', sign: '' },
-  estate_house: { entry: 'city_harrowgate_hall', lot: [92, 44], storeys: 4, role: 'landmark', roof: 'hip', sign: '' },
+  estate_house: { entry: 'city_harrowgate_hall', lot: [98, 84], storeys: 4, role: 'landmark', roof: 'hip', sign: '' },
 };
 
 /** Fallback for kinds the table does not know: a plain storefront with the kind as its sign. */

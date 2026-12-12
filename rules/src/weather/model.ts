@@ -12,7 +12,7 @@ import {
   dayOf,
   hourOf,
   isDaylight,
-  isLowTide,
+
   mixHex,
   moonIllumination,
   moonPhaseIndex,
@@ -929,4 +929,4 @@ export function surfaceWithWeather(
 }
 
 export const WEATHER_TIME = { GAME_SECONDS_PER_HOUR, GAME_SECONDS_PER_DAY };
-export { isLowTide };
+

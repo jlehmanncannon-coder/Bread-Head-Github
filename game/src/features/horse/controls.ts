@@ -19,6 +19,7 @@
  * `RideControls` is pure: give it the action values each fixed step and it returns a RideInput.
  */
 import type { ActionDef } from '../../sim/actions';
+import { mapGamepad, mapKeyboard, type HorseInput, type PadMemory } from '@rules/horse';
 import { emptyRideInput, type RideInput } from './driver';
 
 export const HORSE_ACTIONS: ActionDef[] = [
@@ -69,73 +70,67 @@ const TAP_S = 0.25;
 const PUSH_HOLD_S = 0.3;
 const DOUBLE_TAP_S = 0.3;
 
+/**
+ * Classifies taps, holds and double-taps (the client's job), then shapes the input with the rules'
+ * `mapKeyboard` / `mapGamepad` (stick curve, keyboard ramp, stick gait tiers, A tap to gallop).
+ * The rules use the opposite yaw sign (+ = east); headings are converted on the way in and out.
+ */
 export class RideControls {
   readonly input: RideInput = emptyRideInput();
   private sHeldT = 0;
-  private spurT = 0;
+  private shiftT = 0;
   private wWasDown = false;
   private lastWTap = -10;
   private t = 0;
-  private padGallop = false;
+  private steerRamp = 0;
+  private pad: PadMemory = { galloping: false };
   /** Last device that steered: 'kbm' or 'pad'. */
   device: 'kbm' | 'pad' = 'kbm';
 
   step(r: ControlReadings, dt: number): RideInput {
     this.t += dt;
-    const inp = this.input;
-    inp.gaitUp = false; inp.gaitDown = false; inp.jump = false; inp.holdOn = false; inp.cruiseToggle = false; inp.gait = null;
-    inp.aiming = r.aiming;
-    inp.calm = r.calmHeld;
     const stickMag = Math.hypot(r.stickX, r.stickY);
     if (stickMag > 0.2) this.device = 'pad';
     else if (Math.abs(r.moveX) + Math.abs(r.moveY) > 0.5 && stickMag < 0.05) this.device = 'kbm';
-
-    // ---- sidestep: Alt + A/D, or D-pad left/right
-    inp.sidestep = r.sideMod ? Math.sign(r.moveX) : r.sideL ? -1 : r.sideR ? 1 : 0;
-    const mx = r.sideMod ? 0 : r.moveX;
-
+    const rulesCam = -r.cameraYaw;
+    let out: HorseInput;
     if (this.device === 'pad') {
-      // stick direction is the heading; magnitude picks the gait tier
-      inp.moveHeld = stickMag >= 0.25;
-      inp.desiredHeading = inp.moveHeld ? r.cameraYaw - Math.atan2(r.stickX, r.stickY) : null;
-      const tier = stickMag < 0.25 ? 'halt' : stickMag < 0.55 ? 'walk' : stickMag < 0.85 ? 'trot' : 'canter';
-      if (tier !== 'canter') this.padGallop = false;
-      if (r.spurPressed && tier === 'canter') this.padGallop = true;
-      inp.gait = this.padGallop ? 'gallop' : tier === 'halt' ? null : tier;
-      inp.brake = r.brakePad;
-      inp.steer = Math.sign(r.stickX) * Math.pow(Math.abs(r.stickX), 1.6);
+      const m = mapGamepad({
+        stickX: r.stickX, stickY: r.stickY, cameraYaw: rulesCam, aPressed: r.spurPressed, aHeld: r.spurHeld, bHeld: r.brakePad,
+        rbPressed: r.jumpPressed, l3Pressed: r.cruisePressed, dpadDownHeld: r.calmHeld, dpadLeft: r.sideL, dpadRight: r.sideR,
+        aiming: r.aiming, cinematic: false, weaponDrawn: false,
+      }, this.pad);
+      this.pad = m.mem;
+      out = m.input;
     } else {
-      // S alone: tap = gait down, hold = brake (and reverse at halt)
-      const sOnly = r.moveY < -0.5 && Math.abs(mx) < 0.5;
+      const sOnly = r.moveY < -0.5 && Math.abs(r.moveX) < 0.5;
+      let sTapped = false;
       if (sOnly) this.sHeldT += dt;
-      else {
-        if (this.sHeldT > 0 && this.sHeldT < TAP_S) inp.gaitDown = true;
-        this.sHeldT = 0;
-      }
-      inp.brake = sOnly && this.sHeldT >= TAP_S;
-      const dirHeld = !sOnly && (Math.abs(mx) > 0.2 || r.moveY > 0.2);
-      inp.moveHeld = dirHeld;
-      inp.desiredHeading = dirHeld ? r.cameraYaw - Math.atan2(mx, Math.max(r.moveY, mx === 0 ? 0 : -0.0)) : null;
-      // rein-mode steer value with the 0.25 s keyboard ramp handled by the rules; give the raw direction
-      inp.steer = Math.sign(mx);
-      // double-tap W engages cruise
+      else { if (this.sHeldT > 0 && this.sHeldT < TAP_S) sTapped = true; this.sHeldT = 0; }
+      const sHeld = sOnly && this.sHeldT >= TAP_S;
+      if (r.spurHeld) this.shiftT += dt;
+      const shiftTapped = r.spurPressed;
+      const shiftHeld = r.spurHeld && this.shiftT >= PUSH_HOLD_S;
+      if (!r.spurHeld) this.shiftT = 0;
       const wDown = r.moveY > 0.5;
+      let wDoubleTap = false;
       if (wDown && !this.wWasDown) {
-        if (this.t - this.lastWTap < DOUBLE_TAP_S) { inp.cruiseToggle = true; this.lastWTap = -10; }
-        else this.lastWTap = this.t;
+        if (this.t - this.lastWTap < DOUBLE_TAP_S) { wDoubleTap = true; this.lastWTap = -10; } else this.lastWTap = this.t;
       }
       this.wWasDown = wDown;
-      if (r.gaitDownPressed) inp.gaitDown = true;
+      const m = mapKeyboard({
+        w: wDown, a: r.moveX < -0.5, s: r.moveY < -0.5, d: r.moveX > 0.5,
+        shiftTapped, shiftHeld, sTapped: sTapped || r.gaitDownPressed, sHeld,
+        wheelUp: r.wheel > 0, wheelDown: r.wheel < 0, space: r.jumpPressed, fHeld: r.calmHeld, cPressed: r.cruisePressed, wDoubleTap,
+        altA: r.sideMod && r.moveX < -0.5, altD: r.sideMod && r.moveX > 0.5, cameraYaw: rulesCam, aiming: r.aiming, cinematic: false,
+      }, this.steerRamp, dt);
+      this.steerRamp = m.steerRamp;
+      out = m.input;
     }
-    // ---- spur: tap = gait up, hold 0.3 s = push (only meaningful while galloping)
-    if (r.spurHeld) this.spurT += dt;
-    if (r.spurPressed && this.device === 'kbm') inp.gaitUp = true;
-    if (!r.spurHeld) this.spurT = 0;
-    inp.push = r.spurHeld && this.spurT >= PUSH_HOLD_S;
-    // ---- wheel steps the gait ladder (not while aiming: the wheel is the gunplay's then)
-    if (!r.aiming && r.wheel !== 0) { if (r.wheel > 0) inp.gaitUp = true; else inp.gaitDown = true; }
-    if (r.cruisePressed) inp.cruiseToggle = true;
-    if (r.jumpPressed) { inp.jump = true; inp.holdOn = true; }
+    const inp = this.input;
+    Object.assign(inp, out);
+    inp.gait = out.gait as RideInput['gait'];
+    inp.desiredHeading = out.desiredHeading === null ? null : -out.desiredHeading;
     return inp;
   }
 }

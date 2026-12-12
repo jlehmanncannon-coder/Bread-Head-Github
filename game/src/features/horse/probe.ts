@@ -162,7 +162,8 @@ export class HorseTerrainProbe {
     const t = c.translation();
     const ox = this.game.origin.x, oz = this.game.origin.z;
     const q = c.rotation();
-    const yaw = Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.x * q.x));
+    // rules box yaw is the opposite sign of three.js rotation.y (rules: +yaw turns toward +X)
+    const yaw = -Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.x * q.x));
     const he = c.halfExtents();
     const id = `c${c.handle}`;
     const soft = SOFT.has(meta.tag) || meta.data?.soft === true;
