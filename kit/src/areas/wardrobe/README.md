@@ -8,9 +8,8 @@ with its origin at one named attachment point, so the game parents it to a bone 
 
 ```ts
 const piece = PIECE_BY_ID.get('wear_hat_gambler')!.build({ crown: 'feltBlack' }, seed);
-const { bone, offset_m } = { bone: piece.meta.rig_bone, offset_m: piece.meta.rig_offset_m };
-piece.root.position.set(...offset_m);   // offset from the bone origin, bone space, no rotation
-rig.bones[bone].add(piece.root);
+piece.root.position.set(...(piece.meta.rig_offset_m as [number, number, number])); // bone space, no rotation
+rig.bones[piece.meta.rig_bone as BoneName].add(piece.root);
 ```
 
 Every piece's `meta` carries `attach`, `rig_bone`, `rig_offset_m`, `rig_basis` (prose), `slot`,

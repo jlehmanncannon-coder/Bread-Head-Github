@@ -1,0 +1,306 @@
+/**
+ * A scripted 40-hour campaign for Cover: one careful player and one careless player, same seed, same gang.
+ * Each real second runs the Slip Director; each game hour runs the scripted lifestyle and the Hourly/Daily ticks.
+ * Chapters 1..5 (the Cover arc; Cover retires at the Chapter 5 reveal) are spread over the 40 hours, 8 h each.
+ */
+import { Rng, hourOfDay, gameDay } from '../../src/core';
+import {
+  addKnownTake,
+  advanceCover,
+  applyCaptureAftermath,
+  arriveInCamp,
+  bathe,
+  campfireYarn,
+  changeOutfit,
+  chooseFib,
+  coverOnDeed,
+  coverView,
+  establishLegend,
+  excuseCancel,
+  glanceAtWatch,
+  polishEvent,
+  proveLegend,
+  rebutTrialWitness,
+  reflexIndulge,
+  reflexStep,
+  resolveTrial,
+  signOnFathersAccount,
+  slipDirectorTick,
+  spendFreshNotes,
+  squintConfide,
+  squintDenyRound,
+  squintOptions,
+  squintsReady,
+  startSquint,
+  startTrial,
+  trialReady,
+  answerQuiz,
+  wireHome,
+  completeProbationJob,
+  springBait,
+  type CoverCtx,
+  type CoverState,
+  type MemberTraits,
+} from '../../src/coverstory';
+import { appendDeed, gangWitness, type DeedLogState } from '../../src/deeds';
+import { cfg, makeWorld, type Env } from './world';
+
+export type Style = 'careful' | 'careless';
+
+export const CAMPAIGN_ROSTER: MemberTraits[] = [
+  { id: 'chr_captain', perceptiveness: 1.2, gossip: 0.3, class_resentment: 1.4, worldliness: 0.8, can_confide: false, vice: 'none', fondness: 45, courage: 0.9, hard_questions_eligible: false },
+  { id: 'chr_lettie', perceptiveness: 0.8, gossip: 0.4, class_resentment: 1.0, worldliness: 0.4, can_confide: false, vice: 'none', fondness: 85, courage: 0.8, hard_questions_eligible: false },
+  { id: 'chr_deacon', perceptiveness: 1.1, gossip: 0.5, class_resentment: 1.5, worldliness: 0.7, can_confide: true, vice: 'none', fondness: 50, courage: 0.5 },
+  { id: 'chr_pratt', perceptiveness: 1.4, gossip: 0.7, class_resentment: 0.8, worldliness: 1.0, can_confide: true, vice: 'cards', fondness: 30, courage: 0.4, closest: 'chr_dee' },
+  { id: 'chr_hob', perceptiveness: 0.7, gossip: 0.4, class_resentment: 1.2, worldliness: 0.2, can_confide: true, vice: 'drink', fondness: 55, courage: 0.8 },
+  { id: 'chr_dee', perceptiveness: 1.0, gossip: 0.9, class_resentment: 1.0, worldliness: 0.5, can_confide: true, vice: 'none', fondness: 60, courage: 0.6 },
+  { id: 'chr_pip', perceptiveness: 0.9, gossip: 1.0, class_resentment: 0.6, worldliness: 0.1, can_confide: true, vice: 'none', fondness: 80, courage: 0.3 },
+  { id: 'chr_virgil', perceptiveness: 1.3, gossip: 0.2, class_resentment: 0.9, worldliness: 0.9, can_confide: false, vice: 'none', fondness: 35, courage: 0.6, hard_questions_eligible: false },
+];
+
+export interface Sample { realH: number; chapter: number; cover: number; meanHunch: number; maxHunch: number; gossip: number; polish: number; slips: number; unmasked: boolean }
+export interface CampaignResult {
+  style: Style;
+  samples: Sample[];
+  slipsFired: number;
+  slipsStifled: number;
+  slipsIndulged: number;
+  squints: number;
+  trials: number;
+  minCover: number;
+  meanCover: number;
+  finalState: CoverState;
+  log: DeedLogState;
+  rngState: number;
+}
+
+const REAL_S = 30; // game seconds per real second
+
+/** Pick n members deterministically from those in camp. */
+function pickViewers(rng: Rng, ids: string[], n: number): string[] {
+  const pool = [...ids];
+  rng.shuffle(pool);
+  return pool.slice(0, n);
+}
+
+export function runCampaign(style: Style, opts: { realHours?: number; seed?: number; resumeAtHour?: number } = {}): CampaignResult {
+  const realHours = opts.realHours ?? 40;
+  const world = makeWorld({ seed: opts.seed ?? 7, roster: CAMPAIGN_ROSTER, t: 8 * 3600, startingHunch: 30 });
+  let ctx: CoverCtx = world.ctx;
+  const env: Env = world.env;
+  const script = new Rng((opts.seed ?? 7) ^ 0x5eed);
+  const careful = style === 'careful';
+  const ids = CAMPAIGN_ROSTER.map((r) => r.id);
+  let slipsFired = 0, slipsStifled = 0, slipsIndulged = 0, squints = 0, trials = 0;
+  const samples: Sample[] = [];
+  let captured = false;
+  let favouriteExcuse = 'travelling_show';
+
+  const totalS = realHours * 3600;
+  const resolveCard = () => {
+    const card = ctx.state.reflex;
+    if (!card) return;
+    slipsFired++;
+    const witnesses = card.witnesses.length;
+    if (careful) {
+      // Stifles everything with witnesses (300 ms reaction); indulges free slips for the reward.
+      if (witnesses === 0) { reflexIndulge(ctx); slipsIndulged++; }
+      else {
+        let r = null;
+        for (let i = 0; i < 400 && !r; i++) r = reflexStep(ctx, 1 / 60, i >= 18);
+        if (!ctx.state.fib) slipsStifled++;
+      }
+    } else {
+      // Indulges 70% of the time for the reward, otherwise tries to stifle a little late (800 ms).
+      if (script.chance(0.7)) { reflexIndulge(ctx); slipsIndulged++; }
+      else {
+        let r = null;
+        for (let i = 0; i < 400 && !r; i++) r = reflexStep(ctx, 1 / 60, i >= 48);
+        if (!ctx.state.fib) slipsStifled++;
+      }
+    }
+    if (ctx.state.fib) {
+      const offered = ctx.state.fib.offered;
+      if (careful) {
+        // Choose the excuse with the best average cancel over the witnesses.
+        const ws = Object.keys(ctx.state.fib.gains);
+        let best = offered[0] ?? null;
+        let bestV = -1;
+        for (const e of offered) {
+          const v = ws.reduce((a, w) => a + excuseCancel(ctx, w, e, ctx.state.fib!.category), 0) / Math.max(1, ws.length);
+          if (v > bestV) { bestV = v; best = e; }
+        }
+        chooseFib(ctx, best);
+      } else {
+        // Always the same excuse if offered, else says nothing.
+        chooseFib(ctx, offered.includes(favouriteExcuse) ? favouriteExcuse : null);
+      }
+    }
+  };
+
+  const handleConfrontations = () => {
+    for (const m of squintsReady(ctx)) {
+      if (ctx.state.squint || ctx.state.trial) break;
+      if (!startSquint(ctx, m)) continue;
+      squints++;
+      const opt = squintOptions(ctx, m);
+      if (careful) {
+        // Deny with the best excuse each round; confide if the odds look bad and the member can keep a secret.
+        const claims = ctx.state.squint!.claims;
+        const bestFor = (cat: string) => cfg.data.excuses.map((e) => e.id).sort((a, b) => excuseCancel(ctx, m, b, cat) - excuseCancel(ctx, m, a, cat))[0]!;
+        const expectedWins = claims.filter((c) => excuseCancel(ctx, m, bestFor(c.category), c.category) >= 0.5).length;
+        if (expectedWins < 2 && opt.confide) { squintConfide(ctx); continue; }
+        let guard = 0;
+        while (ctx.state.squint && guard++ < 3) {
+          const c = ctx.state.squint.claims[ctx.state.squint.rounds.length]!;
+          squintDenyRound(ctx, bestFor(c.category));
+        }
+      } else {
+        let guard = 0;
+        while (ctx.state.squint && guard++ < 3) squintDenyRound(ctx, favouriteExcuse);
+      }
+    }
+    if (trialReady(ctx)) {
+      trials++;
+      const c = startTrial(ctx)!;
+      c.witnesses.forEach((w, i) => {
+        const cat = w.charge === 'hearsay' ? 'speech' : w.charge;
+        const pick = careful
+          ? cfg.data.excuses.map((e) => e.id).sort((a, b) => excuseCancel(ctx, w.member, b, cat) - excuseCancel(ctx, w.member, a, cat))[0]!
+          : favouriteExcuse;
+        rebutTrialWitness(ctx, i, pick);
+      });
+      const v = resolveTrial(ctx);
+      if (v.verdict === 'probation') {
+        env.t += 3 * 86400; // exile
+        advanceCover(ctx);
+        completeProbationJob(ctx);
+      }
+    }
+  };
+
+  const deed = (type: string, who: string[], data?: Record<string, string | number | boolean>) => {
+    if (!who.length) return;
+    coverOnDeed(ctx, appendDeed(ctx.log, { type, t: env.t, ...(data ? { data } : {}) }, who.map((w) => gangWitness(w, 'clear')), cfg.catalog));
+  };
+
+  // Hourly schedule: (game hour) -> where he is.
+  const hourly = () => {
+    const h = Math.floor(hourOfDay(env.t));
+    const day = gameDay(env.t);
+    const realH = (env.t - 8 * 3600) / REAL_S / 3600;
+    env.chapter = Math.min(5, 1 + Math.floor(realH / 8));
+    const inCampIds = ids;
+    // Default: in camp evenings and nights, out on the trail by day (rides with 1-2 members), town at midday.
+    if (h >= 18 || h < 7) {
+      env.playerInCamp = true;
+      env.inCamp = new Set(inCampIds);
+      env.view = pickViewers(script, inCampIds, 3).map((id) => ({ id, view: script.chance(0.7) ? 'clear' : 'peripheral' }));
+      env.situation = { sceneTags: ['camp'], inCombat: false, inChase: false, gallop: false, sinceObjectiveChangeS: Infinity };
+    } else if (h >= 11 && h < 14) {
+      env.playerInCamp = false;
+      env.inCamp = new Set(inCampIds.slice(2));
+      const gangInTown = careful ? script.chance(0.3) : script.chance(0.5);
+      env.view = gangInTown ? pickViewers(script, inCampIds, 1).map((id) => ({ id, view: 'clear' as const })) : [];
+      env.situation = { sceneTags: ['saloon', 'store', 'dinner', 'social'], inCombat: false, inChase: false, gallop: false, sinceObjectiveChangeS: Infinity };
+    } else {
+      env.playerInCamp = false;
+      env.inCamp = new Set(inCampIds.slice(2));
+      env.view = pickViewers(script, inCampIds, 2).map((id) => ({ id, view: 'clear' as const }));
+      env.situation = { sceneTags: ['ride', 'mission_social'], inCombat: script.chance(0.2), inChase: false, gallop: script.chance(0.4), sinceObjectiveChangeS: Infinity };
+    }
+    const viewers = env.view.map((v) => v.id);
+    // Lifestyle.
+    if (careful) {
+      env.grime = 55;
+      env.outfit = 'low';
+      if (h === 19) { polishEvent(ctx, 'camp_stew'); deed('rough_eat_with_hands', viewers); deed('rough_belch', viewers); }
+      if (h === 21) { polishEvent(ctx, 'night_in_camp'); deed('rough_spit', viewers); if (day % 2 === 0) campfireYarn(ctx, 0.6, inCampIds); }
+      if (h === 12 && day % 3 === 0) polishEvent(ctx, 'chew_tobacco');
+      if (h === 16 && day % 5 === 0) { addKnownTake(ctx, 3000); deed('hostile_downed', viewers, { job: `job${day}` }); }
+      if (h === 13) deed('purchase', viewers, { amount_c: 300 });
+      if (env.chapter >= 2 && !ctx.state.activeLegends.includes('ex_butler')) { establishLegend(ctx, 'ex_butler'); proveLegend(ctx, 'ex_butler', inCampIds); }
+      if (env.chapter >= 3 && !ctx.state.activeLegends.includes('jailhouse_scholar')) { establishLegend(ctx, 'jailhouse_scholar'); proveLegend(ctx, 'jailhouse_scholar', inCampIds); }
+      for (const m of Object.values(ctx.state.members)) if (m.quizDue) answerQuiz(ctx, m.id, 'rough');
+      for (const m of Object.values(ctx.state.members)) if (m.baitDue && h === 22) { m.baitDue = false; }
+      env.heirlooms = [];
+    } else {
+      env.grime = 5;
+      env.outfit = h >= 18 ? 'upper' : 'middle';
+      if (h === 12) { polishEvent(ctx, 'hotel_bath'); polishEvent(ctx, 'fine_dining'); polishEvent(ctx, 'havana_cigar'); }
+      if (h === 13) deed('purchase', viewers, { amount_c: 2500 });
+      if (h === 20) glanceAtWatch(ctx, env.view);
+      if (h === 12 && env.chapter >= 1) wireHome(ctx, env.chapter >= 2 ? 'allowance' : 'pocket_money', 'tg', 'big_lonesome');
+      if (h === 13 && day % 2 === 0) spendFreshNotes(ctx, 5000, 'big_lonesome', env.view);
+      if (h === 12 && day % 4 === 0) signOnFathersAccount(ctx, 20000, 'big_lonesome', env.view);
+      for (const m of Object.values(ctx.state.members)) if (m.quizDue) answerQuiz(ctx, m.id, 'posh');
+      for (const m of Object.values(ctx.state.members)) if (m.baitDue && h === 22) springBait(ctx, m.id, 'vintage_named') && resolveCard();
+      env.heirlooms = ['christening_watch'];
+      env.freshNotesC = 5000;
+    }
+    // One agency capture at hour 20 (both players): careful changes and washes first, careless walks in.
+    if (!captured && realH >= 20) {
+      captured = true;
+      applyCaptureAftermath(ctx, { absenceGameDays: 1 });
+      if (careful) { changeOutfit(ctx, 'low'); bathe(ctx, 'river'); }
+      arriveInCamp(ctx, inCampIds.slice(0, 5).map((id) => ({ id, view: 'clear' as const })));
+    }
+  };
+
+  for (let s = 0; s < totalS; s++) {
+    const before = env.t;
+    env.t += REAL_S;
+    if (Math.floor(env.t / 3600) !== Math.floor(before / 3600)) {
+      advanceCover(ctx);
+      hourly();
+      handleConfrontations();
+    }
+    if (slipDirectorTick(ctx, 1)) resolveCard();
+    if (s % 1800 === 0) {
+      const v = coverView(ctx);
+      const hs = v.members.map((m) => m.hunch);
+      samples.push({
+        realH: s / 3600, chapter: env.chapter, cover: v.cover, meanHunch: hs.reduce((a, b) => a + b, 0) / hs.length, maxHunch: Math.max(...hs),
+        gossip: v.gossip, polish: v.polish, slips: slipsFired, unmasked: v.unmasked,
+      });
+    }
+    if (opts.resumeAtHour !== undefined && s === opts.resumeAtHour * 3600) {
+      // Save and load mid-campaign: everything that persists goes through JSON.
+      const saved = JSON.stringify({ state: ctx.state, log: ctx.log, rng: ctx.rng.state });
+      const parsed = JSON.parse(saved);
+      const rng = new Rng(1);
+      rng.state = parsed.rng;
+      ctx = { ...ctx, state: parsed.state, log: parsed.log, rng };
+    }
+  }
+  const covers = samples.map((x) => x.cover);
+  return {
+    style, samples, slipsFired, slipsStifled, slipsIndulged, squints, trials,
+    minCover: Math.min(...covers), meanCover: covers.reduce((a, b) => a + b, 0) / covers.length,
+    finalState: ctx.state, log: ctx.log, rngState: ctx.rng.state,
+  };
+}
+
+/** Plain-text curves for designers. */
+export function renderCurves(a: CampaignResult, b: CampaignResult): string {
+  const lines: string[] = [];
+  lines.push('Cover over a scripted 40-hour campaign (Chapters 1-5 spread 8 real hours each; seed 7).');
+  lines.push('Generated by tests/coverstory/campaign.test.ts. Each row = 30 real minutes. Bar = displayed Cover (0..100).');
+  lines.push('Careful: rough living, stifles with 300 ms reaction, best Fib, Legends, Yarns, plausible money, washes after capture.');
+  lines.push('Careless: hotels and fine dining, indulges 70%, one favourite excuse, wires home, signs on Father\'s account, walks into camp in tails.');
+  lines.push('');
+  for (const r of [a, b]) {
+    lines.push(`${r.style.toUpperCase()}: slips ${r.slipsFired} (stifled ${r.slipsStifled}, indulged ${r.slipsIndulged}), Hard Questions ${r.squints}, trials ${r.trials}, min Cover ${r.minCover.toFixed(1)}, mean Cover ${r.meanCover.toFixed(1)}`);
+  }
+  lines.push('');
+  lines.push(' real h  ch | careful cover  meanH  maxH  G   pol | careless cover meanH  maxH  G   pol');
+  for (let i = 0; i < a.samples.length; i++) {
+    const x = a.samples[i]!;
+    const y = b.samples[i]!;
+    const bar = (c: number) => '#'.repeat(Math.round(c / 5)).padEnd(20, '.');
+    const f = (n: number, w = 5) => n.toFixed(0).padStart(w);
+    lines.push(`${x.realH.toFixed(1).padStart(6)}  ${x.chapter}  | ${bar(x.cover)} ${f(x.cover, 3)} ${f(x.meanHunch)} ${f(x.maxHunch)} ${f(x.gossip, 3)} ${f(x.polish, 4)} | ${bar(y.cover)} ${f(y.cover, 3)} ${f(y.meanHunch)} ${f(y.maxHunch)} ${f(y.gossip, 3)} ${f(y.polish, 4)}${y.unmasked ? ' UNMASKED' : ''}`);
+  }
+  lines.push('');
+  return lines.join('\n');
+}

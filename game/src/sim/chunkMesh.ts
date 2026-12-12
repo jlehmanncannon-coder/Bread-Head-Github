@@ -9,12 +9,24 @@
  */
 import { Terrain, TerrainSample } from './terrain';
 
+/**
+ * Optional per-vertex surface painter (the detailed terrain material's data; see render/terrain/surfacePainter.ts).
+ * It replaces `Terrain.color` and fills `stride` extra bytes per vertex.
+ */
+export interface VertexPainter {
+  readonly stride: number;
+  /** slope = 1 - smooth normal.y; crease = -1..1 curvature (positive in hollows). Writes sRGB 0..1 into col. */
+  paint(x: number, z: number, s: TerrainSample, slope: number, crease: number, col: number[], surf: Uint8Array, o: number): void;
+}
+
 export interface ChunkMeshData {
   positions: Float32Array; // xyz, local to (x0, z0)
   colors: Uint8Array; // rgb, normalised
   /** 1 for skirt vertices, 0 for surface (lets the shader light skirts like the ground). */
   skirt: Uint8Array;
   indices: Uint16Array | Uint32Array;
+  /** With a painter: `painter.stride` surface bytes per vertex (skirts copy their edge vertex). */
+  surf?: Uint8Array;
   minY: number;
   maxY: number;
   /** Bytes of all buffers. */
@@ -22,7 +34,7 @@ export interface ChunkMeshData {
   triangles: number;
 }
 
-export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: number, res: number, skirtDepth?: number): ChunkMeshData {
+export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: number, res: number, skirtDepth?: number, painter?: VertexPainter): ChunkMeshData {
   const n = res + 1; // vertices per side
   const b = n + 2; // with border
   const step = size / res;
@@ -31,6 +43,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
   const weights: Float64Array[] = [];
   const surf = new Float32Array(n * n * 4); // road, rail, river, lake overlays per inner vertex
   const regionIdx = new Uint8Array(n * n);
+  const corr = painter ? new Float32Array(n * n * 4) : null; // roadAcross, roadClass, railAcross, corridorCut
 
   for (let j = 0; j < b; j++) {
     for (let i = 0; i < b; i++) {
@@ -42,6 +55,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
         weights[k] = sample.weights.slice();
         surf[k * 4] = sample.road; surf[k * 4 + 1] = sample.rail; surf[k * 4 + 2] = sample.river; surf[k * 4 + 3] = sample.lake;
         regionIdx[k] = sample.region;
+        if (corr) { corr[k * 4] = sample.roadAcross; corr[k * 4 + 1] = sample.roadClass; corr[k * 4 + 2] = sample.railAcross; corr[k * 4 + 3] = sample.corridorCut; }
       }
     }
   }
@@ -51,6 +65,9 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
   const positions = new Float32Array(vCount * 3);
   const colors = new Uint8Array(vCount * 3);
   const skirt = new Uint8Array(vCount);
+  const stride = painter?.stride ?? 0;
+  const surfOut = painter ? new Uint8Array(vCount * stride) : undefined;
+  const crease = painter ? creaseField(terrain, x0, z0, size, step, n) : null;
   const col = [0, 0, 0];
   let minY = Infinity, maxY = -Infinity;
 
@@ -69,7 +86,12 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       sample.weights.set(weights[k]);
       sample.road = surf[k * 4]; sample.rail = surf[k * 4 + 1]; sample.river = surf[k * 4 + 2]; sample.lake = surf[k * 4 + 3];
       sample.region = regionIdx[k];
-      terrain.color(x0 + i * step, z0 + j * step, sample, 1 - ny, col, 0);
+      if (painter && corr && crease && surfOut) {
+        sample.roadAcross = corr[k * 4]; sample.roadClass = corr[k * 4 + 1]; sample.railAcross = corr[k * 4 + 2]; sample.corridorCut = corr[k * 4 + 3];
+        // fine-scale hollows from the vertex grid (only near LODs), plus the fixed-scale field
+        const fine = step <= 4 ? Math.max(-1, Math.min(1, ((hl + hr + hu + hd) * 0.25 - h) / step * 2)) * 0.5 : 0;
+        painter.paint(x0 + i * step, z0 + j * step, sample, 1 - ny, Math.max(-1, Math.min(1, crease[k] + fine)), col, surfOut, k * stride);
+      } else terrain.color(x0 + i * step, z0 + j * step, sample, 1 - ny, col, 0);
       colors[k * 3] = toLinear8(col[0]); colors[k * 3 + 1] = toLinear8(col[1]); colors[k * 3 + 2] = toLinear8(col[2]);
     }
   }
@@ -93,6 +115,7 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       positions[sv * 3 + 2] = positions[src * 3 + 2];
       skirt[sv] = 1;
       colors[sv * 3] = colors[src * 3]; colors[sv * 3 + 1] = colors[src * 3 + 1]; colors[sv * 3 + 2] = colors[src * 3 + 2];
+      if (surfOut) for (let q = 0; q < stride; q++) surfOut[sv * stride + q] = surfOut[src * stride + q];
       sv++;
     }
   }
@@ -118,8 +141,40 @@ export function buildChunkMesh(terrain: Terrain, x0: number, z0: number, size: n
       indices[p++] = top1; indices[p++] = bot1; indices[p++] = bot0;
     }
   }
-  const bytes = positions.byteLength + colors.byteLength + skirt.byteLength + indices.byteLength;
-  return { positions, colors, skirt, indices, minY, maxY, bytes, triangles: triCount };
+  const bytes = positions.byteLength + colors.byteLength + skirt.byteLength + indices.byteLength + (surfOut?.byteLength ?? 0);
+  return { positions, colors, skirt, indices, ...(surfOut ? { surf: surfOut } : {}), minY, maxY, bytes, triangles: triCount };
+}
+
+/** Spacing of the fixed-scale curvature lattice, metres (the same at every LOD, so creases do not change as you approach). */
+export const CREASE_SPACING_M = 32;
+
+/**
+ * Curvature ("crease") at every vertex of a chunk: Laplacian of the height on a lattice of CREASE_SPACING_M
+ * (or the vertex spacing if coarser) aligned to world multiples, bilinearly interpolated. -1..1, positive in hollows.
+ */
+export function creaseField(terrain: Terrain, x0: number, z0: number, size: number, step: number, n: number): Float32Array {
+  const R = Math.max(CREASE_SPACING_M, step);
+  const m = Math.round(size / R) + 1; // lattice nodes across the chunk
+  const b = m + 2;
+  const H = new Float64Array(b * b);
+  for (let j = 0; j < b; j++) for (let i = 0; i < b; i++) H[j * b + i] = terrain.height(x0 + (i - 1) * R, z0 + (j - 1) * R);
+  const L = new Float32Array(m * m);
+  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+    const c = (j + 1) * b + (i + 1);
+    const lap = (H[c - 1] + H[c + 1] + H[c - b] + H[c + b]) * 0.25 - H[c];
+    L[j * m + i] = Math.max(-1, Math.min(1, (lap / R) * 2.5));
+  }
+  const out = new Float32Array(n * n);
+  const f = step / R;
+  for (let j = 0; j < n; j++) {
+    const fz = j * f, jz = Math.min(Math.floor(fz), m - 2), tz = fz - jz;
+    for (let i = 0; i < n; i++) {
+      const fx = i * f, ix = Math.min(Math.floor(fx), m - 2), tx = fx - ix;
+      const a = L[jz * m + ix], bb = L[jz * m + ix + 1], c = L[(jz + 1) * m + ix], d = L[(jz + 1) * m + ix + 1];
+      out[j * n + i] = (a + (bb - a) * tx) + ((c + (d - c) * tx) - (a + (bb - a) * tx)) * tz;
+    }
+  }
+  return out;
 }
 
 /** Heights on a regular grid (for physics heightfields). Row-major: index = j * n + i, x = x0 + i*step. */
