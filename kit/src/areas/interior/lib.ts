@@ -429,3 +429,18 @@ export function barrel(b: PartBuilder, r: number, h: number, base: Vec3, col: nu
   cyl(b, r * 0.92, 0.04, sides, [x, y + h * 0.16, z], PAL.iron);
   cyl(b, r * 0.92, 0.04, sides, [x, y + h * 0.8, z], PAL.iron);
 }
+
+/** Convex outline in the XY plane (counter-clockwise or not), extruded along Z by depth, centred at c. */
+export function extrude(b: PartBuilder, pts: [number, number][], depth: number, c: Vec3, col: ColorInput, frontCol?: ColorInput, skipBack = false): void {
+  const [cx, cy, cz] = c;
+  const zf = cz - depth / 2, zb = cz + depth / 2;
+  const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  poly(b, pts.map(([x, y]) => [cx + x, cy + y, zf] as Vec3), frontCol ?? col, [0, 0, -1]);
+  if (!skipBack) poly(b, pts.map(([x, y]) => [cx + x, cy + y, zb] as Vec3), col, [0, 0, 1]);
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i]!, [x1, y1] = pts[(i + 1) % pts.length]!;
+    const ex = (x0 + x1) / 2 - mx, ey = (y0 + y1) / 2 - my;
+    poly(b, [[cx + x0, cy + y0, zf], [cx + x1, cy + y1, zf], [cx + x1, cy + y1, zb], [cx + x0, cy + y0, zb]], col, [ex, ey, 0]);
+  }
+}

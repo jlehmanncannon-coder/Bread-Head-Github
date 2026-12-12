@@ -747,7 +747,7 @@ export function frontPorch(
       B.box([b - a, 0.08, 0.1], [(a + b) / 2, o.floorY + 0.85, zf], rc);
       B.box([b - a, 0.06, 0.06], [(a + b) / 2, o.floorY + 0.2, zf], rc);
       B.col([(a + b) / 2, o.floorY + 0.45, zf], [b - a, 0.9, 0.12], 'cover_low');
-      for (let u = a + 0.15; u < b - 0.05; u += 0.24) B.b.box([0.045, 0.62, 0.045], [u, o.floorY + 0.53, zf], rc);
+      for (let u = a + 0.2; u < b - 0.05; u += 0.4) B.b.box([0.045, 0.62, 0.045], [u, o.floorY + 0.53, zf], rc);
     }
   }
 }
