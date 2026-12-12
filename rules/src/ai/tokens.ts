@@ -136,6 +136,7 @@ function allocKind(ctx: AiContext, kind: 'fire' | 'capture', pool: number, offsc
   const p = ctx.player!;
   const roles = ctx.data.squads.roles;
   const rot = ctx.preset.token_rotation_s;
+  const ts = ctx.data.squads.token_scoring;
   const cands: TokenCandidate[] = [];
   const byId: Record<string, NpcState> = {};
   for (const n of st.npcs) {

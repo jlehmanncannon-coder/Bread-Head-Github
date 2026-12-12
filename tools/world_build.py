@@ -270,9 +270,9 @@ RIVERS = [
      "pts": [(4500, 6600, 125), (4900, 7100, 95), (5250, 7650, 75), (5450, 8300, 50), (5600, 8900, 25), (5750, 9450, 6),
              (6000, 9850, 3), (6300, 10150, 1.0), (6750, 10550, 1.2), (7000, 11000, 0.5), (7100, 11500, -1.5)]},
     # --- story rivers (Chapter 1 and Chapter 3) ---
-    {"id": "coyote_creek", "name": "Coyote Creek", "w": (3, 28), "depth": (0.4, 3.0), "d0": 50, "wall": 0.18, "into": "dawdle_river",
-     "pts": [(7150, 5800, 89), (7350, 5980, 85), (7600, 6120, 82), (7520, 6330, 79), (7680, 6520, 75), (7560, 6750, 72), (7520, 6930, 66),
-             (7700, 7250, 60), (8100, 7450, 54), (8600, 7600, 47), (9320, 7620, None)]},
+    {"id": "coyote_creek", "name": "Coyote Creek", "w": (3, 28), "depth": (0.4, 3.0), "d0": 40, "wall": 0.3, "into": "dawdle_river",
+     "pts": [(7150, 5800, 89), (7350, 5980, 85), (7600, 6120, 82), (7520, 6330, 79), (7680, 6520, 75), (7560, 6750, 67), (7520, 6930, 58),
+             (7700, 7250, 55), (8100, 7450, 52), (8600, 7600, 47), (9320, 7620, None)]},
     {"id": "dry_creek", "name": "Dry Creek", "w": (2, 8), "depth": (0.1, 0.4), "d0": 25, "wall": 0.35, "into": "thistledown_creek", "intermittent": True,
      "pts": [(6600, 5800, 95), (6400, 6100, 89), (6250, 6350, 82), (6200, 6580, 75), (6200, 6850, 70), (6150, 7300, 64), (6000, 7800, 57),
              (5750, 8150, 52), (5470, 8330, None)]},
@@ -682,8 +682,8 @@ RAILS = [
 RAILS += [
     # --- story lines ---
     {"id": "ht_sawdust_hollow_spur", "name": "Sawdust Hollow Logging Spur", "company": "harrowgate_transcontinental", "class": "branch", "gauge": "standard", "private": True,
-     "pts": [(2445, 4400), (2540, 4480), (2640, 4560), (2700, 4610)], "stations": [], "halts": [((2690, 4600), "Sawdust Hollow Yard")],
-     "note": "Leaves the Whisperpine Branch by a switch on Widowmaker Trestle; the Gilded Comet is diverted onto it in ch3_gilded_comet."},
+     "pts": [(2362, 4660), (2480, 4650), (2600, 4630), (2700, 4615)], "stations": [], "halts": [((2690, 4615), "Sawdust Hollow Yard")],
+     "note": "Leaves the Whisperpine Branch by a switch at the south abutment of Widowmaker Trestle; the Gilded Comet is diverted onto it in ch3_gilded_comet."},
     {"id": "ht_exposition_line", "name": "H.T. Exposition Line", "company": "harrowgate_transcontinental", "class": "branch", "gauge": "standard", "private": True,
      "pts": [(11430, 8880), (11420, 9080), (11460, 9300), (11520, 9480), (11545, 9700), (11610, 9900), (11650, 10050)],
      "stations": [], "halts": [((11430, 8880), "Exposition Line throat (Harrowgate Yards)"), ((11650, 10050), "Palace of Progress (display floor)")],
@@ -1217,7 +1217,7 @@ STRUCTURE_OVERRIDES = {
                                     "story_missions": ["ch1_the_mail_must_go"], "aliases": ["Rattletrap Trestle"]},
     ("ht_whisperpine_branch", "widowmaker_creek"): {"name": "Widowmaker Trestle", "type": "trestle", "kind": "timber_trestle", "merge": True,
                                                     "story_missions": ["ch3_gilded_comet"], "switch_to": "ht_sawdust_hollow_spur",
-                                                    "note": "curved timber trestle over Widowmaker Gorge; a switch on the deck sends trains onto the Sawdust Hollow Logging Spur"},
+                                                    "note": "timber trestle over Widowmaker Gorge; the switch at its south abutment sends trains onto the Sawdust Hollow Logging Spur"},
     ("ht_exposition_line", "dawdle_river"): {"name": "Gilt Bridge (Exposition Line)", "kind": "steel_truss", "story_missions": ["ch7_through_the_wall"]},
     ("tsr_boulevard_line", "dawdle_river"): {"name": "Gilt Bridge (Boulevard Tramway)", "kind": "steel_truss", "story_missions": ["ch7_terminus_by_night"]},
 }
@@ -2873,7 +2873,7 @@ def main():
                                 {"name": "Yonder Gap Junction", "pos": [1700, 5900], "lines": ["ht_main_line", "ht_whisperpine_branch"]},
                                 {"name": "Holler Junction", "pos": [10700, 8620], "lines": ["ht_main_line", "ht_hollows_coal_branch"]},
                                 {"name": "Damp Junction", "pos": [5450, 9600], "lines": ["ssp_spite_line", "ssp_tolerable_branch"]},
-                                {"name": "Widowmaker Switch", "pos": [2445, 4400], "lines": ["ht_whisperpine_branch", "ht_sawdust_hollow_spur"], "note": "switch on the deck of Widowmaker Trestle (ch3_gilded_comet)"},
+                                {"name": "Widowmaker Switch", "pos": [2362, 4660], "lines": ["ht_whisperpine_branch", "ht_sawdust_hollow_spur"], "note": "switch at the south abutment of Widowmaker Trestle (ch3_gilded_comet)"},
                                 {"name": "Exposition Line Throat", "pos": [11430, 8880], "lines": ["ht_main_line", "ht_exposition_line"], "note": "from Harrowgate Yards"}],
                   "total_km": round(rail_km, 1)},
         "roads": roads_out, "road_crossings": crossings,

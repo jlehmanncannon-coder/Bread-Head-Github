@@ -8,7 +8,7 @@
 import { NavFlag } from './config';
 import { IdHeap } from './heap';
 import type { NavEntrance, NavTileData } from './types';
-import { DIR_X, DIR_Z, NO_CON, spanY } from './tile';
+import { DIR_X, DIR_Z, spanY } from './tile';
 import type { BuildContext } from './tileBuild';
 
 export const MACRO_OPEN = 1,

@@ -422,7 +422,7 @@ export function probeDrop(h: HorseState, env: Env, yaw: number, G: number): Drop
   const c = tun.cliff;
   const v = Math.abs(h.speed);
   const dStop = (v * v) / (2 * tun.decelBrake * Math.max(G, 0.05));
-  const reach = dStop + c.margin;
+  const reach = dStop + c.margin + 1;
   const f = fwd(yaw);
   const step = c.scanStep;
   let prev = h.pos.y;
@@ -680,6 +680,7 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
       // brake to canter; if still on collision course within canter stopping distance, balk to a stop
       const dStopCanter = (d.canter * d.canter) / (2 * tun.decelBrake * G);
       if (av.obstacleDist < dStopCanter + 1 && h.speed > 0.5) brake = true;
+      else if (h.speed > d.canter) decelOverride = tun.decelBrake * G; // brake down to canter, not a coast
       if (GAIT_RANK[gait] > GAIT_RANK.canter) gait = 'canter';
     }
     if (av.personNear) vCap = Math.min(vCap, d.canter);
@@ -751,7 +752,7 @@ export function stepLocomotion(h: HorseState, intent: Intent, inp: HorseInput, d
         // refuse with a sliding stop before the edge (rears if at gallop); force only by holding forward 1.0 s
         const always = dp.drop > c.refuse || refusesAll;
         const dStopHp = (vAbs * vAbs) / (2 * tun.decelHardPlant * G);
-        if (dp.edgeDist <= dStopHp + c.margin + 0.5) {
+        if (dp.edgeDist <= dStopHp + c.margin + 0.5 || h.action.kind === 'cliff_refuse') {
           refusing = true;
           brake = true;
           decelOverride = tun.decelHardPlant * G;

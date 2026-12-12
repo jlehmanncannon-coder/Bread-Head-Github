@@ -32,3 +32,40 @@ export const infiniteSupply: AmmoSupply = {
   take: (_id, n) => n,
   give: () => {},
 };
+
+/**
+ * The fields of ballistics' `ShotRequest` (rules/src/ballistics/sim.ts) that come from a Shot, by the same
+ * names. Integration adds `load` (ballistics.resolveLoad(weapon, ammo)) and `ownerId`, then calls
+ * ballistics.fireShot. Ballistics samples the cone from `spreadDeg` and `seed`; do not also use
+ * `shot.projectiles` (that would apply spread twice).
+ */
+export interface ShotRequestFields {
+  origin: import('../core').Vec3;
+  aim: import('../core').Vec3;
+  spreadDeg: number;
+  patternMult: number;
+  velocityMult: number;
+  launchSpeedMult: number;
+  pelletCountMult: number;
+  seed: number;
+  fuseS?: number;
+  isPlayer: boolean;
+  tracer: boolean;
+}
+
+export function toShotRequestFields(shot: Shot, isPlayer = true): ShotRequestFields {
+  const f: ShotRequestFields = {
+    origin: shot.origin,
+    aim: shot.aimDir,
+    spreadDeg: shot.spread_deg,
+    patternMult: shot.pattern_mult,
+    velocityMult: shot.velocity_mult,
+    launchSpeedMult: shot.launch_speed_mult,
+    pelletCountMult: shot.pellet_count_mult,
+    seed: shot.seed,
+    isPlayer,
+    tracer: isPlayer,
+  };
+  if (shot.fuse_s !== undefined) f.fuseS = shot.fuse_s;
+  return f;
+}

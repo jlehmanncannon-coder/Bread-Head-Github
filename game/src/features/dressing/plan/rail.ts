@@ -13,7 +13,7 @@ import type { Point2 } from '../../../sim/worldDef';
 import type { Ground } from './ground';
 import type { TRailLine, TStructure, Territory, XZ } from './data';
 import type { Piece, SmokeSource } from './types';
-import { hashString } from '@kit/core';
+import { hashString } from './rng';
 
 export const STEP = 2;
 export const F_SPAN = 1;
