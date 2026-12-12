@@ -15,21 +15,25 @@ Claim work by adding or editing a row in a small commit of its own **before** yo
 
 | Area | Paths | Owner | Status |
 |---|---|---|---|
-| Brief, roadmap, integration, commits to shared files | `docs/`, `README.md` | build session | ongoing |
-| Gunplay and arsenal design + data | `design/gunplay.md`, `data/weapons/` | build session | in progress |
-| Horse riding and breeding design + data | `design/horses.md`, `data/horses/` | build session | in progress |
-| Story bible, cast, plot, Chapter 1 script | `story/` | build session | in progress |
+| Brief, decisions, integration | `docs/`, `README.md` | build session | ongoing |
+| Design specs: gunplay, horses, systems | `design/gunplay.md`, `design/horses.md`, `design/systems.md`, `data/weapons/`, `data/horses/`, `data/systems/` | build session | done, under reconciliation |
+| Story bible, cast, plot, Chapter 1 scripts, jokes, barks | `story/bible.md`, `story/characters.md`, `story/plot.md`, `story/missions/ch1/`, `story/jokes.md`, `story/barks.json` | build session | done |
 | World map data, generator, rendered map | `design/world.md`, `data/world/`, `tools/world_*` | build session | in progress |
-| Core systems (Cover, agency, honor, law, economy, HUD, controls) | `design/systems.md`, `data/systems/` | build session | in progress |
-| Game client (engine, terrain, physics, character, cameras) | `game/` | build session | in progress |
-| Next up: gunplay, horses, movement and combat implemented in the client, each with its own test page | `game/` | build session | queued |
 | Combat and NPC AI design | `design/ai.md`, `data/ai/` | build session | in progress |
 | Nature: wildlife, hunting, fishing, weather | `design/nature.md`, `data/nature/` | build session | in progress |
-| Procedural model kit: shared helpers and gallery | `kit/src/core/`, `kit/src/gallery/`, `kit/scripts/` | build session | done |
-| Kit models: town buildings, city buildings, rail, vehicles and boats, props, furniture, weapons, wardrobe | `kit/src/areas/<area>/` | build session | in progress |
-| Sound: design, synthesised effects library with a demo page, music direction | `audio/` | **open** (suggested for the project chat) | unclaimed |
-| Hosting: build and deploy the client to a public URL | `.github/workflows/` | **open** (suggested for the project chat) | unclaimed |
-| Side content: strangers, random encounters, newspapers (after `story/bible.md` lands) | `story/side/` | **open** (suggested for the project chat) | unclaimed |
+| Game client: engine, terrain, physics, character, cameras | `game/` | build session | in progress |
+| Game client: gunplay, horses, movement, NPCs, sound, HUD, each with its own test page | `game/` | build session | starting |
+| Rules package core | `rules/src/core/`, `rules/scripts/`, `rules/tests/core/` | build session | done |
+| Rules: ballistics, damage, weapons, Gilded Hour, upgrades, horse, genetics, Cover, Decency, deeds, law, agency, economy, inventory, progression, missions, dialogue, save | `rules/src/<area>/` | build session | in progress |
+| Model kit core and gallery | `kit/src/core/`, `kit/src/gallery/`, `kit/scripts/` | build session | done |
+| Kit models: town, rural, city, rail, vehicles, props, interior, weapons, wardrobe | `kit/src/areas/<area>/` | build session | in progress |
+| **P1** Continuous checks and hosting: test every package on push, deploy client, test pages and kit gallery to a public URL | `.github/workflows/` | **project chat** | assigned, not started |
+| **P2** Mission scripts for Chapters 2 to 7 and the epilogue (57 missions, dialogue choices in every one) | `story/missions/ch2/` ... `story/missions/ch7/`, `story/missions/epilogue/` | **project chat** | assigned, not started |
+| **P3** Side content: strangers, encounter scripts, newspapers, letters, camp talk, catalogue blurbs, posters | `story/side/` | **project chat** | assigned, not started |
+| **P4** Mission data: turn the mission scripts into validated mission files | `data/missions/`, `tools/validate_missions.py` | **project chat** | assigned, not started |
+| **P5** Card and parlour games as pure rules with computer opponents | `rules/src/parlour/`, `rules/tests/parlour/` | **project chat** | assigned, not started |
+| **P6** Townsfolk: named residents, jobs, routines, lines and shop stock for every settlement | `data/npcs/` | **project chat** | assigned, not started |
+| **P7** The Big City expansion: pre-production design only, lowest priority | `design/big_city.md` | **project chat** | assigned, not started |
 
 ## Rules for working here
 

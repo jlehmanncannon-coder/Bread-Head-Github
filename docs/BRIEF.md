@@ -123,6 +123,8 @@ design/nature.md         nature agent (wildlife, hunting, fishing, weather)
 data/ai/, data/nature/   same owners as the matching design doc
 tools/                   small scripts (name yours distinctly)
 game/                    the playable client (engine agent, then one owner per subfolder)
+rules/                   pure gameplay logic, unit-tested, no rendering (rules/src/core: coordinator;
+                         rules/src/<area>: one owner each; see rules/README.md)
 kit/                     procedural models: buildings, props, vehicles, trains, weapons, gear
                          (kit/src/core and kit/src/gallery: coordinator; kit/src/areas/<area>: one owner each)
 audio/, .github/, story/side/   reserved for the project chat (see README)
@@ -158,3 +160,31 @@ Write only inside the paths you own. Do not run git commands; the coordinator co
    can try comes before more content.
 2. Then world scale.
 3. Then a comedic dialogue tree for every mission.
+
+## 10. Decisions that settle differences between specs
+
+Where a design doc or data file disagrees with this list, this list wins and the doc gets
+fixed. The full, growing list lives in `docs/DECISIONS.md`.
+
+- **Meters and names.** Secret-identity meter: **Cover**, 0 to 100, higher is safer.
+  Per-gang-member suspicion: **Hunch**. Honour axis: **Decency** (data key `decency`; the
+  story's `honor` effects mean Decency). Resource pool: **Nerve**. Slow-motion ability:
+  **The Gilded Hour**; it spends Nerve. The agency's private rail car: **the Courtesy**.
+  The gang: **the Grim Particulars**.
+- **Physical cover.** In model metadata and AI it stays `cover_low` / `cover_high` and
+  "cover point". In rules code it is `shelter`. On screen the prompt never says "Cover":
+  use "Duck behind" or similar, so it is never confused with the meter.
+- **Ids.** Region and settlement ids are exactly those in `data/world/world.json`
+  (`the_whisperpines`, `the_scorch`, `the_gilded_delta`, `grand_terminus`, ...). Other
+  data files must use the same ids.
+- **Clock.** One game day is 48 real minutes.
+- **Story shape.** Seven chapters and an epilogue, 67 main missions (`story/plot.md`).
+  Every mission has at least one dialogue choice, in the `choice` block format of
+  `story/bible.md` section 10.
+- **Who owns which numbers.** Gunplay owns ballistics, damage, weapon handling, melee,
+  thrown weapons, the lasso and the Gilded Hour. Systems owns the meters, law, the agency's
+  rules, economy and the master control map (`data/systems/controls.json`; controls proposed
+  in other docs yield to it). AI owns how every kind of NPC fights, including the agency's
+  non-lethal capture tactics. Horses owns everything inside the horse.
+- **Player.** Health 150. On foot: walk 1.5, jog 3.5, run 5, sprint 7 m/s.
+- **Tone of violence.** Bloodless toy violence: paint chips and a small puff, never gore.

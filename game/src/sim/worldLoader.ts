@@ -168,11 +168,15 @@ export function validateWorldDef(input: unknown, source = 'WorldDef'): WorldDef 
   return input as unknown as WorldDef;
 }
 
-/** Parse JSON text and validate. Throws WorldDefError with readable messages. */
-export function parseWorldDef(text: string, source = 'world.json'): WorldDef {
+/**
+ * Parse JSON text and validate. Accepts the engine's WorldDef format directly, or the world
+ * agent's Territory schema (converted by territoryAdapter.ts). Throws WorldDefError.
+ */
+export function parseWorldDef(text: string, source = 'world.json', adapt?: (obj: unknown, source: string) => WorldDef | null): WorldDef {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch (e) {
     throw new WorldDefError([`not valid JSON: ${(e as Error).message}`], source);
   }
-  return validateWorldDef(parsed, source);
+  const adapted = adapt ? adapt(parsed, source) : null;
+  return validateWorldDef(adapted ?? parsed, source);
 }

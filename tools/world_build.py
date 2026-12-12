@@ -157,7 +157,7 @@ CONTROL = [
     (3600, 1200, 520), (3600, 4700, 195), (1200, 5000, 250), (2600, 1000, 430), (2000, 5400, 192), (2300, 4700, 210), (1900, 5600, 188), (2100, 5100, 198), (4100, 3200, 250),
     (1000, 2600, 420), (2300, 5000, 215),
     # Yonder Gap saddle (the low road west)
-    (0, 5850, 205), (800, 5850, 190), (1700, 5870, 180), (2600, 5950, 165), (3400, 6050, 145),
+    (0, 5850, 200), (800, 5850, 188), (1700, 5870, 180), (2150, 5950, 175), (2600, 5950, 165), (400, 5400, 230), (400, 6300, 240), (3400, 6050, 145),
     # Hollerhorn high country and foothills
     (4500, 1500, 620), (6000, 1800, 560), (7300, 1700, 480), (8470, 2120, 230), (9300, 1600, 700),
     (10000, 1700, 600), (11500, 1500, 650), (13000, 1300, 560), (13800, 600, 700), (5000, 600, 850),
@@ -165,7 +165,7 @@ CONTROL = [
     (4600, 2400, 330), (6000, 2600, 250), (7200, 2600, 190), (8500, 2600, 210), (10000, 2400, 380),
     (11500, 2300, 360), (13000, 2200, 330),
     # Buttermilk Valley
-    (5000, 3400, 190), (6600, 3950, 118), (7100, 3600, 110), (8300, 3450, 165), (9100, 4300, 140),
+    (5000, 3400, 190), (6600, 3950, 118), (7100, 3600, 110), (8300, 3450, 140), (9100, 4300, 140),
     (7550, 4750, 100), (5500, 4600, 140), (4500, 4300, 200), (9400, 3200, 240), (6000, 3200, 170),
     (8000, 4200, 120), (7900, 3150, 175),
     # Big Lonesome
@@ -175,7 +175,7 @@ CONTROL = [
     # Hickory Hollows
     (10500, 3200, 320), (11450, 4250, 98), (12800, 3300, 300), (13500, 4300, 180), (10300, 5000, 240),
     (11500, 5500, 160), (12500, 5600, 190), (10600, 6600, 100), (11800, 6800, 110), (12900, 6500, 80),
-    (13400, 5200, 40), (10900, 7700, 50), (10450, 4550, 150), (13250, 4450, 110), (12000, 7600, 70),
+    (13400, 5200, 40), (10900, 7700, 50), (10150, 4650, 128), (13250, 4450, 110), (12000, 7600, 70),
     (13800, 3000, 300), (13900, 4600, 90),
     # Gilded Delta
     (10500, 8600, 25), (11750, 9150, 12), (12200, 8600, 30), (12650, 7600, 35), (13000, 8000, 18),
@@ -190,7 +190,7 @@ CONTROL = [
     (1000, 8000, 380), (2300, 8000, 330), (3400, 8400, 240), (4200, 8200, 140), (600, 9200, 330),
     (1500, 9400, 190), (2800, 9400, 130), (1900, 10400, 48), (3050, 10150, 62), (1000, 10800, 90),
     (300, 11000, 110), (1000, 11050, 95), (700, 11700, 180), (2200, 11600, 120), (3400, 11300, 110),
-    (3800, 11800, 90), (4400, 9400, 90), (3600, 9000, 160), (300, 7800, 420),
+    (3800, 11800, 90), (4400, 9400, 90), (4300, 10400, 45), (4800, 10350, 30), (3600, 9000, 160), (300, 7800, 420),
 ]
 
 # Ridges: crest polylines (x, z, crest_m), Gaussian half-width w (m).
@@ -203,13 +203,13 @@ RIDGES = [
     {"id": "pickaxe_spur", "name": "Pickaxe Spur", "width_m": 450, "pts": [(8200, 450, 1330), (8000, 1300, 900), (7850, 2000, 520)]},
     {"id": "thin_air_spur", "name": "Thin Air Spur", "width_m": 450, "pts": [(10300, 800, 1300), (10200, 1500, 950), (10100, 2300, 560)]},
     {"id": "grubstake_ridge", "name": "Grubstake Ridge", "width_m": 450, "pts": [(5800, 600, 1250), (5600, 1600, 850), (5450, 2400, 450)]},
-    {"id": "whisperpine_ridge", "name": "Whisperpine Ridge", "width_m": 650, "pts": [(100, 200, 820), (300, 2000, 800), (200, 3800, 700), (300, 4900, 520)]},
+    {"id": "whisperpine_ridge", "name": "Whisperpine Ridge", "width_m": 650, "pts": [(100, 200, 820), (300, 2000, 800), (200, 3800, 700), (300, 4500, 560)]},
     {"id": "tanbark_ridge", "name": "Tanbark Ridge", "width_m": 380, "pts": [(10000, 3900, 400), (11000, 3000, 460), (12000, 2600, 480)]},
     {"id": "moonshine_ridge", "name": "Moonshine Ridge", "width_m": 420, "pts": [(12200, 5200, 300), (12600, 4200, 400), (13300, 3200, 430)]},
-    {"id": "coal_seam_ridge", "name": "Coal Seam Ridge", "width_m": 380, "pts": [(10200, 6300, 250), (10700, 5200, 360), (11100, 4300, 380)]},
+    {"id": "coal_seam_ridge", "name": "Coal Seam Ridge", "width_m": 380, "pts": [(10200, 6300, 250), (10700, 5200, 360), (10900, 4800, 330)]},
     {"id": "hickory_bluffs", "name": "Hickory Bluffs", "width_m": 300, "pts": [(12800, 6600, 160), (13300, 5600, 200)]},
-    {"id": "clinker_hills", "name": "Clinker Hills", "width_m": 420, "pts": [(3800, 9200, 230), (4300, 10000, 260), (4250, 10450, 70), (4200, 11000, 240), (4000, 11800, 200)]},
-    {"id": "scorch_west_rim", "name": "Scorch West Rim", "width_m": 500, "pts": [(200, 6400, 480), (300, 8000, 520), (250, 9400, 430)]},
+    {"id": "clinker_hills", "name": "Clinker Hills", "width_m": 420, "pts": [(3800, 9200, 230), (4300, 10000, 260), (4250, 10450, 40), (4200, 11000, 240), (4000, 11800, 200)]},
+    {"id": "scorch_west_rim", "name": "Scorch West Rim", "width_m": 500, "pts": [(200, 6750, 480), (300, 8000, 520), (250, 9400, 430)]},
 ]
 
 # Mesas / buttes: flat top, steep edge. Engine should add the sharp edge from
@@ -470,33 +470,33 @@ SETTLEMENTS = {
                  "general_store saloon assay_office incline_station bunkhouse doctor", "organic", 0, "hollerhorn_mountains"),
     "switchback": ("Switchback", (8600, 2580), 180, 150, 182, 90, "railway camp", "We go back and forth on this.",
                    "train_station water_tower saloon general_store boarding_house blacksmith engine_shed", "main_street", 135, "hollerhorn_mountains"),
-    "splinter": ("Splinter", (2700, 3050), 380, 280, 232, 650, "logging town", "Mind your fingers.",
+    "splinter": ("Splinter", (2700, 3050), 380, 280, None, 650, "logging town", "Mind your fingers.",
                  "general_store saloon saloon hotel doctor sheriff post_office train_station sawmill blacksmith stable barber gunsmith church newspaper tailor bathhouse undertaker", "main_street", 40, "the_whisperpines"),
     "shush": ("Shush", (950, 1550), 160, 120, None, 45, "hamlet", "Shhh.",
               "general_store trading_post stable chapel", "organic", 0, "the_whisperpines"),
     "clearcut": ("Clearcut", (3600, 4700), 200, 150, None, 140, "logging camp", "We'll grow it back. Eventually.",
                  "cookhouse bunkhouse general_store blacksmith stable saloon", "organic", 0, "the_whisperpines"),
-    "adequate": ("Adequate", (5600, 6400), 450, 330, 95, 1100, "cattle town", "It'll do.",
+    "adequate": ("Adequate", (5600, 6400), 450, 330, None, 1100, "cattle town", "It'll do.",
                  "general_store gunsmith stable saloon saloon hotel doctor bank sheriff post_office train_station stockyards tailor barber fence blacksmith newspaper church butcher undertaker land_office bathhouse opera_house school livery", "grid", 10, "big_lonesome"),
-    "tolerable": ("Tolerable", (5450, 7400), 350, 250, 78, 700, "cattle town (the rival)", "Slightly better than Adequate.",
+    "tolerable": ("Tolerable", (5450, 7400), 350, 250, None, 700, "cattle town (the rival)", "Slightly better than Adequate.",
                   "general_store gunsmith stable saloon hotel doctor bank sheriff post_office train_station stockyards barber blacksmith church newspaper", "main_street", 95, "big_lonesome"),
     "fair_to_middling": ("Fair to Middling", (8800, 6000), 160, 120, None, 80, "ranch hamlet", "Could be worse.",
                          "general_store stable blacksmith saloon post_office", "main_street", 30, "big_lonesome"),
     "dustup": ("Dustup", (7300, 7600), 150, 110, None, 55, "stagecoach stop", "Mind the dust.",
                "stage_station saloon stable general_store blacksmith", "main_street", 80, "big_lonesome"),
-    "humble_pie": ("Humble Pie", (6600, 3950), 380, 270, 118, 900, "farm town", "Eat up.",
+    "humble_pie": ("Humble Pie", (6600, 3950), 380, 270, None, 900, "farm town", "Eat up.",
                    "general_store gunsmith stable saloon temperance_hall hotel doctor bank sheriff post_office train_station tailor barber blacksmith newspaper church grain_elevator feed_store school bakery", "grid", 0, "buttermilk_valley"),
-    "harrowgate_hall": ("Harrowgate Hall", (8300, 3450), 350, 250, 165, 40, "family estate", "Ex Ferro, Pecunia. (From Iron, Money.)",
+    "harrowgate_hall": ("Harrowgate Hall", (8300, 3450), 350, 250, 136, 40, "family estate", "Ex Ferro, Pecunia. (From Iron, Money.)",
                         "private_station luxury_stable chapel carriage_house servants_quarters glasshouse kennels boathouse", "estate", 0, "buttermilk_valley"),
     "churnwood": ("Churnwood", (6950, 4750), 220, 160, None, 260, "orchard village", "Life is a churn of butter.",
                   "general_store creamery stable post_office train_station church cider_house doctor", "main_street", 0, "buttermilk_valley"),
     "doily": ("Doily", (9100, 4300), 220, 160, None, 180, "genteel village", "Elbows off the table.",
               "tea_room tailor general_store church post_office doctor finishing_school stable", "grid", 20, "buttermilk_valley"),
-    "second_thoughts": ("Second Thoughts", (11400, 4250), 360, 260, 98, 750, "hill town", "Are you sure?",
+    "second_thoughts": ("Second Thoughts", (11400, 4250), 360, 260, None, 750, "hill town", "Are you sure?",
                         "general_store gunsmith stable saloon hotel doctor bank sheriff post_office train_station barber blacksmith fence church newspaper undertaker company_store", "main_street", 165, "hickory_hollows"),
     "cousins": ("Cousins", (13250, 4450), 200, 150, None, 130, "moonshine hamlet", "Everybody's somebody.",
                 "general_store church fence stable still", "organic", 0, "hickory_hollows"),
-    "soot": ("Soot", (10450, 4550), 230, 170, None, 300, "coal company town", "Breathe responsibly.",
+    "soot": ("Soot", (10150, 4650), 230, 170, None, 300, "coal company town", "Breathe responsibly.",
              "company_store saloon doctor train_station boarding_house bathhouse company_office church", "grid", 25, "hickory_hollows"),
     "grand_terminus": ("Grand Terminus", (11750, 9150), 1250, 650, 12, 48000, "metropolis and rail hub", "All Lines Lead Here.",
                        "general_store gunsmith stable saloon hotel doctor bank sheriff post_office train_station tailor barber fence blacksmith newspaper church department_store opera_house courthouse police_station fire_station telegraph_exchange stock_exchange customs_house fish_market dime_museum", "city", 0, "the_gilded_delta"),
@@ -512,7 +512,7 @@ SETTLEMENTS = {
              "general_store saloon boat_dock train_station", "organic", 0, "mudcat_bayou"),
     "ninety_nine_stilts": ("Ninety-Nine Stilts", (9050, 10500), 220, 160, 3, 160, "stilt village", "Ninety-eight and counting.",
                            "general_store saloon boat_dock train_station chapel", "organic", 0, "mudcat_bayou"),
-    "last_resort": ("Last Resort", (3050, 10150), 330, 250, 62, 140, "failed spa town", "Take the Waters! (Please.)",
+    "last_resort": ("Last Resort", (3050, 10150), 330, 250, None, 140, "failed spa town", "Take the Waters! (Please.)",
                     "grand_sanatorium bathhouse doctor saloon general_store train_station post_office sheriff stable gunsmith undertaker", "main_street", 90, "the_scorch"),
     "mild_peril": ("Mild Peril", (2230, 8230), 150, 110, 255, 25, "canyon outlaw hideout", "It's only mildly perilous.",
                    "hideout_cabins corral fence still lookout", "organic", 0, "the_scorch"),
@@ -520,7 +520,7 @@ SETTLEMENTS = {
                 "water_tower train_station saloon general_store stable", "main_street", 90, "the_scorch"),
     "fort_bluster": ("Fort Bluster", (2900, 6500), 220, 170, None, 180, "army fort", "Prepared for anything (within reason).",
                      "barracks armory stable sutler doctor parade_ground telegraph", "fort", 0, "the_scorch"),
-    "yonder_gap": ("Yonder Gap", (1700, 5870), 230, 180, 180, 210, "railhead town", "Last stop before the next stop.",
+    "yonder_gap": ("Yonder Gap", (1700, 5870), 230, 180, None, 210, "railhead town", "Last stop before the next stop.",
                     "train_station water_tower saloon hotel general_store stable blacksmith sheriff telegraph gunsmith", "main_street", 92, "the_scorch"),
 }
 
@@ -648,11 +648,11 @@ RAILS = [
      "stations": [("yonder_gap", "Yonder Gap"), ("splinter", "Splinter")], "halts": [((2350, 4700), "Mossbottom Halt")]},
     {"id": "ht_hollows_coal_branch", "name": "H.T. Hollows Coal Branch", "company": "harrowgate_transcontinental", "class": "branch", "gauge": "standard",
      "pts": [(10700, 8620), (10720, 8000), (10660, 7400), (10780, 6650), (11000, 5850), (11230, 5050), (11330, 4500), (11350, 4250),
-             (11100, 4330), (10800, 4420), (10480, 4520)],
+             (11050, 4450), (10650, 4600), (10200, 4660)],
      "stations": [("second_thoughts", "Second Thoughts"), ("soot", "Soot")], "halts": [((10780, 6650), "Catfish Halt")]},
     {"id": "ssp_spite_line", "name": "S.S.&P. Spite Line", "company": "southern_spite_and_pacific", "class": "main", "gauge": "standard",
      "pts": [(11300, 9880), (10950, 10050), (10200, 10150), (9500, 10350), (9050, 10450), (8300, 10500), (7650, 10330), (6900, 9900),
-             (6100, 9650), (5450, 9600), (4950, 9950), (4550, 10300), (4250, 10450), (3700, 10350), (3100, 10250), (2700, 10650),
+             (6100, 9650), (5450, 9600), (5100, 10100), (4700, 10400), (4250, 10450), (3700, 10350), (3100, 10250), (2700, 10650),
              (2200, 11000), (1600, 11080), (1000, 11080), (0, 11000)],
      "stations": [("grand_terminus", "Spite Street Depot"), ("ninety_nine_stilts", "Ninety-Nine Stilts"), ("crawdad_landing", "Crawdad Landing"),
                   ("damp", "Damp"), ("last_resort", "Last Resort"), ("parched", "Parched")], "halts": [((4250, 10450), "Clinker Gap Tank")]},
@@ -1230,18 +1230,32 @@ def carve_rivers(H, log):
     return H
 
 
-def grade_profile(h, ds, g):
-    """smooth then best L-infinity g-Lipschitz fit (rail formation level)."""
+def grade_profile(h, ds, g, q=None):
+    """Formation level under a hard grade limit that minimises total |cut|+|fill|
+    (L1, so the line hugs the ground where it can and concentrates the excess
+    into a few tunnels or bridges). Dynamic programme over 0.1 m levels."""
     n = len(h)
-    k = max(1, int(300 / ds))
-    pad = np.concatenate([np.full(k, h[0]), h, np.full(k, h[-1])])
-    sm = np.convolve(pad, np.ones(2 * k + 1) / (2 * k + 1), mode="same")[k:-k]
-    U = sm.copy(); L = sm.copy()
+    lo, hi = float(h.min()) - 40, float(h.max()) + 40
+    k = 6
+    q = g * ds / k
+    lv = np.arange(lo, hi, q)
+    C = np.abs(lv - h[0])
+    back = np.zeros((n, len(lv)), np.int16)
     for i in range(1, n):
-        U[i] = min(U[i], U[i - 1] + g * ds); L[i] = max(L[i], L[i - 1] - g * ds)
-    for i in range(n - 2, -1, -1):
-        U[i] = min(U[i], U[i + 1] + g * ds); L[i] = max(L[i], L[i + 1] - g * ds)
-    return (U + L) / 2
+        best = C.copy(); arg = np.zeros(len(lv), np.int16)
+        for sh in range(1, k + 1):
+            up = np.concatenate([C[sh:], np.full(sh, np.inf)])     # came from level + sh
+            dn = np.concatenate([np.full(sh, np.inf), C[:-sh]])    # came from level - sh
+            m = up < best; best = np.where(m, up, best); arg = np.where(m, sh, arg)
+            m = dn < best; best = np.where(m, dn, best); arg = np.where(m, -sh, arg)
+        back[i] = arg
+        C = best + np.abs(lv - h[i])
+    idx = np.empty(n, int); idx[-1] = int(C.argmin())
+    for i in range(n - 1, 0, -1):
+        idx[i - 1] = idx[i] + back[i][idx[i]]
+    p = lv[idx]
+    pad = np.concatenate([np.full(3, p[0]), p, np.full(3, p[-1])])
+    return np.convolve(pad, np.ones(7) / 7, mode="same")[3:-3]
 
 
 def runs(mask):
