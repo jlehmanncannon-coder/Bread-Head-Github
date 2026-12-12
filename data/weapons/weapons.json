@@ -1,0 +1,4979 @@
+{
+ "schema_version": 1,
+ "notes": "See design/gunplay.md section L for the full schema. Derived fields (muzzle_energy_j, recoil_impulse_ns, muzzle_torso_damage_ref, kick_pitch_deg) are generated from formulas in the doc and must be regenerated if inputs change.",
+ "constants": {
+  "damage_k": 2.25,
+  "pellet_damage_factor": 0.4,
+  "gas_factor": {
+   "black_powder": 1.5,
+   "smokeless": 1.75,
+   "none": 0
+  }
+ },
+ "manufacturers": [
+  {
+   "id": "bellweather",
+   "name": "Bellweather Patent Fire-Arms Co.",
+   "blurb": "Revolvers since before you were born, probably."
+  },
+  {
+   "id": "thackeray",
+   "name": "Thackeray Repeating Arms Co.",
+   "blurb": "'Load on Sunday, shoot all week.'"
+  },
+  {
+   "id": "gristmill",
+   "name": "Gristmill Ordnance Works",
+   "blurb": "Government contractor. Plain, sturdy, overbilled."
+  },
+  {
+   "id": "sawtell",
+   "name": "Sawtell & Daughters Arms",
+   "blurb": "The daughters run it now. Quality went up."
+  },
+  {
+   "id": "ironbark",
+   "name": "Ironbark Conversion Shop",
+   "blurb": "Old guns made new-ish."
+  },
+  {
+   "id": "kettleby",
+   "name": "Kettleby Hardware & Gun",
+   "blurb": "Nails, rope, flour, shotguns. Second aisle."
+  },
+  {
+   "id": "duquesne",
+   "name": "Maison Duquesne",
+   "blurb": "Imported, eccentric, has a shotgun inside it."
+  },
+  {
+   "id": "ostrander",
+   "name": "Ostrander Waffenfabrik",
+   "blurb": "Overseas engineers who believe the future is automatic."
+  },
+  {
+   "id": "lockley",
+   "name": "Lockley Arms (defunct)",
+   "blurb": "Out of business; their rifles are not."
+  },
+  {
+   "id": "nordvik",
+   "name": "Nordvik Rifle Syndicate",
+   "blurb": "Licensed to Gristmill for the Army. Not for sale to civilians. Officially."
+  },
+  {
+   "id": "vandermeer",
+   "name": "Vandermeer Rifle Co.",
+   "blurb": "Long rifles for long distances and long silences."
+  },
+  {
+   "id": "pomfrey",
+   "name": "Pomfrey & Dunmore, Gunmakers to Gentlemen",
+   "blurb": "By appointment. Do not ask the price."
+  },
+  {
+   "id": "whisperpine",
+   "name": "Whisperpine Bowyers",
+   "blurb": "Hand-split staves from the Whisperpines."
+  },
+  {
+   "id": "muleskinner",
+   "name": "Muleskinner Cutlery & Edge Tool",
+   "blurb": "Sharp things for rough people."
+  },
+  {
+   "id": "territory_powder",
+   "name": "Territory Powder & Blasting",
+   "blurb": "Moving mountains and the occasional bank vault."
+  },
+  {
+   "id": "homemade",
+   "name": "Homemade (Hickory Hollows)",
+   "blurb": "No patents. No regrets."
+  },
+  {
+   "id": "crankworth",
+   "name": "Crankworth Machine Gun Co.",
+   "blurb": "Turn the handle. Change the argument."
+  },
+  {
+   "id": "plunkett",
+   "name": "Plunkett National Detective Agency, Equipment Office",
+   "blurb": "We Never Nap."
+  }
+ ],
+ "weapons": [
+  {
+   "id": "bellweather_arbiter",
+   "name": "Bellweather Arbiter",
+   "manufacturer_id": "bellweather",
+   "category": "sidearm",
+   "action_type": "single_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "single_action",
+    "rifled",
+    "black_powder",
+    "stock_lug",
+    "gate_loaded",
+    "cylinder_removable"
+   ],
+   "historical_basis": "Colt Single Action Army (1873), 7.5 in, .45 Colt",
+   "verified": true,
+   "verification_notes": "MV per 1873 load reports; weight ~1.05 kg (2.3 lb) from memory.",
+   "blurb": "The revolver your grandfather swore by and at.",
+   "caliber_id": "c45_colt",
+   "default_ammo_id": "c45_colt_standard",
+   "compatible_ammo_ids": [
+    "c45_colt_standard",
+    "c45_colt_hot_load",
+    "c45_colt_hardened"
+   ],
+   "weight_kg": 1.05,
+   "barrel_length_m": 0.19,
+   "ballistics": {
+    "muzzle_velocity_mps": 270,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 602,
+    "recoil_impulse_ns": 5.51
+   },
+   "capacity": 6,
+   "reload_type": "gate_single",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.3,
+    "per_spent_extra_s": 0.15,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.22,
+    "fan_interval_s": 0.13,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 6.03,
+    "kick_yaw_deg": 1.51,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.07
+   },
+   "spread": {
+    "ads_deg": 0.1,
+    "hip_deg": 0.9,
+    "bloom_per_shot_deg": 0.35,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": 3.0,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 55.2,
+    "melee": null
+   },
+   "effective_range_m": 45,
+   "max_assist_range_m": 68,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 17.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "bellweather_arbiter_shopkeeper",
+   "name": "Bellweather Arbiter Shopkeeper",
+   "manufacturer_id": "bellweather",
+   "category": "sidearm",
+   "action_type": "single_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "single_action",
+    "rifled",
+    "black_powder",
+    "gate_loaded",
+    "no_barrel_mods"
+   ],
+   "historical_basis": "Colt Single Action Army 'Sheriff's/Storekeeper's' model, 4 in, no ejector rod",
+   "verified": false,
+   "verification_notes": "Short-barrel MV estimated.",
+   "blurb": "No ejector rod, no patience, no problem.",
+   "caliber_id": "c45_colt",
+   "default_ammo_id": "c45_colt_standard",
+   "compatible_ammo_ids": [
+    "c45_colt_standard",
+    "c45_colt_hot_load",
+    "c45_colt_hardened"
+   ],
+   "weight_kg": 0.95,
+   "barrel_length_m": 0.1,
+   "ballistics": {
+    "muzzle_velocity_mps": 245,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 496,
+    "recoil_impulse_ns": 5.0
+   },
+   "capacity": 6,
+   "reload_type": "gate_single",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.3,
+    "per_spent_extra_s": 0.35,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.24,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.22,
+    "fan_interval_s": 0.13,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 6.05,
+    "kick_yaw_deg": 1.51,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.07
+   },
+   "spread": {
+    "ads_deg": 0.14,
+    "hip_deg": 0.9,
+    "bloom_per_shot_deg": 0.35,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": 3.0,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 50.1,
+    "melee": null
+   },
+   "effective_range_m": 30,
+   "max_assist_range_m": 45,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 20.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1,
+    "shops": [
+     "adequate",
+     "grand_terminus"
+    ]
+   },
+   "upgrade_slots": [
+    "rifling",
+    "sights",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "bellweather_quickstep",
+   "name": "Bellweather Quickstep",
+   "manufacturer_id": "bellweather",
+   "category": "sidearm",
+   "action_type": "double_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "double_action",
+    "rifled",
+    "black_powder",
+    "gate_loaded"
+   ],
+   "historical_basis": "Colt M1877 'Thunderer' double-action, .41 Long Colt",
+   "verified": false,
+   "verification_notes": "Lightning/Thunderer actions were notoriously fragile; reflected as condition_wear in rules.",
+   "blurb": "Pull the trigger and it goes. Eventually. Then again.",
+   "caliber_id": "c41_long_colt",
+   "default_ammo_id": "c41_long_colt_standard",
+   "compatible_ammo_ids": [
+    "c41_long_colt_standard",
+    "c41_long_colt_hot_load",
+    "c41_long_colt_hardened"
+   ],
+   "weight_kg": 0.65,
+   "barrel_length_m": 0.114,
+   "ballistics": {
+    "muzzle_velocity_mps": 222,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 319,
+    "recoil_impulse_ns": 3.33
+   },
+   "capacity": 6,
+   "reload_type": "gate_single",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.3,
+    "per_spent_extra_s": 0.15,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.18,
+    "fan_interval_s": null,
+    "da_interval_s": 0.18
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.89,
+    "kick_yaw_deg": 1.47,
+    "recovery_time_s": 0.2,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.069
+   },
+   "spread": {
+    "ads_deg": 0.12,
+    "hip_deg": 1.0,
+    "bloom_per_shot_deg": 0.3,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": 0.5
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 40.2,
+    "melee": null
+   },
+   "effective_range_m": 40,
+   "max_assist_range_m": 60,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 15.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "bellweather_swingside",
+   "name": "Bellweather Swingside",
+   "manufacturer_id": "bellweather",
+   "category": "sidearm",
+   "action_type": "double_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "double_action",
+    "rifled",
+    "black_powder",
+    "eject_all"
+   ],
+   "historical_basis": "Colt M1889 Navy, swing-out cylinder, .38 Long Colt",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "The cylinder swings out like a saloon door. The future!",
+   "caliber_id": "c38_long_colt",
+   "default_ammo_id": "c38_long_colt_standard",
+   "compatible_ammo_ids": [
+    "c38_long_colt_standard",
+    "c38_long_colt_hot_load",
+    "c38_long_colt_hardened"
+   ],
+   "weight_kg": 0.95,
+   "barrel_length_m": 0.152,
+   "ballistics": {
+    "muzzle_velocity_mps": 235,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 268,
+    "recoil_impulse_ns": 2.7
+   },
+   "capacity": 6,
+   "reload_type": "eject_all_single_insert",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.26,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.22,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.18,
+    "fan_interval_s": null,
+    "da_interval_s": 0.18
+   },
+   "recoil": {
+    "kick_pitch_deg": 3.26,
+    "kick_yaw_deg": 0.81,
+    "recovery_time_s": 0.2,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.043
+   },
+   "spread": {
+    "ads_deg": 0.11,
+    "hip_deg": 1.0,
+    "bloom_per_shot_deg": 0.3,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": 0.5
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 36.9,
+    "melee": null
+   },
+   "effective_range_m": 40,
+   "max_assist_range_m": 60,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 22.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "gristmill_breaktop_no3",
+   "name": "Gristmill Break-Top No. 3",
+   "manufacturer_id": "gristmill",
+   "category": "sidearm",
+   "action_type": "single_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "single_action",
+    "rifled",
+    "black_powder",
+    "eject_all"
+   ],
+   "historical_basis": "Smith & Wesson Model 3 Schofield (1875), .45 S&W",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Snap it open and the empties leave on their own. Polite.",
+   "caliber_id": "c45_sw",
+   "default_ammo_id": "c45_sw_standard",
+   "compatible_ammo_ids": [
+    "c45_sw_standard",
+    "c45_sw_hot_load",
+    "c45_sw_hardened"
+   ],
+   "weight_kg": 1.15,
+   "barrel_length_m": 0.178,
+   "ballistics": {
+    "muzzle_velocity_mps": 223,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 370,
+    "recoil_impulse_ns": 3.93
+   },
+   "capacity": 6,
+   "reload_type": "eject_all_single_insert",
+   "reload": {
+    "start_s": 0.4,
+    "per_round_s": 0.26,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.22,
+    "fan_interval_s": 0.13,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 3.93,
+    "kick_yaw_deg": 0.98,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.049
+   },
+   "spread": {
+    "ads_deg": 0.1,
+    "hip_deg": 0.9,
+    "bloom_per_shot_deg": 0.35,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": 3.0,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 43.3,
+    "melee": null
+   },
+   "effective_range_m": 45,
+   "max_assist_range_m": 68,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 18.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "sawtell_frontier_1875",
+   "name": "Sawtell Frontier '75",
+   "manufacturer_id": "sawtell",
+   "category": "sidearm",
+   "action_type": "single_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "single_action",
+    "rifled",
+    "black_powder",
+    "gate_loaded",
+    "cylinder_removable",
+    "stock_lug"
+   ],
+   "historical_basis": "Remington Model 1875 Single Action Army, .44-40",
+   "verified": false,
+   "verification_notes": "Revolver MV for .44-40 (~950 fps) from memory.",
+   "blurb": "Shares a diet with your rifle. Thrifty and loud.",
+   "caliber_id": "c44_40",
+   "default_ammo_id": "c44_40_standard",
+   "compatible_ammo_ids": [
+    "c44_40_standard",
+    "c44_40_hot_load",
+    "c44_40_express",
+    "c44_40_hardened"
+   ],
+   "weight_kg": 1.2,
+   "barrel_length_m": 0.19,
+   "ballistics": {
+    "muzzle_velocity_mps": 290,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 545,
+    "recoil_impulse_ns": 4.89
+   },
+   "capacity": 6,
+   "reload_type": "gate_single",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.3,
+    "per_spent_extra_s": 0.15,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.22,
+    "fan_interval_s": 0.13,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 4.68,
+    "kick_yaw_deg": 1.17,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.057
+   },
+   "spread": {
+    "ads_deg": 0.1,
+    "hip_deg": 0.9,
+    "bloom_per_shot_deg": 0.35,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": 3.0,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 52.5,
+    "melee": null
+   },
+   "effective_range_m": 45,
+   "max_assist_range_m": 68,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 16.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "ironbark_navy_conversion",
+   "name": "Ironbark Navy Conversion",
+   "manufacturer_id": "ironbark",
+   "category": "sidearm",
+   "action_type": "single_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "single_action",
+    "rifled",
+    "black_powder",
+    "gate_loaded",
+    "cylinder_removable"
+   ],
+   "historical_basis": "Colt 1851 Navy, Richards-Mason cartridge conversion (c. 1871), .38 rimfire",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Formerly cap-and-ball. Formerly a lot of things.",
+   "caliber_id": "c38_rimfire",
+   "default_ammo_id": "c38_rimfire_standard",
+   "compatible_ammo_ids": [
+    "c38_rimfire_standard",
+    "c38_rimfire_hot_load",
+    "c38_rimfire_hardened"
+   ],
+   "weight_kg": 1.2,
+   "barrel_length_m": 0.19,
+   "ballistics": {
+    "muzzle_velocity_mps": 215,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 195,
+    "recoil_impulse_ns": 2.19
+   },
+   "capacity": 6,
+   "reload_type": "gate_single",
+   "reload": {
+    "start_s": 0.45,
+    "per_round_s": 0.38,
+    "per_spent_extra_s": 0.2,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.22,
+    "fan_interval_s": 0.13,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 2.1,
+    "kick_yaw_deg": 0.53,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.031
+   },
+   "spread": {
+    "ads_deg": 0.13,
+    "hip_deg": 0.9,
+    "bloom_per_shot_deg": 0.35,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": 3.0,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 31.4,
+    "melee": null
+   },
+   "effective_range_m": 45,
+   "max_assist_range_m": 68,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 8.0,
+   "unlock": {
+    "type": "starter",
+    "story_flag": "game_start"
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "kettleby_pocket_persuader",
+   "name": "Kettleby Pocket Persuader",
+   "manufacturer_id": "kettleby",
+   "category": "sidearm",
+   "action_type": "break_action_pistol",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "derringer",
+    "rifled",
+    "black_powder"
+   ],
+   "historical_basis": "Remington Model 95 Double Derringer (1866), .41 Short rimfire",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Two shots, three inches, one awkward conversation.",
+   "caliber_id": "c41_rimfire",
+   "default_ammo_id": "c41_rimfire_standard",
+   "compatible_ammo_ids": [
+    "c41_rimfire_standard"
+   ],
+   "weight_kg": 0.31,
+   "barrel_length_m": 0.076,
+   "ballistics": {
+    "muzzle_velocity_mps": 130,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 71,
+    "recoil_impulse_ns": 1.26
+   },
+   "capacity": 2,
+   "reload_type": "break_single_insert",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.35,
+    "per_spent_extra_s": 0.15,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.25,
+    "holster_s": 0.2,
+    "ads_in_s": 0.12,
+    "ads_out_s": 0.08,
+    "sprint_to_fire_s": 0.1,
+    "cycle_s": 0.15,
+    "min_shot_interval_s": 0.25,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 4.67,
+    "kick_yaw_deg": 1.17,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.057
+   },
+   "spread": {
+    "ads_deg": 0.25,
+    "hip_deg": 1.4,
+    "bloom_per_shot_deg": 0.5,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.15,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 19.0,
+    "melee": null
+   },
+   "effective_range_m": 10,
+   "max_assist_range_m": 15,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 6.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "grip",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Concealable: does not count as drawn weapon for NPC alarm until fired.",
+    "Can be equipped in a 'sleeve' quick slot in addition to two sidearms."
+   ]
+  },
+  {
+   "id": "duquesne_grapeshot",
+   "name": "Duquesne Grapeshot Revolver",
+   "manufacturer_id": "duquesne",
+   "category": "sidearm",
+   "action_type": "single_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "single_action",
+    "rifled",
+    "black_powder",
+    "gate_loaded",
+    "cylinder_removable"
+   ],
+   "historical_basis": "LeMat revolver (centre-fire variant, c. 1868): 9-shot cylinder plus central smoothbore shot barrel",
+   "verified": false,
+   "verification_notes": "LeMat specs vary by model; all figures approximate.",
+   "blurb": "Nine shots and a shotgun. The French think of everything.",
+   "caliber_id": "c44_duquesne",
+   "default_ammo_id": "c44_duquesne_standard",
+   "compatible_ammo_ids": [
+    "c44_duquesne_standard",
+    "c44_duquesne_hot_load",
+    "c44_duquesne_hardened"
+   ],
+   "weight_kg": 1.6,
+   "barrel_length_m": 0.17,
+   "ballistics": {
+    "muzzle_velocity_mps": 240,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 374,
+    "recoil_impulse_ns": 3.72
+   },
+   "capacity": 9,
+   "reload_type": "gate_single",
+   "reload": {
+    "start_s": 0.4,
+    "per_round_s": 0.34,
+    "per_spent_extra_s": 0.2,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.22,
+    "fan_interval_s": 0.13,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 2.68,
+    "kick_yaw_deg": 0.67,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.037
+   },
+   "spread": {
+    "ads_deg": 0.1,
+    "hip_deg": 0.9,
+    "bloom_per_shot_deg": 0.35,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": 3.0,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.15,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 43.5,
+    "melee": null
+   },
+   "effective_range_m": 45,
+   "max_assist_range_m": 68,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 38.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2,
+    "shops": [
+     "crawdad_landing",
+     "grand_terminus"
+    ]
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "secondary": {
+    "caliber_id": "g20_duquesne",
+    "default_ammo_id": "g20_duquesne_buckshot",
+    "capacity": 1,
+    "muzzle_velocity_mps": 300,
+    "pellet_spread_deg": 2.4,
+    "toggle_s": 0.15,
+    "reload_s": 1.4,
+    "note": "Flip the hammer nose (alt-fire toggle, 0.15 s) to fire the shot barrel. Shot barrel reloads separately via the reload input while toggled."
+   }
+  },
+  {
+   "id": "ostrander_m93",
+   "name": "Ostrander M93 Self-Loader",
+   "manufacturer_id": "ostrander",
+   "category": "sidearm",
+   "action_type": "semi_auto_pistol",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "semi_auto",
+    "rifled",
+    "smokeless",
+    "detachable_magazine",
+    "stock_lug"
+   ],
+   "historical_basis": "Borchardt C-93 (1893), toggle-lock self-loading pistol, 7.65 Borchardt, 8-round detachable magazine",
+   "verified": false,
+   "verification_notes": "C-93 introduced 1893; production 1894. Treated as a rare imported prototype.",
+   "blurb": "It reloads itself. Mostly. Please keep it clean.",
+   "caliber_id": "c7_65_ostrander",
+   "default_ammo_id": "c7_65_ostrander_standard",
+   "compatible_ammo_ids": [
+    "c7_65_ostrander_standard",
+    "c7_65_ostrander_hardened"
+   ],
+   "weight_kg": 1.3,
+   "barrel_length_m": 0.165,
+   "ballistics": {
+    "muzzle_velocity_mps": 390,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 419,
+    "recoil_impulse_ns": 2.49
+   },
+   "capacity": 8,
+   "reload_type": "magazine_swap",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": null,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": null,
+    "end_s": 0.0,
+    "full_s": 1.7,
+    "full_tactical_s": 1.45,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.32,
+    "holster_s": 0.25,
+    "ads_in_s": 0.15,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.12,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 2.2,
+    "kick_yaw_deg": 0.55,
+    "recovery_time_s": 0.16,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.032
+   },
+   "spread": {
+    "ads_deg": 0.09,
+    "hip_deg": 1.0,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 5.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.11,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 46.1,
+    "melee": null
+   },
+   "effective_range_m": 55,
+   "max_assist_range_m": 82,
+   "noise_radius_m": 150,
+   "smoke_mult": 0.15,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 55.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "shops": [
+     "grand_terminus"
+    ],
+    "story_flag": "chapter_2_started"
+   },
+   "upgrade_slots": [
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Malfunction chance per shot = 0.4% at condition 100, rising to 4% at condition 30 (unlike other guns, it can jam above 30). Clear: 0.7 s (tap reload).",
+    "Bulky: draw_s 0.32."
+   ]
+  },
+  {
+   "id": "ht_presentation_arbiter",
+   "name": "Presentation Arbiter (Railroad Gift)",
+   "manufacturer_id": "bellweather",
+   "category": "special",
+   "action_type": "single_action_revolver",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "revolver",
+    "single_action",
+    "rifled",
+    "black_powder",
+    "stock_lug",
+    "gate_loaded",
+    "cylinder_removable"
+   ],
+   "historical_basis": "Colt Single Action Army factory-engraved presentation grade, gold and ivory",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Presented to C.P.H. IV on his twelfth birthday 'for marksmanship.' He was aiming at a peacock.",
+   "caliber_id": "c45_colt",
+   "default_ammo_id": "c45_colt_standard",
+   "compatible_ammo_ids": [
+    "c45_colt_standard",
+    "c45_colt_hot_load",
+    "c45_colt_hardened"
+   ],
+   "weight_kg": 1.1,
+   "barrel_length_m": 0.19,
+   "ballistics": {
+    "muzzle_velocity_mps": 275,
+    "sight_height_m": 0.018,
+    "zero_range_m": 25,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 625,
+    "recoil_impulse_ns": 5.61
+   },
+   "capacity": 6,
+   "reload_type": "gate_single",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.28,
+    "per_spent_extra_s": 0.15,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.3,
+    "holster_s": 0.25,
+    "ads_in_s": 0.14,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.12,
+    "cycle_s": 0.22,
+    "min_shot_interval_s": 0.22,
+    "fan_interval_s": 0.13,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.87,
+    "kick_yaw_deg": 1.47,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.069
+   },
+   "spread": {
+    "ads_deg": 0.085,
+    "hip_deg": 0.9,
+    "bloom_per_shot_deg": 0.35,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": 3.0,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.12,
+    "period_s": 3.2
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 56.2,
+    "melee": null
+   },
+   "effective_range_m": 45,
+   "max_assist_range_m": 68,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 0.0,
+   "unlock": {
+    "type": "story",
+    "story_flag": "harrowgate_hall_visited"
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "wrap"
+   ],
+   "special_rules": [
+    "Factory finish is locked: counts as finish_gold_wash + engrave_gold_inlay + grip_ivory for cover_risk and intimidation.",
+    "While drawn in view of any gang member, Cover risk ticks per the systems agent's rules (cover_risk_add 0.5 base)."
+   ]
+  },
+  {
+   "id": "thackeray_m66_brassback",
+   "name": "Thackeray '66 Brassback",
+   "manufacturer_id": "thackeray",
+   "category": "repeater",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "rifled",
+    "black_powder",
+    "tube_magazine",
+    "has_stock",
+    "rifle_length"
+   ],
+   "historical_basis": "Winchester Model 1866 'Yellow Boy', .44 Henry rimfire, 24 in",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Brass receiver, warm glow, lukewarm cartridge.",
+   "caliber_id": "c44_henry",
+   "default_ammo_id": "c44_henry_standard",
+   "compatible_ammo_ids": [
+    "c44_henry_standard",
+    "c44_henry_express",
+    "c44_henry_hardened"
+   ],
+   "weight_kg": 4.1,
+   "barrel_length_m": 0.61,
+   "ballistics": {
+    "muzzle_velocity_mps": 343,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 762,
+    "recoil_impulse_ns": 5.31
+   },
+   "capacity": 15,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.2,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.32,
+    "min_shot_interval_s": 0.32,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 2.2,
+    "kick_yaw_deg": 0.55,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.032
+   },
+   "spread": {
+    "ads_deg": 0.06,
+    "hip_deg": 1.6,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 62.1,
+    "melee": null
+   },
+   "effective_range_m": 120,
+   "max_assist_range_m": 180,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 18.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "thackeray_m73_homesteader",
+   "name": "Thackeray '73 Homesteader",
+   "manufacturer_id": "thackeray",
+   "category": "repeater",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "rifled",
+    "black_powder",
+    "tube_magazine",
+    "has_stock",
+    "rifle_length"
+   ],
+   "historical_basis": "Winchester Model 1873 rifle, .44-40, 24 in, 15-round tube",
+   "verified": true,
+   "verification_notes": "MV 1,245 fps cited; capacity 15 for 24 in rifle from memory.",
+   "blurb": "The rifle that won a lot of arguments in the Territory.",
+   "caliber_id": "c44_40",
+   "default_ammo_id": "c44_40_standard",
+   "compatible_ammo_ids": [
+    "c44_40_standard",
+    "c44_40_hot_load",
+    "c44_40_express",
+    "c44_40_hardened"
+   ],
+   "weight_kg": 4.3,
+   "barrel_length_m": 0.61,
+   "ballistics": {
+    "muzzle_velocity_mps": 380,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 936,
+    "recoil_impulse_ns": 6.4
+   },
+   "capacity": 15,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.38,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.2,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.32,
+    "min_shot_interval_s": 0.32,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 2.53,
+    "kick_yaw_deg": 0.63,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.035
+   },
+   "spread": {
+    "ads_deg": 0.05,
+    "hip_deg": 1.6,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 68.8,
+    "melee": null
+   },
+   "effective_range_m": 120,
+   "max_assist_range_m": 180,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 25.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "thackeray_m73_saddle_carbine",
+   "name": "Thackeray '73 Saddle Carbine",
+   "manufacturer_id": "thackeray",
+   "category": "repeater",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "rifled",
+    "black_powder",
+    "tube_magazine",
+    "has_stock",
+    "carbine_length"
+   ],
+   "historical_basis": "Winchester Model 1873 carbine, .44-40, 20 in, 12-round tube",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Comes with a saddle ring, for horses that like jewellery.",
+   "caliber_id": "c44_40",
+   "default_ammo_id": "c44_40_standard",
+   "compatible_ammo_ids": [
+    "c44_40_standard",
+    "c44_40_hot_load",
+    "c44_40_express",
+    "c44_40_hardened"
+   ],
+   "weight_kg": 3.4,
+   "barrel_length_m": 0.51,
+   "ballistics": {
+    "muzzle_velocity_mps": 360,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 840,
+    "recoil_impulse_ns": 6.06
+   },
+   "capacity": 12,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.28,
+    "per_round_s": 0.36,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.22,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.44,
+    "holster_s": 0.4,
+    "ads_in_s": 0.18,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.32,
+    "min_shot_interval_s": 0.32,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 3.03,
+    "kick_yaw_deg": 0.76,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.04
+   },
+   "spread": {
+    "ads_deg": 0.06,
+    "hip_deg": 1.6,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 65.2,
+    "melee": null
+   },
+   "effective_range_m": 100,
+   "max_assist_range_m": 150,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 22.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "lockley_front_loader",
+   "name": "Lockley Front-Loader",
+   "manufacturer_id": "lockley",
+   "category": "repeater",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "rifle_length",
+    "no_tube_extension"
+   ],
+   "historical_basis": "Henry rifle (1860), .44 Henry rimfire, 16-round front-loaded tube with follower sleeve",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Load it Sunday... from the wrong end.",
+   "caliber_id": "c44_henry",
+   "default_ammo_id": "c44_henry_standard",
+   "compatible_ammo_ids": [
+    "c44_henry_standard",
+    "c44_henry_express",
+    "c44_henry_hardened"
+   ],
+   "weight_kg": 4.2,
+   "barrel_length_m": 0.61,
+   "ballistics": {
+    "muzzle_velocity_mps": 343,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 762,
+    "recoil_impulse_ns": 5.31
+   },
+   "capacity": 16,
+   "reload_type": "tube_front",
+   "reload": {
+    "start_s": 0.55,
+    "per_round_s": 0.24,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.45,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.2,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.32,
+    "min_shot_interval_s": 0.32,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 2.15,
+    "kick_yaw_deg": 0.54,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.032
+   },
+   "spread": {
+    "ads_deg": 0.06,
+    "hip_deg": 1.6,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 62.1,
+    "melee": null
+   },
+   "effective_range_m": 120,
+   "max_assist_range_m": 180,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 20.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2,
+    "shops": [
+     "pickaxe",
+     "second_thoughts"
+    ]
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Reload interrupt always pays end_s (0.45 s) to close the sleeve; cannot fire with sleeve open.",
+    "No forend: sustained fire heats the barrel; after 10 shots in 8 s, sway x1.3 until 3 s of rest (hot barrel in bare hand)."
+   ]
+  },
+  {
+   "id": "gristmill_buttstock_repeater",
+   "name": "Gristmill Buttstock Repeater",
+   "manufacturer_id": "gristmill",
+   "category": "repeater",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "carbine_length",
+    "butt_tube",
+    "manual_hammer"
+   ],
+   "historical_basis": "Spencer repeating carbine (1865), .56-50 rimfire, 7-round butt tube, separate hammer cocking, Blakeslee box",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Pull the lever, cock the hammer, fire, admire the hole.",
+   "caliber_id": "c56_50",
+   "default_ammo_id": "c56_50_standard",
+   "compatible_ammo_ids": [
+    "c56_50_standard",
+    "c56_50_express",
+    "c56_50_hardened"
+   ],
+   "weight_kg": 3.8,
+   "barrel_length_m": 0.51,
+   "ballistics": {
+    "muzzle_velocity_mps": 350,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 1389,
+    "recoil_impulse_ns": 9.47
+   },
+   "capacity": 7,
+   "reload_type": "tube_butt_swap",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.35,
+    "full_s": 1.4,
+    "full_tactical_s": 1.4,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.2,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.48,
+    "min_shot_interval_s": 0.48,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 4.24,
+    "kick_yaw_deg": 1.06,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.052
+   },
+   "spread": {
+    "ads_deg": 0.06,
+    "hip_deg": 1.6,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 83.9,
+    "melee": null
+   },
+   "effective_range_m": 110,
+   "max_assist_range_m": 165,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 16.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Cycle = lever (0.30 s) + hammer cock (0.18 s) as two buffered sub-states; holding fire auto-cocks.",
+    "Reload with a preloaded tube: full_s 1.4 s swap. With no preloaded tubes: per-round into the tube. Spare tubes refill automatically after 6 s holstered out of combat, drawing from reserve ammo."
+   ],
+   "preloaded_tubes_max": 2
+  },
+  {
+   "id": "thackeray_m86_buffalo",
+   "name": "Thackeray '86 Buffalo Lever",
+   "manufacturer_id": "thackeray",
+   "category": "repeater",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "rifled",
+    "black_powder",
+    "tube_magazine",
+    "has_stock",
+    "rifle_length"
+   ],
+   "historical_basis": "Winchester Model 1886, .45-70, 26 in, 8-round tube",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "For when the '73 asks politely and you need a rude answer.",
+   "caliber_id": "c45_70",
+   "default_ammo_id": "c45_70_standard",
+   "compatible_ammo_ids": [
+    "c45_70_standard",
+    "c45_70_express",
+    "c45_70_hardened"
+   ],
+   "weight_kg": 4.1,
+   "barrel_length_m": 0.66,
+   "ballistics": {
+    "muzzle_velocity_mps": 400,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2099,
+    "recoil_impulse_ns": 13.22
+   },
+   "capacity": 8,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.32,
+    "per_round_s": 0.45,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.28,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.2,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.38,
+    "min_shot_interval_s": 0.38,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.48,
+    "kick_yaw_deg": 1.37,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.065
+   },
+   "spread": {
+    "ads_deg": 0.045,
+    "hip_deg": 1.6,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 103.1,
+    "melee": null
+   },
+   "effective_range_m": 180,
+   "max_assist_range_m": 270,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 38.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "thackeray_m92_quickhand",
+   "name": "Thackeray '92 Quickhand",
+   "manufacturer_id": "thackeray",
+   "category": "repeater",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "rifled",
+    "black_powder",
+    "tube_magazine",
+    "has_stock",
+    "carbine_length"
+   ],
+   "historical_basis": "Winchester Model 1892, .44-40, 20 in, 11-round tube",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Brand new for '92. Slicker than a salesman's hair.",
+   "caliber_id": "c44_40",
+   "default_ammo_id": "c44_40_standard",
+   "compatible_ammo_ids": [
+    "c44_40_standard",
+    "c44_40_hot_load",
+    "c44_40_express",
+    "c44_40_hardened"
+   ],
+   "weight_kg": 3.0,
+   "barrel_length_m": 0.51,
+   "ballistics": {
+    "muzzle_velocity_mps": 365,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 863,
+    "recoil_impulse_ns": 6.15
+   },
+   "capacity": 11,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.25,
+    "per_round_s": 0.34,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.42,
+    "holster_s": 0.4,
+    "ads_in_s": 0.17,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.27,
+    "min_shot_interval_s": 0.27,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 3.48,
+    "kick_yaw_deg": 0.87,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.045
+   },
+   "spread": {
+    "ads_deg": 0.055,
+    "hip_deg": 1.6,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 66.1,
+    "melee": null
+   },
+   "effective_range_m": 110,
+   "max_assist_range_m": 165,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 30.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2,
+    "story_flag": "chapter_2_started"
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "gristmill_trapdoor",
+   "name": "Gristmill Trapdoor Service Rifle",
+   "manufacturer_id": "gristmill",
+   "category": "rifle",
+   "action_type": "single_shot_block",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "single_shot",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "rifle_length",
+    "trapdoor"
+   ],
+   "historical_basis": "Springfield Model 1873 'Trapdoor', .45-70, 32.6 in",
+   "verified": true,
+   "verification_notes": "MV 1,300-1,350 fps for 405 gr rifle load cited; weight ~3.9 kg from memory.",
+   "blurb": "Army surplus. Previous owner: the Army.",
+   "caliber_id": "c45_70",
+   "default_ammo_id": "c45_70_standard",
+   "compatible_ammo_ids": [
+    "c45_70_standard",
+    "c45_70_express",
+    "c45_70_hardened"
+   ],
+   "weight_kg": 3.9,
+   "barrel_length_m": 0.83,
+   "ballistics": {
+    "muzzle_velocity_mps": 410,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2205,
+    "recoil_impulse_ns": 13.55
+   },
+   "capacity": 1,
+   "reload_type": "single_shot",
+   "reload": {
+    "start_s": 0.32,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.22,
+    "cock_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.55,
+    "holster_s": 0.45,
+    "ads_in_s": 0.22,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.2,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.91,
+    "kick_yaw_deg": 1.48,
+    "recovery_time_s": 0.32,
+    "recovery_frac": 0.92,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.069
+   },
+   "spread": {
+    "ads_deg": 0.03,
+    "hip_deg": 1.8,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.07,
+    "period_s": 3.8
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 105.7,
+    "melee": null
+   },
+   "effective_range_m": 250,
+   "max_assist_range_m": 375,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 12.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "sawtell_rolling_block",
+   "name": "Sawtell Rolling Block",
+   "manufacturer_id": "sawtell",
+   "category": "rifle",
+   "action_type": "single_shot_block",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "single_shot",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "rifle_length",
+    "rolling_block"
+   ],
+   "historical_basis": "Remington Rolling Block (1867), .50-70 Government",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Thumb back, roll, drop, roll, bang. Strong as a bank door.",
+   "caliber_id": "c50_70",
+   "default_ammo_id": "c50_70_standard",
+   "compatible_ammo_ids": [
+    "c50_70_standard",
+    "c50_70_express",
+    "c50_70_hardened"
+   ],
+   "weight_kg": 4.1,
+   "barrel_length_m": 0.76,
+   "ballistics": {
+    "muzzle_velocity_mps": 384,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2150,
+    "recoil_impulse_ns": 13.81
+   },
+   "capacity": 1,
+   "reload_type": "single_shot",
+   "reload": {
+    "start_s": 0.28,
+    "per_round_s": 0.36,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.2,
+    "cock_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.55,
+    "holster_s": 0.45,
+    "ads_in_s": 0.22,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.2,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.73,
+    "kick_yaw_deg": 1.43,
+    "recovery_time_s": 0.32,
+    "recovery_frac": 0.92,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.067
+   },
+   "spread": {
+    "ads_deg": 0.03,
+    "hip_deg": 1.8,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.07,
+    "period_s": 3.8
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 104.3,
+    "melee": null
+   },
+   "effective_range_m": 250,
+   "max_assist_range_m": 375,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 14.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "thackeray_bolt_repeater",
+   "name": "Thackeray Bolt Repeater",
+   "manufacturer_id": "thackeray",
+   "category": "rifle",
+   "action_type": "bolt",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "bolt",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "rifle_length",
+    "tube_magazine",
+    "no_tube_extension"
+   ],
+   "historical_basis": "Winchester-Hotchkiss bolt action (1879/1883), .45-70, 6-round butt-stock tube",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "A bolt action from people who love levers. Torn about it.",
+   "caliber_id": "c45_70",
+   "default_ammo_id": "c45_70_standard",
+   "compatible_ammo_ids": [
+    "c45_70_standard",
+    "c45_70_express",
+    "c45_70_hardened"
+   ],
+   "weight_kg": 4.0,
+   "barrel_length_m": 0.61,
+   "ballistics": {
+    "muzzle_velocity_mps": 395,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2047,
+    "recoil_impulse_ns": 13.05
+   },
+   "capacity": 6,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.45,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.55,
+    "holster_s": 0.45,
+    "ads_in_s": 0.22,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.6,
+    "min_shot_interval_s": 0.6,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.55,
+    "kick_yaw_deg": 1.39,
+    "recovery_time_s": 0.3,
+    "recovery_frac": 0.92,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.066
+   },
+   "spread": {
+    "ads_deg": 0.035,
+    "hip_deg": 1.8,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.07,
+    "period_s": 3.8
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 101.8,
+    "melee": null
+   },
+   "effective_range_m": 250,
+   "max_assist_range_m": 375,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 28.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "nordvik_side_gate",
+   "name": "Nordvik Side-Gate Rifle",
+   "manufacturer_id": "nordvik",
+   "category": "rifle",
+   "action_type": "bolt",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "bolt",
+    "rifled",
+    "smokeless",
+    "has_stock",
+    "rifle_length"
+   ],
+   "historical_basis": "Krag-Jorgensen M1892 (US adoption 1892), .30-40 Krag smokeless, 5-round side-gate magazine with cut-off",
+   "verified": true,
+   "verification_notes": "2,000 fps service velocity widely cited; magazine reload timings estimated.",
+   "blurb": "Smokeless powder. You will finally see what you hit.",
+   "caliber_id": "c30_40",
+   "default_ammo_id": "c30_40_standard",
+   "compatible_ammo_ids": [
+    "c30_40_standard",
+    "c30_40_express",
+    "c30_40_hardened"
+   ],
+   "weight_kg": 4.2,
+   "barrel_length_m": 0.76,
+   "ballistics": {
+    "muzzle_velocity_mps": 610,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2653,
+    "recoil_impulse_ns": 11.46
+   },
+   "capacity": 5,
+   "reload_type": "side_gate_single",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.34,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.55,
+    "holster_s": 0.45,
+    "ads_in_s": 0.22,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.5,
+    "min_shot_interval_s": 0.5,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 4.64,
+    "kick_yaw_deg": 1.16,
+    "recovery_time_s": 0.3,
+    "recovery_frac": 0.92,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.056
+   },
+   "spread": {
+    "ads_deg": 0.025,
+    "hip_deg": 1.8,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.07,
+    "period_s": 3.8
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 115.9,
+    "melee": null
+   },
+   "effective_range_m": 300,
+   "max_assist_range_m": 450,
+   "noise_radius_m": 150,
+   "smoke_mult": 0.15,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 0.0,
+   "unlock": {
+    "type": "story",
+    "story_flag": "nordvik_side_gate_acquired",
+    "note": "Not sold to civilians in 1893; obtained by quest (army wagon) or rare loot."
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Magazine cut-off toggle (alt-reload, 0.2 s): when ON the magazine is held in reserve and the rifle is single-loaded through the action (per_round 0.45 s); flip OFF for 5 quick shots.",
+    "Barely any smoke: smoke_mult 0.15; no smoke trail to give away position."
+   ]
+  },
+  {
+   "id": "vandermeer_hide_rifle",
+   "name": "Vandermeer Hide Rifle",
+   "manufacturer_id": "vandermeer",
+   "category": "long_rifle",
+   "action_type": "single_shot_block",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "single_shot",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "long_rifle",
+    "falling_block"
+   ],
+   "historical_basis": "Sharps Model 1874 falling block, .45-2 7/8 (.45-110), 30 in heavy octagon",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Reaches out farther than your conscience.",
+   "caliber_id": "c45_110",
+   "default_ammo_id": "c45_110_standard",
+   "compatible_ammo_ids": [
+    "c45_110_standard",
+    "c45_110_hardened",
+    "c45_110_match"
+   ],
+   "weight_kg": 6.0,
+   "barrel_length_m": 0.76,
+   "ballistics": {
+    "muzzle_velocity_mps": 411,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": {
+     "min_m": 100,
+     "max_m": 900,
+     "step_m": 50
+    },
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 3010,
+    "recoil_impulse_ns": 19.04
+   },
+   "capacity": 1,
+   "reload_type": "single_shot",
+   "reload": {
+    "start_s": 0.35,
+    "per_round_s": 0.45,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.25,
+    "cock_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.55,
+    "holster_s": 0.45,
+    "ads_in_s": 0.22,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.2,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.4,
+    "kick_yaw_deg": 1.35,
+    "recovery_time_s": 0.32,
+    "recovery_frac": 0.92,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.064
+   },
+   "spread": {
+    "ads_deg": 0.015,
+    "hip_deg": 1.8,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.06,
+    "period_s": 3.8
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 123.4,
+    "melee": null
+   },
+   "effective_range_m": 600,
+   "max_assist_range_m": 900,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 45.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2,
+    "shops": [
+     "adequate",
+     "last_resort",
+     "pickaxe"
+    ]
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Ladder sight: zero adjusts in 50 m steps with zero-up/zero-down while aiming (0.12 s per click with a click sound)."
+   ]
+  },
+  {
+   "id": "gristmill_creedmoor_match",
+   "name": "Gristmill Creedmoor Match Rifle",
+   "manufacturer_id": "gristmill",
+   "category": "long_rifle",
+   "action_type": "single_shot_block",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "single_shot",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "long_rifle",
+    "falling_block"
+   ],
+   "historical_basis": "Remington-Hepburn No. 3 Long-Range Creedmoor (c. 1880), .44-90, vernier tang sight",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Built to win trophies in front of people in very good hats.",
+   "caliber_id": "c44_90",
+   "default_ammo_id": "c44_90_match",
+   "compatible_ammo_ids": [
+    "c44_90_standard",
+    "c44_90_hardened",
+    "c44_90_match"
+   ],
+   "weight_kg": 5.0,
+   "barrel_length_m": 0.86,
+   "ballistics": {
+    "muzzle_velocity_mps": 381,
+    "sight_height_m": 0.022,
+    "zero_range_m": 200,
+    "zero_adjustable": {
+     "min_m": 100,
+     "max_m": 1000,
+     "step_m": 25
+    },
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2540,
+    "recoil_impulse_ns": 16.66
+   },
+   "capacity": 1,
+   "reload_type": "single_shot",
+   "reload": {
+    "start_s": 0.32,
+    "per_round_s": 0.45,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.22,
+    "cock_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.55,
+    "holster_s": 0.45,
+    "ads_in_s": 0.28,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.2,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 5.67,
+    "kick_yaw_deg": 1.42,
+    "recovery_time_s": 0.32,
+    "recovery_frac": 0.92,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.067
+   },
+   "spread": {
+    "ads_deg": 0.013,
+    "hip_deg": 1.8,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.07,
+    "period_s": 3.8
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 113.4,
+    "melee": null
+   },
+   "effective_range_m": 650,
+   "max_assist_range_m": 975,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 75.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "shops": [
+     "grand_terminus"
+    ]
+   },
+   "upgrade_slots": [
+    "barrel",
+    "rifling",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Ships with a vernier tang peep (no additional upgrade needed); sights slot accepts only globe or scopes."
+   ]
+  },
+  {
+   "id": "pomfrey_hexbore",
+   "name": "Pomfrey Hexbore Target Rifle",
+   "manufacturer_id": "pomfrey",
+   "category": "long_rifle",
+   "action_type": "muzzleloader",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "single_shot",
+    "rifled",
+    "black_powder",
+    "has_stock",
+    "long_rifle",
+    "muzzle_loader",
+    "no_action"
+   ],
+   "historical_basis": "Whitworth hexagonal-bore muzzle-loading rifle (1850s-60s), .451",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Takes nine seconds to load and one second to make the papers.",
+   "caliber_id": "c451_hex",
+   "default_ammo_id": "c451_hex_match",
+   "compatible_ammo_ids": [
+    "c451_hex_standard",
+    "c451_hex_hardened",
+    "c451_hex_match"
+   ],
+   "weight_kg": 4.2,
+   "barrel_length_m": 0.84,
+   "ballistics": {
+    "muzzle_velocity_mps": 370,
+    "sight_height_m": 0.022,
+    "zero_range_m": 200,
+    "zero_adjustable": {
+     "min_m": 100,
+     "max_m": 1000,
+     "step_m": 50
+    },
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2351,
+    "recoil_impulse_ns": 15.23
+   },
+   "capacity": 1,
+   "reload_type": "muzzle_load",
+   "reload": {
+    "phases": [
+     {
+      "id": "powder",
+      "s": 2.5
+     },
+     {
+      "id": "bullet",
+      "s": 2.0
+     },
+     {
+      "id": "ram",
+      "s": 2.8
+     },
+     {
+      "id": "cap",
+      "s": 1.2
+     }
+    ],
+    "start_s": 0.3,
+    "end_s": 0.3,
+    "progress_persists": true,
+    "full_s": 9.1,
+    "per_round_s": null,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.6,
+    "holster_s": 0.5,
+    "ads_in_s": 0.26,
+    "ads_out_s": 0.16,
+    "sprint_to_fire_s": 0.22,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.2,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 6.16,
+    "kick_yaw_deg": 1.54,
+    "recovery_time_s": 0.34,
+    "recovery_frac": 0.95,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.072
+   },
+   "spread": {
+    "ads_deg": 0.01,
+    "hip_deg": 2.0,
+    "bloom_per_shot_deg": 0.2,
+    "bloom_max_deg": 2.0,
+    "bloom_decay_dps": 3.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.05,
+    "period_s": 4.0
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 109.1,
+    "melee": null
+   },
+   "effective_range_m": 800,
+   "max_assist_range_m": 1200,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": false
+   },
+   "price_usd": 60.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "shops": [
+     "grand_terminus"
+    ]
+   },
+   "upgrade_slots": [
+    "sights",
+    "stock",
+    "grip",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Reload phases persist: switching away after 'ram' keeps the progress; the next reload resumes at 'cap'.",
+    "Cannot reload mounted or while moving faster than walk."
+   ]
+  },
+  {
+   "id": "kettleby_coach_gun",
+   "name": "Kettleby Coach Gun",
+   "manufacturer_id": "kettleby",
+   "category": "shotgun",
+   "action_type": "break_action",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "break_action",
+    "smoothbore",
+    "black_powder",
+    "has_stock",
+    "manual_hammer"
+   ],
+   "historical_basis": "Generic 12 gauge side-by-side hammer coach gun, 20 in (e.g. Colt Model 1878 pattern)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Two barrels, two hammers, no second opinions.",
+   "caliber_id": "g12",
+   "default_ammo_id": "g12_buckshot",
+   "compatible_ammo_ids": [
+    "g12_buckshot",
+    "g12_birdshot",
+    "g12_slug",
+    "g12_rock_salt"
+   ],
+   "weight_kg": 3.3,
+   "barrel_length_m": 0.51,
+   "ballistics": {
+    "muzzle_velocity_mps": 350,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 1929,
+    "recoil_impulse_ns": 13.88
+   },
+   "capacity": 2,
+   "reload_type": "break_open",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.32,
+    "per_spent_extra_s": 0.18,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.22,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.18,
+    "ads_out_s": 0.12,
+    "sprint_to_fire_s": 0.16,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.12,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 7.15,
+    "kick_yaw_deg": 1.79,
+    "recovery_time_s": 0.3,
+    "recovery_frac": 0.88,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.082
+   },
+   "spread": {
+    "ads_deg": 0.15,
+    "hip_deg": 1.2,
+    "bloom_per_shot_deg": 0.6,
+    "bloom_max_deg": 3.0,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": 2.0,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.09,
+    "period_s": 3.4
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 118.6,
+    "melee": null
+   },
+   "effective_range_m": 25,
+   "max_assist_range_m": 38,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 15.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "External hammers: each barrel must be cocked (0.12 s each, auto-cocked during end_s). Both triggers: 'fire' fires right, a second press within 0.12 s fires left; 'alt-fire' fires both together (kick x1.8)."
+   ]
+  },
+  {
+   "id": "pomfrey_best_grade",
+   "name": "Pomfrey & Dunmore Best Grade",
+   "manufacturer_id": "pomfrey",
+   "category": "shotgun",
+   "action_type": "break_action",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "break_action",
+    "smoothbore",
+    "black_powder",
+    "has_stock",
+    "has_ejectors"
+   ],
+   "historical_basis": "British best-grade hammerless boxlock ejector double 12 gauge (Anson & Deeley action, 1875 onward)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Fitted to your shoulder in a London-ish showroom. You recognise the salesman.",
+   "caliber_id": "g12",
+   "default_ammo_id": "g12_buckshot",
+   "compatible_ammo_ids": [
+    "g12_buckshot",
+    "g12_birdshot",
+    "g12_slug",
+    "g12_rock_salt"
+   ],
+   "weight_kg": 3.0,
+   "barrel_length_m": 0.76,
+   "ballistics": {
+    "muzzle_velocity_mps": 365,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2098,
+    "recoil_impulse_ns": 14.48
+   },
+   "capacity": 2,
+   "reload_type": "break_open",
+   "reload": {
+    "start_s": 0.28,
+    "per_round_s": 0.3,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.18,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.16,
+    "ads_out_s": 0.12,
+    "sprint_to_fire_s": 0.16,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.12,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 8.2,
+    "kick_yaw_deg": 2.05,
+    "recovery_time_s": 0.3,
+    "recovery_frac": 0.88,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.092
+   },
+   "spread": {
+    "ads_deg": 0.12,
+    "hip_deg": 1.2,
+    "bloom_per_shot_deg": 0.6,
+    "bloom_max_deg": 3.0,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": 1.5,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.09,
+    "period_s": 3.4
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 123.7,
+    "melee": null
+   },
+   "effective_range_m": 32,
+   "max_assist_range_m": 48,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 350.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "shops": [
+     "grand_terminus"
+    ]
+   },
+   "upgrade_slots": [
+    "barrel",
+    "sights",
+    "stock",
+    "grip",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Buying it at a store has cover_risk_add 0.2 if a gang member is in the party (who pays $350 for a shotgun?).",
+    "Hammerless: no cocking; second barrel fires on next press (min interval 0.12 s)."
+   ]
+  },
+  {
+   "id": "thackeray_m87_lever_scattergun",
+   "name": "Thackeray '87 Lever Scattergun",
+   "manufacturer_id": "thackeray",
+   "category": "shotgun",
+   "action_type": "lever",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "lever",
+    "smoothbore",
+    "black_powder",
+    "tube_magazine",
+    "has_stock"
+   ],
+   "historical_basis": "Winchester Model 1887 lever-action shotgun, 12 gauge, 5-round tube",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "A lever gun that eats shells. Twirling it voids the warranty.",
+   "caliber_id": "g12",
+   "default_ammo_id": "g12_buckshot",
+   "compatible_ammo_ids": [
+    "g12_buckshot",
+    "g12_birdshot",
+    "g12_slug",
+    "g12_rock_salt"
+   ],
+   "weight_kg": 3.6,
+   "barrel_length_m": 0.76,
+   "ballistics": {
+    "muzzle_velocity_mps": 355,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 1985,
+    "recoil_impulse_ns": 14.08
+   },
+   "capacity": 5,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.32,
+    "per_round_s": 0.48,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.2,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.42,
+    "min_shot_interval_s": 0.42,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 6.65,
+    "kick_yaw_deg": 1.66,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.076
+   },
+   "spread": {
+    "ads_deg": 0.15,
+    "hip_deg": 1.3,
+    "bloom_per_shot_deg": 0.25,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": 1.9,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 120.3,
+    "melee": null
+   },
+   "effective_range_m": 25,
+   "max_assist_range_m": 38,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 25.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2
+   },
+   "upgrade_slots": [
+    "barrel",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "thackeray_m93_slide_scattergun",
+   "name": "Thackeray '93 Slide Scattergun",
+   "manufacturer_id": "thackeray",
+   "category": "shotgun",
+   "action_type": "pump",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "pump",
+    "smoothbore",
+    "black_powder",
+    "tube_magazine",
+    "has_stock"
+   ],
+   "historical_basis": "Winchester Model 1893 slide-action shotgun, 12 gauge, 5-round tube (black powder only)",
+   "verified": false,
+   "verification_notes": "Model 1893 had known weaknesses with smokeless shells; flavour only.",
+   "blurb": "Brand new this year. Slide, boom, slide, boom, slide, apology.",
+   "caliber_id": "g12",
+   "default_ammo_id": "g12_buckshot",
+   "compatible_ammo_ids": [
+    "g12_buckshot",
+    "g12_birdshot",
+    "g12_slug",
+    "g12_rock_salt"
+   ],
+   "weight_kg": 3.5,
+   "barrel_length_m": 0.76,
+   "ballistics": {
+    "muzzle_velocity_mps": 360,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2041,
+    "recoil_impulse_ns": 14.28
+   },
+   "capacity": 5,
+   "reload_type": "tube_gate",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.45,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.22,
+    "full_s": null,
+    "chamber_cycle_on_end": true
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.2,
+    "ads_out_s": 0.14,
+    "sprint_to_fire_s": 0.18,
+    "cycle_s": 0.36,
+    "min_shot_interval_s": 0.36,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 6.93,
+    "kick_yaw_deg": 1.73,
+    "recovery_time_s": 0.26,
+    "recovery_frac": 0.9,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.079
+   },
+   "spread": {
+    "ads_deg": 0.15,
+    "hip_deg": 1.3,
+    "bloom_per_shot_deg": 0.3,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": 1.9,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.08,
+    "period_s": 3.6
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 122.0,
+    "melee": null
+   },
+   "effective_range_m": 25,
+   "max_assist_range_m": 38,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 28.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 2,
+    "shops": [
+     "grand_terminus",
+     "adequate"
+    ],
+    "story_flag": "chapter_2_started"
+   },
+   "upgrade_slots": [
+    "barrel",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "magazine",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Slam-fire: holding fire while pumping fires immediately on slide close (min interval 0.36 s), spread +0.5 deg. Historically the M1893 could slam-fire; it is a feature here."
+   ]
+  },
+  {
+   "id": "kettleby_farmhand_goose_gun",
+   "name": "Kettleby Farmhand Goose Gun",
+   "manufacturer_id": "kettleby",
+   "category": "shotgun",
+   "action_type": "break_action",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "break_action",
+    "smoothbore",
+    "black_powder",
+    "has_stock",
+    "manual_hammer",
+    "single_shot"
+   ],
+   "historical_basis": "Generic single-barrel 10 gauge long goose gun, 36 in",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "One barrel, one shell, one very surprised goose at 60 metres.",
+   "caliber_id": "g10",
+   "default_ammo_id": "g10_buckshot",
+   "compatible_ammo_ids": [
+    "g10_buckshot",
+    "g10_birdshot",
+    "g10_slug",
+    "g10_rock_salt"
+   ],
+   "weight_kg": 3.9,
+   "barrel_length_m": 0.91,
+   "ballistics": {
+    "muzzle_velocity_mps": 385,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 3113,
+    "recoil_impulse_ns": 20.77
+   },
+   "capacity": 1,
+   "reload_type": "break_open",
+   "reload": {
+    "start_s": 0.28,
+    "per_round_s": 0.32,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.2,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.6,
+    "holster_s": 0.4,
+    "ads_in_s": 0.18,
+    "ads_out_s": 0.12,
+    "sprint_to_fire_s": 0.16,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.12,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 9.05,
+    "kick_yaw_deg": 2.26,
+    "recovery_time_s": 0.3,
+    "recovery_frac": 0.88,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.101
+   },
+   "spread": {
+    "ads_deg": 0.1,
+    "hip_deg": 1.2,
+    "bloom_per_shot_deg": 0.6,
+    "bloom_max_deg": 3.0,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": 1.3,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.09,
+    "period_s": 3.4
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 173.9,
+    "melee": null
+   },
+   "effective_range_m": 40,
+   "max_assist_range_m": 60,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 9.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "barrel",
+    "sights",
+    "stock",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "whisperpine_self_bow",
+   "name": "Whisperpine Self Bow",
+   "manufacturer_id": "whisperpine",
+   "category": "bow",
+   "action_type": "bow",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "bow"
+   ],
+   "historical_basis": "Osage orange / hickory self bow, ~50 lb draw, hunting arrows",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Silent, smokeless, judgemental.",
+   "caliber_id": "arrow",
+   "default_ammo_id": "arrow_broadhead",
+   "compatible_ammo_ids": [
+    "arrow_broadhead",
+    "arrow_blunt",
+    "arrow_fire",
+    "arrow_whistler"
+   ],
+   "weight_kg": 0.7,
+   "barrel_length_m": 0.0,
+   "ballistics": {
+    "muzzle_velocity_mps": 55,
+    "sight_height_m": 0.0,
+    "zero_range_m": 20,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 45,
+    "recoil_impulse_ns": 1.65
+   },
+   "capacity": 1,
+   "reload_type": "nock",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": 0.45,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.5,
+    "end_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.45,
+    "holster_s": 0.35,
+    "ads_in_s": 0.18,
+    "ads_out_s": 0.12,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.45,
+    "min_shot_interval_s": 0.45,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.0,
+    "kick_yaw_deg": 0.0,
+    "recovery_time_s": 0.1,
+    "recovery_frac": 1.0,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.01
+   },
+   "spread": {
+    "ads_deg": 0.06,
+    "hip_deg": 1.4,
+    "bloom_per_shot_deg": 0.0,
+    "bloom_max_deg": 0.0,
+    "bloom_decay_dps": 5.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.15,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 4.0,
+    "muzzle_torso_damage_ref": 60.6,
+    "melee": null
+   },
+   "effective_range_m": 50,
+   "max_assist_range_m": 75,
+   "noise_radius_m": 15,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 150,
+    "reload_allowed": true
+   },
+   "price_usd": 6.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1,
+    "shops": [
+     "splinter",
+     "pickaxe"
+    ]
+   },
+   "upgrade_slots": [
+    "sights",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "bow": {
+    "draw_full_s": 0.55,
+    "hold_stable_s": 2.5,
+    "hold_shake_ramp_s": 1.5,
+    "v_min_frac": 0.35,
+    "quick_release_threshold_s": 0.25,
+    "draw_move_speed_mult": 0.6
+   }
+  },
+  {
+   "id": "pomfrey_archery_longbow",
+   "name": "Pomfrey Archery Society Longbow",
+   "manufacturer_id": "pomfrey",
+   "category": "bow",
+   "action_type": "bow",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "bow"
+   ],
+   "historical_basis": "English yew target longbow as used in Victorian archery societies, ~60 lb",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Regulation length for the Royal-ish Toxophilite Club. You were captain.",
+   "caliber_id": "arrow",
+   "default_ammo_id": "arrow_broadhead",
+   "compatible_ammo_ids": [
+    "arrow_broadhead",
+    "arrow_blunt",
+    "arrow_fire",
+    "arrow_whistler"
+   ],
+   "weight_kg": 0.9,
+   "barrel_length_m": 0.0,
+   "ballistics": {
+    "muzzle_velocity_mps": 60,
+    "sight_height_m": 0.0,
+    "zero_range_m": 30,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 54,
+    "recoil_impulse_ns": 1.8
+   },
+   "capacity": 1,
+   "reload_type": "nock",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": 0.5,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.5,
+    "end_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.45,
+    "holster_s": 0.35,
+    "ads_in_s": 0.18,
+    "ads_out_s": 0.12,
+    "sprint_to_fire_s": 0.2,
+    "cycle_s": 0.45,
+    "min_shot_interval_s": 0.45,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.0,
+    "kick_yaw_deg": 0.0,
+    "recovery_time_s": 0.1,
+    "recovery_frac": 1.0,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.01
+   },
+   "spread": {
+    "ads_deg": 0.04,
+    "hip_deg": 1.4,
+    "bloom_per_shot_deg": 0.0,
+    "bloom_max_deg": 0.0,
+    "bloom_decay_dps": 5.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.15,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 4.2,
+    "muzzle_torso_damage_ref": 69.4,
+    "melee": null
+   },
+   "effective_range_m": 70,
+   "max_assist_range_m": 105,
+   "noise_radius_m": 15,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": false,
+    "fire_arc_deg": 150,
+    "reload_allowed": true
+   },
+   "price_usd": 80.0,
+   "unlock": {
+    "type": "story",
+    "story_flag": "harrowgate_hall_visited",
+    "alt": "shop tier 3 grand_terminus"
+   },
+   "upgrade_slots": [
+    "sights",
+    "grip",
+    "action",
+    "finish",
+    "engraving",
+    "wrap"
+   ],
+   "special_rules": [
+    "Too long to shoot from the saddle.",
+    "Perfect-release bonus: releasing within 0.15 s after full draw grants spread x0.5 ('club form'); +5 poise on hit."
+   ],
+   "bow": {
+    "draw_full_s": 0.75,
+    "hold_stable_s": 3.5,
+    "hold_shake_ramp_s": 1.5,
+    "v_min_frac": 0.35,
+    "quick_release_threshold_s": 0.3,
+    "draw_move_speed_mult": 0.5
+   }
+  },
+  {
+   "id": "muleskinner_throwing_knife",
+   "name": "Muleskinner Throwing Knife",
+   "manufacturer_id": "muleskinner",
+   "category": "thrown",
+   "action_type": "thrown",
+   "slot": "thrown",
+   "handedness": "one_handed",
+   "tags": [
+    "thrown",
+    "blade"
+   ],
+   "historical_basis": "Balanced throwing knife (generic 19th c.)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Silent. Retrievable. Rude.",
+   "caliber_id": "thrown",
+   "default_ammo_id": "thrown_throwing_knife",
+   "compatible_ammo_ids": [
+    "thrown_throwing_knife"
+   ],
+   "weight_kg": 0.15,
+   "barrel_length_m": 0.0,
+   "ballistics": {
+    "muzzle_velocity_mps": 22,
+    "sight_height_m": 0.0,
+    "zero_range_m": 10,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 36,
+    "recoil_impulse_ns": 3.3
+   },
+   "capacity": 1,
+   "reload_type": "consumable",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.5,
+    "end_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.2,
+    "holster_s": 0.15,
+    "ads_in_s": 0.15,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.1,
+    "cycle_s": 0.4,
+    "min_shot_interval_s": 0.4,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.0,
+    "kick_yaw_deg": 0.0,
+    "recovery_time_s": 0.1,
+    "recovery_frac": 1.0,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.01
+   },
+   "spread": {
+    "ads_deg": 0.4,
+    "hip_deg": 1.5,
+    "bloom_per_shot_deg": 0,
+    "bloom_max_deg": 0,
+    "bloom_decay_dps": 5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.2,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 4.5,
+    "muzzle_torso_damage_ref": 61.0,
+    "melee": null
+   },
+   "effective_range_m": 20,
+   "max_assist_range_m": 30,
+   "noise_radius_m": 10,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 0.5,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [],
+   "thrown": {
+    "windup_min_s": 0.1,
+    "windup_full_s": 0.45,
+    "v_min_frac": 0.6,
+    "spin": "end_over_end",
+    "stick_chance": 0.85
+   }
+  },
+  {
+   "id": "muleskinner_trade_hatchet",
+   "name": "Muleskinner Trade Hatchet",
+   "manufacturer_id": "muleskinner",
+   "category": "thrown",
+   "action_type": "thrown",
+   "slot": "thrown",
+   "handedness": "one_handed",
+   "tags": [
+    "thrown",
+    "blade"
+   ],
+   "historical_basis": "Trade hatchet / camp axe (generic 19th c.)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Chops wood, settles disputes.",
+   "caliber_id": "thrown",
+   "default_ammo_id": "thrown_trade_hatchet",
+   "compatible_ammo_ids": [
+    "thrown_trade_hatchet"
+   ],
+   "weight_kg": 0.6,
+   "barrel_length_m": 0.0,
+   "ballistics": {
+    "muzzle_velocity_mps": 16,
+    "sight_height_m": 0.0,
+    "zero_range_m": 10,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 77,
+    "recoil_impulse_ns": 9.6
+   },
+   "capacity": 1,
+   "reload_type": "consumable",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.5,
+    "end_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.2,
+    "holster_s": 0.15,
+    "ads_in_s": 0.15,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.1,
+    "cycle_s": 0.4,
+    "min_shot_interval_s": 0.4,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.0,
+    "kick_yaw_deg": 0.0,
+    "recovery_time_s": 0.1,
+    "recovery_frac": 1.0,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.01
+   },
+   "spread": {
+    "ads_deg": 0.4,
+    "hip_deg": 1.5,
+    "bloom_per_shot_deg": 0,
+    "bloom_max_deg": 0,
+    "bloom_decay_dps": 5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.2,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 3.5,
+    "muzzle_torso_damage_ref": 69.0,
+    "melee": null
+   },
+   "effective_range_m": 20,
+   "max_assist_range_m": 30,
+   "noise_radius_m": 10,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 0.75,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [],
+   "thrown": {
+    "windup_min_s": 0.15,
+    "windup_full_s": 0.6,
+    "v_min_frac": 0.6,
+    "spin": "end_over_end",
+    "stick_chance": 0.75,
+    "melee_capable": true
+   }
+  },
+  {
+   "id": "territory_blasting_stick",
+   "name": "Territory Blasting Stick",
+   "manufacturer_id": "territory_powder",
+   "category": "thrown",
+   "action_type": "thrown",
+   "slot": "thrown",
+   "handedness": "one_handed",
+   "tags": [
+    "thrown",
+    "explosive"
+   ],
+   "historical_basis": "Nitroglycerin dynamite stick (patented 1867) with safety fuse",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Light the fuse, count to three, regret nothing.",
+   "caliber_id": "thrown",
+   "default_ammo_id": "thrown_blasting_stick",
+   "compatible_ammo_ids": [
+    "thrown_blasting_stick"
+   ],
+   "weight_kg": 0.25,
+   "barrel_length_m": 0.0,
+   "ballistics": {
+    "muzzle_velocity_mps": 15,
+    "sight_height_m": 0.0,
+    "zero_range_m": 10,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 28,
+    "recoil_impulse_ns": 3.75
+   },
+   "capacity": 1,
+   "reload_type": "consumable",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.5,
+    "end_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.2,
+    "holster_s": 0.15,
+    "ads_in_s": 0.15,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.1,
+    "cycle_s": 0.4,
+    "min_shot_interval_s": 0.4,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.0,
+    "kick_yaw_deg": 0.0,
+    "recovery_time_s": 0.1,
+    "recovery_frac": 1.0,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.01
+   },
+   "spread": {
+    "ads_deg": 0.4,
+    "hip_deg": 1.5,
+    "bloom_per_shot_deg": 0,
+    "bloom_max_deg": 0,
+    "bloom_decay_dps": 5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.2,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 11.9,
+    "melee": null
+   },
+   "effective_range_m": 20,
+   "max_assist_range_m": 30,
+   "noise_radius_m": 10,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 1.5,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [],
+   "thrown": {
+    "windup_min_s": 0.1,
+    "windup_full_s": 0.6,
+    "v_min_frac": 0.5,
+    "fuse_s": 3.5,
+    "fuse_lights_on_windup": true,
+    "cook_warning_s": 1.0,
+    "bounce_restitution": 0.3
+   }
+  },
+  {
+   "id": "hollows_moonshine_firebomb",
+   "name": "Hollows Moonshine Firebomb",
+   "manufacturer_id": "homemade",
+   "category": "thrown",
+   "action_type": "thrown",
+   "slot": "thrown",
+   "handedness": "one_handed",
+   "tags": [
+    "thrown",
+    "incendiary"
+   ],
+   "historical_basis": "Improvised incendiary: high-proof spirit in a stoneware jug with a lit rag (anachronism-safe generic)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Ninety proof. Ninety per cent of the time.",
+   "caliber_id": "thrown",
+   "default_ammo_id": "thrown_moonshine_firebomb",
+   "compatible_ammo_ids": [
+    "thrown_moonshine_firebomb"
+   ],
+   "weight_kg": 0.7,
+   "barrel_length_m": 0.0,
+   "ballistics": {
+    "muzzle_velocity_mps": 13,
+    "sight_height_m": 0.0,
+    "zero_range_m": 10,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 59,
+    "recoil_impulse_ns": 9.1
+   },
+   "capacity": 1,
+   "reload_type": "consumable",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.5,
+    "end_s": 0.0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.2,
+    "holster_s": 0.15,
+    "ads_in_s": 0.15,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.1,
+    "cycle_s": 0.4,
+    "min_shot_interval_s": 0.4,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.0,
+    "kick_yaw_deg": 0.0,
+    "recovery_time_s": 0.1,
+    "recovery_frac": 1.0,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.01
+   },
+   "spread": {
+    "ads_deg": 0.4,
+    "hip_deg": 1.5,
+    "bloom_per_shot_deg": 0,
+    "bloom_max_deg": 0,
+    "bloom_decay_dps": 5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.2,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 17.3,
+    "melee": null
+   },
+   "effective_range_m": 20,
+   "max_assist_range_m": 30,
+   "noise_radius_m": 10,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 0.6,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [],
+   "thrown": {
+    "windup_min_s": 0.15,
+    "windup_full_s": 0.6,
+    "v_min_frac": 0.5,
+    "shatter_on_impact": true
+   }
+  },
+  {
+   "id": "muleskinner_hollows_knife",
+   "name": "Hollows Skinning Knife",
+   "manufacturer_id": "muleskinner",
+   "category": "melee",
+   "action_type": "melee",
+   "slot": "melee",
+   "handedness": "one_handed",
+   "tags": [
+    "blade"
+   ],
+   "historical_basis": "Large clip-point fighting/skinning knife (Bowie pattern)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Skins rabbits, opens tins, ends fights.",
+   "caliber_id": null,
+   "default_ammo_id": null,
+   "compatible_ammo_ids": [],
+   "weight_kg": 0.45,
+   "barrel_length_m": 0.0,
+   "ballistics": null,
+   "capacity": 0,
+   "reload_type": "none",
+   "reload": {
+    "start_s": 0,
+    "per_round_s": null,
+    "per_spent_extra_s": 0,
+    "insert_commit_frac": null,
+    "end_s": 0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.2,
+    "holster_s": 0.15,
+    "ads_in_s": 0.0,
+    "ads_out_s": 0.0,
+    "sprint_to_fire_s": 0.05,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.35,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": null,
+   "spread": null,
+   "sway": null,
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 0.0,
+    "melee": {
+     "light_damage": 35,
+     "light_windup_s": 0.12,
+     "light_active_s": 0.1,
+     "light_recover_s": 0.2,
+     "heavy_damage": 70,
+     "heavy_windup_s": 0.35,
+     "heavy_active_s": 0.12,
+     "heavy_recover_s": 0.35,
+     "reach_m": 1.1,
+     "stagger": 0.4,
+     "bleed_chance": 0.5,
+     "stealth_takedown": true
+    }
+   },
+   "effective_range_m": 2,
+   "max_assist_range_m": 3,
+   "noise_radius_m": 5,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 3.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "pomfrey_silver_cane",
+   "name": "Silver-Topped Walking Cane",
+   "manufacturer_id": "pomfrey",
+   "category": "melee",
+   "action_type": "melee",
+   "slot": "melee",
+   "handedness": "one_handed",
+   "tags": [
+    "blunt",
+    "nonlethal"
+   ],
+   "historical_basis": "Gentleman's malacca walking cane with silver knob (Victorian)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Fencing lessons were not wasted. The cane cost more than the horse.",
+   "caliber_id": null,
+   "default_ammo_id": null,
+   "compatible_ammo_ids": [],
+   "weight_kg": 0.6,
+   "barrel_length_m": 0.0,
+   "ballistics": null,
+   "capacity": 0,
+   "reload_type": "none",
+   "reload": {
+    "start_s": 0,
+    "per_round_s": null,
+    "per_spent_extra_s": 0,
+    "insert_commit_frac": null,
+    "end_s": 0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.2,
+    "holster_s": 0.15,
+    "ads_in_s": 0.0,
+    "ads_out_s": 0.0,
+    "sprint_to_fire_s": 0.05,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.35,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": null,
+   "spread": null,
+   "sway": null,
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 0.0,
+    "melee": {
+     "light_damage": 15,
+     "light_windup_s": 0.1,
+     "light_active_s": 0.08,
+     "light_recover_s": 0.16,
+     "heavy_damage": 30,
+     "heavy_windup_s": 0.3,
+     "heavy_active_s": 0.1,
+     "heavy_recover_s": 0.3,
+     "reach_m": 1.4,
+     "stagger": 0.8,
+     "bleed_chance": 0.0,
+     "disarm_chance_heavy": 0.6,
+     "hat_flick": true,
+     "nonlethal": true,
+     "cover_risk_on_use": 0.05
+    }
+   },
+   "effective_range_m": 2,
+   "max_assist_range_m": 3,
+   "noise_radius_m": 5,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 40.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 3,
+    "shops": [
+     "grand_terminus"
+    ]
+   },
+   "upgrade_slots": [
+    "finish",
+    "engraving",
+    "wrap"
+   ]
+  },
+  {
+   "id": "homemade_camp_skillet",
+   "name": "Camp Skillet",
+   "manufacturer_id": "homemade",
+   "category": "melee",
+   "action_type": "melee",
+   "slot": "melee",
+   "handedness": "one_handed",
+   "tags": [
+    "blunt",
+    "nonlethal"
+   ],
+   "historical_basis": "Cast-iron frying pan",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Cooks breakfast. Ends arguments about breakfast.",
+   "caliber_id": null,
+   "default_ammo_id": null,
+   "compatible_ammo_ids": [],
+   "weight_kg": 2.2,
+   "barrel_length_m": 0.0,
+   "ballistics": null,
+   "capacity": 0,
+   "reload_type": "none",
+   "reload": {
+    "start_s": 0,
+    "per_round_s": null,
+    "per_spent_extra_s": 0,
+    "insert_commit_frac": null,
+    "end_s": 0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.2,
+    "holster_s": 0.15,
+    "ads_in_s": 0.0,
+    "ads_out_s": 0.0,
+    "sprint_to_fire_s": 0.05,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.35,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": null,
+   "spread": null,
+   "sway": null,
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 0.0,
+    "melee": {
+     "light_damage": 25,
+     "light_windup_s": 0.18,
+     "light_active_s": 0.1,
+     "light_recover_s": 0.3,
+     "heavy_damage": 55,
+     "heavy_windup_s": 0.45,
+     "heavy_active_s": 0.12,
+     "heavy_recover_s": 0.45,
+     "reach_m": 1.0,
+     "stagger": 1.0,
+     "bleed_chance": 0.0,
+     "knockout_chance_head": 0.5,
+     "deflects_bullet_front": true,
+     "nonlethal": true
+    }
+   },
+   "effective_range_m": 2,
+   "max_assist_range_m": 3,
+   "noise_radius_m": 5,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 1.5,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "engraving"
+   ]
+  },
+  {
+   "id": "crankworth_battery_gun",
+   "name": "Crankworth Battery Gun",
+   "manufacturer_id": "crankworth",
+   "category": "special",
+   "action_type": "crank_gun",
+   "slot": "emplaced",
+   "handedness": "two_handed",
+   "tags": [
+    "emplaced",
+    "rifled",
+    "black_powder",
+    "no_action"
+   ],
+   "historical_basis": "Gatling gun Model 1883, .45-70, ten barrels, hand-cranked, top hopper feed",
+   "verified": false,
+   "verification_notes": "Hand-cranked Gatling rates of 400-800 rpm reported for 1880s .45-70 models; 1893 model was .30 Army. Using 420/600 rpm.",
+   "blurb": "Ten barrels. One handle. Zero chill.",
+   "caliber_id": "c45_70",
+   "default_ammo_id": "c45_70_standard",
+   "compatible_ammo_ids": [
+    "c45_70_standard",
+    "c45_70_express",
+    "c45_70_hardened"
+   ],
+   "weight_kg": 90.0,
+   "barrel_length_m": 0.81,
+   "ballistics": {
+    "muzzle_velocity_mps": 400,
+    "sight_height_m": 0.022,
+    "zero_range_m": 100,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 2099,
+    "recoil_impulse_ns": 13.22
+   },
+   "capacity": 40,
+   "reload_type": "hopper",
+   "reload": {
+    "start_s": 0.0,
+    "per_round_s": null,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": null,
+    "end_s": 0.0,
+    "full_s": 3.5,
+    "full_tactical_s": 3.5,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.8,
+    "holster_s": 0.6,
+    "ads_in_s": 0.25,
+    "ads_out_s": 0.15,
+    "sprint_to_fire_s": 0.0,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.1,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 0.25,
+    "kick_yaw_deg": 0.06,
+    "recovery_time_s": 0.05,
+    "recovery_frac": 0.95,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.013
+   },
+   "spread": {
+    "ads_deg": 0.25,
+    "hip_deg": 0.35,
+    "bloom_per_shot_deg": 0.03,
+    "bloom_max_deg": 0.6,
+    "bloom_decay_dps": 1.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.02,
+    "period_s": 4.0
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 103.1,
+    "melee": null
+   },
+   "effective_range_m": 400,
+   "max_assist_range_m": 600,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": false,
+    "fire_arc_deg": 360,
+    "reload_allowed": true
+   },
+   "price_usd": 0.0,
+   "unlock": {
+    "type": "world",
+    "note": "Emplaced in forts, on armoured rail cars and at set-piece locations; not carriable."
+   },
+   "upgrade_slots": [],
+   "crank": {
+    "spinup_s": 0.8,
+    "base_rate_rps": 7.0,
+    "rhythm_rate_rps": 10.0,
+    "rhythm_tap_hz_min": 4.0,
+    "rhythm_window_s": 0.6,
+    "spindown_s": 0.5,
+    "heat_per_shot": 1.6,
+    "heat_cool_per_s": 8.0,
+    "overheat_threshold": 100,
+    "overheat_jam_s": 3.0,
+    "yaw_rate_max_dps": 90,
+    "pitch_limits_deg": [
+     -15,
+     25
+    ],
+    "smoke_per_shot_mult": 0.6
+   }
+  },
+  {
+   "id": "big_lonesome_lariat",
+   "name": "Big Lonesome Lariat",
+   "manufacturer_id": "homemade",
+   "category": "special",
+   "action_type": "lasso",
+   "slot": "tool",
+   "handedness": "one_handed",
+   "tags": [
+    "tool"
+   ],
+   "historical_basis": "Braided rawhide reata / manila lariat, ~12 m",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Forty feet of rope and a strong opinion.",
+   "caliber_id": null,
+   "default_ammo_id": null,
+   "compatible_ammo_ids": [],
+   "weight_kg": 1.2,
+   "barrel_length_m": 0.0,
+   "ballistics": null,
+   "capacity": 0,
+   "reload_type": "none",
+   "reload": {
+    "start_s": 0,
+    "per_round_s": null,
+    "per_spent_extra_s": 0,
+    "insert_commit_frac": null,
+    "end_s": 0,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.25,
+    "holster_s": 0.2,
+    "ads_in_s": 0.15,
+    "ads_out_s": 0.1,
+    "sprint_to_fire_s": 0.1,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.6,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": null,
+   "spread": null,
+   "sway": null,
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 0.0,
+    "melee": null
+   },
+   "effective_range_m": 14,
+   "max_assist_range_m": 21,
+   "noise_radius_m": 5,
+   "smoke_mult": 0.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 2.0,
+   "unlock": {
+    "type": "starter",
+    "story_flag": "game_start"
+   },
+   "upgrade_slots": [
+    "wrap"
+   ],
+   "lasso": {
+    "range_m": 14,
+    "throw_speed_mps": 18,
+    "windup_s": 0.25,
+    "catch_radius_m": 0.6,
+    "assist_cone_deg": 8,
+    "recover_miss_s": 0.7,
+    "hogtie_s": 2.2,
+    "break_free_base_s": 4.0,
+    "drag_speed_mult": 0.7,
+    "hat_snatch": true,
+    "weapon_snatch_from_hand": true
+   }
+  },
+  {
+   "id": "plunkett_parcel_gun",
+   "name": "Plunkett Parcel Gun",
+   "manufacturer_id": "plunkett",
+   "category": "special",
+   "action_type": "break_action",
+   "slot": "long",
+   "handedness": "two_handed",
+   "tags": [
+    "break_action",
+    "smoothbore",
+    "nonlethal"
+   ],
+   "historical_basis": "Lyle-type line-throwing gun (1877) reimagined as a net launcher (fictional)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Standard issue for agents. 'Gently, he's worth more than the train.'",
+   "caliber_id": "net_charge",
+   "default_ammo_id": "net_charge_net",
+   "compatible_ammo_ids": [
+    "net_charge_net"
+   ],
+   "weight_kg": 5.0,
+   "barrel_length_m": 0.4,
+   "ballistics": {
+    "muzzle_velocity_mps": 28,
+    "sight_height_m": 0.022,
+    "zero_range_m": 15,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 353,
+    "recoil_impulse_ns": 25.33
+   },
+   "capacity": 1,
+   "reload_type": "break_open",
+   "reload": {
+    "start_s": 0.4,
+    "per_round_s": 0.8,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.6,
+    "end_s": 0.3,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.5,
+    "holster_s": 0.4,
+    "ads_in_s": 0.18,
+    "ads_out_s": 0.12,
+    "sprint_to_fire_s": 0.16,
+    "cycle_s": 0.0,
+    "min_shot_interval_s": 0.12,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 6.0,
+    "kick_yaw_deg": 1.5,
+    "recovery_time_s": 0.3,
+    "recovery_frac": 0.88,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.07
+   },
+   "spread": {
+    "ads_deg": 0.3,
+    "hip_deg": 1.0,
+    "bloom_per_shot_deg": 0.6,
+    "bloom_max_deg": 3.0,
+    "bloom_decay_dps": 3.5,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.09,
+    "period_s": 3.4
+   },
+   "damage": {
+    "wound_factor": 0.0,
+    "muzzle_torso_damage_ref": 0.0,
+    "melee": null
+   },
+   "effective_range_m": 20,
+   "max_assist_range_m": 30,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": false,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 135,
+    "reload_allowed": true
+   },
+   "price_usd": 0.0,
+   "unlock": {
+    "type": "loot",
+    "note": "Dropped by Plunkett agents; also their primary weapon against the player."
+   },
+   "upgrade_slots": [
+    "sights",
+    "finish",
+    "engraving"
+   ]
+  },
+  {
+   "id": "kettleby_signal_pistol",
+   "name": "Kettleby Signal Pistol",
+   "manufacturer_id": "kettleby",
+   "category": "special",
+   "action_type": "break_action_pistol",
+   "slot": "sidearm",
+   "handedness": "one_handed",
+   "tags": [
+    "signal",
+    "smoothbore"
+   ],
+   "historical_basis": "Very-type signal pistol (1877 onward)",
+   "verified": false,
+   "verification_notes": "",
+   "blurb": "Lights up the night and every outlaw within five miles.",
+   "caliber_id": "flare_1in",
+   "default_ammo_id": "flare_1in_flare",
+   "compatible_ammo_ids": [
+    "flare_1in_flare"
+   ],
+   "weight_kg": 0.9,
+   "barrel_length_m": 0.15,
+   "ballistics": {
+    "muzzle_velocity_mps": 70,
+    "sight_height_m": 0.018,
+    "zero_range_m": 30,
+    "zero_adjustable": null,
+    "scope_magnification": 1.0,
+    "muzzle_energy_j": 61,
+    "recoil_impulse_ns": 1.96
+   },
+   "capacity": 1,
+   "reload_type": "break_single_insert",
+   "reload": {
+    "start_s": 0.3,
+    "per_round_s": 0.4,
+    "per_spent_extra_s": 0.0,
+    "insert_commit_frac": 0.7,
+    "end_s": 0.25,
+    "full_s": null,
+    "chamber_cycle_on_end": false
+   },
+   "timings": {
+    "draw_s": 0.25,
+    "holster_s": 0.2,
+    "ads_in_s": 0.12,
+    "ads_out_s": 0.08,
+    "sprint_to_fire_s": 0.1,
+    "cycle_s": 0.15,
+    "min_shot_interval_s": 0.25,
+    "fan_interval_s": null,
+    "da_interval_s": null
+   },
+   "recoil": {
+    "kick_pitch_deg": 3.0,
+    "kick_yaw_deg": 0.75,
+    "recovery_time_s": 0.22,
+    "recovery_frac": 0.85,
+    "tp_camera_kick_mult": 0.6,
+    "weapon_visual_kick_m": 0.04
+   },
+   "spread": {
+    "ads_deg": 0.4,
+    "hip_deg": 1.0,
+    "bloom_per_shot_deg": 0.5,
+    "bloom_max_deg": 2.5,
+    "bloom_decay_dps": 4.0,
+    "pellet_spread_deg": null,
+    "fan_spread_deg": null,
+    "da_spread_add_deg": null
+   },
+   "sway": {
+    "ads_amp_deg": 0.15,
+    "period_s": 3.0
+   },
+   "damage": {
+    "wound_factor": 1.0,
+    "muzzle_torso_damage_ref": 17.6,
+    "melee": null
+   },
+   "effective_range_m": 60,
+   "max_assist_range_m": 90,
+   "noise_radius_m": 180,
+   "smoke_mult": 1.0,
+   "dual_wield": true,
+   "mounted": {
+    "allowed": true,
+    "fire_arc_deg": 170,
+    "reload_allowed": true
+   },
+   "price_usd": 5.0,
+   "unlock": {
+    "type": "shop",
+    "min_gunsmith_tier": 1
+   },
+   "upgrade_slots": [
+    "finish",
+    "engraving"
+   ],
+   "special_rules": [
+    "Shot upward: lights a 40 m radius for 25 s. Shot at a person: ignites them (damage over time) and they flail comedically."
+   ]
+  }
+ ]
+}

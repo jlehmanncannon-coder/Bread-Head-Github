@@ -1,0 +1,7092 @@
+{
+ "schema_version": 1,
+ "notes": "Factorised phenotype table. A horse's phenotype is one key colour|pattern|face|legs|primitive|grey|finish; every component id below exists and every combination renders by applying layers in the order given in render_order. Generated from the rules in genetics.json phenotype_rules.",
+ "phenotype_key_format": "{colour_id}|{pattern_id}|{face_id}|{legs_id}|{primitive_id}|{grey_id}|{finish_id}",
+ "render_order": [
+  "colour",
+  "primitive",
+  "pattern.roan",
+  "pattern.leopard",
+  "grey",
+  "pattern.spotting",
+  "face",
+  "legs",
+  "finish"
+ ],
+ "render_notes": {
+  "grey": "lerp every pigmented surface (body, mane, tail, legs, muzzle) toward target_hex (or #FFFFFF) by white_mix; white areas from spotting/face/legs are already white and stay white. Skin stays dark.",
+  "spotting_white_hex": "#F4F1EA",
+  "white_skin_hex": "#E9B9A9",
+  "box_texture": "each box gets an 8x8 texel grid; masks are evaluated per texel in model space so patterns cross box seams continuously"
+ },
+ "display_rules": {
+  "solid": "{colour}",
+  "roan_colour_names": {
+   "chestnut": "Red Roan",
+   "bay": "Bay Roan",
+   "black": "Blue Roan",
+   "otherwise": "{colour} Roan"
+  },
+  "full": "[grey prefix] {colour or roan-colour} [leopard] [spotting]; dominant_white and sabino_white show '{pattern} (on {colour})'",
+  "grey_prefix": "if grey stage is light/white/fleabitten: replace colour with the grey stage name and add '(born {colour})' in the pedigree book only; if greying/steel/dapple: '{grey stage} (born {colour})'",
+  "finish_suffix": "', metallic' when finish is metallic",
+  "markings": "face and leg markings are listed in the pedigree book, not in the coat name"
+ },
+ "colours": [
+  {
+   "id": "chestnut",
+   "display_name": "Chestnut",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#9A4A22",
+    "mane_hex": "#8A3F1C",
+    "tail_hex": "#8A3F1C",
+    "legs_hex": "#8A4020",
+    "muzzle_hex": "#6E3A1E",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_chestnut",
+   "display_name": "Gold Champagne",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#BE8650",
+    "mane_hex": "#BA8C66",
+    "tail_hex": "#BA8C66",
+    "legs_hex": "#AE7446",
+    "muzzle_hex": "#D09E82",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_chestnut",
+   "display_name": "Red Dun",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#B07651",
+    "mane_hex": "#8A3F1C",
+    "tail_hex": "#8A3F1C",
+    "legs_hex": "#8A4020",
+    "muzzle_hex": "#6E3A1E",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#724D35",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_chestnut",
+   "display_name": "Dun Gold Champagne",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#C79D6F",
+    "mane_hex": "#BA8C66",
+    "tail_hex": "#BA8C66",
+    "legs_hex": "#AE7446",
+    "muzzle_hex": "#D09E82",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#816648",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_chestnut",
+   "display_name": "Palomino",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D9AE5C",
+    "mane_hex": "#F2E6C4",
+    "tail_hex": "#EFE0BA",
+    "legs_hex": "#D2A757",
+    "muzzle_hex": "#B98E4A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_chestnut",
+   "display_name": "Gold Cream",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DCB466",
+    "mane_hex": "#EEDFBA",
+    "tail_hex": "#EEDFBA",
+    "legs_hex": "#D9B267",
+    "muzzle_hex": "#D9AC89",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_chestnut",
+   "display_name": "Dunalino",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D9B777",
+    "mane_hex": "#F2E6C4",
+    "tail_hex": "#EFE0BA",
+    "legs_hex": "#D2A757",
+    "muzzle_hex": "#B98E4A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#8D774D",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_chestnut",
+   "display_name": "Dun Gold Cream",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DBBB7D",
+    "mane_hex": "#EEDFBA",
+    "tail_hex": "#EEDFBA",
+    "legs_hex": "#D9B267",
+    "muzzle_hex": "#D9AC89",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#8E7A51",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "double_cream_chestnut",
+   "display_name": "Cremello",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#EFE6CF",
+    "mane_hex": "#F6F0E0",
+    "tail_hex": "#F3ECDA",
+    "legs_hex": "#EDE3CB",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_double_cream_chestnut",
+   "display_name": "Ivory Gold Champagne",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#EBDBB7",
+    "mane_hex": "#F0E4C8",
+    "tail_hex": "#F0E4C8",
+    "legs_hex": "#E9D6AC",
+    "muzzle_hex": "#DEB7A1",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_double_cream_chestnut",
+   "display_name": "Dun Cremello",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E7DCC1",
+    "mane_hex": "#F6F0E0",
+    "tail_hex": "#F3ECDA",
+    "legs_hex": "#EDE3CB",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#968F7D",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_double_cream_chestnut",
+   "display_name": "Dun Ivory Gold Champagne",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E4D5B2",
+    "mane_hex": "#F0E4C8",
+    "tail_hex": "#F0E4C8",
+    "legs_hex": "#E9D6AC",
+    "muzzle_hex": "#DEB7A1",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#948A74",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "pearl_chestnut",
+   "display_name": "Apricot Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D49A72",
+    "mane_hex": "#DDAA85",
+    "tail_hex": "#DDAA85",
+    "legs_hex": "#CF956C",
+    "muzzle_hex": "#C9A48C",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_pearl_chestnut",
+   "display_name": "Gold Champagne Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D8A676",
+    "mane_hex": "#E4C19A",
+    "tail_hex": "#E4C19A",
+    "legs_hex": "#D7A773",
+    "muzzle_hex": "#D8A78E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_pearl_chestnut",
+   "display_name": "Dun Apricot Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D5AA85",
+    "mane_hex": "#DDAA85",
+    "tail_hex": "#DDAA85",
+    "legs_hex": "#CF956C",
+    "muzzle_hex": "#C9A48C",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#8A6E56",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_pearl_chestnut",
+   "display_name": "Dun Gold Champagne Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D8B288",
+    "mane_hex": "#E4C19A",
+    "tail_hex": "#E4C19A",
+    "legs_hex": "#D7A773",
+    "muzzle_hex": "#D8A78E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#8C7458",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_pearl_chestnut",
+   "display_name": "Palomino Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E9D2AE",
+    "mane_hex": "#F1E2C8",
+    "tail_hex": "#F1E2C8",
+    "legs_hex": "#E5CCA5",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_pearl_chestnut",
+   "display_name": "Gold Cream Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E7CDA0",
+    "mane_hex": "#EEDDBC",
+    "tail_hex": "#EEDDBC",
+    "legs_hex": "#E4C895",
+    "muzzle_hex": "#DCB39A",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_pearl_chestnut",
+   "display_name": "Dun Palomino Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E3CFAC",
+    "mane_hex": "#F1E2C8",
+    "tail_hex": "#F1E2C8",
+    "legs_hex": "#E5CCA5",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#948770",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_pearl_chestnut",
+   "display_name": "Dun Gold Cream Pearl",
+   "genetic_basis": {
+    "base": "chestnut",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E2CCA3",
+    "mane_hex": "#EEDDBC",
+    "tail_hex": "#EEDDBC",
+    "legs_hex": "#E4C895",
+    "muzzle_hex": "#DCB39A",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#6A5A48",
+    "dorsal_stripe_hex": "#93856A",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "bay",
+   "display_name": "Bay",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#7B4524",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#1E1A18",
+    "muzzle_hex": "#3A2418",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_bay",
+   "display_name": "Silver Bay",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#7B4524",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#4C3D32",
+    "muzzle_hex": "#3A2418",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_bay",
+   "display_name": "Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#A27447",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#5C4E40",
+    "muzzle_hex": "#C89880",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_bay",
+   "display_name": "Silver Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#A27447",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#655242",
+    "muzzle_hex": "#C89880",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_bay",
+   "display_name": "Bay Dun",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#9C7352",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#1E1A18",
+    "muzzle_hex": "#3A2418",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_bay",
+   "display_name": "Silver Bay Dun",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#9C7352",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#4C3D32",
+    "muzzle_hex": "#3A2418",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_bay",
+   "display_name": "Dun Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#B59269",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#5C4E40",
+    "muzzle_hex": "#C89880",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_bay",
+   "display_name": "Silver Dun Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#B59269",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#655242",
+    "muzzle_hex": "#C89880",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_bay",
+   "display_name": "Buckskin",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#C9A05A",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#2A2420",
+    "muzzle_hex": "#4A3A2A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_cream_bay",
+   "display_name": "Silver Buckskin",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#C9A05A",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#514136",
+    "muzzle_hex": "#4A3A2A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_bay",
+   "display_name": "Amber Cream",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#C9A15F",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#615242",
+    "muzzle_hex": "#D4A687",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_cream_bay",
+   "display_name": "Silver Amber Cream",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#C9A15F",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#675343",
+    "muzzle_hex": "#D4A687",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_bay",
+   "display_name": "Dunskin",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#CEAE75",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#2A2420",
+    "muzzle_hex": "#4A3A2A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_cream_bay",
+   "display_name": "Silver Dunskin",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#CEAE75",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#514136",
+    "muzzle_hex": "#4A3A2A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_bay",
+   "display_name": "Dun Amber Cream",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#CEAF79",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#615242",
+    "muzzle_hex": "#D4A687",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_cream_bay",
+   "display_name": "Silver Dun Amber Cream",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#CEAF79",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#675343",
+    "muzzle_hex": "#D4A687",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "double_cream_bay",
+   "display_name": "Perlino",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#EDE2C8",
+    "mane_hex": "#D6B48C",
+    "tail_hex": "#D6B48C",
+    "legs_hex": "#E2CDA8",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_double_cream_bay",
+   "display_name": "Silver Perlino",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#EDE2C8",
+    "mane_hex": "#E5D6C2",
+    "tail_hex": "#DFCEB4",
+    "legs_hex": "#9B846C",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_double_cream_bay",
+   "display_name": "Ivory Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E2CFAC",
+    "mane_hex": "#988066",
+    "tail_hex": "#988066",
+    "legs_hex": "#A18D72",
+    "muzzle_hex": "#DBB49E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_double_cream_bay",
+   "display_name": "Silver Ivory Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#E2CFAC",
+    "mane_hex": "#D9CCBA",
+    "tail_hex": "#D0C0AB",
+    "legs_hex": "#816B56",
+    "muzzle_hex": "#DBB49E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_double_cream_bay",
+   "display_name": "Dun Perlino",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E6D9BD",
+    "mane_hex": "#D6B48C",
+    "tail_hex": "#D6B48C",
+    "legs_hex": "#E2CDA8",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#CBAB85",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_double_cream_bay",
+   "display_name": "Silver Dun Perlino",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#E6D9BD",
+    "mane_hex": "#E5D6C2",
+    "tail_hex": "#DFCEB4",
+    "legs_hex": "#9B846C",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#CBAB85",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_double_cream_bay",
+   "display_name": "Dun Ivory Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DECDAB",
+    "mane_hex": "#988066",
+    "tail_hex": "#988066",
+    "legs_hex": "#A18D72",
+    "muzzle_hex": "#DBB49E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#907A61",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_double_cream_bay",
+   "display_name": "Silver Dun Ivory Amber Champagne",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#DECDAB",
+    "mane_hex": "#D9CCBA",
+    "tail_hex": "#D0C0AB",
+    "legs_hex": "#816B56",
+    "muzzle_hex": "#DBB49E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#907A61",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "pearl_bay",
+   "display_name": "Bay Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#C89070",
+    "mane_hex": "#3A302A",
+    "tail_hex": "#3A302A",
+    "legs_hex": "#3A302A",
+    "muzzle_hex": "#9A7A60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_pearl_bay",
+   "display_name": "Silver Bay Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#C89070",
+    "mane_hex": "#C6BCAE",
+    "tail_hex": "#B8AC9C",
+    "legs_hex": "#57463A",
+    "muzzle_hex": "#9A7A60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_pearl_bay",
+   "display_name": "Amber Champagne Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#C8956E",
+    "mane_hex": "#6A5948",
+    "tail_hex": "#6A5948",
+    "legs_hex": "#665646",
+    "muzzle_hex": "#D3A28B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_pearl_bay",
+   "display_name": "Silver Amber Champagne Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#C8956E",
+    "mane_hex": "#D0C4B4",
+    "tail_hex": "#C4B7A4",
+    "legs_hex": "#695545",
+    "muzzle_hex": "#D3A28B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_pearl_bay",
+   "display_name": "Dun Bay Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#CEA484",
+    "mane_hex": "#3A302A",
+    "tail_hex": "#3A302A",
+    "legs_hex": "#3A302A",
+    "muzzle_hex": "#9A7A60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#372E28",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_pearl_bay",
+   "display_name": "Silver Dun Bay Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#CEA484",
+    "mane_hex": "#C6BCAE",
+    "tail_hex": "#B8AC9C",
+    "legs_hex": "#57463A",
+    "muzzle_hex": "#9A7A60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#372E28",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_pearl_bay",
+   "display_name": "Dun Amber Champagne Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#CEA782",
+    "mane_hex": "#6A5948",
+    "tail_hex": "#6A5948",
+    "legs_hex": "#665646",
+    "muzzle_hex": "#D3A28B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#655544",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_pearl_bay",
+   "display_name": "Silver Dun Amber Champagne Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#CEA782",
+    "mane_hex": "#D0C4B4",
+    "tail_hex": "#C4B7A4",
+    "legs_hex": "#695545",
+    "muzzle_hex": "#D3A28B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#655544",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_pearl_bay",
+   "display_name": "Buckskin Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E3C9A3",
+    "mane_hex": "#9A7A5E",
+    "tail_hex": "#9A7A5E",
+    "legs_hex": "#B89878",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_cream_pearl_bay",
+   "display_name": "Silver Buckskin Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#E3C9A3",
+    "mane_hex": "#D9CBB8",
+    "tail_hex": "#D0BFA9",
+    "legs_hex": "#8A6F59",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_pearl_bay",
+   "display_name": "Amber Cream Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DBBD92",
+    "mane_hex": "#866F58",
+    "tail_hex": "#866F58",
+    "legs_hex": "#927A61",
+    "muzzle_hex": "#D9AE96",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_cream_pearl_bay",
+   "display_name": "Silver Amber Cream Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#DBBD92",
+    "mane_hex": "#D5C9B7",
+    "tail_hex": "#CBBCA8",
+    "legs_hex": "#7B6350",
+    "muzzle_hex": "#D9AE96",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_pearl_bay",
+   "display_name": "Dun Buckskin Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DFC9A5",
+    "mane_hex": "#9A7A5E",
+    "tail_hex": "#9A7A5E",
+    "legs_hex": "#B89878",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#927459",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_cream_pearl_bay",
+   "display_name": "Silver Dun Buckskin Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#DFC9A5",
+    "mane_hex": "#D9CBB8",
+    "tail_hex": "#D0BFA9",
+    "legs_hex": "#8A6F59",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#927459",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_pearl_bay",
+   "display_name": "Dun Amber Cream Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DAC19A",
+    "mane_hex": "#866F58",
+    "tail_hex": "#866F58",
+    "legs_hex": "#927A61",
+    "muzzle_hex": "#D9AE96",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#7F6954",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_cream_pearl_bay",
+   "display_name": "Silver Dun Amber Cream Pearl",
+   "genetic_basis": {
+    "base": "bay",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#DAC19A",
+    "mane_hex": "#D5C9B7",
+    "tail_hex": "#CBBCA8",
+    "legs_hex": "#7B6350",
+    "muzzle_hex": "#D9AE96",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#7F6954",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "seal_brown",
+   "display_name": "Seal Brown",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#3F2A1D",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#1E1A18",
+    "muzzle_hex": "#7A5233",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_seal_brown",
+   "display_name": "Silver Seal Brown",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#4A3426",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#4C3D32",
+    "muzzle_hex": "#7A5233",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_seal_brown",
+   "display_name": "Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#846644",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#5C4E40",
+    "muzzle_hex": "#BF947F",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_seal_brown",
+   "display_name": "Silver Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#73583E",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#655242",
+    "muzzle_hex": "#BF947F",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_seal_brown",
+   "display_name": "Brown Dun",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#75624E",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#1E1A18",
+    "muzzle_hex": "#7A5233",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_seal_brown",
+   "display_name": "Silver Brown Dun",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#6A5644",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#4C3D32",
+    "muzzle_hex": "#7A5233",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_seal_brown",
+   "display_name": "Dun Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#A18967",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#5C4E40",
+    "muzzle_hex": "#BF947F",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_seal_brown",
+   "display_name": "Silver Dun Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#856D53",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#655242",
+    "muzzle_hex": "#BF947F",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_seal_brown",
+   "display_name": "Smoky Brown",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#7A5A3A",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#2A2420",
+    "muzzle_hex": "#B08A5A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_cream_seal_brown",
+   "display_name": "Silver Smoky Brown",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#6D5138",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#514136",
+    "muzzle_hex": "#B08A5A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_seal_brown",
+   "display_name": "Sable Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#927048",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#615242",
+    "muzzle_hex": "#C39780",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_cream_seal_brown",
+   "display_name": "Silver Sable Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#7C5E40",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#675343",
+    "muzzle_hex": "#C39780",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_seal_brown",
+   "display_name": "Smoky Brown Dun",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#9B8160",
+    "mane_hex": "#1E1A18",
+    "tail_hex": "#1E1A18",
+    "legs_hex": "#2A2420",
+    "muzzle_hex": "#B08A5A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_cream_seal_brown",
+   "display_name": "Silver Smoky Brown Dun",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#81694E",
+    "mane_hex": "#C0B8AA",
+    "tail_hex": "#B1A798",
+    "legs_hex": "#514136",
+    "muzzle_hex": "#B08A5A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#1C1917",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_seal_brown",
+   "display_name": "Dun Sable Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#AA8F6A",
+    "mane_hex": "#615243",
+    "tail_hex": "#615243",
+    "legs_hex": "#615242",
+    "muzzle_hex": "#C39780",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_cream_seal_brown",
+   "display_name": "Silver Dun Sable Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#8A7154",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#675343",
+    "muzzle_hex": "#C39780",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5C4E40",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "double_cream_seal_brown",
+   "display_name": "Smoky Brown Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E6D9BE",
+    "mane_hex": "#CDB08E",
+    "tail_hex": "#CDB08E",
+    "legs_hex": "#DCC6A2",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_double_cream_seal_brown",
+   "display_name": "Silver Smoky Brown Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#AE9D87",
+    "mane_hex": "#E3D6C2",
+    "tail_hex": "#DDCCB5",
+    "legs_hex": "#98826A",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_double_cream_seal_brown",
+   "display_name": "Ivory Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DDC8A5",
+    "mane_hex": "#967F66",
+    "tail_hex": "#967F66",
+    "legs_hex": "#9F8A70",
+    "muzzle_hex": "#DAB29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_double_cream_seal_brown",
+   "display_name": "Silver Ivory Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#A99378",
+    "mane_hex": "#D8CCBA",
+    "tail_hex": "#CFC0AB",
+    "legs_hex": "#806A56",
+    "muzzle_hex": "#DAB29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_double_cream_seal_brown",
+   "display_name": "Dun Smoky Brown Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E1D3B6",
+    "mane_hex": "#CDB08E",
+    "tail_hex": "#CDB08E",
+    "legs_hex": "#DCC6A2",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#C3A787",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_double_cream_seal_brown",
+   "display_name": "Silver Dun Smoky Brown Cream",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#AB9A82",
+    "mane_hex": "#E3D6C2",
+    "tail_hex": "#DDCCB5",
+    "legs_hex": "#98826A",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#C3A787",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_double_cream_seal_brown",
+   "display_name": "Dun Ivory Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DBC8A6",
+    "mane_hex": "#967F66",
+    "tail_hex": "#967F66",
+    "legs_hex": "#9F8A70",
+    "muzzle_hex": "#DAB29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#8E7961",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_double_cream_seal_brown",
+   "display_name": "Silver Dun Ivory Sable Champagne",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#A79378",
+    "mane_hex": "#D8CCBA",
+    "tail_hex": "#CFC0AB",
+    "legs_hex": "#806A56",
+    "muzzle_hex": "#DAB29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#8E7961",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "pearl_seal_brown",
+   "display_name": "Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#6A4E3C",
+    "mane_hex": "#3A302A",
+    "tail_hex": "#3A302A",
+    "legs_hex": "#3A302A",
+    "muzzle_hex": "#A07C60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_pearl_seal_brown",
+   "display_name": "Silver Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#644A39",
+    "mane_hex": "#C6BCAE",
+    "tail_hex": "#B8AC9C",
+    "legs_hex": "#57463A",
+    "muzzle_hex": "#A07C60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_pearl_seal_brown",
+   "display_name": "Sable Champagne Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#86674A",
+    "mane_hex": "#6A5948",
+    "tail_hex": "#6A5948",
+    "legs_hex": "#665646",
+    "muzzle_hex": "#BF9481",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_pearl_seal_brown",
+   "display_name": "Silver Sable Champagne Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#745941",
+    "mane_hex": "#D0C4B4",
+    "tail_hex": "#C4B7A4",
+    "legs_hex": "#695545",
+    "muzzle_hex": "#BF9481",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_pearl_seal_brown",
+   "display_name": "Dun Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#907962",
+    "mane_hex": "#3A302A",
+    "tail_hex": "#3A302A",
+    "legs_hex": "#3A302A",
+    "muzzle_hex": "#A07C60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#372E28",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_pearl_seal_brown",
+   "display_name": "Silver Dun Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#7A6450",
+    "mane_hex": "#C6BCAE",
+    "tail_hex": "#B8AC9C",
+    "legs_hex": "#57463A",
+    "muzzle_hex": "#A07C60",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#372E28",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_pearl_seal_brown",
+   "display_name": "Dun Sable Champagne Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#A3896B",
+    "mane_hex": "#6A5948",
+    "tail_hex": "#6A5948",
+    "legs_hex": "#665646",
+    "muzzle_hex": "#BF9481",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#655544",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_pearl_seal_brown",
+   "display_name": "Silver Dun Sable Champagne Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#866D55",
+    "mane_hex": "#D0C4B4",
+    "tail_hex": "#C4B7A4",
+    "legs_hex": "#695545",
+    "muzzle_hex": "#BF9481",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#655544",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_pearl_seal_brown",
+   "display_name": "Smoky Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D2B696",
+    "mane_hex": "#8C6E58",
+    "tail_hex": "#8C6E58",
+    "legs_hex": "#A88C70",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_cream_pearl_seal_brown",
+   "display_name": "Silver Smoky Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#A2886F",
+    "mane_hex": "#D6C8B7",
+    "tail_hex": "#CCBCA8",
+    "legs_hex": "#836A56",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_pearl_seal_brown",
+   "display_name": "Sable Cream Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#CFB089",
+    "mane_hex": "#826B56",
+    "tail_hex": "#826B56",
+    "legs_hex": "#8D765E",
+    "muzzle_hex": "#D5AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_cream_pearl_seal_brown",
+   "display_name": "Silver Sable Cream Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#A08567",
+    "mane_hex": "#D4C8B7",
+    "tail_hex": "#CABBA7",
+    "legs_hex": "#79624E",
+    "muzzle_hex": "#D5AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_pearl_seal_brown",
+   "display_name": "Dun Smoky Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D4BD9C",
+    "mane_hex": "#8C6E58",
+    "tail_hex": "#8C6E58",
+    "legs_hex": "#A88C70",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#856854",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_cream_pearl_seal_brown",
+   "display_name": "Silver Dun Smoky Brown Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#A38D72",
+    "mane_hex": "#D6C8B7",
+    "tail_hex": "#CCBCA8",
+    "legs_hex": "#836A56",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#856854",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_pearl_seal_brown",
+   "display_name": "Dun Sable Cream Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#D2B994",
+    "mane_hex": "#826B56",
+    "tail_hex": "#826B56",
+    "legs_hex": "#8D765E",
+    "muzzle_hex": "#D5AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#7C6652",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_cream_pearl_seal_brown",
+   "display_name": "Silver Dun Sable Cream Pearl",
+   "genetic_basis": {
+    "base": "seal_brown",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#A28A6E",
+    "mane_hex": "#D4C8B7",
+    "tail_hex": "#CABBA7",
+    "legs_hex": "#79624E",
+    "muzzle_hex": "#D5AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#7C6652",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "black",
+   "display_name": "Black",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#1F1C1A",
+    "mane_hex": "#1A1716",
+    "tail_hex": "#1A1716",
+    "legs_hex": "#1A1716",
+    "muzzle_hex": "#2A2522",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_black",
+   "display_name": "Silver Dapple",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#4B3A2E",
+    "mane_hex": "#C0B7AA",
+    "tail_hex": "#B0A697",
+    "legs_hex": "#4B3C32",
+    "muzzle_hex": "#2A2522",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_black",
+   "display_name": "Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#745F42",
+    "mane_hex": "#605142",
+    "tail_hex": "#605142",
+    "legs_hex": "#5B4D3F",
+    "muzzle_hex": "#BA927E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_black",
+   "display_name": "Silver Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#604B38",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#655142",
+    "muzzle_hex": "#BA927E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_black",
+   "display_name": "Grullo",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#7D746A",
+    "mane_hex": "#1A1716",
+    "tail_hex": "#1A1716",
+    "legs_hex": "#1A1716",
+    "muzzle_hex": "#2A2522",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#191615",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_black",
+   "display_name": "Silver Grullo",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#635042",
+    "mane_hex": "#C0B7AA",
+    "tail_hex": "#B0A697",
+    "legs_hex": "#4B3C32",
+    "muzzle_hex": "#2A2522",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#191615",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_black",
+   "display_name": "Dun Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#8A7E70",
+    "mane_hex": "#605142",
+    "tail_hex": "#605142",
+    "legs_hex": "#5B4D3F",
+    "muzzle_hex": "#BA927E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5B4D3F",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_black",
+   "display_name": "Silver Dun Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "none",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#665243",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#655142",
+    "muzzle_hex": "#BA927E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5B4D3F",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_black",
+   "display_name": "Smoky Black",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#2E2722",
+    "mane_hex": "#241E1A",
+    "tail_hex": "#241E1A",
+    "legs_hex": "#241E1A",
+    "muzzle_hex": "#3A302A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_cream_black",
+   "display_name": "Silver Smoky Black",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#4F3D30",
+    "mane_hex": "#C2B8AB",
+    "tail_hex": "#B2A898",
+    "legs_hex": "#4F3E33",
+    "muzzle_hex": "#3A302A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_black",
+   "display_name": "Classic Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#5C4C38",
+    "mane_hex": "#635343",
+    "tail_hex": "#635343",
+    "legs_hex": "#5E4F40",
+    "muzzle_hex": "#B38C7B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_cream_black",
+   "display_name": "Silver Classic Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#5A4635",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#665242",
+    "muzzle_hex": "#B38C7B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_black",
+   "display_name": "Smoky Grullo",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#544C44",
+    "mane_hex": "#241E1A",
+    "tail_hex": "#241E1A",
+    "legs_hex": "#241E1A",
+    "muzzle_hex": "#3A302A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#221C19",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_cream_black",
+   "display_name": "Silver Smoky Grullo",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#584638",
+    "mane_hex": "#C2B8AB",
+    "tail_hex": "#B2A898",
+    "legs_hex": "#4F3E33",
+    "muzzle_hex": "#3A302A",
+    "skin_hex": "#2A2422",
+    "eye_hex": "#3B2414",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#221C19",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_black",
+   "display_name": "Dun Classic Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#706252",
+    "mane_hex": "#635343",
+    "tail_hex": "#635343",
+    "legs_hex": "#5E4F40",
+    "muzzle_hex": "#B38C7B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5E4F40",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_cream_black",
+   "display_name": "Silver Dun Classic Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#604C3C",
+    "mane_hex": "#CEC3B3",
+    "tail_hex": "#C2B5A2",
+    "legs_hex": "#665242",
+    "muzzle_hex": "#B38C7B",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#5E4F40",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "double_cream_black",
+   "display_name": "Smoky Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#E4D8C0",
+    "mane_hex": "#C8B096",
+    "tail_hex": "#C8B096",
+    "legs_hex": "#D8C8AC",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_double_cream_black",
+   "display_name": "Silver Smoky Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#7C6957",
+    "mane_hex": "#E2D6C4",
+    "tail_hex": "#DCCCB7",
+    "legs_hex": "#97826E",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_double_cream_black",
+   "display_name": "Ivory Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#DCC8A6",
+    "mane_hex": "#947F68",
+    "tail_hex": "#947F68",
+    "legs_hex": "#9E8B73",
+    "muzzle_hex": "#D9B29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_double_cream_black",
+   "display_name": "Silver Ivory Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#7A6550",
+    "mane_hex": "#D8CCBA",
+    "tail_hex": "#CEC0AC",
+    "legs_hex": "#7F6A57",
+    "muzzle_hex": "#D9B29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_double_cream_black",
+   "display_name": "Dun Smoky Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#C2B6A3",
+    "mane_hex": "#C8B096",
+    "tail_hex": "#C8B096",
+    "legs_hex": "#D8C8AC",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#BEA78E",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_double_cream_black",
+   "display_name": "Silver Dun Smoky Cream",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#746050",
+    "mane_hex": "#E2D6C4",
+    "tail_hex": "#DCCCB7",
+    "legs_hex": "#97826E",
+    "muzzle_hex": "#E8B8A8",
+    "skin_hex": "#E8B8A8",
+    "eye_hex": "#8FB6D0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#BEA78E",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_double_cream_black",
+   "display_name": "Dun Ivory Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#BDAD94",
+    "mane_hex": "#947F68",
+    "tail_hex": "#947F68",
+    "legs_hex": "#9E8B73",
+    "muzzle_hex": "#D9B29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#8D7963",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_double_cream_black",
+   "display_name": "Silver Dun Ivory Classic Champagne",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "double_cream",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#735E4C",
+    "mane_hex": "#D8CCBA",
+    "tail_hex": "#CEC0AC",
+    "legs_hex": "#7F6A57",
+    "muzzle_hex": "#D9B29C",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#8D7963",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "pearl_black",
+   "display_name": "Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#3A342F",
+    "mane_hex": "#302A26",
+    "tail_hex": "#302A26",
+    "legs_hex": "#302A26",
+    "muzzle_hex": "#4A423C",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_pearl_black",
+   "display_name": "Silver Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#524033",
+    "mane_hex": "#C4BBAD",
+    "tail_hex": "#B6AB9B",
+    "legs_hex": "#534338",
+    "muzzle_hex": "#4A423C",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_pearl_black",
+   "display_name": "Classic Champagne Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#655541",
+    "mane_hex": "#675747",
+    "tail_hex": "#675747",
+    "legs_hex": "#635445",
+    "muzzle_hex": "#B68F7E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_pearl_black",
+   "display_name": "Silver Classic Champagne Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#5D4837",
+    "mane_hex": "#CFC4B4",
+    "tail_hex": "#C3B6A3",
+    "legs_hex": "#685444",
+    "muzzle_hex": "#B68F7E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_pearl_black",
+   "display_name": "Dun Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#5C544C",
+    "mane_hex": "#302A26",
+    "tail_hex": "#302A26",
+    "legs_hex": "#302A26",
+    "muzzle_hex": "#4A423C",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#2E2824",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_pearl_black",
+   "display_name": "Silver Dun Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#5A483A",
+    "mane_hex": "#C4BBAD",
+    "tail_hex": "#B6AB9B",
+    "legs_hex": "#534338",
+    "muzzle_hex": "#4A423C",
+    "skin_hex": "#C9A48C",
+    "eye_hex": "#8A9A6A",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#2E2824",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_pearl_black",
+   "display_name": "Dun Classic Champagne Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#756857",
+    "mane_hex": "#675747",
+    "tail_hex": "#675747",
+    "legs_hex": "#635445",
+    "muzzle_hex": "#B68F7E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#625343",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_pearl_black",
+   "display_name": "Silver Dun Classic Champagne Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#614D3D",
+    "mane_hex": "#CFC4B4",
+    "tail_hex": "#C3B6A3",
+    "legs_hex": "#685444",
+    "muzzle_hex": "#B68F7E",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#625343",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "cream_pearl_black",
+   "display_name": "Smoky Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#CDB49A",
+    "mane_hex": "#8A7462",
+    "tail_hex": "#8A7462",
+    "legs_hex": "#A08A76",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_cream_pearl_black",
+   "display_name": "Silver Smoky Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#77604E",
+    "mane_hex": "#D6CAB9",
+    "tail_hex": "#CCBEAA",
+    "legs_hex": "#806A58",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "champagne_cream_pearl_black",
+   "display_name": "Classic Cream Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#CCAF8C",
+    "mane_hex": "#826D59",
+    "tail_hex": "#826D59",
+    "legs_hex": "#8A7561",
+    "muzzle_hex": "#D4AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_champagne_cream_pearl_black",
+   "display_name": "Silver Classic Cream Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": false,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#765F4A",
+    "mane_hex": "#D4C8B7",
+    "tail_hex": "#CABCA8",
+    "legs_hex": "#776150",
+    "muzzle_hex": "#D4AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": null,
+    "leg_barring": false,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_cream_pearl_black",
+   "display_name": "Dun Smoky Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#B4A18C",
+    "mane_hex": "#8A7462",
+    "tail_hex": "#8A7462",
+    "legs_hex": "#A08A76",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#836E5D",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_cream_pearl_black",
+   "display_name": "Silver Dun Smoky Black Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": false,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#705B4A",
+    "mane_hex": "#D6CAB9",
+    "tail_hex": "#CCBEAA",
+    "legs_hex": "#806A58",
+    "muzzle_hex": "#D9B09E",
+    "skin_hex": "#D9B09E",
+    "eye_hex": "#9DB8B0",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#836E5D",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "dun_champagne_cream_pearl_black",
+   "display_name": "Dun Classic Cream Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": false
+   },
+   "recipe": {
+    "body_hex": "#B39E84",
+    "mane_hex": "#826D59",
+    "tail_hex": "#826D59",
+    "legs_hex": "#8A7561",
+    "muzzle_hex": "#D4AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#7C6855",
+    "leg_barring": true,
+    "dapples": false,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  },
+  {
+   "id": "silver_dun_champagne_cream_pearl_black",
+   "display_name": "Silver Dun Classic Cream Pearl",
+   "genetic_basis": {
+    "base": "black",
+    "cream_state": "cream_pearl",
+    "dun": true,
+    "champagne": true,
+    "silver_visible": true
+   },
+   "recipe": {
+    "body_hex": "#705A48",
+    "mane_hex": "#D4C8B7",
+    "tail_hex": "#CABCA8",
+    "legs_hex": "#776150",
+    "muzzle_hex": "#D4AA94",
+    "skin_hex": "#D8A898",
+    "eye_hex": "#C8962E",
+    "hoof_hex": "#3A332C",
+    "dorsal_stripe_hex": "#7C6855",
+    "leg_barring": true,
+    "dapples": true,
+    "points_from": "legs_hex applies to lower legs below knee/hock; mane/tail boxes use mane_hex/tail_hex"
+   }
+  }
+ ],
+ "patterns": [
+  {
+   "id": "dominant_white",
+   "display_name": "Dominant White",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "all_white",
+     "white_coverage": 0.97,
+     "params": {
+      "skin_hex": "#E9B9A9",
+      "eye": "dark",
+      "keep_coloured": [
+       "topline_flecks"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_white",
+   "display_name": "Sabino White",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "all_white",
+     "white_coverage": 0.93,
+     "params": {
+      "skin_hex": "#E9B9A9",
+      "eye": "dark",
+      "keep_coloured": [
+       "ear_tips"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid",
+   "display_name": "Solid",
+   "layers": []
+  },
+  {
+   "id": "solid_varnish",
+   "display_name": "Varnish Roan",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_blanket",
+   "display_name": "Blanket",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_snowcap",
+   "display_name": "Snowcap",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_leopard",
+   "display_name": "Leopard",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_fewspot",
+   "display_name": "Few-Spot",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_roan",
+   "display_name": "Roan",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_roan_varnish",
+   "display_name": "Roan Varnish Roan",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_roan_blanket",
+   "display_name": "Roan Blanket",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_roan_snowcap",
+   "display_name": "Roan Snowcap",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_roan_leopard",
+   "display_name": "Roan Leopard",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "solid_roan_fewspot",
+   "display_name": "Roan Few-Spot",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano",
+   "display_name": "Tobiano",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_varnish",
+   "display_name": "Varnish Roan Tobiano",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_blanket",
+   "display_name": "Blanket Tobiano",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_snowcap",
+   "display_name": "Snowcap Tobiano",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_leopard",
+   "display_name": "Leopard Tobiano",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_fewspot",
+   "display_name": "Few-Spot Tobiano",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_roan",
+   "display_name": "Roan Tobiano",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_roan_varnish",
+   "display_name": "Roan Varnish Roan Tobiano",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_roan_blanket",
+   "display_name": "Roan Blanket Tobiano",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_roan_snowcap",
+   "display_name": "Roan Snowcap Tobiano",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_roan_leopard",
+   "display_name": "Roan Leopard Tobiano",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tobiano_roan_fewspot",
+   "display_name": "Roan Few-Spot Tobiano",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands",
+     "white_coverage": 0.45,
+     "params": {
+      "band_origin": "withers_and_hips",
+      "head_white": false,
+      "legs_white": true,
+      "edge": "crisp",
+      "eye": "normal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame",
+   "display_name": "Frame Overo",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_varnish",
+   "display_name": "Varnish Roan Frame Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_blanket",
+   "display_name": "Blanket Frame Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_snowcap",
+   "display_name": "Snowcap Frame Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_leopard",
+   "display_name": "Leopard Frame Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_fewspot",
+   "display_name": "Few-Spot Frame Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_roan",
+   "display_name": "Roan Frame Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_roan_varnish",
+   "display_name": "Roan Varnish Roan Frame Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_roan_blanket",
+   "display_name": "Roan Blanket Frame Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_roan_snowcap",
+   "display_name": "Roan Snowcap Frame Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_roan_leopard",
+   "display_name": "Roan Leopard Frame Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "frame_roan_fewspot",
+   "display_name": "Roan Few-Spot Frame Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_patches",
+     "white_coverage": 0.3,
+     "params": {
+      "patch_zone": "mid_flank_and_neck",
+      "never_crosses_topline": true,
+      "legs_white": false,
+      "edge": "jagged",
+      "blue_eye_chance": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino",
+   "display_name": "Sabino",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_varnish",
+   "display_name": "Varnish Roan Sabino",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_blanket",
+   "display_name": "Blanket Sabino",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_snowcap",
+   "display_name": "Snowcap Sabino",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_leopard",
+   "display_name": "Leopard Sabino",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_fewspot",
+   "display_name": "Few-Spot Sabino",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_roan",
+   "display_name": "Roan Sabino",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_roan_varnish",
+   "display_name": "Roan Varnish Roan Sabino",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_roan_blanket",
+   "display_name": "Roan Blanket Sabino",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_roan_snowcap",
+   "display_name": "Roan Snowcap Sabino",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_roan_leopard",
+   "display_name": "Roan Leopard Sabino",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sabino_roan_fewspot",
+   "display_name": "Roan Few-Spot Sabino",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "from_legs_and_belly",
+     "white_coverage": 0.25,
+     "params": {
+      "belly_spots": true,
+      "roaned_edges": true,
+      "edge": "ragged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash",
+   "display_name": "Splashed White",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_varnish",
+   "display_name": "Varnish Roan Splashed White",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_blanket",
+   "display_name": "Blanket Splashed White",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_snowcap",
+   "display_name": "Snowcap Splashed White",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_leopard",
+   "display_name": "Leopard Splashed White",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_fewspot",
+   "display_name": "Few-Spot Splashed White",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_roan",
+   "display_name": "Roan Splashed White",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_roan_varnish",
+   "display_name": "Roan Varnish Roan Splashed White",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_roan_blanket",
+   "display_name": "Roan Blanket Splashed White",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_roan_snowcap",
+   "display_name": "Roan Snowcap Splashed White",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_roan_leopard",
+   "display_name": "Roan Leopard Splashed White",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "splash_roan_fewspot",
+   "display_name": "Roan Few-Spot Splashed White",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "dipped_from_below",
+     "white_coverage": 0.3,
+     "params": {
+      "dip_height_frac": 0.35,
+      "edge": "crisp",
+      "blue_eye_chance": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero",
+   "display_name": "Tovero",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_varnish",
+   "display_name": "Varnish Roan Tovero",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_blanket",
+   "display_name": "Blanket Tovero",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_snowcap",
+   "display_name": "Snowcap Tovero",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_leopard",
+   "display_name": "Leopard Tovero",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_fewspot",
+   "display_name": "Few-Spot Tovero",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_roan",
+   "display_name": "Roan Tovero",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_roan_varnish",
+   "display_name": "Roan Varnish Roan Tovero",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_roan_blanket",
+   "display_name": "Roan Blanket Tovero",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_roan_snowcap",
+   "display_name": "Roan Snowcap Tovero",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_roan_leopard",
+   "display_name": "Roan Leopard Tovero",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "tovero_roan_fewspot",
+   "display_name": "Roan Few-Spot Tovero",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "vertical_bands_plus_lateral",
+     "white_coverage": 0.65,
+     "params": {
+      "dark_ears_and_chest": true,
+      "edge": "crisp",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix",
+   "display_name": "Overo",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_varnish",
+   "display_name": "Varnish Roan Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_blanket",
+   "display_name": "Blanket Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_snowcap",
+   "display_name": "Snowcap Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_leopard",
+   "display_name": "Leopard Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_fewspot",
+   "display_name": "Few-Spot Overo",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_roan",
+   "display_name": "Roan Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_roan_varnish",
+   "display_name": "Roan Varnish Roan Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_roan_blanket",
+   "display_name": "Roan Blanket Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_roan_snowcap",
+   "display_name": "Roan Snowcap Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_roan_leopard",
+   "display_name": "Roan Leopard Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "overo_mix_roan_fewspot",
+   "display_name": "Roan Few-Spot Overo",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "lateral_and_dipped",
+     "white_coverage": 0.55,
+     "params": {
+      "edge": "jagged",
+      "blue_eye_chance": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat",
+   "display_name": "Medicine Hat",
+   "layers": [
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_varnish",
+   "display_name": "Varnish Roan Medicine Hat",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_blanket",
+   "display_name": "Blanket Medicine Hat",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_snowcap",
+   "display_name": "Snowcap Medicine Hat",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_leopard",
+   "display_name": "Leopard Medicine Hat",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_fewspot",
+   "display_name": "Few-Spot Medicine Hat",
+   "layers": [
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_roan",
+   "display_name": "Roan Medicine Hat",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_roan_varnish",
+   "display_name": "Roan Varnish Roan Medicine Hat",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "bony_point_roan",
+     "params": {
+      "white_hair_fraction": 0.35,
+      "dark_on": [
+       "face_bones",
+       "hips",
+       "knees"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_roan_blanket",
+   "display_name": "Roan Blanket Medicine Hat",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "loin",
+      "coverage": 0.3,
+      "spots_in_white": true,
+      "spot_size_m": 0.08,
+      "spot_density_per_m2": 18,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_roan_snowcap",
+   "display_name": "Roan Snowcap Medicine Hat",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "hip_blanket",
+     "params": {
+      "blanket_from": "withers",
+      "coverage": 0.55,
+      "spots_in_white": false,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_roan_leopard",
+   "display_name": "Roan Leopard Medicine Hat",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_spots",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.1,
+      "spot_density_per_m2": 22,
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "medicine_hat_roan_fewspot",
+   "display_name": "Roan Few-Spot Medicine Hat",
+   "layers": [
+    {
+     "kind": "roan",
+     "mask": "hair_mix",
+     "params": {
+      "white_hair_fraction": 0.45,
+      "exclude": [
+       "head",
+       "lower_legs",
+       "mane",
+       "tail"
+      ],
+      "corn_marks": true
+     }
+    },
+    {
+     "kind": "leopard",
+     "mask": "whole_body_white",
+     "params": {
+      "ground": "white",
+      "spot_size_m": 0.06,
+      "spot_density_per_m2": 3,
+      "coloured_retained_on": [
+       "knees",
+       "flanks",
+       "neck_crest"
+      ],
+      "mottled_skin": true,
+      "striped_hooves": true,
+      "white_sclera": true
+     }
+    },
+    {
+     "kind": "spotting",
+     "mask": "nearly_white",
+     "white_coverage": 0.9,
+     "params": {
+      "keep_coloured": [
+       "ears_and_poll",
+       "chest_shield",
+       "tail_base"
+      ],
+      "blue_eye_chance": 0.7
+     }
+    }
+   ]
+  }
+ ],
+ "face_markings": [
+  {
+   "id": "none",
+   "display_name": "No face white",
+   "recipe": {
+    "white_boxes": []
+   }
+  },
+  {
+   "id": "star",
+   "display_name": "Star",
+   "recipe": {
+    "white_boxes": [
+     {
+      "on": "head_front",
+      "u": 0.5,
+      "v": 0.8,
+      "w_m": 0.07,
+      "h_m": 0.07
+     }
+    ]
+   }
+  },
+  {
+   "id": "strip",
+   "display_name": "Star and Strip",
+   "recipe": {
+    "white_boxes": [
+     {
+      "on": "head_front",
+      "u": 0.5,
+      "v": 0.55,
+      "w_m": 0.05,
+      "h_m": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "id": "blaze",
+   "display_name": "Blaze",
+   "recipe": {
+    "white_boxes": [
+     {
+      "on": "head_front",
+      "u": 0.5,
+      "v": 0.5,
+      "w_m": 0.11,
+      "h_m": 0.55
+     },
+     {
+      "on": "muzzle_front",
+      "u": 0.5,
+      "v": 0.5,
+      "w_m": 0.1,
+      "h_m": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "bald",
+   "display_name": "Bald Face",
+   "recipe": {
+    "white_boxes": [
+     {
+      "on": "head_front",
+      "u": 0.5,
+      "v": 0.5,
+      "w_m": 0.22,
+      "h_m": 0.6
+     },
+     {
+      "on": "head_sides",
+      "u": 0.4,
+      "v": 0.5,
+      "w_m": 0.08,
+      "h_m": 0.4
+     },
+     {
+      "on": "muzzle_all",
+      "u": 0.5,
+      "v": 0.5,
+      "w_m": 0.2,
+      "h_m": 0.15
+     }
+    ]
+   }
+  }
+ ],
+ "leg_markings": [
+  {
+   "id": "none",
+   "display_name": "Solid legs",
+   "recipe": {
+    "white_height_frac_of_leg": 0.0,
+    "legs_affected": 0
+   }
+  },
+  {
+   "id": "coronet",
+   "display_name": "Coronets",
+   "recipe": {
+    "white_height_frac_of_leg": 0.06,
+    "legs_affected": 2
+   }
+  },
+  {
+   "id": "sock",
+   "display_name": "Socks",
+   "recipe": {
+    "white_height_frac_of_leg": 0.22,
+    "legs_affected": 3
+   }
+  },
+  {
+   "id": "stocking",
+   "display_name": "Stockings",
+   "recipe": {
+    "white_height_frac_of_leg": 0.5,
+    "legs_affected": 4
+   }
+  }
+ ],
+ "leg_markings_note": "legs_affected chosen deterministically: hind legs first (left hind, right hind, left fore, right fore). Rule from horse uid hash bit 0 swaps the fore order.",
+ "primitive_marks": [
+  {
+   "id": "none",
+   "display_name": "",
+   "recipe": {
+    "faint_dorsal_stripe_alpha": 0.0
+   }
+  },
+  {
+   "id": "faint",
+   "display_name": "faint stripe",
+   "recipe": {
+    "faint_dorsal_stripe_alpha": 0.35,
+    "stripe_hex_rule": "darken(body_hex, 0.25)"
+   }
+  }
+ ],
+ "grey_stages": [
+  {
+   "id": "none",
+   "display_name": "",
+   "recipe": {
+    "white_mix": 0.0,
+    "dapples": false,
+    "flecks": false,
+    "head_first": false
+   }
+  },
+  {
+   "id": "greying",
+   "display_name": "Greying",
+   "recipe": {
+    "white_mix": 0.2,
+    "dapples": false,
+    "flecks": false,
+    "head_first": true,
+    "eye_rings": true
+   }
+  },
+  {
+   "id": "steel",
+   "display_name": "Steel Grey",
+   "recipe": {
+    "white_mix": 0.45,
+    "dapples": false,
+    "flecks": false,
+    "head_first": true,
+    "target_hex": "#6E6E70"
+   }
+  },
+  {
+   "id": "dapple",
+   "display_name": "Dapple Grey",
+   "recipe": {
+    "white_mix": 0.65,
+    "dapples": true,
+    "dapple_hex": "#5E5E62",
+    "flecks": false,
+    "target_hex": "#A6A6A8"
+   }
+  },
+  {
+   "id": "light",
+   "display_name": "Light Grey",
+   "recipe": {
+    "white_mix": 0.85,
+    "dapples": false,
+    "flecks": false,
+    "target_hex": "#CFCFCC",
+    "mane_target_hex": "#BDBDBA"
+   }
+  },
+  {
+   "id": "white",
+   "display_name": "Grey (white)",
+   "recipe": {
+    "white_mix": 0.95,
+    "dapples": false,
+    "flecks": false,
+    "target_hex": "#ECEBE6"
+   }
+  },
+  {
+   "id": "fleabitten",
+   "display_name": "Flea-bitten Grey",
+   "recipe": {
+    "white_mix": 0.95,
+    "dapples": false,
+    "flecks": true,
+    "fleck_hex_rule": "original body_hex",
+    "fleck_density_per_m2": 60,
+    "target_hex": "#E8E6E0"
+   }
+  }
+ ],
+ "finishes": [
+  {
+   "id": "matte",
+   "display_name": "",
+   "recipe": {
+    "specular": 0.08,
+    "metallic_tint": 0.0
+   }
+  },
+  {
+   "id": "metallic",
+   "display_name": "Metallic",
+   "recipe": {
+    "specular": 0.45,
+    "metallic_tint": 0.35
+   }
+  }
+ ]
+}

@@ -1,0 +1,1619 @@
+{
+ "schema_version": 1,
+ "notes": "See design/gunplay.md section H and L. cost_usd = cost_usd_base * class_cost_factor[weapon.category]. *_mult multiply, *_add add, other keys set/enable.",
+ "slots": [
+  "barrel",
+  "rifling",
+  "sights",
+  "stock",
+  "grip",
+  "action",
+  "magazine",
+  "finish",
+  "engraving",
+  "wrap"
+ ],
+ "class_cost_factor": {
+  "sidearm": 0.8,
+  "repeater": 1.0,
+  "rifle": 1.0,
+  "long_rifle": 1.4,
+  "shotgun": 0.9,
+  "bow": 0.6,
+  "special": 1.5,
+  "thrown": 0,
+  "melee": 0.5
+ },
+ "tier_cost_note": "Tier bases follow ~1 : 2.4 : 5.5 across tiers within a slot; see doc H.4.",
+ "stat_keys": [
+  "accidental_fire_on_draw",
+  "ads_time_mult",
+  "batch_insert",
+  "batch_insert_time_s",
+  "bloom_mult",
+  "bow_draw_time_mult",
+  "cant_indicator",
+  "capacity_add",
+  "condition_wear_mult",
+  "cover_risk_add",
+  "custom_text",
+  "cycle_time_mult",
+  "cylinder_swap",
+  "cylinder_swap_time_s",
+  "da_interval_mult",
+  "draw_time_mult",
+  "fan_interval_mult",
+  "fan_spread_mult",
+  "glint_mult",
+  "handedness_override",
+  "hip_spread_mult",
+  "intimidation_add",
+  "kick_mult",
+  "kick_visual_mult",
+  "lowlight_sight_visibility_mult",
+  "mounted_spread_mult",
+  "muzzle_velocity_mult",
+  "no_dual_wield",
+  "noise_mult",
+  "pellet_spread_mult",
+  "poise_gain_mult",
+  "preloaded_tubes_add",
+  "recovery_time_mult",
+  "reload_start_time_mult",
+  "reload_time_mult",
+  "resale_mult",
+  "scope_magnification",
+  "scope_pullback_s",
+  "set_trigger_time_s",
+  "slot_override",
+  "spare_cylinders",
+  "spare_magazines_add",
+  "spread_ads_mult",
+  "sway_mult",
+  "trick_shot_poise_mult",
+  "weight_add_kg",
+  "wet_spread_penalty_mult",
+  "zero_adjustable",
+  "zero_presets_m"
+ ],
+ "upgrades": [
+  {
+   "id": "barrel_cut_down",
+   "slot": "barrel",
+   "name": "Cut-Down Barrel",
+   "tier": 1,
+   "cost_usd_base": 4,
+   "effects": {
+    "draw_time_mult": 0.85,
+    "ads_time_mult": 0.88,
+    "muzzle_velocity_mult": 0.92,
+    "spread_ads_mult": 1.25,
+    "sway_mult": 0.9,
+    "mounted_spread_mult": 0.85,
+    "weight_add_kg": -0.2,
+    "noise_mult": 1.1
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "carbine_length",
+     "rifle_length"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [
+     "smoothbore",
+     "no_barrel_mods"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "handling_over_range",
+   "blurb": "Shorter, quicker, louder, less accurate. Like a weekend."
+  },
+  {
+   "id": "barrel_long",
+   "slot": "barrel",
+   "name": "Extended Barrel",
+   "tier": 1,
+   "cost_usd_base": 6,
+   "effects": {
+    "muzzle_velocity_mult": 1.06,
+    "spread_ads_mult": 0.88,
+    "ads_time_mult": 1.08,
+    "draw_time_mult": 1.12,
+    "sway_mult": 1.08,
+    "weight_add_kg": 0.3
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "carbine_length",
+     "rifle_length"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [
+     "smoothbore",
+     "no_barrel_mods"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "range_over_handling",
+   "blurb": "More barrel, more bang for the buck, more buck."
+  },
+  {
+   "id": "barrel_octagon_heavy",
+   "slot": "barrel",
+   "name": "Heavy Octagon Barrel",
+   "tier": 2,
+   "cost_usd_base": 14,
+   "effects": {
+    "spread_ads_mult": 0.78,
+    "bloom_mult": 0.8,
+    "kick_mult": 0.88,
+    "sway_mult": 0.85,
+    "ads_time_mult": 1.15,
+    "draw_time_mult": 1.15,
+    "weight_add_kg": 0.8,
+    "mounted_spread_mult": 1.1
+   },
+   "compat": {
+    "requires_any_tag": [
+     "rifle_length",
+     "long_rifle"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [
+     "smoothbore",
+     "no_barrel_mods"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "precision_over_mobility",
+   "blurb": "Eight flat sides, zero flat days. Sits like an anvil."
+  },
+  {
+   "id": "barrel_sawn_shotgun",
+   "slot": "barrel",
+   "name": "Sawn-Off Barrels",
+   "tier": 1,
+   "cost_usd_base": 2,
+   "effects": {
+    "pellet_spread_mult": 1.55,
+    "draw_time_mult": 0.7,
+    "ads_time_mult": 0.8,
+    "muzzle_velocity_mult": 0.9,
+    "mounted_spread_mult": 0.75,
+    "weight_add_kg": -0.6,
+    "slot_override": "sidearm",
+    "handedness_override": "one_handed",
+    "noise_mult": 1.2
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "smoothbore",
+     "break_action"
+    ],
+    "excludes_tags": [
+     "no_barrel_mods"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "handling_over_range",
+   "blurb": "Gunsmith charges two dollars, voids warranty, pleased with himself."
+  },
+  {
+   "id": "choke_full",
+   "slot": "barrel",
+   "name": "Full Choke Tubes",
+   "tier": 2,
+   "cost_usd_base": 8,
+   "effects": {
+    "pellet_spread_mult": 0.65
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "smoothbore"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "range_over_handling",
+   "blurb": "Keeps the pattern together like a strict aunt."
+  },
+  {
+   "id": "choke_cylinder",
+   "slot": "barrel",
+   "name": "Cylinder Bore",
+   "tier": 1,
+   "cost_usd_base": 3,
+   "effects": {
+    "pellet_spread_mult": 1.3,
+    "hip_spread_mult": 0.9
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "smoothbore"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "handling_over_range",
+   "blurb": "Opens the pattern for the close and the clumsy."
+  },
+  {
+   "id": "rifling_lapped_bore",
+   "slot": "rifling",
+   "name": "Lapped Bore",
+   "tier": 1,
+   "cost_usd_base": 5,
+   "effects": {
+    "spread_ads_mult": 0.92,
+    "condition_wear_mult": 0.9
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "rifled"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Polished by a man who whistles while he works."
+  },
+  {
+   "id": "rifling_gain_twist",
+   "slot": "rifling",
+   "name": "Gain-Twist Rifling",
+   "tier": 2,
+   "cost_usd_base": 12,
+   "effects": {
+    "spread_ads_mult": 0.85,
+    "muzzle_velocity_mult": 0.98
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "rifled"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "precision_over_power",
+   "blurb": "The twist tightens as it goes. So does the group."
+  },
+  {
+   "id": "rifling_segmental",
+   "slot": "rifling",
+   "name": "Segmental Rifling",
+   "tier": 3,
+   "cost_usd_base": 28,
+   "effects": {
+    "spread_ads_mult": 0.8,
+    "condition_wear_mult": 0.7,
+    "muzzle_velocity_mult": 1.02
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "rifled",
+     "black_powder"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 3,
+    "shops": [
+     "grand_terminus"
+    ]
+   },
+   "tradeoff": "pure_upgrade_large",
+   "blurb": "Shallow, rounded grooves that shrug off fouling. Imported, naturally."
+  },
+  {
+   "id": "sight_fine_bead",
+   "slot": "sights",
+   "name": "Fine Gold Bead",
+   "tier": 1,
+   "cost_usd_base": 3,
+   "effects": {
+    "spread_ads_mult": 0.92,
+    "ads_time_mult": 1.04,
+    "lowlight_sight_visibility_mult": 1.4
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "semi_auto",
+     "rifle_length",
+     "carbine_length",
+     "smoothbore"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "precision_over_speed",
+   "blurb": "A tiny gold dot that catches lamplight and compliments."
+  },
+  {
+   "id": "sight_express_leaf",
+   "slot": "sights",
+   "name": "Express Folding Leaves",
+   "tier": 1,
+   "cost_usd_base": 6,
+   "effects": {
+    "ads_time_mult": 0.85,
+    "spread_ads_mult": 1.05,
+    "zero_presets_m": [
+     50,
+     150,
+     250
+    ]
+   },
+   "compat": {
+    "requires_any_tag": [
+     "rifle_length",
+     "carbine_length",
+     "long_rifle"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "speed_over_precision",
+   "blurb": "Three flip-up leaves for three distances and one hurry."
+  },
+  {
+   "id": "sight_vernier_tang",
+   "slot": "sights",
+   "name": "Vernier Tang Peep",
+   "tier": 2,
+   "cost_usd_base": 15,
+   "effects": {
+    "spread_ads_mult": 0.8,
+    "ads_time_mult": 1.1,
+    "zero_adjustable": {
+     "min_m": 50,
+     "max_m": 800,
+     "step_m": 25
+    }
+   },
+   "compat": {
+    "requires_any_tag": [
+     "rifle_length",
+     "long_rifle"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "precision_over_speed",
+   "blurb": "Screw-adjusted peep with a scale finer than your handwriting."
+  },
+  {
+   "id": "sight_globe_target",
+   "slot": "sights",
+   "name": "Globe Front & Spirit Level",
+   "tier": 3,
+   "cost_usd_base": 24,
+   "effects": {
+    "spread_ads_mult": 0.65,
+    "ads_time_mult": 1.3,
+    "cant_indicator": true,
+    "lowlight_sight_visibility_mult": 0.6,
+    "zero_adjustable": {
+     "min_m": 50,
+     "max_m": 1000,
+     "step_m": 25
+    }
+   },
+   "compat": {
+    "requires_any_tag": [
+     "long_rifle"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 3
+   },
+   "tradeoff": "precision_over_speed",
+   "blurb": "A bubble level tells you when the rifle is level. It never is."
+  },
+  {
+   "id": "scope_tube_4x",
+   "slot": "sights",
+   "name": "Full-Length Tube Scope 4x",
+   "tier": 2,
+   "cost_usd_base": 30,
+   "effects": {
+    "scope_magnification": 4.0,
+    "ads_time_mult": 1.55,
+    "spread_ads_mult": 0.85,
+    "scope_pullback_s": 0.25,
+    "hip_spread_mult": 1.25,
+    "zero_adjustable": {
+     "min_m": 50,
+     "max_m": 600,
+     "step_m": 50
+    },
+    "glint_mult": 1.5,
+    "weight_add_kg": 0.6
+   },
+   "compat": {
+    "requires_any_tag": [
+     "rifle_length",
+     "long_rifle"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [
+     "tube_magazine_over_barrel_scope_block"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "precision_over_speed",
+   "blurb": "Brass telescope the length of the barrel. Slides forward on every shot; push it back like a gentleman."
+  },
+  {
+   "id": "scope_tube_8x_fixed",
+   "slot": "sights",
+   "name": "Long Tube Scope 8x, Fixed Mount",
+   "tier": 3,
+   "cost_usd_base": 65,
+   "effects": {
+    "scope_magnification": 8.0,
+    "ads_time_mult": 1.8,
+    "spread_ads_mult": 0.8,
+    "scope_pullback_s": 0.0,
+    "hip_spread_mult": 1.4,
+    "zero_adjustable": {
+     "min_m": 100,
+     "max_m": 1000,
+     "step_m": 50
+    },
+    "glint_mult": 2.0,
+    "weight_add_kg": 0.9,
+    "kick_visual_mult": 1.4
+   },
+   "compat": {
+    "requires_any_tag": [
+     "long_rifle"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 3,
+    "story_flag": "chapter_3_started"
+   },
+   "tradeoff": "precision_over_speed",
+   "blurb": "Clamped down tight. You will see the hatband stitching at 600 metres."
+  },
+  {
+   "id": "sight_bow_pin",
+   "slot": "sights",
+   "name": "Brass Bow Sight Pin",
+   "tier": 1,
+   "cost_usd_base": 3,
+   "effects": {
+    "spread_ads_mult": 0.8,
+    "ads_time_mult": 1.1
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "bow"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "precision_over_speed",
+   "blurb": "A brass pin taped to the riser. Purists sniff."
+  },
+  {
+   "id": "stock_shoulder_pistol",
+   "slot": "stock",
+   "name": "Detachable Shoulder Stock",
+   "tier": 2,
+   "cost_usd_base": 12,
+   "effects": {
+    "kick_mult": 0.55,
+    "spread_ads_mult": 0.7,
+    "sway_mult": 0.6,
+    "draw_time_mult": 1.6,
+    "handedness_override": "two_handed",
+    "no_dual_wield": true,
+    "weight_add_kg": 0.7
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "stock_lug"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "precision_over_mobility",
+   "blurb": "Turns your pistol into a very short rifle and you into a very serious man."
+  },
+  {
+   "id": "stock_cheekpiece",
+   "slot": "stock",
+   "name": "Raised Cheekpiece",
+   "tier": 1,
+   "cost_usd_base": 5,
+   "effects": {
+    "spread_ads_mult": 0.92,
+    "ads_time_mult": 0.95
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "has_stock"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Puts your eye on the sights and your cheek on walnut."
+  },
+  {
+   "id": "stock_recoil_pad",
+   "slot": "stock",
+   "name": "Hard Rubber Butt Pad",
+   "tier": 1,
+   "cost_usd_base": 4,
+   "effects": {
+    "kick_mult": 0.82,
+    "recovery_time_mult": 0.88
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "has_stock"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "A rubber cushion for the shoulder. Nobody need know."
+  },
+  {
+   "id": "stock_saddle_cut",
+   "slot": "stock",
+   "name": "Saddle-Cut Stock",
+   "tier": 2,
+   "cost_usd_base": 8,
+   "effects": {
+    "draw_time_mult": 0.75,
+    "ads_time_mult": 0.85,
+    "kick_mult": 1.35,
+    "spread_ads_mult": 1.35,
+    "mounted_spread_mult": 0.8,
+    "weight_add_kg": -0.6,
+    "slot_override": "sidearm"
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "has_stock",
+     "lever"
+    ],
+    "excludes_tags": [
+     "long_rifle"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "handling_over_range",
+   "blurb": "Half the stock, twice the swagger, a bruise to match."
+  },
+  {
+   "id": "stock_shell_cuff",
+   "slot": "stock",
+   "name": "Butt-Stock Cartridge Cuff",
+   "tier": 1,
+   "cost_usd_base": 3,
+   "effects": {
+    "reload_start_time_mult": 0.7,
+    "reload_time_mult": 0.94
+   },
+   "compat": {
+    "requires_any_tag": [
+     "single_shot",
+     "smoothbore",
+     "tube_magazine"
+    ],
+    "requires_all_tags": [
+     "has_stock"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Five loops of leather where your hand already is."
+  },
+  {
+   "id": "grip_hard_rubber",
+   "slot": "grip",
+   "name": "Hard Rubber Grips",
+   "tier": 1,
+   "cost_usd_base": 2,
+   "effects": {
+    "kick_mult": 0.9,
+    "recovery_time_mult": 0.9,
+    "wet_spread_penalty_mult": 0.5
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "semi_auto",
+     "derringer"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Grippy, sensible, entirely unromantic."
+  },
+  {
+   "id": "grip_birdshead",
+   "slot": "grip",
+   "name": "Bird's-Head Grip",
+   "tier": 1,
+   "cost_usd_base": 4,
+   "effects": {
+    "draw_time_mult": 0.85,
+    "kick_mult": 1.1
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "speed_over_control",
+   "blurb": "Rounded butt for the pocket draw. Kicks like a rooster."
+  },
+  {
+   "id": "grip_stag",
+   "slot": "grip",
+   "name": "Stag Horn Grips",
+   "tier": 2,
+   "cost_usd_base": 7,
+   "effects": {
+    "recovery_time_mult": 0.88,
+    "intimidation_add": 0.05
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "semi_auto",
+     "derringer"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Natural texture that stays put when palms sweat."
+  },
+  {
+   "id": "grip_ivory",
+   "slot": "grip",
+   "name": "Carved Ivory Grips",
+   "tier": 2,
+   "cost_usd_base": 18,
+   "effects": {
+    "intimidation_add": 0.12,
+    "cover_risk_add": 0.05,
+    "wet_spread_penalty_mult": 1.5
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "semi_auto",
+     "derringer"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "style_over_function",
+   "blurb": "Looks magnificent. Slippery as a bishop."
+  },
+  {
+   "id": "grip_mother_of_pearl",
+   "slot": "grip",
+   "name": "Mother-of-Pearl Grips",
+   "tier": 3,
+   "cost_usd_base": 30,
+   "effects": {
+    "intimidation_add": 0.15,
+    "cover_risk_add": 0.15,
+    "poise_gain_mult": 1.05
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "semi_auto",
+     "derringer"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 3
+   },
+   "tradeoff": "style_over_function",
+   "blurb": "Shimmers like a ballroom. People will ask questions."
+  },
+  {
+   "id": "grip_checkered_walnut",
+   "slot": "grip",
+   "name": "Checkered Walnut Wrist",
+   "tier": 1,
+   "cost_usd_base": 5,
+   "effects": {
+    "sway_mult": 0.9,
+    "recovery_time_mult": 0.95
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "has_stock"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Diamond checkering cut by hand, by someone patient."
+  },
+  {
+   "id": "grip_bow_leather",
+   "slot": "grip",
+   "name": "Suede Bow Grip",
+   "tier": 1,
+   "cost_usd_base": 2,
+   "effects": {
+    "sway_mult": 0.85
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "bow"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Soft suede so the bow sits in the hand and not the other way round."
+  },
+  {
+   "id": "action_smoothed",
+   "slot": "action",
+   "name": "Action Job",
+   "tier": 1,
+   "cost_usd_base": 6,
+   "effects": {
+    "cycle_time_mult": 0.9,
+    "reload_time_mult": 0.95,
+    "condition_wear_mult": 1.05
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [
+     "no_action"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Stoned, polished, re-sprung. Slick as a land agent."
+  },
+  {
+   "id": "action_light_trigger",
+   "slot": "action",
+   "name": "Light Trigger",
+   "tier": 1,
+   "cost_usd_base": 5,
+   "effects": {
+    "hip_spread_mult": 0.88,
+    "da_interval_mult": 0.85,
+    "accidental_fire_on_draw": 0.0
+   },
+   "compat": {
+    "requires_any_tag": [
+     "revolver",
+     "semi_auto",
+     "lever",
+     "pump",
+     "bolt",
+     "break_action",
+     "single_shot"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Breaks like a dry twig."
+  },
+  {
+   "id": "action_short_stroke",
+   "slot": "action",
+   "name": "Short-Stroke Lever",
+   "tier": 2,
+   "cost_usd_base": 12,
+   "effects": {
+    "cycle_time_mult": 0.8,
+    "kick_mult": 1.05,
+    "condition_wear_mult": 1.25
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "lever"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "speed_over_reliability",
+   "blurb": "Cuts the lever throw by a third. Fouls a third quicker."
+  },
+  {
+   "id": "action_fan_hammer",
+   "slot": "action",
+   "name": "Fanning Hammer Spur",
+   "tier": 2,
+   "cost_usd_base": 8,
+   "effects": {
+    "fan_interval_mult": 0.8,
+    "fan_spread_mult": 0.85,
+    "condition_wear_mult": 1.3
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "single_action"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "speed_over_reliability",
+   "blurb": "Wide, serrated spur built for the flat of the palm."
+  },
+  {
+   "id": "action_ejectors",
+   "slot": "action",
+   "name": "Automatic Ejectors",
+   "tier": 2,
+   "cost_usd_base": 14,
+   "effects": {
+    "reload_time_mult": 0.8
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "break_action",
+     "smoothbore"
+    ],
+    "excludes_tags": [
+     "has_ejectors"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "pure_upgrade_large",
+   "blurb": "Spent shells leap out on their own, like eager footmen."
+  },
+  {
+   "id": "action_set_trigger",
+   "slot": "action",
+   "name": "Double Set Trigger",
+   "tier": 2,
+   "cost_usd_base": 10,
+   "effects": {
+    "spread_ads_mult": 0.85,
+    "hip_spread_mult": 1.2,
+    "set_trigger_time_s": 0.15
+   },
+   "compat": {
+    "requires_any_tag": [
+     "single_shot",
+     "long_rifle"
+    ],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "precision_over_speed",
+   "blurb": "Pull the rear trigger to set the front to a hair. Then breathe."
+  },
+  {
+   "id": "action_quick_bolt",
+   "slot": "action",
+   "name": "Polished Bolt Raceway",
+   "tier": 2,
+   "cost_usd_base": 10,
+   "effects": {
+    "cycle_time_mult": 0.82
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "bolt"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "pure_upgrade_large",
+   "blurb": "A bolt that glides. Imported grease included."
+  },
+  {
+   "id": "bow_waxed_string",
+   "slot": "action",
+   "name": "Waxed Linen String",
+   "tier": 1,
+   "cost_usd_base": 3,
+   "effects": {
+    "bow_draw_time_mult": 0.9,
+    "muzzle_velocity_mult": 1.04
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "bow"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Beeswaxed linen. Twangs in a confident key."
+  },
+  {
+   "id": "mag_extended_tube",
+   "slot": "magazine",
+   "name": "Full-Length Magazine Tube",
+   "tier": 1,
+   "cost_usd_base": 7,
+   "effects": {
+    "capacity_add": 3,
+    "weight_add_kg": 0.25,
+    "sway_mult": 1.05
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "tube_magazine"
+    ],
+    "excludes_tags": [
+     "no_tube_extension"
+    ],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "capacity_over_handling",
+   "blurb": "Three more rounds hanging off the front."
+  },
+  {
+   "id": "mag_loading_block",
+   "slot": "magazine",
+   "name": "Six-Hole Loading Block",
+   "tier": 2,
+   "cost_usd_base": 6,
+   "effects": {
+    "batch_insert": true,
+    "batch_insert_time_s": 0.6
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "revolver",
+     "eject_all"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "pure_upgrade_large",
+   "blurb": "A drilled walnut block that holds six cartridges in the right order. Must be refilled between fights."
+  },
+  {
+   "id": "mag_spare_cylinder",
+   "slot": "magazine",
+   "name": "Spare Cylinder",
+   "tier": 2,
+   "cost_usd_base": 9,
+   "effects": {
+    "cylinder_swap": true,
+    "cylinder_swap_time_s": 2.2,
+    "spare_cylinders": 1
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "cylinder_removable"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "pure_upgrade_large",
+   "blurb": "Pull the pin, drop one cylinder, drop in another. Try not to drop the pin."
+  },
+  {
+   "id": "mag_blakeslee_box",
+   "slot": "magazine",
+   "name": "Cartridge Tube Box",
+   "tier": 1,
+   "cost_usd_base": 8,
+   "effects": {
+    "preloaded_tubes_add": 3
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "butt_tube"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_large",
+   "blurb": "A leather box of ready-loaded tubes. Each one is a reload."
+  },
+  {
+   "id": "mag_spare_magazine_pouch",
+   "slot": "magazine",
+   "name": "Spare Magazine Pouch",
+   "tier": 2,
+   "cost_usd_base": 6,
+   "effects": {
+    "reload_time_mult": 0.85,
+    "spare_magazines_add": 2
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [
+     "detachable_magazine"
+    ],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Two loaded spares where your hand can find them."
+  },
+  {
+   "id": "finish_blued",
+   "slot": "finish",
+   "name": "Hot Blue",
+   "tier": 1,
+   "cost_usd_base": 2,
+   "effects": {},
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "neutral",
+   "blurb": "Deep blue-black. The sensible choice."
+  },
+  {
+   "id": "finish_nickel",
+   "slot": "finish",
+   "name": "Nickel Plate",
+   "tier": 1,
+   "cost_usd_base": 6,
+   "effects": {
+    "condition_wear_mult": 0.75,
+    "glint_mult": 1.5,
+    "intimidation_add": 0.03
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "durability_over_stealth",
+   "blurb": "Shines like a promise. Rusts like a promise kept."
+  },
+  {
+   "id": "finish_case_hardened",
+   "slot": "finish",
+   "name": "Colour Case-Hardened",
+   "tier": 1,
+   "cost_usd_base": 5,
+   "effects": {
+    "condition_wear_mult": 0.9
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Mottled blues and straw yellows, like a sunset in a forge."
+  },
+  {
+   "id": "finish_browned",
+   "slot": "finish",
+   "name": "Rust Brown",
+   "tier": 1,
+   "cost_usd_base": 4,
+   "effects": {
+    "glint_mult": 0.5,
+    "condition_wear_mult": 0.9
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "stealth",
+   "blurb": "Controlled rust. Does not sparkle, does not shout."
+  },
+  {
+   "id": "finish_gold_wash",
+   "slot": "finish",
+   "name": "Gold Wash",
+   "tier": 3,
+   "cost_usd_base": 45,
+   "effects": {
+    "intimidation_add": 0.2,
+    "cover_risk_add": 0.3,
+    "glint_mult": 2.0
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 3
+   },
+   "tradeoff": "style_over_function",
+   "blurb": "The fastest way to be robbed in the Territory, other than owning a railroad."
+  },
+  {
+   "id": "engrave_scroll",
+   "slot": "engraving",
+   "name": "Scroll Engraving",
+   "tier": 1,
+   "cost_usd_base": 10,
+   "effects": {
+    "intimidation_add": 0.04,
+    "resale_mult": 1.1
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "style",
+   "blurb": "Vines, leaves and a confident curlicue."
+  },
+  {
+   "id": "engrave_frontier_scene",
+   "slot": "engraving",
+   "name": "Frontier Scene",
+   "tier": 2,
+   "cost_usd_base": 25,
+   "effects": {
+    "intimidation_add": 0.08,
+    "resale_mult": 1.2
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "style",
+   "blurb": "A buffalo, a mountain and a man who looks a lot like you."
+  },
+  {
+   "id": "engrave_gold_inlay",
+   "slot": "engraving",
+   "name": "Gold Inlay",
+   "tier": 3,
+   "cost_usd_base": 60,
+   "effects": {
+    "intimidation_add": 0.15,
+    "cover_risk_add": 0.2,
+    "resale_mult": 1.35
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 3
+   },
+   "tradeoff": "style_over_function",
+   "blurb": "Gold wire hammered into steel. Subtle as a brass band."
+  },
+  {
+   "id": "engrave_family_crest",
+   "slot": "engraving",
+   "name": "A Certain Family Crest",
+   "tier": 3,
+   "cost_usd_base": 0,
+   "effects": {
+    "cover_risk_add": 1.0,
+    "poise_gain_mult": 1.15,
+    "intimidation_add": 0.1
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "story",
+    "story_flag": "harrowgate_hall_armory_opened",
+    "min_gunsmith_tier": 3
+   },
+   "tradeoff": "power_at_a_price",
+   "blurb": "Free of charge. The engraver bows. That is the problem."
+  },
+  {
+   "id": "engrave_nickname",
+   "slot": "engraving",
+   "name": "Nickname Engraving",
+   "tier": 1,
+   "cost_usd_base": 1,
+   "effects": {
+    "custom_text": true
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "familiarity",
+    "familiarity_level": 3
+   },
+   "tradeoff": "neutral",
+   "blurb": "Your gun has earned a name. Try to pick a better one than your horse."
+  },
+  {
+   "id": "wrap_rawhide",
+   "slot": "wrap",
+   "name": "Rawhide Wrap",
+   "tier": 1,
+   "cost_usd_base": 1,
+   "effects": {
+    "wet_spread_penalty_mult": 0.3,
+    "recovery_time_mult": 0.97
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Shrinks tight in the sun. Stays put in the rain."
+  },
+  {
+   "id": "wrap_leather_lace",
+   "slot": "wrap",
+   "name": "Laced Leather Sleeve",
+   "tier": 1,
+   "cost_usd_base": 2,
+   "effects": {
+    "draw_time_mult": 0.95
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 1
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "Soft leather laced snug where the hand lands."
+  },
+  {
+   "id": "wrap_silk_ribbon",
+   "slot": "wrap",
+   "name": "Silk Ribbon",
+   "tier": 2,
+   "cost_usd_base": 5,
+   "effects": {
+    "cover_risk_add": 0.1,
+    "poise_gain_mult": 1.05
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "gunsmith",
+    "min_gunsmith_tier": 2
+   },
+   "tradeoff": "style",
+   "blurb": "From a debutante, or from a shop that sells to debutantes."
+  },
+  {
+   "id": "wrap_lucky_bandana",
+   "slot": "wrap",
+   "name": "Lucky Bandana",
+   "tier": 1,
+   "cost_usd_base": 1,
+   "effects": {
+    "trick_shot_poise_mult": 1.15
+   },
+   "compat": {
+    "requires_any_tag": [],
+    "requires_all_tags": [],
+    "excludes_tags": [],
+    "categories": [],
+    "action_types": []
+   },
+   "unlock": {
+    "type": "story",
+    "story_flag": "gang_gift_bandana"
+   },
+   "tradeoff": "pure_upgrade_small",
+   "blurb": "A gift from the gang. Smells of campfire and loyalty."
+  }
+ ]
+}

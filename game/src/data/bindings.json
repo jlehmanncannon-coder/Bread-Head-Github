@@ -1,0 +1,25 @@
+{
+  "deadzone": 0.15,
+  "actions": [
+    { "id": "move_x", "type": "axis", "bindings": [{ "key": "KeyD" }, { "key": "ArrowRight" }, { "padAxis": 0, "sign": 1 }], "negative": [{ "key": "KeyA" }, { "key": "ArrowLeft" }, { "padAxis": 0, "sign": -1 }] },
+    { "id": "move_y", "type": "axis", "bindings": [{ "key": "KeyW" }, { "key": "ArrowUp" }, { "padAxis": 1, "sign": -1 }], "negative": [{ "key": "KeyS" }, { "key": "ArrowDown" }, { "padAxis": 1, "sign": 1 }] },
+    { "id": "look_x", "type": "delta", "padRate": 3.2, "bindings": [{ "mouseAxis": "x", "scale": 0.0022 }, { "padAxis": 2, "sign": 1 }], "negative": [{ "padAxis": 2, "sign": -1 }] },
+    { "id": "look_y", "type": "delta", "padRate": 2.4, "bindings": [{ "mouseAxis": "y", "scale": 0.0022 }, { "padAxis": 3, "sign": 1 }], "negative": [{ "padAxis": 3, "sign": -1 }] },
+    { "id": "zoom", "type": "delta", "padRate": 0, "bindings": [{ "mouseAxis": "wheel", "scale": 0.004 }] },
+    { "id": "jump", "type": "button", "bindings": [{ "key": "Space" }, { "padButton": 0 }] },
+    { "id": "sprint", "type": "button", "bindings": [{ "key": "ShiftLeft" }, { "key": "ShiftRight" }, { "padButton": 10 }] },
+    { "id": "crouch", "type": "button", "bindings": [{ "key": "KeyC" }, { "key": "ControlLeft" }, { "padButton": 1 }] },
+    { "id": "walk", "type": "button", "bindings": [{ "key": "AltLeft" }, { "key": "CapsLock" }] },
+    { "id": "aim", "type": "button", "bindings": [{ "mouseButton": 2 }, { "padButton": 6, "threshold": 0.3 }] },
+    { "id": "fire", "type": "button", "bindings": [{ "mouseButton": 0 }, { "padButton": 7, "threshold": 0.3 }] },
+    { "id": "toggle_camera", "type": "button", "bindings": [{ "key": "KeyV" }, { "padButton": 3 }] },
+    { "id": "toggle_shoulder", "type": "button", "bindings": [{ "key": "KeyQ" }, { "padButton": 11 }] },
+    { "id": "toggle_fly", "type": "button", "bindings": [{ "key": "F4" }] },
+    { "id": "toggle_debug", "type": "button", "bindings": [{ "key": "F3" }, { "padButton": 8 }] },
+    { "id": "toggle_console", "type": "button", "bindings": [{ "key": "Backquote" }] },
+    { "id": "fly_up", "type": "button", "bindings": [{ "key": "KeyE" }, { "key": "Space" }, { "padButton": 5 }] },
+    { "id": "fly_down", "type": "button", "bindings": [{ "key": "KeyQ" }, { "key": "ControlLeft" }, { "padButton": 4 }] },
+    { "id": "time_forward", "type": "button", "bindings": [{ "key": "BracketRight" }] },
+    { "id": "time_back", "type": "button", "bindings": [{ "key": "BracketLeft" }] }
+  ]
+}

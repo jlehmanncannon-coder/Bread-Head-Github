@@ -1,0 +1,1361 @@
+{
+  "schema_version": 1,
+  "notes": "Genome model for Off the Rails horses. Pure data; consumed by game/logic/genetics. Allele order inside each locus is the save-file index and must never be reordered.",
+  "prng": {
+    "algorithm": "mulberry32",
+    "seed_hash": "fnv1a_32 of UTF-8 key string",
+    "gaussian": "Box-Muller using exactly two uniform draws, cosine branch only",
+    "cross_key_format": "cross|{save_seed}|{sire_uid}|{dam_uid}|{breeding_event_index}",
+    "wild_key_format": "wild|{world_seed}|{herd_id}|{slot_index}|{respawn_generation}",
+    "shop_key_format": "shop|{world_seed}|{vendor_id}|{stock_day}|{slot_index}",
+    "draw_order": [
+      "1. sex: u < 0.5 -> female",
+      "2. for each locus in order coat_loci, performance_loci, special_trait_loci: u_sire (allele pick: index 0 if u < 0.5 else 1), u_dam (same), u_mut_sire, u_mut_dam",
+      "3. for each polygenic trait in order, for each of 10 loci: u_sire, u_dam, u_mut (one mutation draw per locus covering both slots: flip slot (u_mut*1e6) % 2 if u_mut < polygenic_flip_rate*2)",
+      "4. for each polygenic trait in order: gaussian z_env (two draws)",
+      "5. conception draw happens BEFORE step 1, on the same stream"
+    ]
+  },
+  "coat_loci": [
+    {
+      "id": "extension",
+      "symbol": "E",
+      "gene": "MC1R",
+      "inheritance": "dominant",
+      "alleles": [
+        {
+          "id": "extension_black",
+          "symbol": "E",
+          "name": "black pigment possible"
+        },
+        {
+          "id": "extension_red",
+          "symbol": "e",
+          "name": "red only (recessive)"
+        }
+      ],
+      "dominance_order": [
+        "extension_black",
+        "extension_red"
+      ],
+      "effect": "e/e cannot make black pigment in the coat: chestnut base whatever agouti says (epistatic to agouti).",
+      "wild_default_freq": {
+        "extension_black": 0.6,
+        "extension_red": 0.4
+      }
+    },
+    {
+      "id": "agouti",
+      "symbol": "A",
+      "gene": "ASIP",
+      "inheritance": "dominant_series",
+      "alleles": [
+        {
+          "id": "agouti_bay",
+          "symbol": "A",
+          "name": "bay: black restricted to points"
+        },
+        {
+          "id": "agouti_seal",
+          "symbol": "At",
+          "name": "seal brown: black body, tan soft points"
+        },
+        {
+          "id": "agouti_black",
+          "symbol": "a",
+          "name": "non-agouti: uniform black"
+        }
+      ],
+      "dominance_order": [
+        "agouti_bay",
+        "agouti_seal",
+        "agouti_black"
+      ],
+      "effect": "Only visible when at least one extension_black. A > At > a.",
+      "wild_default_freq": {
+        "agouti_bay": 0.5,
+        "agouti_seal": 0.1,
+        "agouti_black": 0.4
+      }
+    },
+    {
+      "id": "cream",
+      "symbol": "Cr",
+      "gene": "SLC45A2",
+      "inheritance": "incomplete_dominant_with_pearl",
+      "alleles": [
+        {
+          "id": "cream_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "cream_cream",
+          "symbol": "Cr",
+          "name": "cream dilution: one copy dilutes red, two copies dilute all"
+        },
+        {
+          "id": "cream_pearl",
+          "symbol": "prl",
+          "name": "pearl: recessive, shows as prl/prl or with one Cr"
+        }
+      ],
+      "dominance_order": [
+        "cream_cream",
+        "cream_pearl",
+        "cream_none"
+      ],
+      "effect": "See phenotype_rules.cream_states. Cream and pearl are alleles of the same gene, so a horse carries at most two of them.",
+      "wild_default_freq": {
+        "cream_none": 0.94,
+        "cream_cream": 0.05,
+        "cream_pearl": 0.01
+      }
+    },
+    {
+      "id": "dun",
+      "symbol": "D",
+      "gene": "TBX3",
+      "inheritance": "dominant",
+      "alleles": [
+        {
+          "id": "dun_dun",
+          "symbol": "D",
+          "name": "dun: dilute body, dark points, dorsal stripe, leg barring"
+        },
+        {
+          "id": "dun_nd1",
+          "symbol": "nd1",
+          "name": "non-dun 1: undiluted, faint primitive markings possible"
+        },
+        {
+          "id": "dun_nd2",
+          "symbol": "nd2",
+          "name": "non-dun 2: undiluted, no primitive markings"
+        }
+      ],
+      "dominance_order": [
+        "dun_dun",
+        "dun_nd1",
+        "dun_nd2"
+      ],
+      "effect": "D present -> dun. Otherwise any nd1 -> faint dorsal stripe (primitive_marks=faint).",
+      "wild_default_freq": {
+        "dun_dun": 0.08,
+        "dun_nd1": 0.3,
+        "dun_nd2": 0.62
+      }
+    },
+    {
+      "id": "champagne",
+      "symbol": "Ch",
+      "gene": "SLC36A1",
+      "inheritance": "dominant",
+      "alleles": [
+        {
+          "id": "champagne_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "champagne_ch",
+          "symbol": "Ch",
+          "name": "champagne: dilutes red and black, freckled pink skin, amber eyes"
+        }
+      ],
+      "dominance_order": [
+        "champagne_ch",
+        "champagne_none"
+      ],
+      "effect": "One or two copies look the same in game.",
+      "wild_default_freq": {
+        "champagne_none": 0.99,
+        "champagne_ch": 0.01
+      }
+    },
+    {
+      "id": "silver",
+      "symbol": "Z",
+      "gene": "PMEL17",
+      "inheritance": "dominant",
+      "alleles": [
+        {
+          "id": "silver_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "silver_z",
+          "symbol": "Z",
+          "name": "silver: dilutes black pigment only; flaxen mane, chocolate body on black"
+        }
+      ],
+      "dominance_order": [
+        "silver_z",
+        "silver_none"
+      ],
+      "effect": "Invisible on chestnut base (hidden carrier). Linked eye condition: see health_conditions.mcoa.",
+      "wild_default_freq": {
+        "silver_none": 0.98,
+        "silver_z": 0.02
+      }
+    },
+    {
+      "id": "grey",
+      "symbol": "G",
+      "gene": "STX17",
+      "inheritance": "dominant",
+      "alleles": [
+        {
+          "id": "grey_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "grey_g",
+          "symbol": "G",
+          "name": "progressive greying with age"
+        }
+      ],
+      "dominance_order": [
+        "grey_g",
+        "grey_none"
+      ],
+      "effect": "Born coloured, greys out over years. See phenotype_rules.grey. G/G greys faster and does not flea-bite.",
+      "wild_default_freq": {
+        "grey_none": 0.95,
+        "grey_g": 0.05
+      }
+    },
+    {
+      "id": "roan",
+      "symbol": "Rn",
+      "gene": "KIT-linked (modelled unlinked)",
+      "inheritance": "dominant",
+      "alleles": [
+        {
+          "id": "roan_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "roan_rn",
+          "symbol": "Rn",
+          "name": "roan: white hairs mixed through body, head and legs solid"
+        }
+      ],
+      "dominance_order": [
+        "roan_rn",
+        "roan_none"
+      ],
+      "effect": "Rn/Rn is viable (the old homozygous-lethal claim is treated as disproven).",
+      "wild_default_freq": {
+        "roan_none": 0.96,
+        "roan_rn": 0.04
+      }
+    },
+    {
+      "id": "tobiano",
+      "symbol": "TO",
+      "gene": "KIT-region inversion (modelled unlinked)",
+      "inheritance": "dominant",
+      "alleles": [
+        {
+          "id": "tobiano_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "tobiano_to",
+          "symbol": "TO",
+          "name": "tobiano white spotting"
+        }
+      ],
+      "dominance_order": [
+        "tobiano_to",
+        "tobiano_none"
+      ],
+      "effect": "Vertical white bands crossing the back, white legs, dark head.",
+      "wild_default_freq": {
+        "tobiano_none": 0.96,
+        "tobiano_to": 0.04
+      }
+    },
+    {
+      "id": "frame",
+      "symbol": "O",
+      "gene": "EDNRB",
+      "inheritance": "dominant_with_lethal_homozygote",
+      "alleles": [
+        {
+          "id": "frame_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "frame_o",
+          "symbol": "O",
+          "name": "frame overo: horizontal white on flanks and neck, coloured legs"
+        }
+      ],
+      "dominance_order": [
+        "frame_o",
+        "frame_none"
+      ],
+      "effect": "O/O is non-viable (lethal white overo). Handled as a pregnancy that does not take; see non_viable.",
+      "wild_default_freq": {
+        "frame_none": 0.98,
+        "frame_o": 0.02
+      }
+    },
+    {
+      "id": "kit",
+      "symbol": "KIT",
+      "gene": "KIT",
+      "inheritance": "codominant_series",
+      "alleles": [
+        {
+          "id": "kit_n",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "kit_sb1",
+          "symbol": "SB1",
+          "name": "sabino 1: high white legs, belly spots, roaned edges; SB1/SB1 near-white"
+        },
+        {
+          "id": "kit_w",
+          "symbol": "W",
+          "name": "dominant white family (stands in for W5/W10/W22-type alleles): mostly white; W/W non-viable"
+        },
+        {
+          "id": "kit_w20",
+          "symbol": "W20",
+          "name": "W20: adds white markings only; W20/W20 viable"
+        }
+      ],
+      "dominance_order": [
+        "kit_w",
+        "kit_sb1",
+        "kit_w20",
+        "kit_n"
+      ],
+      "effect": "Two alleles per horse. W anywhere -> dominant_white. SB1/SB1 -> sabino_white. W/W non-viable.",
+      "wild_default_freq": {
+        "kit_n": 0.968,
+        "kit_sb1": 0.02,
+        "kit_w": 0.002,
+        "kit_w20": 0.01
+      }
+    },
+    {
+      "id": "splash",
+      "symbol": "SW",
+      "gene": "MITF/PAX3 (modelled as one locus)",
+      "inheritance": "incomplete_dominant",
+      "alleles": [
+        {
+          "id": "splash_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "splash_sw1",
+          "symbol": "SW1",
+          "name": "splashed white: white from below, bald face, often blue eyes"
+        }
+      ],
+      "dominance_order": [
+        "splash_sw1",
+        "splash_none"
+      ],
+      "effect": "SW1/SW1 adds more whiteness than one copy (weighted twice in whiteness).",
+      "wild_default_freq": {
+        "splash_none": 0.98,
+        "splash_sw1": 0.02
+      }
+    },
+    {
+      "id": "leopard",
+      "symbol": "LP",
+      "gene": "TRPM1",
+      "inheritance": "incomplete_dominant",
+      "alleles": [
+        {
+          "id": "leopard_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "leopard_lp",
+          "symbol": "LP",
+          "name": "leopard complex: mottled skin, striped hooves, white sclera; pattern set with patn1"
+        }
+      ],
+      "dominance_order": [
+        "leopard_lp",
+        "leopard_none"
+      ],
+      "effect": "LP/LP: few-spot or snowcap; LP/n: leopard, blanket or varnish. LP/LP carries night blindness (csnb).",
+      "wild_default_freq": {
+        "leopard_none": 0.98,
+        "leopard_lp": 0.02
+      }
+    },
+    {
+      "id": "patn1",
+      "symbol": "PATN1",
+      "gene": "RFWD3",
+      "inheritance": "dominant_modifier",
+      "alleles": [
+        {
+          "id": "patn1_none",
+          "symbol": "n",
+          "name": "wild type"
+        },
+        {
+          "id": "patn1_patn1",
+          "symbol": "PATN1",
+          "name": "pattern-1: large white area when LP present"
+        }
+      ],
+      "dominance_order": [
+        "patn1_patn1",
+        "patn1_none"
+      ],
+      "effect": "Invisible without LP (hidden carrier).",
+      "wild_default_freq": {
+        "patn1_none": 0.98,
+        "patn1_patn1": 0.02
+      }
+    }
+  ],
+  "performance_loci": [
+    {
+      "id": "mstn",
+      "symbol": "MSTN",
+      "gene": "MSTN (myostatin, the 'speed gene' in racing literature)",
+      "inheritance": "additive",
+      "alleles": [
+        {
+          "id": "mstn_c",
+          "symbol": "C",
+          "name": "sprint-favouring"
+        },
+        {
+          "id": "mstn_t",
+          "symbol": "T",
+          "name": "distance-favouring"
+        }
+      ],
+      "dominance_order": [
+        "mstn_c",
+        "mstn_t"
+      ],
+      "genotype_effects": {
+        "C/C": {
+          "label": "sprinter",
+          "accel_mult": 1.06,
+          "gallop_speed_mult": 1.02,
+          "stamina_pool_mult": 0.88
+        },
+        "C/T": {
+          "label": "middle distance",
+          "accel_mult": 1.02,
+          "gallop_speed_mult": 1.01,
+          "stamina_pool_mult": 0.97
+        },
+        "T/T": {
+          "label": "stayer",
+          "accel_mult": 0.97,
+          "gallop_speed_mult": 1.0,
+          "stamina_pool_mult": 1.1
+        }
+      },
+      "wild_default_freq": {
+        "mstn_c": 0.4,
+        "mstn_t": 0.6
+      }
+    },
+    {
+      "id": "dmrt1",
+      "symbol": "DMRT1",
+      "gene": "DMRT1 ('gait keeper')",
+      "inheritance": "recessive_ability",
+      "alleles": [
+        {
+          "id": "dmrt1_c",
+          "symbol": "C",
+          "name": "standard gaits"
+        },
+        {
+          "id": "dmrt1_a",
+          "symbol": "A",
+          "name": "permits ambling gaits"
+        }
+      ],
+      "dominance_order": [
+        "dmrt1_c",
+        "dmrt1_a"
+      ],
+      "genotype_effects": {
+        "C/C": {
+          "label": "standard",
+          "amble_quality": 0.0
+        },
+        "C/A": {
+          "label": "can learn amble (rough)",
+          "amble_quality": 0.45
+        },
+        "A/A": {
+          "label": "natural ambler",
+          "amble_quality": 1.0
+        }
+      },
+      "wild_default_freq": {
+        "dmrt1_c": 0.9,
+        "dmrt1_a": 0.1
+      }
+    }
+  ],
+  "special_trait_loci": [
+    {
+      "id": "ironfoot",
+      "kind": "beneficial",
+      "alleles": [
+        {
+          "id": "ironfoot_n",
+          "symbol": "N",
+          "name": "normal"
+        },
+        {
+          "id": "ironfoot_r",
+          "symbol": "if",
+          "name": "iron hoof"
+        }
+      ],
+      "expressed_when": "homozygous_recessive",
+      "effect": {
+        "hoof_wear_mult": 0.25,
+        "shoe_required": false
+      },
+      "display": "Ironfoot: hooves barely wear; unshod penalties removed.",
+      "wild_default_freq_recessive": 0.02
+    },
+    {
+      "id": "owl_eye",
+      "kind": "beneficial",
+      "alleles": [
+        {
+          "id": "owl_eye_n",
+          "symbol": "N",
+          "name": "normal"
+        },
+        {
+          "id": "owl_eye_r",
+          "symbol": "oe",
+          "name": "night sight"
+        }
+      ],
+      "expressed_when": "homozygous_recessive",
+      "effect": {
+        "night_spook_mult": 0.5,
+        "night_speed_cap_removed": true
+      },
+      "display": "Owl-Eyed: rides at full speed at night, half the night spooking.",
+      "wild_default_freq_recessive": 0.015
+    },
+    {
+      "id": "bellows",
+      "kind": "beneficial",
+      "alleles": [
+        {
+          "id": "bellows_n",
+          "symbol": "N",
+          "name": "normal"
+        },
+        {
+          "id": "bellows_r",
+          "symbol": "bw",
+          "name": "big lungs"
+        }
+      ],
+      "expressed_when": "homozygous_recessive",
+      "effect": {
+        "stamina_regen_mult": 1.3
+      },
+      "display": "Bellows: recovers its breath 30% faster.",
+      "wild_default_freq_recessive": 0.02
+    },
+    {
+      "id": "stoneheart",
+      "kind": "beneficial",
+      "alleles": [
+        {
+          "id": "stoneheart_n",
+          "symbol": "N",
+          "name": "normal"
+        },
+        {
+          "id": "stoneheart_r",
+          "symbol": "sh",
+          "name": "unflappable"
+        }
+      ],
+      "expressed_when": "homozygous_recessive",
+      "effect": {
+        "gunfire_spook_mult": 0.4
+      },
+      "display": "Stoneheart: gunfire barely registers.",
+      "wild_default_freq_recessive": 0.015
+    },
+    {
+      "id": "sheen",
+      "kind": "cosmetic",
+      "alleles": [
+        {
+          "id": "sheen_n",
+          "symbol": "N",
+          "name": "matte"
+        },
+        {
+          "id": "sheen_r",
+          "symbol": "sn",
+          "name": "metallic sheen"
+        }
+      ],
+      "expressed_when": "homozygous_recessive",
+      "effect": {
+        "coat_finish": "metallic"
+      },
+      "display": "Metallic sheen on the coat (game model; real basis of the Akhal-Teke sheen is not settled).",
+      "wild_default_freq_recessive": 0.01
+    },
+    {
+      "id": "wobble",
+      "kind": "deleterious",
+      "alleles": [
+        {
+          "id": "wobble_n",
+          "symbol": "N",
+          "name": "normal"
+        },
+        {
+          "id": "wobble_r",
+          "symbol": "wb",
+          "name": "weak hindquarters"
+        }
+      ],
+      "expressed_when": "homozygous_recessive",
+      "effect": {
+        "handling_mult": 0.85,
+        "max_jump_height_mult": 0.6
+      },
+      "display": "Wobbly Hind End: turns and jumps poorly.",
+      "wild_default_freq_recessive": 0.04
+    },
+    {
+      "id": "glass_wind",
+      "kind": "deleterious",
+      "alleles": [
+        {
+          "id": "glass_wind_n",
+          "symbol": "N",
+          "name": "normal"
+        },
+        {
+          "id": "glass_wind_r",
+          "symbol": "gw",
+          "name": "poor wind"
+        }
+      ],
+      "expressed_when": "homozygous_recessive",
+      "effect": {
+        "stamina_pool_mult": 0.8,
+        "gallop_drain_mult": 1.25
+      },
+      "display": "Glass Wind: tires early and roars when it gallops.",
+      "wild_default_freq_recessive": 0.04
+    }
+  ],
+  "polygenic_traits": [
+    {
+      "id": "speed",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.5,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.2361,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 6,
+      "drives": "top gallop speed",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "acceleration",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.45,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.4721,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 5,
+      "drives": "acceleration and gait-change response",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "stamina",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.45,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.4721,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 8,
+      "drives": "stamina pool and drain",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "agility",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.4,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.7386,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 5,
+      "drives": "turn rate, handling, jump clearance",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "strength",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.5,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.2361,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 5,
+      "drives": "carry and pull capacity, mass",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "constitution",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.35,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 3.0472,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 12,
+      "drives": "health pool, fertility, recovery",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "courage",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.4,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.7386,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 6,
+      "drives": "spook threshold vs threats",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "calmness",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.45,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.4721,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 6,
+      "drives": "spook threshold vs noise and surprise",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "willingness",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.4,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.7386,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 4,
+      "drives": "bond gain rate and training speed",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "conformation",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.5,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 2.2361,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 8,
+      "drives": "show score, hoof and joint durability",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "height",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.7,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 1.4639,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 3,
+      "drives": "withers height, mass, stride",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "white_marking",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.7,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 1.4639,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 0,
+      "drives": "extent of face and leg white",
+      "wild_default_plus_freq": 0.5
+    },
+    {
+      "id": "pattern_mod",
+      "loci_count": 10,
+      "alleles_per_locus": [
+        0,
+        1
+      ],
+      "score_points_per_plus_allele": 5,
+      "heritability_h2": 0.6,
+      "heritability_note": "Game value defined at a reference population with plus-allele frequency 0.5. Deliberately higher than most real equine performance estimates (roughly 0.1 to 0.4) so that selection is felt within a few generations.",
+      "environment_sd_allele_units": 1.8257,
+      "score_formula": "score = clamp(5 * (G + z_env * environment_sd_allele_units), 0, 100) where G = count of plus alleles across 20 slots",
+      "inbreeding_depression_points_at_f_0_25": 0,
+      "drives": "leopard blanket vs varnish when no PATN1",
+      "wild_default_plus_freq": 0.5
+    }
+  ],
+  "phenotype_rules": {
+    "order": [
+      "base",
+      "cream_state",
+      "dun",
+      "champagne",
+      "silver",
+      "colour_id",
+      "spotting",
+      "roan",
+      "leopard",
+      "markings",
+      "grey_stage",
+      "finish"
+    ],
+    "base": [
+      {
+        "if": "extension has no extension_black",
+        "base": "chestnut"
+      },
+      {
+        "if": "agouti has agouti_bay",
+        "base": "bay"
+      },
+      {
+        "if": "agouti has agouti_seal",
+        "base": "seal_brown"
+      },
+      {
+        "if": "otherwise",
+        "base": "black"
+      }
+    ],
+    "cream_states": [
+      {
+        "cream_count": 0,
+        "pearl_count": 0,
+        "state": "none"
+      },
+      {
+        "cream_count": 0,
+        "pearl_count": 1,
+        "state": "none",
+        "note": "single pearl is invisible (hidden carrier)"
+      },
+      {
+        "cream_count": 0,
+        "pearl_count": 2,
+        "state": "pearl"
+      },
+      {
+        "cream_count": 1,
+        "pearl_count": 0,
+        "state": "cream"
+      },
+      {
+        "cream_count": 1,
+        "pearl_count": 1,
+        "state": "cream_pearl"
+      },
+      {
+        "cream_count": 2,
+        "pearl_count": 0,
+        "state": "double_cream"
+      }
+    ],
+    "dun": "dun = has dun_dun; primitive_marks = 'faint' if not dun and has dun_nd1 else 'none'",
+    "champagne": "champagne = has champagne_ch",
+    "silver": "silver_visible = has silver_z and base != chestnut",
+    "colour_id": "join non-empty parts with '_': ['silver' if silver_visible, 'dun' if dun, 'champagne' if champagne, cream_state if != 'none', base]",
+    "spotting": {
+      "weights": {
+        "tobiano_to": 0.45,
+        "frame_o": 0.35,
+        "kit_sb1": 0.3,
+        "splash_sw1": 0.3,
+        "kit_w20": 0.1
+      },
+      "weights_note": "summed per allele copy present (SW1/SW1 counts 0.60). W20 adds whiteness but is never itself a spotting gene.",
+      "rules_in_order": [
+        {
+          "if": "kit has kit_w",
+          "spotting": "dominant_white",
+          "hides_roan_and_leopard": true
+        },
+        {
+          "if": "kit is kit_sb1/kit_sb1",
+          "spotting": "sabino_white",
+          "hides_roan_and_leopard": true
+        },
+        {
+          "if": "no spotting genes (tobiano_to, frame_o, kit_sb1, splash_sw1)",
+          "spotting": "none"
+        },
+        {
+          "if": "exactly one spotting gene type present",
+          "spotting": "that one: tobiano | frame | sabino | splash"
+        },
+        {
+          "if": "two or more types and whiteness >= 0.95",
+          "spotting": "medicine_hat"
+        },
+        {
+          "if": "two or more types and tobiano present",
+          "spotting": "tovero"
+        },
+        {
+          "if": "two or more types otherwise",
+          "spotting": "overo_mix"
+        }
+      ]
+    },
+    "roan": "roan = has roan_rn and spotting not in [dominant_white, sabino_white]",
+    "leopard": {
+      "hidden_when_spotting": [
+        "dominant_white",
+        "sabino_white"
+      ],
+      "table": [
+        {
+          "lp_count": 0,
+          "patn1": "any",
+          "pattern_mod_score": "any",
+          "leopard": "none"
+        },
+        {
+          "lp_count": 1,
+          "patn1": true,
+          "pattern_mod_score": "any",
+          "leopard": "leopard"
+        },
+        {
+          "lp_count": 1,
+          "patn1": false,
+          "pattern_mod_score": ">=50",
+          "leopard": "blanket"
+        },
+        {
+          "lp_count": 1,
+          "patn1": false,
+          "pattern_mod_score": "<50",
+          "leopard": "varnish"
+        },
+        {
+          "lp_count": 2,
+          "patn1": true,
+          "pattern_mod_score": "any",
+          "leopard": "fewspot"
+        },
+        {
+          "lp_count": 2,
+          "patn1": false,
+          "pattern_mod_score": ">=50",
+          "leopard": "snowcap"
+        },
+        {
+          "lp_count": 2,
+          "patn1": false,
+          "pattern_mod_score": "<50",
+          "leopard": "varnish"
+        }
+      ]
+    },
+    "pattern_id": "spotting if spotting in [dominant_white, sabino_white]; else join non-empty parts with '_': [spotting if != 'none' else 'solid', 'roan' if roan, leopard if != 'none']",
+    "markings": {
+      "score": "m = white_marking_score/100 + 0.25*count(kit_sb1) + 0.12*count(kit_w20) + 0.08*count(splash_sw1) + (0.10 if base == chestnut else 0)",
+      "face_thresholds": [
+        [
+          0.25,
+          "none"
+        ],
+        [
+          0.4,
+          "star"
+        ],
+        [
+          0.55,
+          "strip"
+        ],
+        [
+          0.8,
+          "blaze"
+        ],
+        [
+          99,
+          "bald"
+        ]
+      ],
+      "leg_thresholds": [
+        [
+          0.3,
+          "none"
+        ],
+        [
+          0.5,
+          "coronet"
+        ],
+        [
+          0.75,
+          "sock"
+        ],
+        [
+          99,
+          "stocking"
+        ]
+      ],
+      "face_order": [
+        "none",
+        "star",
+        "strip",
+        "blaze",
+        "bald"
+      ],
+      "leg_order": [
+        "none",
+        "coronet",
+        "sock",
+        "stocking"
+      ],
+      "pattern_minimums": {
+        "frame": {
+          "face": "blaze"
+        },
+        "splash": {
+          "face": "bald",
+          "legs": "sock"
+        },
+        "sabino": {
+          "face": "blaze",
+          "legs": "stocking"
+        },
+        "tobiano": {
+          "legs": "sock"
+        },
+        "tovero": {
+          "face": "blaze",
+          "legs": "stocking"
+        },
+        "overo_mix": {
+          "face": "bald",
+          "legs": "stocking"
+        },
+        "medicine_hat": {
+          "face": "bald",
+          "legs": "stocking"
+        },
+        "dominant_white": {
+          "face": "bald",
+          "legs": "stocking"
+        },
+        "sabino_white": {
+          "face": "bald",
+          "legs": "stocking"
+        }
+      },
+      "rule": "face = max(threshold result, pattern minimum) by face_order; legs likewise"
+    },
+    "grey": {
+      "age_unit": "horse_years (see growth.age_years_formula)",
+      "stage_ids": [
+        "none",
+        "greying",
+        "steel",
+        "dapple",
+        "light",
+        "white",
+        "fleabitten"
+      ],
+      "thresholds_years_heterozygous": [
+        1.0,
+        2.5,
+        4.0,
+        7.0,
+        10.0,
+        15.0
+      ],
+      "homozygous_threshold_mult": 0.7,
+      "homozygous_max_stage": "white",
+      "rule": "no grey_g -> 'none'; else stage = stage_ids[count of thresholds <= age] (thresholds scaled by mult for G/G, capped at max stage for G/G)"
+    },
+    "finish": "metallic if sheen_r/sheen_r else matte",
+    "phenotype_key": "{colour_id}|{pattern_id}|{face}|{legs}|{primitive_marks}|{grey_stage}|{finish}"
+  },
+  "non_viable": [
+    {
+      "id": "lethal_white_overo",
+      "genotype": {
+        "frame": [
+          "frame_o",
+          "frame_o"
+        ]
+      },
+      "real_basis": "EDNRB homozygotes are born white with intestinal aganglionosis and do not survive.",
+      "game_handling": "Treated as a pregnancy that did not take. No foal is ever shown. The horse doctor names the cause if both parents are tested; stud fee refunded under the live-foal guarantee."
+    },
+    {
+      "id": "dominant_white_homozygote",
+      "genotype": {
+        "kit": [
+          "kit_w",
+          "kit_w"
+        ]
+      },
+      "real_basis": "Several KIT dominant-white alleles are presumed embryonic lethal when homozygous (not confirmed for all).",
+      "game_handling": "Same as above: did not take."
+    }
+  ],
+  "health_conditions": [
+    {
+      "id": "mcoa",
+      "trigger": "has silver_z",
+      "effect_het": {
+        "night_spook_threshold_delta": -2
+      },
+      "effect_hom": {
+        "night_spook_threshold_delta": -6
+      },
+      "display": "Silver eyes: harmless by day, a touch jumpy at night.",
+      "real_basis": "Multiple congenital ocular anomalies linked to PMEL17 silver."
+    },
+    {
+      "id": "csnb",
+      "trigger": "leopard is leopard_lp/leopard_lp",
+      "effect_hom": {
+        "night_spook_threshold_delta": -12,
+        "night_speed_cap_mps": 6.5
+      },
+      "display": "Night blind: will not gallop after dark and spooks easily at night.",
+      "real_basis": "Congenital stationary night blindness in LP homozygotes."
+    },
+    {
+      "id": "grey_melanoma",
+      "trigger": "has grey_g and age_years >= 15",
+      "effect_het": {
+        "max_health_mult": 0.92
+      },
+      "display": "Old grey lumps: slightly less hardy in old age.",
+      "real_basis": "Grey horses have high melanoma incidence with age."
+    }
+  ],
+  "mutation": {
+    "coat_locus_rate_per_gamete": 5e-05,
+    "coat_mutation_targets": {
+      "kit": "kit_w",
+      "tobiano": "tobiano_to",
+      "silver": "silver_z",
+      "champagne": "champagne_ch",
+      "dun": "dun_nd2",
+      "grey": "grey_g",
+      "leopard": "leopard_lp",
+      "splash": "splash_sw1",
+      "extension": "extension_red",
+      "agouti": "agouti_black",
+      "cream": "cream_cream",
+      "roan": "roan_rn",
+      "frame": "frame_o",
+      "patn1": "patn1_patn1"
+    },
+    "coat_mutation_rule": "if u_mut < rate: replace the inherited allele with the target (no-op if it already is the target). A visible result is a 'sport' foal; the pedigree book flags it.",
+    "performance_locus_rate_per_gamete": 0.0,
+    "special_trait_rate_per_gamete": 0.0005,
+    "special_trait_rule": "if u_mut < rate: inherited N allele becomes the recessive allele (never reverse).",
+    "polygenic_flip_rate_per_locus_slot": 0.002
+  },
+  "inbreeding": {
+    "method": "Wright coefficient F via tabular kinship over the stored pedigree; F_foal = kinship(sire, dam).",
+    "founder_assumptions": {
+      "unpapered_bought": 0.0,
+      "same_wild_herd_kinship": 0.0625,
+      "same_legendary_bloodline_kinship": 0.125,
+      "pedigree_depth_limit_generations": 8
+    },
+    "consequences": {
+      "trait_penalty": "score -= inbreeding_depression_points_at_f_0_25 * (F / 0.25)",
+      "conception_mult": "max(0.2, 1 - 1.2 * F)",
+      "foal_vigour_note": "Recessive defects (wobble, glass_wind) surface naturally because homozygosity rises; no extra rule needed."
+    },
+    "ui_warning_thresholds": {
+      "caution": 0.0625,
+      "warning": 0.125,
+      "strong_warning": 0.25
+    },
+    "examples": {
+      "parent_offspring": 0.25,
+      "full_siblings": 0.25,
+      "half_siblings": 0.125,
+      "first_cousins": 0.0625
+    }
+  },
+  "reproduction": {
+    "base_conception_chance": 0.85,
+    "conception_formula": "p = base * mare_fertility * stallion_fertility * conception_mult(F_foal); fertility = clamp(0.7 + 0.004*constitution - age_penalty, 0.3, 1.1)",
+    "age_penalty": "0 below 15 horse-years, then 0.03 per year",
+    "non_viable_check": "after genotype is drawn: if any non_viable genotype -> outcome 'did_not_take'",
+    "sex_ratio_female": 0.5,
+    "species_crosses": {
+      "horse_x_horse": "horse",
+      "donkey_jack_x_horse_mare": "mule (sterile)",
+      "horse_stallion_x_donkey_jenny": "hinny (sterile)",
+      "donkey_x_donkey": "donkey"
+    }
+  },
+  "growth": {
+    "game_day_note": "Durations are in game days. Assumes 1 game day = 48 real minutes (systems agent owns the clock; rescale if it changes).",
+    "gestation_game_days": 2.0,
+    "stages": [
+      {
+        "id": "foal",
+        "from_day": 0.0,
+        "to_day": 1.5,
+        "rideable": false,
+        "follows_dam": true,
+        "body_scale": 0.55
+      },
+      {
+        "id": "weanling",
+        "from_day": 1.5,
+        "to_day": 3.0,
+        "rideable": false,
+        "follows_dam": false,
+        "body_scale": 0.72
+      },
+      {
+        "id": "yearling",
+        "from_day": 3.0,
+        "to_day": 5.0,
+        "rideable": false,
+        "follows_dam": false,
+        "body_scale": 0.86
+      },
+      {
+        "id": "green",
+        "from_day": 5.0,
+        "to_day": 8.0,
+        "rideable": true,
+        "follows_dam": false,
+        "body_scale": 0.95
+      },
+      {
+        "id": "prime",
+        "from_day": 8.0,
+        "to_day": 60.0,
+        "rideable": true,
+        "follows_dam": false,
+        "body_scale": 1.0
+      },
+      {
+        "id": "veteran",
+        "from_day": 60.0,
+        "to_day": 100.0,
+        "rideable": true,
+        "follows_dam": false,
+        "body_scale": 1.0
+      },
+      {
+        "id": "retired",
+        "from_day": 100.0,
+        "to_day": null,
+        "rideable": false,
+        "follows_dam": false,
+        "body_scale": 1.0
+      }
+    ],
+    "breeding_min_age_days": 6.0,
+    "mare_rest_after_foaling_days": 1.0,
+    "stallion_covers_per_game_day": 1,
+    "stat_maturity": "stat_mult = 0.80 at day 5 rising linearly to 1.0 at day 8; veteran: speed/accel/stamina -0.25%/day after day 60 (floor 0.85)",
+    "age_years_formula": "years = day * 0.6 for day <= 5 (birth to 3 years); then 3 + (day - 5) * 0.3"
+  }
+}

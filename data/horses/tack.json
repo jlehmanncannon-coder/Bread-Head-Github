@@ -1,0 +1,479 @@
+{
+ "schema_version": 1,
+ "stacking": "Multipliers (*_mult) multiply across all equipped items; adds (*_add*) sum. surface_speed_mult entries multiply the surface table value for that surface only. Missing effect = neutral.",
+ "slots": [
+  "saddle",
+  "stirrups",
+  "bridle",
+  "blanket",
+  "saddlebags",
+  "shoes"
+ ],
+ "durability_note": "durability in riding-km before a repair at a stable (cost 10% of price, min $1). Broken tack keeps working at half its effects.",
+ "price_note": "1893 dollars, approximate. Systems agent owns final economy.",
+ "saddles": [
+  {
+   "id": "saddle_ranch_double_rig",
+   "display_name": "Calloway-Plain Ranch Saddle",
+   "price_usd": 0,
+   "mass_kg": 14.0,
+   "effects": {
+    "rider_throw_resist_add": 10,
+    "turn_rate_mult": 1.0,
+    "stamina_drain_mult": 1.0,
+    "carry_capacity_add_kg": 0
+   },
+   "historical_basis": "Double-rigged western stock saddle",
+   "weapon_slots_long": 2,
+   "saddlebag_mounts": 2,
+   "lasso_horn": true,
+   "durability": 1000,
+   "starter": true
+  },
+  {
+   "id": "saddle_slick_fork_cutter",
+   "display_name": "Pinwheel Cutting Saddle",
+   "price_usd": 48,
+   "mass_kg": 12.5,
+   "effects": {
+    "rider_throw_resist_add": 14,
+    "turn_rate_mult": 1.06,
+    "accel_mult": 1.02,
+    "stamina_drain_mult": 1.0
+   },
+   "historical_basis": "Low-cantle western working saddle for cattle work",
+   "weapon_slots_long": 2,
+   "saddlebag_mounts": 2,
+   "lasso_horn": true,
+   "durability": 1000
+  },
+  {
+   "id": "saddle_vaquero_big_horn",
+   "display_name": "Dinner-Plate Vaquero Saddle",
+   "price_usd": 72,
+   "mass_kg": 16.0,
+   "effects": {
+    "rider_throw_resist_add": 18,
+    "turn_rate_mult": 1.0,
+    "lasso_hold_strength_mult": 1.4,
+    "stamina_drain_mult": 1.03
+   },
+   "historical_basis": "Californio/Mexican vaquero saddle with wide flat horn for dallying",
+   "weapon_slots_long": 2,
+   "saddlebag_mounts": 2,
+   "lasso_horn": true,
+   "durability": 1200
+  },
+  {
+   "id": "saddle_army_slick_seat",
+   "display_name": "Quartermaster Slick-Seat",
+   "price_usd": 28,
+   "mass_kg": 9.5,
+   "effects": {
+    "rider_throw_resist_add": 4,
+    "stamina_drain_mult": 0.94,
+    "stamina_regen_mult": 1.05
+   },
+   "historical_basis": "Open-tree cavalry saddle (light, cool on the back)",
+   "weapon_slots_long": 1,
+   "saddlebag_mounts": 3,
+   "lasso_horn": false,
+   "durability": 900
+  },
+  {
+   "id": "saddle_flat_postage_stamp",
+   "display_name": "Grand Terminus Flat Saddle",
+   "price_usd": 55,
+   "mass_kg": 5.5,
+   "effects": {
+    "rider_throw_resist_add": -10,
+    "gallop_speed_mult": 1.02,
+    "jump_height_add_m": 0.15,
+    "stamina_drain_mult": 0.96
+   },
+   "historical_basis": "English hunting/flat saddle",
+   "weapon_slots_long": 1,
+   "saddlebag_mounts": 0,
+   "lasso_horn": false,
+   "durability": 700,
+   "cover_leak_tag": "refined_tack"
+  },
+  {
+   "id": "saddle_race_exercise",
+   "display_name": "Paddock Featherweight",
+   "price_usd": 85,
+   "mass_kg": 2.5,
+   "effects": {
+    "rider_throw_resist_add": -20,
+    "gallop_speed_mult": 1.04,
+    "accel_mult": 1.03,
+    "stamina_drain_mult": 0.92
+   },
+   "historical_basis": "Racing/exercise saddle",
+   "weapon_slots_long": 0,
+   "saddlebag_mounts": 0,
+   "lasso_horn": false,
+   "durability": 500,
+   "race_legal": true
+  },
+  {
+   "id": "saddle_side_saddle",
+   "display_name": "Aunt Eugenia's Side-Saddle",
+   "price_usd": 95,
+   "mass_kg": 11.0,
+   "effects": {
+    "rider_throw_resist_add": -5,
+    "turn_rate_mult": 0.95
+   },
+   "historical_basis": "Ladies' side-saddle with leaping head",
+   "weapon_slots_long": 0,
+   "saddlebag_mounts": 1,
+   "lasso_horn": false,
+   "durability": 800,
+   "cover_leak_tag": "high_society_riding",
+   "notes": "Cash rides it disturbingly well."
+  },
+  {
+   "id": "saddle_sawbuck_pack",
+   "display_name": "Sawbuck Pack Saddle",
+   "price_usd": 22,
+   "mass_kg": 8.0,
+   "effects": {
+    "carry_capacity_add_kg": 25,
+    "rider_allowed": false
+   },
+   "historical_basis": "Sawbuck pack saddle for mules and pack horses",
+   "weapon_slots_long": 2,
+   "saddlebag_mounts": 4,
+   "lasso_horn": false,
+   "durability": 1200
+  }
+ ],
+ "stirrups": [
+  {
+   "id": "stirrup_wood_open",
+   "display_name": "Bent-Ash Stirrups",
+   "price_usd": 0,
+   "mass_kg": 1.2,
+   "effects": {
+    "rider_throw_resist_add": 0
+   },
+   "historical_basis": "Bent wooden stirrups",
+   "starter": true
+  },
+  {
+   "id": "stirrup_tapadero",
+   "display_name": "Brushbuster Taps",
+   "price_usd": 14,
+   "mass_kg": 2.0,
+   "effects": {
+    "rider_throw_resist_add": 6,
+    "drag_on_throw_chance_mult": 0.0,
+    "brush_damage_mult": 0.5
+   },
+   "historical_basis": "Hooded tapaderos: keep the foot from going through and protect from brush"
+  },
+  {
+   "id": "stirrup_iron_english",
+   "display_name": "Bright-Iron Stirrups",
+   "price_usd": 9,
+   "mass_kg": 0.9,
+   "effects": {
+    "rider_throw_resist_add": -2,
+    "mount_time_mult": 0.85
+   },
+   "historical_basis": "Iron English stirrups",
+   "cover_leak_tag": "refined_tack"
+  },
+  {
+   "id": "stirrup_oxbow",
+   "display_name": "Oxbow Stirrups",
+   "price_usd": 7,
+   "mass_kg": 1.4,
+   "effects": {
+    "rider_throw_resist_add": 8,
+    "mount_time_mult": 1.1
+   },
+   "historical_basis": "Narrow round-bottom oxbow stirrups (deep foot seat)"
+  }
+ ],
+ "bridles": [
+  {
+   "id": "bridle_snaffle",
+   "display_name": "Plain Snaffle Bridle",
+   "price_usd": 0,
+   "mass_kg": 1.0,
+   "effects": {
+    "turn_rate_mult": 1.0,
+    "bond_gain_mult": 1.0
+   },
+   "historical_basis": "Snaffle bit and headstall",
+   "starter": true
+  },
+  {
+   "id": "bridle_curb_spade",
+   "display_name": "Silver-Concho Spade Bit",
+   "price_usd": 40,
+   "mass_kg": 1.4,
+   "effects": {
+    "turn_rate_mult": 1.1,
+    "turn_response_tau_mult": 0.8,
+    "bond_gain_mult": 0.85,
+    "spook_recover_time_mult": 0.8
+   },
+   "historical_basis": "Spade/curb bit for a finished horse: precise, harsh in bad hands"
+  },
+  {
+   "id": "bridle_bosal_hackamore",
+   "display_name": "Rawhide Nose-Rope Hackamore",
+   "price_usd": 18,
+   "mass_kg": 0.8,
+   "effects": {
+    "turn_rate_mult": 0.94,
+    "bond_gain_mult": 1.25,
+    "taming_settle_mult": 1.15
+   },
+   "historical_basis": "Bosal hackamore (bitless)"
+  },
+  {
+   "id": "bridle_blinkers",
+   "display_name": "Undertaker's Blinkers",
+   "price_usd": 12,
+   "mass_kg": 1.2,
+   "effects": {
+    "spook_threshold_add": 12,
+    "peripheral_spook_mult": 0.5,
+    "turn_rate_mult": 0.97
+   },
+   "historical_basis": "Blinkered driving bridle"
+  },
+  {
+   "id": "bridle_racing",
+   "display_name": "Lightfoot Race Bridle",
+   "price_usd": 25,
+   "mass_kg": 0.6,
+   "effects": {
+    "accel_mult": 1.02,
+    "turn_rate_mult": 0.98
+   },
+   "historical_basis": "Racing bridle with ring bit",
+   "race_legal": true
+  }
+ ],
+ "blankets": [
+  {
+   "id": "blanket_wool_trade",
+   "display_name": "Striped Wool Blanket",
+   "price_usd": 0,
+   "mass_kg": 2.0,
+   "effects": {
+    "stamina_regen_mult": 1.0,
+    "cold_resist_c": 2
+   },
+   "historical_basis": "Wool trade blanket",
+   "starter": true
+  },
+  {
+   "id": "blanket_felt_pad",
+   "display_name": "Thick Felt Pad",
+   "price_usd": 6,
+   "mass_kg": 1.5,
+   "effects": {
+    "stamina_drain_mult": 0.98,
+    "saddle_sore_mult": 0.5
+   },
+   "historical_basis": "Felt saddle pad"
+  },
+  {
+   "id": "blanket_sheepskin",
+   "display_name": "Sheepskin Numnah",
+   "price_usd": 11,
+   "mass_kg": 2.2,
+   "effects": {
+    "stamina_drain_mult": 0.97,
+    "cold_resist_c": 6,
+    "bond_gain_mult": 1.05
+   },
+   "historical_basis": "Sheepskin pad"
+  },
+  {
+   "id": "blanket_linen_cooler",
+   "display_name": "Linen Desert Cooler",
+   "price_usd": 9,
+   "mass_kg": 0.8,
+   "effects": {
+    "heat_resist_c": 8,
+    "stamina_drain_mult_hot": 0.9
+   },
+   "historical_basis": "Linen cooler for heat"
+  },
+  {
+   "id": "blanket_quilted_winter",
+   "display_name": "Quilted Mountain Rug",
+   "price_usd": 14,
+   "mass_kg": 3.5,
+   "effects": {
+    "cold_resist_c": 14,
+    "stamina_drain_mult_cold": 0.88,
+    "stamina_drain_mult_hot": 1.15
+   },
+   "historical_basis": "Quilted winter rug"
+  },
+  {
+   "id": "blanket_monogram_silk",
+   "display_name": "Monogrammed Silk Show Sheet",
+   "price_usd": 120,
+   "mass_kg": 0.7,
+   "effects": {
+    "show_presentation_add": 6
+   },
+   "historical_basis": "Show sheet with embroidered initials",
+   "cover_leak_tag": "family_monogram",
+   "notes": "Embroidered 'C.P.H. IV'. Do not let the gang see it."
+  }
+ ],
+ "saddlebags": [
+  {
+   "id": "bags_small_pair",
+   "display_name": "Possibles Bags",
+   "price_usd": 0,
+   "mass_kg": 1.5,
+   "effects": {
+    "inventory_slots": 8,
+    "volume_l": 20
+   },
+   "historical_basis": "Small leather possibles bags",
+   "starter": true
+  },
+  {
+   "id": "bags_double_cantle",
+   "display_name": "Double Cantle Bags",
+   "price_usd": 16,
+   "mass_kg": 3.0,
+   "effects": {
+    "inventory_slots": 16,
+    "volume_l": 45
+   },
+   "historical_basis": "Large cantle saddlebags"
+  },
+  {
+   "id": "bags_tooled_gunsmith",
+   "display_name": "Tooled Rifle-Boot Bags",
+   "price_usd": 38,
+   "mass_kg": 4.5,
+   "effects": {
+    "inventory_slots": 16,
+    "volume_l": 40,
+    "weapon_slots_long_add": 1,
+    "ammo_capacity_mult": 1.5
+   },
+   "historical_basis": "Saddlebags with an extra rifle scabbard"
+  },
+  {
+   "id": "bags_mule_panniers",
+   "display_name": "Wicker-and-Canvas Panniers",
+   "price_usd": 20,
+   "mass_kg": 7.0,
+   "effects": {
+    "inventory_slots": 32,
+    "volume_l": 120,
+    "carry_capacity_add_kg": 0,
+    "gallop_speed_mult": 0.92
+   },
+   "historical_basis": "Pack panniers (pack saddle or mule only)",
+   "requires": "saddle_sawbuck_pack"
+  }
+ ],
+ "horseshoes": [
+  {
+   "id": "shoes_barefoot",
+   "display_name": "Barefoot",
+   "price_usd": 0,
+   "mass_kg": 0.0,
+   "effects": {
+    "hoof_wear_mult": 1.0,
+    "surface_speed_mult": {
+     "stone": 0.85,
+     "rail_ballast": 0.85
+    },
+    "noise_mult": 0.8
+   },
+   "historical_basis": "Unshod hooves",
+   "starter": true
+  },
+  {
+   "id": "shoes_plain_steel",
+   "display_name": "Plain Keg Shoes",
+   "price_usd": 3,
+   "mass_kg": 2.0,
+   "effects": {
+    "hoof_wear_mult": 0.3,
+    "surface_speed_mult": {
+     "stone": 1.0,
+     "rail_ballast": 1.0
+    }
+   },
+   "historical_basis": "Factory keg shoes, the standard"
+  },
+  {
+   "id": "shoes_racing_plates",
+   "display_name": "Feather Plates",
+   "price_usd": 8,
+   "mass_kg": 0.8,
+   "effects": {
+    "hoof_wear_mult": 0.6,
+    "gallop_speed_mult": 1.02,
+    "accel_mult": 1.02,
+    "surface_speed_mult": {
+     "stone": 0.95,
+     "ice": 0.7
+    }
+   },
+   "historical_basis": "Light aluminium-style racing plates (iron in 1893; game-light)",
+   "race_legal": true
+  },
+  {
+   "id": "shoes_ice_studs",
+   "display_name": "Hob-Nail Ice Shoes",
+   "price_usd": 7,
+   "mass_kg": 2.4,
+   "effects": {
+    "hoof_wear_mult": 0.4,
+    "surface_speed_mult": {
+     "ice": 1.0,
+     "snow_shallow": 1.05,
+     "stone": 0.95
+    },
+    "slip_chance_ice_mult": 0.0
+   },
+   "historical_basis": "Calked/studded winter shoes"
+  },
+  {
+   "id": "shoes_mud_caulks",
+   "display_name": "Swamp Caulks",
+   "price_usd": 6,
+   "mass_kg": 2.2,
+   "effects": {
+    "hoof_wear_mult": 0.4,
+    "surface_speed_mult": {
+     "mud": 1.15,
+     "sand": 0.95
+    }
+   },
+   "historical_basis": "Toe-and-heel caulks for soft ground"
+  },
+  {
+   "id": "shoes_bar_corrective",
+   "display_name": "Farrier's Bar Shoes",
+   "price_usd": 12,
+   "mass_kg": 2.6,
+   "effects": {
+    "hoof_wear_mult": 0.2,
+    "health_regen_mult": 1.2,
+    "accel_mult": 0.97,
+    "lameness_recover_mult": 2.0
+   },
+   "historical_basis": "Bar shoes for hoof problems"
+  }
+ ]
+}
