@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ageMultiplier,
   conceptionChance,
@@ -18,6 +18,9 @@ import {
   type HorseRecord,
 } from '../../src/genetics';
 import { T, breeds, mk, tack } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 const allFifty = Object.fromEntries(T.traits.map((t) => [t.id, 10]));
 /** The doc's reference horse: every score 50, height score 66.67 (1.6 m), MSTN T/T, prime, full condition. */

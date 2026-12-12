@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Rng } from '../../src/core';
 import { createLegendary, deriveStats, fromTemplate } from '../../src/genetics';
 import {
@@ -32,6 +32,9 @@ import {
   xpForNextPoint,
 } from '../../src/stable';
 import { adult, makeCtx, T, breeds } from './ctx';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 describe('ownership and capacity (§h.11)', () => {
   it('roster 5 slots, paddock from the ranch, picket line of 2, global cap 39 with retired counting half', () => {

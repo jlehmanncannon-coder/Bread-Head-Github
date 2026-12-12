@@ -46,7 +46,7 @@ export const musicPiece: SoundFn = (ctx, dest, p, rng) => {
     const maxBeat = loops === Infinity ? Infinity : loops * piece.loopBeats;
     if (beat >= maxBeat) return endAt === Infinity ? t + 3600 : endAt + 1;
     for (const tr of tracks) {
-      if (tr.target < 0.001 && tr.g.gain.value < 0.001) continue;
+      if (!st.all_tracks && tr.target < 0.001 && tr.g.gain.value < 0.001) continue;
       for (const e of eventsInWindow(tr.t, piece.loopBeats, beat, beat + window)) {
         const at = t + (e.absBeat - beat) * spb;
         const dur = e.durBeats * spb;
@@ -74,17 +74,6 @@ export const musicPiece: SoundFn = (ctx, dest, p, rng) => {
     tail: 2.5,
   });
 };
-
-/** Offline/scripted intensity changes: schedule a crossfade at an exact context time. */
-export function scheduleIntensity(voice: Voice, ctx: BaseAudioContext, intensity: number | string, when: number): void {
-  const now = ctx.currentTime;
-  if (when <= now) voice.update({ intensity });
-  else {
-    // Offline contexts cannot run timers; re-render with a scene that calls update at start
-    // and uses setTargetAtTime from `when`. Live code should simply call voice.update at the time.
-    voice.update({ intensity, crossfade_s: 2 });
-  }
-}
 
 /** Convenience wrapper for the game: one piece at a time, crossfading intensity. */
 export class MusicPlayer {

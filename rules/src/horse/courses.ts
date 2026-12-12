@@ -16,7 +16,7 @@ const EAST = Math.PI / 2;
 /** Steer back toward a line z = zLine while heading east (a gentle ride bot; it is "the player"). */
 export function holdLine(v: CourseView, zLine = 0, maxDeg = 15): number {
   const err = v.h.pos.z - zLine;
-  return EAST + Math.max(-maxDeg, Math.min(maxDeg, err * 1.2)) * DEG;
+  return EAST + Math.max(-maxDeg, Math.min(maxDeg, err * 3)) * DEG;
 }
 
 const fence = (id: string, x: number, height: number, width = 8, z = 0): Obstacle => ({

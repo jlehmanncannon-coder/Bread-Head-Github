@@ -177,19 +177,7 @@ export function planRoads(g: Ground, world: Territory, rail: RailPlan): RoadPlan
         if (g.townAt(roadPoint(L, s + 60 * d).x, roadPoint(L, s + 60 * d).z, 0)) continue; // straight into another town
         const p = roadPoint(L, s);
         const half = L.road.width_m / 2;
-        // town-limit sign on the right of traffic entering town (travelling -d)
-        if (t.id !== 'grand_terminus' || L.road.type === 'main_road') {
-          const fx = -p.tx * d, fz = -p.tz * d; // direction of travel into town
-          const rx = -fz, rz = fx;
-          const x = p.x + rx * (half + 3), z = p.z + rz * (half + 3);
-          if (g.free(x, z, 1.5, { road: 0.8, rail: 2, pad: -1000, slope: 0.7 }) && spotFree(x, z, 40)) {
-            usedSpots.push([x, z]);
-            plan.pieces.push({
-              kind: 'town_sign', x, z, yaw: Math.atan2(fx, fz) , seed: hashString(t.id + L.road.id + d), r: 2.2,
-              text: [t.name.toUpperCase(), (t.motto ?? '').toUpperCase(), `POP. ${t.population ?? 'SOME'}`], upTo: 1, src: `road:${L.road.id}`,
-            });
-          }
-        }
+        // (town-limit signs are the settlements feature's)
         // signpost a little further out
         const s2 = s + 45 * d;
         if (s2 <= 10 || s2 >= L.length - 10) continue;

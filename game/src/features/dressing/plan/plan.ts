@@ -15,7 +15,10 @@ export interface TileBucket {
   index: number;
   tx: number; tz: number;
   pieces: Piece[];
+  /** Ranges of rail.paths (every track) in this tile. */
   tracks: TrackRange[];
+  /** Ranges of rail.centres (one per line) in this tile. */
+  centres: TrackRange[];
 }
 
 export interface WorldPlan {
@@ -50,31 +53,17 @@ export function planWorld(terrain: Terrain, world: Territory): WorldPlan {
   const tiles: (TileBucket | null)[] = new Array(TILES_X * TILES_Z).fill(null);
   const bucket = (i: number): TileBucket => {
     let b = tiles[i];
-    if (!b) tiles[i] = b = { index: i, tx: i % TILES_X, tz: Math.floor(i / TILES_X), pieces: [], tracks: [] };
+    if (!b) tiles[i] = b = { index: i, tx: i % TILES_X, tz: Math.floor(i / TILES_X), pieces: [], tracks: [], centres: [] };
     return b;
   };
   for (const p of pieces) bucket(tileIndex(p.x, p.z)).pieces.push(p);
 
   // track ranges: split each path where it crosses tile borders, at exact arc lengths shared by both sides
-  rail.paths.forEach((p, pi) => {
-    let cur = tileIndex(p.xs[0], p.zs[0]);
-    let s0 = 0;
-    for (let i = 1; i < p.n; i++) {
-      const ti = tileIndex(p.xs[i], p.zs[i]);
-      if (ti === cur) continue;
-      // border between samples i-1 and i: find the crossing fraction on X or Z
-      const ax = p.xs[i - 1], az = p.zs[i - 1], bx = p.xs[i], bz = p.zs[i];
-      let f = 0.5;
-      const txa = Math.floor(ax / TILE), txb = Math.floor(bx / TILE), tza = Math.floor(az / TILE), tzb = Math.floor(bz / TILE);
-      if (txa !== txb) f = (Math.max(txa, txb) * TILE - ax) / (bx - ax);
-      else if (tza !== tzb) f = (Math.max(tza, tzb) * TILE - az) / (bz - az);
-      const sb = p.s[i - 1] + (p.s[i] - p.s[i - 1]) * Math.min(1, Math.max(0, f));
-      bucket(cur).tracks.push({ path: pi, s0, s1: sb });
-      s0 = sb;
-      cur = ti;
-    }
-    bucket(cur).tracks.push({ path: pi, s0, s1: p.length });
+  const split = (list: typeof rail.paths, key: 'tracks' | 'centres') => list.forEach((p, pi) => {
+    for (const r of splitPath(p)) bucket(r.tile)[key].push({ path: pi, s0: r.s0, s1: r.s1 });
   });
+  split(rail.paths, 'tracks');
+  split(rail.centres, 'centres');
   ms.bucket = t() - t0;
 
   const perches: Perch[] = [];
@@ -88,4 +77,26 @@ export function planWorld(terrain: Terrain, world: Territory): WorldPlan {
     ground, rail, roads, tiles, pieces, smoke: [...rail.smoke, ...roads.smoke, ...land.smoke, ...pois.smoke], perches, problems,
     poiPieces: pois.byPoi, ms,
   };
+}
+
+/** Split a path into per-tile arc-length ranges; neighbouring ranges share their border value exactly. */
+export function splitPath(p: { n: number; xs: Float64Array; zs: Float64Array; s: Float64Array; length: number }): { tile: number; s0: number; s1: number }[] {
+  const out: { tile: number; s0: number; s1: number }[] = [];
+  let cur = tileIndex(p.xs[0], p.zs[0]);
+  let s0 = 0;
+  for (let i = 1; i < p.n; i++) {
+    const ti = tileIndex(p.xs[i], p.zs[i]);
+    if (ti === cur) continue;
+    const ax = p.xs[i - 1], az = p.zs[i - 1], bx = p.xs[i], bz = p.zs[i];
+    let f = 0.5;
+    const txa = Math.floor(ax / TILE), txb = Math.floor(bx / TILE), tza = Math.floor(az / TILE), tzb = Math.floor(bz / TILE);
+    if (txa !== txb) f = (Math.max(txa, txb) * TILE - ax) / (bx - ax);
+    else if (tza !== tzb) f = (Math.max(tza, tzb) * TILE - az) / (bz - az);
+    const sb = p.s[i - 1] + (p.s[i] - p.s[i - 1]) * Math.min(1, Math.max(0, f));
+    out.push({ tile: cur, s0, s1: sb });
+    s0 = sb;
+    cur = ti;
+  }
+  out.push({ tile: cur, s0, s1: p.length });
+  return out;
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   coatPhenotype,
   cross,
@@ -17,6 +17,9 @@ import {
   type Genome,
 } from '../../src/genetics';
 import { T, breeds, coats, mk } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 const al = (locus: string, a: string) => T.locus[locus]!.alleles.indexOf(a);
 

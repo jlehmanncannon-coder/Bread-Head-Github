@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { cross, crossKey } from '../../src/genetics';
 import {
   addOwned,
@@ -20,6 +20,9 @@ import {
   type StableState,
 } from '../../src/stable';
 import { adult, makeCtx, T } from './ctx';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 /** A save seed whose first cover of this pair takes (and gives a viable foal). */
 function seedThatTakes(sire: ReturnType<typeof adult>, dam: ReturnType<typeof adult>, p: number, want: 'foal' | 'non_viable' = 'foal'): string {

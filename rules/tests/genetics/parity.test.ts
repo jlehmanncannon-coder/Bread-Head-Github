@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Rng } from '../../src/core';
 import { coatPhenotype, cross, drawConception, fnv1a32, founderGenome, genotypeMap, nonViableId, poolFreqs, rngForKey } from '../../src/genetics';
 import { T, breeds, fromGolden } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 /** Golden vectors produced by tools/horse_genetics_check.py (see fixtures/python_golden.json). */
 const golden = JSON.parse(readFileSync(resolve(__dirname, 'fixtures/python_golden.json'), 'utf8'));

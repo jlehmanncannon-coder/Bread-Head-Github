@@ -82,9 +82,13 @@ export class VegContext {
   readonly noise: Simplex2;
   readonly water = new EdgeIndex(160, 128);
   readonly roads = new EdgeIndex(30, 128);
-  private readonly lakes: { poly: Poly; surface: number; wet: boolean }[];
-  private readonly pads: { x: number; z: number; r: number }[];
+  private readonly allLakes: { poly: Poly; surface: number; wet: boolean }[];
+  private readonly allPads: { x: number; z: number; r: number }[];
   private readonly subs: { poly: Poly; parent: number; recipe: Recipe }[];
+  /** Subsets near the current focus area (see focus()). */
+  private lakes: { poly: Poly; surface: number; wet: boolean }[];
+  private pads: { x: number; z: number; r: number }[];
+  private subIdx: number[];
   readonly seed: number;
 
   constructor(readonly terrain: Terrain, readonly plan: VegPlan) {
@@ -96,9 +100,24 @@ export class VegContext {
         idx.add({ ax: sp.xs[i], az: sp.zs[i], bx: sp.xs[i + 1], bz: sp.zs[i + 1], ha: sp.half[i], hb: sp.half[i + 1] });
       }
     }
-    this.lakes = terrain.lakes.map((l) => ({ poly: makePoly(l.def.polygon_m), surface: l.def.surface_m, wet: l.def.has_water !== false }));
-    this.pads = (terrain.def.plateaus ?? []).filter((p) => p.mode === 'pad').map((p) => ({ x: p.centre_m[0], z: p.centre_m[1], r: p.radius_m }));
+    this.allLakes = terrain.lakes.map((l) => ({ poly: makePoly(l.def.polygon_m), surface: l.def.surface_m, wet: l.def.has_water !== false }));
+    this.allPads = (terrain.def.plateaus ?? []).filter((p) => p.mode === 'pad').map((p) => ({ x: p.centre_m[0], z: p.centre_m[1], r: p.radius_m }));
     this.subs = plan.subs.map((s) => ({ poly: makePoly(s.polygon), parent: s.parent, recipe: s.recipe }));
+    this.lakes = this.allLakes; this.pads = this.allPads; this.subIdx = this.subs.map((_, i) => i);
+  }
+
+  /**
+   * Restrict lake, pad and sub-region lookups to those near the box [x0,x1]x[z0,z1] (plus margins).
+   * Queries outside the box stay correct only within the margin; call focus(null) to reset.
+   */
+  focus(box: [number, number, number, number] | null): void {
+    if (!box) { this.lakes = this.allLakes; this.pads = this.allPads; this.subIdx = this.subs.map((_, i) => i); return; }
+    const [x0, z0, x1, z1] = box;
+    const m = 260;
+    const hit = (p: Poly, mm: number) => p.maxX >= x0 - mm && p.minX <= x1 + mm && p.maxZ >= z0 - mm && p.minZ <= z1 + mm;
+    this.lakes = this.allLakes.filter((l) => hit(l.poly, m));
+    this.pads = this.allPads.filter((p) => p.x + p.r + m >= x0 && p.x - p.r - m <= x1 && p.z + p.r + m >= z0 && p.z - p.r - m <= z1);
+    this.subIdx = this.subs.map((_, i) => i).filter((i) => hit(this.subs[i].poly, m));
   }
 
   /** Distance to the nearest river bank or lake shore (m, 0 at the waterline, capped at 160). */
@@ -141,7 +160,7 @@ export class VegContext {
     out.w = 0;
     const wx = x + this.noise.noise(x * 0.004 + 3.3, z * 0.004) * 45, wz = z + this.noise.noise(x * 0.004, z * 0.004 - 7.1) * 45;
     let best = -1;
-    for (let i = 0; i < this.subs.length; i++) {
+    for (const i of this.subIdx) {
       const p = this.subs[i].poly;
       if (wx < p.minX - SUB_BLEND || wx > p.maxX + SUB_BLEND || wz < p.minZ - SUB_BLEND || wz > p.maxZ + SUB_BLEND) continue;
       const w = smoothstep(SUB_BLEND, -SUB_BLEND, polySignedDistance(p, wx, wz));

@@ -128,7 +128,7 @@ export class CellSearch {
     return n >= 0 && this.world.walkable(n, this.opts.p, this.opts.allowSwim) && this.inWindow(n);
   }
 
-  private relax(fromIdx: number, from: number, to: number, stepCost: number, via: NavLink | null): void {
+  private relax(fromIdx: number, to: number, stepCost: number, via: NavLink | null): void {
     const ng = this.g[fromIdx]! + stepCost;
     let i = this.index.get(to);
     if (i >= 0) {
@@ -137,7 +137,6 @@ export class CellSearch {
       this.parent[i] = fromIdx;
       this.via[i] = via;
     } else i = this.add(to, ng, fromIdx, via);
-    void from;
     const h = this.h(to);
     this.heap.push(i, ng + h, h);
   }
@@ -175,7 +174,7 @@ export class CellSearch {
       this.expansions++;
       const u = this.node[ui]!;
       const gu = this.g[ui]!;
-      const hu = this.heap.lastF - gu;
+      const hu = this.h(u);
       if (hu < this.bestH - 1e-9 || (Math.abs(hu - this.bestH) <= 1e-9 && gu < this.bestG)) {
         this.bestH = hu;
         this.bestG = gu;
@@ -196,7 +195,7 @@ export class CellSearch {
         orth[d] = v;
         const pv = w.pos(v, this.tmpA);
         const dist = Math.hypot(pv.x - ux, pv.z - uz);
-        this.relax(ui, u, v, this.walkCost(u, v, dist), null);
+        this.relax(ui, v, this.walkCost(u, v, dist), null);
       }
       for (const [d1, d2] of DIAG) {
         const a = orth[d1]!;
@@ -206,14 +205,14 @@ export class CellSearch {
         if (!this.ok(v) || !w.stepOk(a, v, p) || !w.stepOk(b, v, p)) continue;
         const pv = w.pos(v, this.tmpA);
         const dist = Math.hypot(pv.x - ux, pv.z - uz);
-        this.relax(ui, u, v, this.walkCost(u, v, dist), null);
+        this.relax(ui, v, this.walkCost(u, v, dist), null);
       }
       const rec = w.tiles[nodeSlot(u)]!;
       if (rec.linksFrom.size) {
         const bit = w.bitFor(rec, p);
         for (const { link, to } of w.linksFrom(u)) {
           if (!(link.profileMask & bit) || !this.ok(to)) continue;
-          this.relax(ui, u, to, link.cost_s * this.speed * 10 + 1, link);
+          this.relax(ui, to, link.cost_s * this.speed * 10 + 1, link);
         }
       }
     }

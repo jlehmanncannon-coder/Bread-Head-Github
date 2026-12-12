@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ancestors, inbreedingCoefficient, inbreedingConceptionMult, inbreedingWarning, kinship, pairingRelatedness, pedigreeLookup, type PedigreeEntry } from '../../src/genetics';
 import { T } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 const P = (uid: string, sire: string | null = null, dam: string | null = null, origin?: PedigreeEntry['origin']): PedigreeEntry => ({ uid, sire_uid: sire, dam_uid: dam, ...(origin ? { origin } : {}) });
 

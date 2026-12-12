@@ -165,7 +165,10 @@ Delta Downs Stud (ownable), Reed Island gang camp.
 | West Pass | 2.2 km | Dawdle distributary | Gulf of Ennui | Spite Swing Bridge (S.S.&P.) |
 | Sulk River | 4.3 km | Scorch, 400 m | Sulky Flats (closed basin) | Intermittent; Peril Falls 35 m; Bellyrumble river exit |
 | Thistledown Creek | 5.7 km | Big Lonesome, 125 m | Gulf of Ennui | Through Lake Murk |
-| Bayou Lethargic | 2.8 km | Lake Murk, 10 m | Gulf of Ennui | Riverboat route |
+| Bayou Lethargic | 2.8 km | Lake Murk, 10 m | Gulf of Ennui | Riverboat route; the Prosperity patrols it |
+| Coyote Creek | 3.5 km | The Swells, 89 m | Dawdle | Coyote Elbow camp on its double bend; Coyote Bridge on the H.T. main (story, Ch1) |
+| Dry Creek | 2.9 km | The Swells, 95 m | Thistledown Creek | Intermittent; Dry Wash and Dry Creek Trestle (story, Ch1) |
+| Widowmaker Creek | 3.4 km | Whisperpine Ridge, 300 m | Shavings | Cuts Widowmaker Gorge, 40 m deep, under the Whisperpine Branch (story, Ch3) |
 
 Lakes: Lake Hush (glacial, 240 m, 0.42 km2), Chilblain Tarn (cirque, 1,040 m), Churn Lake (oxbow, 86.1 m),
 Lake Murk (swamp, 1.0 m, 0.80 km2), Sulky Flats (salt playa, 48 m, 1.39 km2, walkable, no water plane).
@@ -616,14 +619,32 @@ grand_terminus: {
   rooftop_route: {districts, length_m, note},
   skyline: [{name, pos, height_m}], skyline_rule
 }
-pois: [{id, name, type, pos, elev_m, region, description, tags: [string]}]
+pois: [{id, name, type, pos, elev_m, region, description, tags: [string],
+        aliases?: [string], owner?: "ht"|"ssp", story_missions?: [mission id], chapter_camp?: "1".."7"|"epilogue",
+        breeds?: [breeds.json id]}]
    # notable tags: gang_camp_candidate, ownable_ranch, wild_horses, outlaw_hideout, secret,
-   # reveal_map, sound_beacon, train_robbery, ambush, summit, legendary, interior, climbable
-cave_systems: [{id, name, region, anchor, purpose, total_passage_m,
+   # reveal_map, sound_beacon, train_robbery, ambush, summit, legendary, interior, climbable,
+   # story, <mission id>, chapter_N_camp, owner:ht, owner:ssp, herd:<id>, breed:<breeds.json id>, on_water
+cave_systems: [{id, name, region, anchor, purpose, total_passage_m, kind,
                 entrances: [[entrance_id, poi_name]],
-                chambers: [{id, offset_m, size_m: [w, d, h], depth_m, note}],
-                tunnels: [...]}]
-region_gates_proposal: [{id, region, pos, blocker}]
+                chambers: [{id, offset_m, size_m: [w, d, h], depth_m, note, pos?}],
+                tunnels: [[from, to, width_m]],
+                edges?: [{from, to, length_m, type, note?}],          # story levels only
+                stages?: [{stage, name, nodes, mission, goal, exit}],
+                lake?: {node, size_m, depth_m, surface_depth_m}}]
+interiors: [{id, name, ref: {kind, id}, owner?, missions, floors, footprint_m,
+             rooms: [{id, floor, size_m, note}]}]
+region_gates_proposal: [{id, region, pos, blocker, opens_chapter: 3..7|"epilogue", status,
+                         blocks: [{via: "road"|"rail", id, pos, from_region}]}]
+story: {source, note, region_opens_chapter: {region: chapter},
+        chapters: [{id, title, region, region_opens_chapter, hub_settlement, hub_region_ok,
+                    camp: {kind, id, name, pos, km_from_hub}}],
+        locations: [{missions, place, kind, world_id, pos, region}]}
+# Added optional fields elsewhere: owner on rails lines, stations, structures, water_towers, sidings,
+# yards, junctions, train services, settlement buildings and landmarks; aliases / story_missions on
+# structures, stations, sidings, road crossings, buildings, landmarks and districts; settlement buildings
+# that the story names have an `id`; stations on the main line have `milepost`; structures may have
+# max_height_m and switch_to; lines may have note, aliases, milepost_at_chainage_0.
 fast_travel: {rules: [string],
               train_services: [{id, name, line, company, runs_per_game_day_each_way, fare_dollars_per_km,
                                 stops: [{station, settlement, chainage_m, minutes_from_origin}]}],

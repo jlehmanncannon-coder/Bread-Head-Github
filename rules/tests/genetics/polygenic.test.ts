@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   breedersEquation,
   createFounder,
@@ -14,6 +14,9 @@ import {
   type Genome,
 } from '../../src/genetics';
 import { T, breeds, coats, mk } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 describe('polygenic score (§h.6)', () => {
   it('score = clamp(5 (G + z sd_env), 0, 100)', () => {

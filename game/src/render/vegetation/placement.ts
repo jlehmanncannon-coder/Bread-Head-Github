@@ -31,7 +31,7 @@ export interface LayerDef { name: VegLayer; tileSize: number; grid: number; marg
 /** Streaming layers. Radii are at quality high (scaled by the LOD scale). */
 export const VEG_LAYERS: LayerDef[] = [
   { name: 'giant', tileSize: 1024, grid: 32, margin: 1, radius: 5200 },
-  { name: 'large', tileSize: 256, grid: 8, margin: 3, radius: 2600 },
+  { name: 'large', tileSize: 256, grid: 16, margin: 2, radius: 2600 },
   { name: 'small', tileSize: 64, grid: 4, margin: 5, radius: 230 },
 ];
 
@@ -269,6 +269,7 @@ function emit(ctx: VegContext, out: Out, sp: SpeciesDef, si: number, x: number, 
 export function generateVegTile(ctx: VegContext, layer: VegLayer, x0: number, z0: number): VegTileData {
   const L = VEG_LAYERS.find((l) => l.name === layer)!;
   const size = L.tileSize;
+  ctx.focus([x0 - L.grid * L.margin, z0 - L.grid * L.margin, x0 + size + L.grid * L.margin, z0 + size + L.grid * L.margin]);
   const grid = new NodeGrid(ctx, x0, z0, size, L.grid, L.margin);
   const out = new Out();
   const occ = new Occupancy();
@@ -370,6 +371,7 @@ export function generateVegTile(ctx: VegContext, layer: VegLayer, x0: number, z0
       emit(ctx, out, sp, s, x, z, y, grid.lerp(grid.GX, x, z), grid.lerp(grid.GZ, x, z), kseed + 100, sp.stone ? stoneAt(x, z) : '', { scale: sc, ...(mode === 'surface' ? { y, noTilt: true } : {}) });
     }
   }
+  ctx.focus(null);
   return out.finish();
 }
 
@@ -548,17 +550,21 @@ export function generateGrassTile(ctx: VegContext, x0: number, z0: number, densi
   const n = GRASS_TILE / GRASS_NODE + 1;
   const H = new Float32Array(n * n), COL = new Float32Array(n * n * 3), OK = new Float32Array(n * n);
   const smp = new TerrainSample(nReg);
-  // heights first (with a 1-node margin for normals)
-  const m = n + 2;
-  const HM = new Float32Array(m * m);
-  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) HM[j * m + i] = t.height(x0 + (i - 1) * GRASS_NODE, z0 + (j - 1) * GRASS_NODE);
+  ctx.focus([x0 - 40, z0 - 40, x0 + GRASS_TILE + 40, z0 + GRASS_TILE + 40]);
+  const samples: TerrainSample[] = [];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const s2 = new TerrainSample(nReg);
+    t.sample(x0 + i * GRASS_NODE, z0 + j * GRASS_NODE, s2);
+    samples.push(s2);
+    H[j * n + i] = s2.height;
+  }
   const col = [0, 0, 0];
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = x0 + i * GRASS_NODE, z = z0 + j * GRASS_NODE, k = j * n + i;
-    t.sample(x, z, smp);
-    H[k] = smp.height;
-    const km = (j + 1) * m + i + 1;
-    const gx = (HM[km + 1] - HM[km - 1]) / (2 * GRASS_NODE), gz = (HM[km + m] - HM[km - m]) / (2 * GRASS_NODE);
+    const sm = samples[k];
+    smp.height = sm.height; smp.road = sm.road; smp.rail = sm.rail; smp.river = sm.river; smp.lake = sm.lake; smp.riverWater = sm.riverWater; smp.weights.set(sm.weights); smp.region = sm.region;
+    const il = Math.max(0, i - 1), ir = Math.min(n - 1, i + 1), jd = Math.max(0, j - 1), ju = Math.min(n - 1, j + 1);
+    const gx = (H[j * n + ir] - H[j * n + il]) / ((ir - il) * GRASS_NODE), gz = (H[ju * n + i] - H[jd * n + i]) / ((ju - jd) * GRASS_NODE);
     const ny = 1 / Math.sqrt(gx * gx + gz * gz + 1);
     t.color(x, z, smp, 1 - ny, col, 0);
     COL[k * 3] = srgbToLinear(col[0]); COL[k * 3 + 1] = srgbToLinear(col[1]); COL[k * 3 + 2] = srgbToLinear(col[2]);
@@ -654,5 +660,6 @@ export function generateGrassTile(ctx: VegContext, x0: number, z0: number, densi
     if (!groups.length || groups[groups.length - 3] !== kinds[i]) groups.push(kinds[i], q, 0);
     groups[groups.length - 1]++;
   }
+  ctx.focus(null);
   return { groups: new Int32Array(groups), mats: M, cols: C, tips: T };
 }

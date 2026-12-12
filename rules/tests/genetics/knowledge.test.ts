@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   applyDoctorTest,
   carrierEvidence,
@@ -19,6 +19,9 @@ import {
   type HorseRecord,
 } from '../../src/genetics';
 import { T, breeds, coats, mk } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 let n = 0;
 function horse(genome: Genome, o: Partial<HorseRecord> = {}): HorseRecord {

@@ -116,7 +116,7 @@ export function sampleLight(elev: number, morning: number, out: LightState = new
   const a = K[i], b = K[i + 1];
   const tRaw = clamp01((elev - a.elev) / (b.elev - a.elev));
   const t = tRaw * tRaw * (3 - 2 * tRaw);
-  const pick = (k: LightKey, ev: number, dv: number | undefined): RGB => {
+  const pick = (_k: LightKey, ev: number, dv: number | undefined): RGB => {
     if (dv === undefined || morning <= 0) return lin(ev);
     return lerpRGB(lin(ev), lin(dv), morning, [0, 0, 0]);
   };

@@ -445,6 +445,7 @@ export function planRail(g: Ground, world: Territory): RailPlan {
 
     // water towers from the data
     for (const wt of line.water_towers) {
+      if (g.townAt(wt.pos[0], wt.pos[1], 30)) continue; // station towers belong to the settlements feature
       const pr = project(c, wt.pos[0], wt.pos[1]);
       const q = pointAt(c, Math.min(c.length - 8, Math.max(8, pr.s)));
       for (const sgn of [-1, 1]) {
@@ -486,6 +487,24 @@ export function planRail(g: Ground, world: Territory): RailPlan {
 
   // 9. road crossings: planks, crossbucks and whistle boards
   planCrossings(g, world, plan);
+
+  // 10. structures as chunked pieces (<= 40 m), so culling and colliders stay local
+  plan.spans.forEach((sp, si) => {
+    const c = plan.centres[sp.centre];
+    for (let a = sp.s0; a < sp.s1 - 0.5; a += 40) {
+      const b = Math.min(sp.s1, a + 40);
+      const q = pointAt(c, (a + b) / 2);
+      plan.pieces.push({ kind: 'span', x: q.x, z: q.z, y: q.y, yaw: 0, seed: hashString(sp.name) + Math.round(a), r: 30 + sp.height, p: { span: si, s0: a, s1: b }, upTo: 2, src: sp.line });
+    }
+  });
+  plan.tunnels.forEach((t, ti) => {
+    const c = plan.centres[t.centre];
+    for (let a = t.s0; a < t.s1 - 0.5; a += 40) {
+      const b = Math.min(t.s1, a + 40);
+      const q = pointAt(c, (a + b) / 2);
+      plan.pieces.push({ kind: 'lid', x: q.x, z: q.z, y: q.y, yaw: 0, seed: hashString(t.name) + Math.round(a), r: 45, p: { tunnel: ti, s0: a, s1: b }, upTo: 2, src: t.line });
+    }
+  });
   return plan;
 }
 

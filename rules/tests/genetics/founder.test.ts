@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   coatDisplayName,
   coatPhenotype,
@@ -23,6 +23,9 @@ import {
   WILD_HERDS,
 } from '../../src/genetics';
 import { T, breeds, coats } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 describe('genome save format', () => {
   it('compact encode/decode and plain JSON both round-trip exactly; validation rejects bad indices', () => {

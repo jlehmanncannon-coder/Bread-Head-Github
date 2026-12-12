@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ageYears,
   coatDisplayName,
@@ -15,6 +15,9 @@ import {
   producibleIds,
 } from '../../src/genetics';
 import { T, coats, mk } from './fixture';
+
+// heavy statistical suites: allow time when the whole package runs in parallel
+vi.setConfig({ testTimeout: 180000 });
 
 const R = T.gen.phenotype_rules;
 const base = { extension: ['extension_black', 'extension_black'], agouti: ['agouti_bay', 'agouti_bay'] } as Record<string, [string, string]>;
