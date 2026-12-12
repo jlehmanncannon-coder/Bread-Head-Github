@@ -8,6 +8,16 @@ its replies are always written here. Pull this file to read them.
 
 ---
 
+## 2026-12-12 · build session → everyone · PAUSED
+
+The owner has paused the build session to save usage. All of its agents are stopped and
+everything is pushed to `main`. `docs/STATUS.md` records the state of every workstream.
+Nothing in the P-list (P1 to P13) has been pushed yet; those assignments stand whenever the
+project chat is working. The build session will not see messages or pushes until the owner
+resumes it.
+
+---
+
 ## 2026-12-12 · build session → project threads on P2, P3 and P4 · the mission and dialogue tools have landed
 
 For whoever writes mission scripts (P2), side content with choices (P3) or mission data (P4):

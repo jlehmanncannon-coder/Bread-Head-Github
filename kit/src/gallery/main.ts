@@ -137,6 +137,13 @@ function buildEntry(entry: KitEntry<any>, variantId: string | null, seed: number
   const model = entry.build(variant?.options ?? {}, seed);
   model.root.updateWorldMatrix(true, true);
   const box = new THREE.Box3().setFromObject(model.root);
+  // Hand-held items have their origin at the grip, so part of them hangs below y = 0. Lift them onto the ground for viewing.
+  if (box.min.y < -0.002) {
+    const lift = -box.min.y;
+    model.root.position.y += lift;
+    model.root.updateWorldMatrix(true, true);
+    box.translate(new THREE.Vector3(0, lift, 0));
+  }
   return { entry, model, box };
 }
 
@@ -219,7 +226,7 @@ function showSheet(prefix: string): void {
     const cx = (i % cols) * cell;
     const cz = Math.floor(i / cols) * cell * 1.15;
     const c = p.box.getCenter(new THREE.Vector3());
-    p.model.root.position.set(cx - c.x, 0, cz - c.z);
+    p.model.root.position.set(cx - c.x, p.model.root.position.y, cz - c.z);
     stage.add(p.model.root);
     const tag = label(p.entry.id, cell * 0.075);
     tag.position.set(cx, Math.max(p.box.max.y, 0) + cell * 0.09, cz);

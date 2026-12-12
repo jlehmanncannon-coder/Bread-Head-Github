@@ -120,7 +120,7 @@ export const models: ModelSet = {
     build(b, v, lod, rng) {
       const c = '#7a5a40';
       if (lod === 0) {
-        for (let i = 0; i < 9; i++) {
+        for (let i = 0; i < 8 + v; i++) {
           const a = rng.next() * Math.PI, y = 0.2 + rng.next() * 0.8;
           b.box([3 + rng.next() * 1.5, 0.18, 0.18], [(rng.next() - 0.5) * 1.2, y, (rng.next() - 0.5) * 1.2], i % 3 ? c : '#8a6a4a', { rot: [0, a, (rng.next() - 0.5) * 0.4] });
         }

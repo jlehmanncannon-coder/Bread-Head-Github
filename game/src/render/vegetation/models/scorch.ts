@@ -86,7 +86,7 @@ export const models: ModelSet = {
     // a rosette of stiff sword leaves on a short trunk, with a cream flower spike
     build(b, v, lod, rng) {
       const c = vary('#7a9a60', rng, 0.05);
-      if (v === 1) b.box([0.2, 0.8, 0.2], [0, 0.4, 0], '#8a7a5a');
+      if (v === 1 && lod < 2) b.box([0.2, 0.8, 0.2], [0, 0.4, 0], '#8a7a5a');
       const base = v === 1 ? 0.8 : 0;
       const n = lod === 0 ? 12 : 3;
       for (let i = 0; i < n; i++) {

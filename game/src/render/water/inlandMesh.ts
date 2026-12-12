@@ -84,7 +84,10 @@ export function buildInlandArrays(model: WaterModel, terrain: Terrain, opts: { l
         const x = sp.xs[i] + nx * f * W, z = sp.zs[i] + nz * f * W;
         const ground = terrain.sample(x, z, ts).height;
         const af = Math.abs(f);
-        const edge = (1 - smoothstepJS(0.72, 1, af)) * seaFade;
+        // where the ground falls away beside the channel (a river on a hillside) do not hang a sheet of water
+        // over it: fade any vertex much deeper than the centreline
+        const spill = 1 - smoothstepJS(r.depth[i] + 0.4, r.depth[i] + 1.6, y - ground);
+        const edge = (1 - smoothstepJS(0.72, 1, af)) * seaFade * spill;
         b.pos.push(x - anchorX, y, z - anchorZ);
         b.uv.push(f * W, r.tau[i] * r.refSpeed);
         b.scroll.push(0, r.refSpeed);
@@ -98,7 +101,7 @@ export function buildInlandArrays(model: WaterModel, terrain: Terrain, opts: { l
     for (let i = 0; i < n - 1; i++) {
       if (!keepSeg(i)) continue;
       const a = base[i], c = base[i + 1];
-      for (let j = 0; j < C - 1; j++) b.idx.push(a + j, c + j, a + j + 1, a + j + 1, c + j, c + j + 1);
+      for (let j = 0; j < C - 1; j++) b.idx.push(a + j, a + j + 1, c + j, a + j + 1, c + j + 1, c + j); // counter-clockwise seen from above
     }
     function keepSeg(i: number): boolean {
       if (r.surface[i] <= sea + 0.02 && r.surface[i + 1] <= sea + 0.02) return false;

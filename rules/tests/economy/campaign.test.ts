@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Rng } from '../../src/core';
-import { formatReport, runCampaign, SIM_REGIONS_BY_CHAPTER, SIM_WISHLIST, hunterDeliveryPay, robStore, createEconomyState, sellQuote, minBuyAnywhere, notesBuyIn, launderAtFence, buy, sell, priceOf } from '../../src/economy';
+import { formatReport, runCampaign, SIM_REGIONS_BY_CHAPTER, SIM_WISHLIST, deliverHunters, robStore, createEconomyState, sellQuote, minBuyAnywhere, notesBuyIn, launderAtFence, buy, sell, priceOf } from '../../src/economy';
 import { createInventory, receiveFreshNotesShim } from './shim';
 import { loadData } from '../helpers/data';
 import { ports, rules } from './fixtures';
@@ -80,23 +80,33 @@ describe('exploit search', () => {
     notesBuyIn(inv2, 10000, 'faro', 'adequate', new Rng(1), {});
     expect(inv2.wallet.fresh_notes_c).toBe(0); // 1:1 only; the money came from Wire Home, which costs Trail
   });
-  it('REPORTED: hunters delivered to a sheriff are an uncapped income loop while carrying a $100+ bounty', () => {
-    // 8.6: hunters come when bounty >= $100, up to 3 groups per real hour; each group of 2-3 pays $10-$40 a head.
+  it('CLOSED (D58): hunters delivered to a sheriff pay less with each group the same day in the same region', () => {
+    const eco = loadData('systems/economy.json');
+    const st = createEconomyState();
     const rng = new Rng(11);
-    let perHour = 0;
-    for (let i = 0; i < 3; i++) perHour += hunterDeliveryPay(rng, rng.int(2, 3));
-    const bountyTarget = 12000; // 11.3 top of the Ch1-2 bounty rate, $/h
-    expect(perHour).toBeGreaterThan(0);
-    // The bounty never has to be paid: it only grows 3%/day to x1.5 and death fees are 25%.
-    expect(perHour / bountyTarget).toBeGreaterThan(0.3);
+    const pays = [0, 1, 2, 3, 4].map(() => deliverHunters(eco.bounty_hunting, st, 'big_lonesome', 10, rng, 3));
+    expect(pays.map((p) => p.mult)).toEqual([1, 0.5, 0.25, 0, 0]);
+    // A day's farming is capped at 1.75 groups' worth, well under an hour of bounty hunting at the Ch1-2 top rate ($120/h).
+    const maxDay = 1.75 * 3 * 4000;
+    expect(pays.reduce((a, p) => a + p.pay_c, 0)).toBeLessThanOrEqual(maxDay);
+    // Next day, or another region, pays in full again.
+    expect(deliverHunters(eco.bounty_hunting, st, 'big_lonesome', 11, rng, 2).mult).toBe(1);
+    expect(deliverHunters(eco.bounty_hunting, st, 'buttermilk_valley', 11, rng, 2).mult).toBe(1);
   });
-  it('REPORTED: a store-robbery circuit beats the early curve (7-day cooldown is per store)', () => {
+  it('CLOSED (D58): a store-robbery circuit in one region halves the haul with each repeat inside 7 days', () => {
+    const eco = loadData('systems/economy.json');
     const st = createEconomyState();
     const stores = r.world.shops.filter((s) => s.type === 'general_store' && SIM_REGIONS_BY_CHAPTER[1]!.includes(s.region));
     let total = 0;
-    stores.forEach((s, i) => (total += robStore(loadData('systems/economy.json'), st, s.id, s.region, 0, new Rng(i), { safe: true }).haul.cash_c));
+    stores.forEach((s, i) => (total += robStore(eco, st, s.id, s.region, 0, new Rng(i), { safe: true }).haul.cash_c));
     expect(stores.length).toBeGreaterThanOrEqual(5);
-    expect(total).toBeGreaterThan(22000); // more than all of Chapter 1's target earnings in one lap
+    // One lap of every reachable store is now worth less than Chapter 1's target earnings.
+    expect(total).toBeLessThan(eco.money_curve[0].earned_c);
+    // The first store in a region still pays in full; a week later the region has forgotten.
+    const fresh = createEconomyState();
+    const a = robStore(eco, fresh, stores[0]!.id, stores[0]!.region, 0, new Rng(1), { safe: true }).haul.cash_c;
+    const b = robStore(eco, fresh, stores[0]!.id, stores[0]!.region, 8, new Rng(1), { safe: true }).haul.cash_c;
+    expect(b).toBe(a);
   });
   it('the cheapest buy is always above the best sell, for every stocked item at extreme Decency', () => {
     for (const decency of [-100, 100]) {

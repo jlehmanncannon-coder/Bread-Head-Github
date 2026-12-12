@@ -850,7 +850,8 @@ function damage(rt: ArenaRuntime, f: ArenaFigure, pr: Projectile, frac: number, 
   const r = rngAt(a.seed, 'arena_dmg', pr.id, 0);
   let zone = zoneOf(frac);
   if (zone === 'torso' && r < 0.2) zone = 'arm';
-  const mult = zone === 'head' ? 2.5 : zone === 'torso' ? 1 : zone === 'arm' ? 0.6 : 0.7;
+  // Arena stand-in for gunplay's zone table: heads ×2.5 on NPCs, ×1.25 on the player (no one-shot heroes).
+  const mult = zone === 'head' ? (f.kind === 'player' ? 1.25 : 2.5) : zone === 'torso' ? 1 : zone === 'arm' ? 0.6 : 0.7;
   const arch = f.archetype ? rt.data.archetypeById[f.archetype] : undefined;
   const dmg = pr.damage * mult * (zone === 'torso' ? (arch?.health.torso_armour_mult ?? 1) : 1);
   const effects: string[] = [];

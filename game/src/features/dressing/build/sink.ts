@@ -176,9 +176,9 @@ export class Sink {
    * Bake a model (kit model root or any Object3D tree of meshes with position/normal/color) at a world
    * transform. Meshes without a colour attribute take their material colour.
    */
-  model(root: THREE.Object3D, x: number, y: number, z: number, yaw: number, scale = 1): number {
+  model(root: THREE.Object3D, x: number, y: number, z: number, yaw: number, scale = 1, roll = 0, pitch = 0): number {
     root.position.set(x - this.ox, y, z - this.oz);
-    root.rotation.set(0, yaw, 0);
+    root.rotation.set(pitch, yaw, roll, 'YXZ');
     root.scale.setScalar(scale);
     root.updateMatrixWorld(true);
     let tris = 0;

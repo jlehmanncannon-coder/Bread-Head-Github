@@ -59,6 +59,18 @@ export function livery(company: string): { body: number; trim: number } {
 
 const _box = new THREE.Box3();
 
+export interface PlaceOpts {
+  /** Also drawn at the mid level. */
+  big?: boolean;
+  /** Add the model's colliders (near level). Default true; tilted models never collide. */
+  collide?: boolean;
+  scale?: number;
+  /** Rotation about the model's own forward axis (a wagon on its side), radians. */
+  roll?: number;
+  /** Rotation about the model's own X axis (nose down), radians. */
+  pitch?: number;
+}
+
 export class BuildCtx {
   /** Triangles added by kit models (for stats). */
   kitTris = 0;
@@ -85,10 +97,10 @@ export class BuildCtx {
    * Bake a kit model at a world transform. Near: everything plus its colliders. Mid: only if `big`.
    * Far: nothing (recipes draw their own silhouettes).
    */
-  place(model: KitModelLike, x: number, y: number, z: number, yaw: number, o: { big?: boolean; collide?: boolean; scale?: number } = {}): void {
+  place(model: KitModelLike, x: number, y: number, z: number, yaw: number, o: PlaceOpts = {}): void {
     if (this.lod === 2 || (this.lod === 1 && !o.big)) return;
-    this.kitTris += this.sink.model(model.root, x, y, z, yaw, o.scale ?? 1);
-    if (this.lod === 0 && o.collide !== false && this.colliders) {
+    this.kitTris += this.sink.model(model.root, x, y, z, yaw, o.scale ?? 1, o.roll ?? 0, o.pitch ?? 0);
+    if (this.lod === 0 && o.collide !== false && !o.roll && !o.pitch && this.colliders) {
       const c = Math.cos(yaw), s = Math.sin(yaw);
       const mat = typeof model.meta.material === 'string' ? model.meta.material : undefined;
       for (const k of model.colliders) {
@@ -102,7 +114,7 @@ export class BuildCtx {
   }
 
   /** Build and bake a kit model by id; false if the kit does not have it (the caller draws a stand-in). */
-  kitPlace(id: string, opts: Record<string, unknown>, seed: number, x: number, y: number, z: number, yaw: number, o: { big?: boolean; collide?: boolean; scale?: number } = {}): boolean {
+  kitPlace(id: string, opts: Record<string, unknown>, seed: number, x: number, y: number, z: number, yaw: number, o: PlaceOpts = {}): boolean {
     if (!this.kit.has(id)) return false;
     if (this.lod === 2 || (this.lod === 1 && !o.big)) return true;
     const m = this.kit.build(id, opts, seed);

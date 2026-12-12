@@ -19,8 +19,8 @@ only 18 m around the player; water that ignores the sky; dusk that reads as "dim
 "warm". Every rule below answers one of those.
 
 **Five rules**
-1. **Warm light, cool shade.** Lit faces lean warm (sun colour), shade leans to the region's
-   shadow tint (blue/violet/teal). Shade luminance never below 18% of lit luminance by day.
+1. **Warm light, cool shade, and shade keeps its colour.** Lit faces lean warm, shade leans to
+   the region's shadow tint (blue/teal, not violet). See the shadow readability rule below.
 2. **Three values per object.** Top, sun side and shade side must read as three distinct values
    (facets). Never smooth-shade a blocky form; never let a pattern flatten the facet read.
 3. **Quiet fields, loud accents.** Ground and foliage stay at saturation 25-55% (HSV); accents
@@ -31,6 +31,20 @@ only 18 m around the player; water that ignores the sky; dusk that reads as "dim
 5. **Painted, never photographic, never muddy.** No photo textures, no normal-mapped grime, no
    specular on matte things, no brown-on-brown. If a colour mixes toward grey-brown, push it
    toward its hue instead (olive -> yellow-green, mud -> warm ochre or plum).
+
+**Shadow readability rule (minimum value and saturation in shade; everyone tunes to this).**
+Measured on the final image (after grade), same surface, lit face vs shaded face:
+| time | shade luminance / lit luminance | shade saturation / lit saturation | hue shift in shade |
+|---|---|---|---|
+| noon, morning | >= 0.50 | >= 0.75 | <= 15 deg toward blue |
+| golden hour | >= 0.40 | >= 0.70 | <= 20 deg toward blue |
+| dusk, blue hour | >= 0.60 (little direct light) | >= 0.60 | <= 25 deg |
+| night | figures and props >= 8% absolute luminance (sRGB value >= 0.28) | >= 0.35 | any, toward blue |
+A red wall in shade must still read as red; the hero is never the darkest thing in frame (his
+darkest cloth stays >= sRGB value 0.22 in shade); a cloud shadow darkens ground by at most 35%.
+If your surface fails, raise its albedo value or lower its contrast; never fix it with emissive.
+The lighting provides: hemisphere ambient x 2.6 (`AMBIENT_SCALE`), fill light 22% of key, and a
+shadow grade of at most 3% tint at golden hour.
 
 **Never:** pure black (min #141a2a at night), pure white surfaces (max #f4f1ea), saturated green
 over large areas (#3a7a1a-style), grey shadows, outlines thicker than one pixel, lens flares,

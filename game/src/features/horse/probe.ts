@@ -52,6 +52,8 @@ export interface SurfaceZone {
   waterY?: number;
   hazard?: GroundSample['hazard'];
   thorns?: boolean;
+  /** Height change inside the zone (a ditch is negative): an authored dip the terrain mesh does not show. */
+  dy?: number;
 }
 
 /** Biome keyword -> surface (region biome names come from data/world/world.json). */
@@ -99,7 +101,7 @@ export class HorseTerrainProbe {
     this.samples++;
     const t = this.game.terrain;
     const s = t.sample(x, z, this.sampleBuf);
-    const h = s.height;
+    let h = s.height;
     const e = 0.5;
     const hx = t.height(x + e, z) - t.height(x - e, z);
     const hz = t.height(x, z + e) - t.height(x, z - e);
@@ -128,6 +130,7 @@ export class HorseTerrainProbe {
       if (zn.waterY !== undefined) waterY = Math.max(waterY, zn.waterY);
       if (zn.hazard) hazard = zn.hazard;
       if (zn.thorns) thorns = true;
+      if (zn.dy) h += zn.dy;
     }
     const waterDepth = Math.max(0, waterY - h);
     if (waterDepth > 0.02 && surface !== 'mud' && surface !== 'mud_deep') surface = waterDepth < 0.4 ? 'shallow_water' : surface;

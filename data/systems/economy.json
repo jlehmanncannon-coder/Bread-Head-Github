@@ -626,10 +626,10 @@
     ]
   },
   "mission_income_share": {
-    "ch1_2": 0.45,
-    "ch3_4": 0.4,
-    "ch5_6": 0.35,
-    "ch7": 0.35
+    "ch1_2": 0.5,
+    "ch3_4": 0.55,
+    "ch5_6": 0.55,
+    "ch7": 0.5
   },
   "sinks_lifetime_c": {
     "weapons_upgrades": 350000,
@@ -661,9 +661,9 @@
         5,
         11
       ],
-      "earned_c": 90000,
-      "spent_c": 68000,
-      "wallet_end_c": 29000
+      "earned_c": 60000,
+      "spent_c": 42000,
+      "wallet_end_c": 25000
     },
     {
       "chapter": 3,
@@ -671,9 +671,9 @@
         11,
         18
       ],
-      "earned_c": 180000,
-      "spent_c": 154000,
-      "wallet_end_c": 55000
+      "earned_c": 105000,
+      "spent_c": 95000,
+      "wallet_end_c": 35000
     },
     {
       "chapter": 4,
@@ -681,9 +681,9 @@
         18,
         24
       ],
-      "earned_c": 220000,
-      "spent_c": 195000,
-      "wallet_end_c": 80000
+      "earned_c": 110000,
+      "spent_c": 100000,
+      "wallet_end_c": 45000
     },
     {
       "chapter": 5,
@@ -691,9 +691,9 @@
         24,
         30
       ],
-      "earned_c": 270000,
-      "spent_c": 240000,
-      "wallet_end_c": 110000
+      "earned_c": 145000,
+      "spent_c": 130000,
+      "wallet_end_c": 60000
     },
     {
       "chapter": 6,
@@ -701,9 +701,9 @@
         30,
         36
       ],
-      "earned_c": 200000,
-      "spent_c": 180000,
-      "wallet_end_c": 130000
+      "earned_c": 80000,
+      "spent_c": 70000,
+      "wallet_end_c": 70000
     },
     {
       "chapter": 7,
@@ -711,9 +711,9 @@
         36,
         44
       ],
-      "earned_c": 270000,
-      "spent_c": 228000,
-      "wallet_end_c": 172000
+      "earned_c": 180000,
+      "spent_c": 150000,
+      "wallet_end_c": 100000
     }
   ],
   "money_curve_rule": "if wallet > 2x target at chapter end, add an expensive desirable to next chapter's stock; never cut income",

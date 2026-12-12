@@ -4,6 +4,10 @@ An original open-world western comedy that runs in a browser tab, in a blocky to
 style. The hero is an outlaw whose shameful secret is that he is the heir to a railroad
 fortune, and a very polite detective agency wants to deliver him to a railway convention.
 
+> **Paused on 2026-12-12 to save usage.** Every agent was stopped mid-task. [`docs/STATUS.md`](docs/STATUS.md)
+> says what is finished, what was in progress and how far it got, and how to resume. Rows marked
+> "in progress" below were in progress at the pause.
+
 **Start here:** [`docs/BRIEF.md`](docs/BRIEF.md). It fixes the premise, the canon names,
 units and axes, the originality rules, and which folders belong to whom. Read it before
 writing anything.

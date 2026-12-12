@@ -1,37 +1,37 @@
 CAMPAIGN ECONOMY SIMULATION (typical player, seed-deterministic)
 
 Ch | hours | earned    (target)  | spent     (target)  | wallet end (target, band)              | kitty    | ok
-1  |   5.0 |   $170.41 (  $220.00) |    $75.97 (  $150.00) |    $97.84 ($70.00, $35.00-$140.00) |   $28.60 | in band
-2  |   6.0 |   $667.60 (  $900.00) |   $589.68 (  $680.00) |   $175.76 ($290.00, $145.00-$580.00) |  $128.89 | in band
-3  |   7.0 |  $1446.40 ( $1800.00) |  $1105.99 ( $1540.00) |   $516.17 ($550.00, $275.00-$1100.00) |    $0.00 | in band
-4  |   6.0 |  $1395.45 ( $2200.00) |  $1417.13 ( $1950.00) |   $494.49 ($800.00, $400.00-$1600.00) |    $0.00 | in band
-5  |   6.0 |  $2576.87 ( $2700.00) |  $1436.84 ( $2400.00) |  $1634.52 ($1100.00, $550.00-$2200.00) |  $922.55 | in band
-6  |   6.0 |   $918.76 ( $2000.00) |  $1403.68 ( $1800.00) |  $1149.60 ($1300.00, $650.00-$2600.00) |  $922.55 | in band
-7  |   8.0 |  $1073.97 ( $2700.00) |  $1304.47 ( $2280.00) |   $919.10 ($1720.00, $860.00-$3440.00) | $1026.80 | in band
+1  |   5.0 |   $179.12 (  $220.00) |    $75.72 (  $150.00) |   $106.80 ($70.00, $35.00-$140.00) |   $25.31 | in band
+2  |   6.0 |   $488.23 (  $600.00) |   $329.36 (  $420.00) |   $265.67 ($250.00, $125.00-$500.00) |   $75.07 | in band
+3  |   7.0 |  $1423.16 ( $1050.00) |  $1471.19 (  $950.00) |   $217.64 ($350.00, $175.00-$700.00) |    $0.00 | in band
+4  |   6.0 |  $1193.40 ( $1100.00) |  $1000.43 ( $1000.00) |   $410.61 ($450.00, $225.00-$900.00) |    $0.00 | in band
+5  |   6.0 |  $2538.85 ( $1450.00) |  $1540.90 ( $1300.00) |  $1408.56 ($600.00, $300.00-$1200.00) |  $904.33 | OUT OF BAND
+6  |   6.0 |   $821.60 (  $800.00) |  $1403.68 (  $700.00) |   $826.48 ($700.00, $350.00-$1400.00) |  $904.33 | in band
+7  |   8.0 |  $1097.37 ( $1800.00) |  $1313.93 ( $1500.00) |   $609.92 ($1000.00, $500.00-$2000.00) | $1010.37 | in band
 
 Wallet curve (each # = $40):
-Ch1 ##                                                 $97.84  target $70.00
-Ch2 ####                                               $175.76  target $290.00
-Ch3 #############                                      $516.17  target $550.00
-Ch4 ############                                       $494.49  target $800.00
-Ch5 #########################################          $1634.52  target $1100.00
-Ch6 #############################                      $1149.60  target $1300.00
-Ch7 #######################                            $919.10  target $1720.00
+Ch1 ###                                                $106.80  target $70.00
+Ch2 #######                                            $265.67  target $250.00
+Ch3 #####                                              $217.64  target $350.00
+Ch4 ##########                                         $410.61  target $450.00
+Ch5 ###################################                $1408.56  target $600.00
+Ch6 #####################                              $826.48  target $700.00
+Ch7 ###############                                    $609.92  target $1000.00
 
 Top income sources (lifetime):
-  income:mission                     $4694.00
-  income:gang_job                    $2479.38
-  income:bounty                       $957.50
+  income:mission                     $3730.28
+  income:gang_job                    $2393.37
+  income:bounty                      $1499.50
   sell:butcher                        $118.58
 
 Top sinks (lifetime, wallet):
-  buy:stable:horse                   $2831.16
-  kitty:contribution                 $1390.70
-  buy:gunsmith:weapon                $1028.73
-  buy:stable:tack                     $845.66
-  buy:outfitter:outfit                $331.99
+  buy:stable:horse                   $2522.46
+  kitty:contribution                 $1488.91
+  buy:gunsmith:weapon                $1037.48
+  buy:stable:tack                     $848.79
+  buy:outfitter:outfit                $332.06
   fine:bounty                         $328.50
-  buy:gunsmith:upgrade                $313.98
+  buy:gunsmith:upgrade                $313.97
   buy:general_store:ammo              $133.08
   buy:butcher:outfit                   $65.85
   buy:hotel:service                    $17.50
@@ -39,8 +39,8 @@ Top sinks (lifetime, wallet):
   buy:hotel:food                       $13.81
 
 Kitty (camp ledger):
-  gang_job                         in  $3306.10  out     $0.00
-  contribution                     in  $1390.70  out     $0.00
+  gang_job                         in  $3191.46  out     $0.00
+  contribution                     in  $1488.91  out     $0.00
   upgrade:cot_tent_wagon           in     $0.00  out   $830.00
   upgrade:lookout_post             in     $0.00  out   $650.00
   upgrade:ammo_crate               in     $0.00  out   $550.00

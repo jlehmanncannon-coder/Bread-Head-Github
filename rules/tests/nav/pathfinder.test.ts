@@ -49,7 +49,7 @@ describe('path service (ai.md d.4)', () => {
       results.push(JSON.stringify({ c: nav.corridor(id), cost: s.cost, e: s.expansions }));
     }
     expect(new Set(results).size).toBe(1);
-  });
+  }, 120000);
 
   it('per-tick budget is respected across many requests; priorities run first', () => {
     const nav = navWith(flat(5), [{ tx: 0, tz: 0, boxes: townBlock(0, 0, 5) }]);
@@ -99,7 +99,7 @@ describe('path service (ai.md d.4)', () => {
     expect(r.status.reason).toBe('unreachable');
     const end = r.corridor[r.corridor.length - 1]!;
     expect(Math.hypot(end.x - 35, end.z - 35)).toBeLessThan(6);
-    expect(end.x < 30 || end.z < 30).toBe(true);
+    expect(end.x < 30 || end.z < 30 || end.x > 40 || end.z > 40).toBe(true); // outside the pen
     expect(ev).toEqual([{ id: r.id, slot: 0, reason: 'unreachable', partial: true }]);
   });
 

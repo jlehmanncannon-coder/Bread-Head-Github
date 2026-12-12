@@ -22,6 +22,9 @@ const MOTES: Record<string, number> = { big_lonesome: 0.7, buttermilk_valley: 0.
 const MOTE_COLOR: Record<string, number> = { the_scorch: 0xf0c890, mudcat_bayou: 0xe8f0b0, the_whisperpines: 0xffe0a0 };
 const DUST_COLOR: Record<string, number> = { the_scorch: 0xd09058, big_lonesome: 0xc8a070 };
 
+/** Ambient multiplier so shaded faces keep their colour (design/art.md, shadow readability rule). */
+export const AMBIENT_SCALE = 2.6;
+
 const lum = (c: RGB | THREE.Color): number => {
   const r = Array.isArray(c) ? c[0] : c.r, g = Array.isArray(c) ? c[1] : c.g, b = Array.isArray(c) ? c[2] : c.b;
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -218,7 +221,7 @@ export class Atmosphere {
 
     // ambient: cool sky from above (leaning to the region's shadow colour), warm bounce from below
     const ambI = L.ambI * W.ambMul;
-    hemi.color.setRGB(L.skyAmb[0], L.skyAmb[1], L.skyAmb[2]).lerp(this.mc.setRGB(m.shadow[0], m.shadow[1], m.shadow[2]).multiplyScalar(lum(L.skyAmb) / Math.max(0.02, lum(m.shadow))), 0.15);
+    hemi.color.setRGB(L.skyAmb[0], L.skyAmb[1], L.skyAmb[2]).lerp(this.mc.setRGB(m.shadow[0], m.shadow[1], m.shadow[2]).multiplyScalar(lum(L.skyAmb) / Math.max(0.02, lum(m.shadow))), 0.08);
     hemi.groundColor.setRGB(L.groundAmb[0], L.groundAmb[1], L.groundAmb[2]);
     this.flashTimer -= dt;
     if (W.lightning > 0 && this.flashTimer <= 0) {
@@ -227,9 +230,10 @@ export class Atmosphere {
     }
     this.flash = Math.max(0, this.flash - dt * 7);
     const flash = this.flash * (this.flash > 0.55 || this.flash < 0.3 ? 1 : 0.2);
-    hemi.intensity = ambI * (1 + flash * 3);
+    // three.js divides ambient by PI like direct light; AMBIENT_SCALE keeps shade at >= 45% of lit (art.md 3)
+    hemi.intensity = ambI * AMBIENT_SCALE * (1 + flash * 3);
     fill.color.setRGB(L.skyAmb[0], L.skyAmb[1], L.skyAmb[2]);
-    fill.intensity = keyI * 0.16 + 0.05 * ambI;
+    fill.intensity = keyI * 0.22 + 0.1 * ambI;
     fill.position.set(focus.x - keyDir.x * 100, focus.y + 60, focus.z - keyDir.z * 100);
     fill.target.position.copy(focus);
     fill.target.updateMatrixWorld();
@@ -351,7 +355,7 @@ export class Atmosphere {
       grade.shadowAmt = L.gradeShadowAmt + m.tintAmt;
       grade.highTint.setRGB(L.gradeHigh[0], L.gradeHigh[1], L.gradeHigh[2]);
       grade.highAmt = L.gradeHighAmt;
-      grade.vignette = 0.2 + 0.08 * night;
+      grade.vignette = 0.12 + 0.06 * night;
       grade.bloom = 0.22 + 0.16 * low + 0.1 * night;
       grade.bloomThreshold = 1.0;
       const scorch = atmosphere.regionWeights.the_scorch ?? 0;

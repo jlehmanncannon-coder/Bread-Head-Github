@@ -185,7 +185,7 @@ export const SPECIES: SpeciesDef[] = [
     habitat: { water: 'shore', patch: 18, cover: 0.6, slope: [0, 0.4] } },
   { id: 'reeds', kind: 'plant', variants: 3, near: 55, mid: 190, far: 0, height: 2.4, radius: 0.9, scale: [0.7, 1.3], stretch: [0.8, 1.15], sway: 0.25, stiff: 0,
     habitat: { water: 'shore', patch: 25, cover: 0.7, slope: [0, 0.4] } },
-  { id: 'lily_pads', kind: 'water', variants: 3, near: 50, mid: 160, far: 0, height: 0.1, radius: 1.5, scale: [0.6, 1.6], sway: 0.02, stiff: 0,
+  { id: 'lily_pads', kind: 'water', variants: 3, near: 50, mid: 160, far: 0, height: 0.08, radius: 1.5, scale: [0.6, 1.6], sway: 0.02, stiff: 0,
     habitat: { water: 'surface', patch: 20, cover: 0.5 } },
   T({ id: 'snag', variants: 3, near: 80, mid: 300, far: 1800, height: 12, radius: 2, scale: [0.6, 1.3], stretch: [0.9, 1.25], lean: 0.12, sway: 0.03, stiff: 0.6,
     habitat: { water: 'wet', slope: [0, 0.6] } }),

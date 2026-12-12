@@ -55,8 +55,9 @@ export function nearestNavigable(world: NavWorld, pos: P3, p: number, maxR = 5, 
 /** Reachability through loaded tiles (regions, tile borders and two-way links). 'unknown' if an end is not loaded. */
 export function isReachable(world: NavWorld, a: P3, b: P3, p: number): boolean | 'unknown' {
   if (!world.tileAtPoint(a.x, a.z) || !world.tileAtPoint(b.x, b.z)) return 'unknown';
-  const na = nearestNavigable(world, a, p, 2);
-  const nb = nearestNavigable(world, b, p, 2);
+  // same snapping radius as a path request's goal (3 m), so the answer matches what a path would find
+  const na = nearestNavigable(world, a, p, 3);
+  const nb = nearestNavigable(world, b, p, 3);
   if (!na || !nb) return false;
   const ca = world.component(na.node, p);
   return ca >= 0 && ca === world.component(nb.node, p);

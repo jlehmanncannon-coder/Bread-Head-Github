@@ -173,7 +173,9 @@ export function peekCycle(ctx: AiContext, n: NpcState, suppressOnly: boolean): b
       // Suppression shots at an interval; hit-intent shot right after the telegraph; burst follow-ups at the weapon cycle.
       const interval = suppressOnly ? 1 / Math.max(0.1, ctx.data.cover.player_cover_read.suppress_player_cover_shots_per_s) : b.n['tgDone'] ? 0 : between(ctx, n, ...ctx.data.accuracy.fire_cadence.suppression_shot_interval_s);
       if (b.n['nextShotAt'] === undefined) b.n['nextShotAt'] = ctx.t + (b.n['tgDone'] ? 0 : Math.min(interval, 0.5));
-      if (ctx.t >= b.n['nextShotAt']! && canFire(ctx, n)) {
+      // Unordered NPCs without a hit-intent shot only fire at a target they can see (no wasted suppression).
+      const worthIt = suppressOnly || !!b.n['tgDone'] || targetVisible(ctx, n);
+      if (ctx.t >= b.n['nextShotAt']! && canFire(ctx, n) && worthIt) {
         const sup = suppressOnly || !b.n['tgDone'];
         const pt = sup && ctx.player && n.target === ctx.player.id && ctx.player.coverState !== 'none' ? coverFacePoint(ctx, n) : null;
         const m = fireAt(ctx, n, n.target, { forceMode: sup ? 'suppress' : undefined, point: pt, telegraphDone: !!b.n['tgDone'] });

@@ -20,6 +20,7 @@ import { emptyRideInput, type DriverContext, type HorseDriver, type HorseFrame, 
 import { RideControls, emptyReadings, type ControlReadings } from './controls';
 import { cameraRow, CAMERA_ROWS, mountPath, riderPose } from './riding';
 import type { HorseApi, HorseHudState, SpawnHorseOptions } from './api';
+import { HorseSound } from './sound';
 
 export interface HorseRuntime {
   entityId: number;
@@ -115,6 +116,7 @@ export class HorseWorld implements HorseApi {
   /** Set while a lab script drives the player's horse; input from the keyboard is then ignored. */
   scripted: RideInput | null = null;
   readonly riderPose: Pose = restPose();
+  readonly sound = new HorseSound();
 
   constructor(readonly game: Game) {
     this.probe = new HorseTerrainProbe(game);
@@ -190,6 +192,7 @@ export class HorseWorld implements HorseApi {
       from: { ...rider.transform.pos }, to: { ...rider.transform.pos }, variant: res.variant,
     };
     if (rider.components.localPlayer) { this.playerHorse = horseId; this.enterCamera(); }
+    this.sound.play('saddle_mount', {}, he.transform.pos);
     if (res.dur <= 0) g.events.emit('horse:mounted', { riderId, horseId });
     return true;
   }
@@ -210,6 +213,7 @@ export class HorseWorld implements HorseApi {
     ride.side = res.side ?? 'left';
     ride.from = { ...rider.transform.pos };
     ride.to = this.dismountSpot(he, ride.side);
+    this.sound.play('saddle_dismount', {}, he.transform.pos);
     if (instant) this.finishDismount(rider, he);
     return true;
   }
@@ -226,6 +230,7 @@ export class HorseWorld implements HorseApi {
     const id = this.playerHorse;
     const he = id !== null ? this.horses.get(id) : undefined;
     if (!he) { this.game.api.hud?.toast('No horse to call.'); return; }
+    this.sound.play('player_whistle', {}, this.game.player.transform.pos);
     const res = he.components.horse!.driver.whistle(this.ctxFor(he.components.horse!));
     if (res.result === 'out_of_range') this.game.api.hud?.subtitle({ speaker: 'Cash', text: "Too far. She's got her own life.", seconds: 3 });
   }
@@ -369,10 +374,15 @@ export class HorseWorld implements HorseApi {
       switch (c.type) {
         case 'hoofbeat':
           g.events.emit('horse:hoofbeat', { horseId: he.id, point: c.pos, surface: c.surface, intensity: c.intensity });
+          this.sound.hoof(c.leg, f.gait, c.surface, !!h.rig.tack.shoes && h.rig.tack.shoes !== 'shoes_barefoot', c.pos);
           if (h.riderId === g.player.id) this.shakeY = Math.max(this.shakeY, (h.driver.camera?.shakeM ?? CAMERA_ROWS.shake[f.gait] ?? 0) * Math.max(0.5, c.intensity));
           break;
         case 'gait_changed': g.events.emit('horse:gait', { horseId: he.id, gait: c.to }); break;
-        case 'spooked': g.events.emit('horse:spooked', { horseId: he.id, level: c.fear }); break;
+        case 'spooked': g.events.emit('horse:spooked', { horseId: he.id, level: c.fear }); this.sound.play(c.level === 'startle' ? 'horse_snort' : 'horse_scream', {}, he.transform.pos); break;
+        case 'snort': case 'nicker': this.sound.play(`horse_${c.type}`, {}, he.transform.pos); break;
+        case 'skid': this.sound.play('horse_skid', { surface: this.sound.surface(this.probe.sample(f.pos.x, f.pos.z).surface) }, he.transform.pos); break;
+        case 'jump': this.sound.play('horse_jump', {}, he.transform.pos); break;
+        case 'landed': this.sound.play('horse_land', { height: Math.max(0.3, Math.min(3, c.dropM)) }, he.transform.pos); break;
         case 'rider_thrown': if (h.riderId !== null) { const r = h.riderId; g.events.emit('horse:rider_thrown', { riderId: r, horseId: he.id }); this.throwRider(r, c.launch); } break;
         default: break;
       }
@@ -489,6 +499,10 @@ export class HorseWorld implements HorseApi {
     for (const e of g.world.query('riding')) this.placeRider(e, dt);
     this.camera(dt);
     this.updateOverlay();
+    const cr = g.cameraRig, fw = cr.forward({ x: 0, y: 0, z: 0 });
+    const ride = g.player.components.riding;
+    const rh = ride ? this.horses.get(ride.horseId) : undefined;
+    this.sound.frame(cr.pos, fw, rh ? { exertion: rh.components.horse!.driver.frame.anim?.exertion ?? 0.2, pos: rh.transform.pos } : null);
   }
 
   private placeRig(he: Entity, alpha: number): void {
@@ -530,7 +544,7 @@ export class HorseWorld implements HorseApi {
       const x = f.pos.x + rx * piv[0] + fx * along, z = f.pos.z + rz * piv[0] + fz * along;
       // the slope is already in the body pitch; leave the residual per hoof
       const pitchY = Math.tan(f.pitch) * along;
-      ground[i] = terr.height(x, z) - f.pos.y - pitchY;
+      ground[i] = (this.probe.zones.length ? this.probe.sample(x, z).height : terr.height(x, z)) - f.pos.y - pitchY;
     }
     const pl = this.game.player;
     let lookYaw: number | null = null;

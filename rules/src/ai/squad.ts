@@ -204,14 +204,25 @@ export function coordinate(ctx: AiContext, sq: SquadState): void {
     }
   }
   setPlan(ctx, sq, 'hold_and_suppress');
-  // Hold and suppress: non-holders suppress the player's cover while he is in it.
+  // Hold and suppress: one non-holder keeps the player's cover busy while he is in it; the rest use their own utility.
+  let suppressor: NpcState | null = null;
+  if (pl && pl.coverState === 'in_cover') {
+    for (const n of active) {
+      if (n.tokens.fire || !arch(ctx, n).behaviours.includes('suppress') || n.order === 'advance' || n.order === 'rush_melee') continue;
+      if (n.order === 'suppress' && ctx.t - n.orderSince < 6) {
+        suppressor = n;
+        break;
+      }
+      if (!suppressor || n.lastTokenAt < suppressor.lastTokenAt) suppressor = n;
+    }
+  }
   for (const n of active) {
     if (n.order === 'advance' || n.order === 'rush_melee') {
       if (ctx.t - n.orderSince > 8 && n.intent !== n.order) order(ctx, n, '');
       continue;
     }
     if (n.order === 'retreat' || n.order === 'regroup' || n.order === 'rout' || n.order === 'search' || n.order === 'flank' || n.order === 'throw_explosive') order(ctx, n, '');
-    if (pl && pl.coverState === 'in_cover' && !n.tokens.fire && arch(ctx, n).behaviours.includes('suppress')) order(ctx, n, 'suppress');
+    if (n === suppressor) order(ctx, n, 'suppress');
     else if (n.order === 'suppress') order(ctx, n, '');
   }
 }
