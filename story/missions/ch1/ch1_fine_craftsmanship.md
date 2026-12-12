@@ -104,11 +104,14 @@ options:
 - **Upgrade UI opens** with the revolver on the bench. Tooltip sequence (gunplay team: map these to
   real slots):
   1. *Each weapon has upgrade slots. Parts change how it handles.* (Free part installed: **Ottilie's
-     Light Spring**, action slot.)
+     Light Spring**, action slot: the `action_light_trigger` part in `data/weapons/upgrades.json`,
+     granted free under this display name.)
   2. *Barrels change range and velocity. Sights change aim. Grips change recoil and draw speed.*
   3. *Finishes are cosmetic... mostly.* (Ottilie offers **Blued**, **Nickel**, **Case-Hardened**, and,
      locked with a price of $400, **Re-cut Crest**: "I could cut the crest back in, if you told me
      whose it was." Cash: "No." The option stays visible and locked all game, a joke for the player.)
+     (Builders: Cash's revolver is `ht_presentation_arbiter`, which has no finish slot; show the three
+     finishes on a shop gun on the bench. "Re-cut Crest" is a UI-only locked tile, not a data part.)
 - The player may buy one more part with their own money (prices per gunplay team; ensure at least one
   part is affordable at ~$20, given Ch1 economy).
 - **Weapon condition tooltip:** *Guns get dirty. Dirty guns jam. Clean them with gun oil.* Ottilie

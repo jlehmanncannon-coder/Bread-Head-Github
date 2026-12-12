@@ -17,9 +17,21 @@ export type NerveSource =
   | 'precise_hit'
   | 'bravado'
   | 'card_win'
+  | 'fine_meal'
+  | 'brandy'
+  | 'clean_outfit'
+  | 'hot_bath'
   | 'sing_along'
   | 'sleep'
   | (string & {});
+
+/**
+ * Combat style events (gunplay F.2 owns the amounts: head shot +6, hat +10, disarm +10, buckle +12, rope +15,
+ * ricochet kill +15, nonlethal takedown +8). Their sum is capped at +30 per rolling 10 s (DECISIONS D12).
+ * Any source named `style:<kind>` or `gunplay.<kind>` is treated as a style event too.
+ */
+export const STYLE_SOURCES = ['precise_hit', 'head_shot', 'hat', 'disarm', 'buckle', 'rope', 'ricochet_kill', 'nonlethal_takedown'];
+export const isStyleSource = (s: string): boolean => STYLE_SOURCES.includes(s) || s.startsWith('style:') || s.startsWith('gunplay.');
 
 /**
  * Spend Nerve. Spends what is there if `amount` is more than the pool (the Gilded Hour drains per tick and
@@ -53,6 +65,9 @@ export function gain(s: PlayerState, cfg: PlayerConfig, amount: number, source: 
       if (s.cooldowns.bravado_s > 0) return 0;
       s.cooldowns.bravado_s = n.bravado_cooldown_s;
       break;
+    case 'hot_bath':
+      if (n.hot_bath_to_full !== false) want = cap;
+      break;
     case 'precise_hit': {
       const used = s.precise_hits.filter(([t]) => s.clock_s - t < 10).reduce((a, [, v]) => a + v, 0);
       want = Math.min(want, Math.max(0, n.precise_hit_cap_per_10s - used));
@@ -66,6 +81,11 @@ export function gain(s: PlayerState, cfg: PlayerConfig, amount: number, source: 
       want = cap;
       break;
     default:
+      if (isStyleSource(source)) {
+        const used = s.precise_hits.filter(([t]) => s.clock_s - t < 10).reduce((a, [, v]) => a + v, 0);
+        want = Math.min(want, Math.max(0, n.precise_hit_cap_per_10s - used));
+        if (want > 0) s.precise_hits.push([s.clock_s, want]);
+      }
       break;
   }
   const before = s.nerve;
@@ -76,9 +96,23 @@ export function gain(s: PlayerState, cfg: PlayerConfig, amount: number, source: 
 }
 
 /** Gain using the data amount for a named source (coffee 35, cigar 20, chew 25, watch 15, precise hit 6, bravado 12, card win 10). */
-export function gainFrom(s: PlayerState, cfg: PlayerConfig, source: 'coffee' | 'cigar' | 'chew' | 'watch_glance' | 'precise_hit' | 'bravado' | 'card_win', bus?: EventBus): number {
+export type DataNerveSource = 'coffee' | 'cigar' | 'chew' | 'watch_glance' | 'precise_hit' | 'bravado' | 'card_win' | 'fine_meal' | 'brandy' | 'clean_outfit' | 'hot_bath';
+
+export function gainFrom(s: PlayerState, cfg: PlayerConfig, source: DataNerveSource, bus?: EventBus): number {
   const n = cfg.json.nerve;
-  const amount = { coffee: n.coffee, cigar: n.cigar, chew: n.chew, watch_glance: n.watch_glance, precise_hit: n.precise_hit, bravado: n.bravado, card_win: n.card_win }[source];
+  const amount = {
+    coffee: n.coffee,
+    cigar: n.cigar,
+    chew: n.chew,
+    watch_glance: n.watch_glance,
+    precise_hit: n.precise_hit,
+    bravado: n.bravado,
+    card_win: n.card_win,
+    fine_meal: n.fine_meal ?? 40,
+    brandy: n.brandy ?? 25,
+    clean_outfit: n.clean_outfit ?? 15,
+    hot_bath: nerveCap(s, cfg),
+  }[source];
   return gain(s, cfg, amount, source, bus);
 }
 

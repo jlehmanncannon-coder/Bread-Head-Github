@@ -538,7 +538,7 @@ const bench = prop<Record<string, never>>({
     m.anchor('rest', [0.1, top + 0.14, -0.18]);
     m.anchor('seat', [0, 0.47, 0.6]);
     m.anchor('stand', [0, 0, 1.0]);
-    colMinMax(m, [-0.8, 0, -0.375], [0.8, top + 0.14, 0.375], 'cover_low');
+    colMinMax(m, [-0.8, 0, -0.375], [0.8, top + 0.14, 0.375], 'flippable');
     colMinMax(m, [-0.8, 0, 0.45], [0.8, 0.47, 0.75], 'prop');
     return { material: 'wood', breakable: false, interact: ['sit', 'use'], footprint_m: [1.6, 1.5], facing: 'shooter on +Z looks -Z' };
   },
@@ -670,7 +670,7 @@ const barricade = prop<{ length: number; height: number }>({
       bar(pb, [-len / 2 + 0.2, 0.15, -0.13], [len / 2 - 0.2, h - 0.1, -0.13], 0.03, 0.14, shade(wood, -0.08));
     });
     colMinMax(m, [-len / 2, 0, -0.14], [len / 2, h, 0.08], coverTag(h));
-    return { material: 'wood', breakable: true, footprint_m: [len, 0.6], height_m: h };
+    return { material: 'wood', breakable: true, destructible_hits: 8, footprint_m: [len, 0.6], height_m: h };
   },
 });
 
@@ -699,7 +699,7 @@ const tableCover = prop<Record<string, never>>({
     });
     colMinMax(m, [-w / 2, 0, -0.03], [w / 2, h, 0.03], 'cover_low');
     colMinMax(m, [-w / 2, 0, 0.03], [w / 2, h, 0.73], 'prop');
-    return { material: 'wood', breakable: true, mass_kg: 30, footprint_m: [w, 0.8] };
+    return { material: 'wood', breakable: true, destructible_hits: 5, mass_kg: 30, footprint_m: [w, 0.8] };
   },
 });
 

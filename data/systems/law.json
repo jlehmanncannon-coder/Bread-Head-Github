@@ -353,7 +353,7 @@
       "quirk": "company_police_ignore_rival_claims; snow_tracks_1_day"
     },
     {
-      "id": "whisperpines",
+      "id": "the_whisperpines",
       "response_s": 45,
       "tier_cap": 3,
       "quirk": "sight_mult_0.7; gunshot_m_150"
@@ -377,7 +377,7 @@
       "quirk": "bribe_cost_0.5; moonshiners_never_report; report_speed_0.7"
     },
     {
-      "id": "gilded_delta",
+      "id": "the_gilded_delta",
       "response_s": 15,
       "tier_cap": 4,
       "quirk": "call_box_every_200m; crowd_recognition_x2"

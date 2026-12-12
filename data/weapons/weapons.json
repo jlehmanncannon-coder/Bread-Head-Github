@@ -901,7 +901,9 @@
    },
    "price_usd": 8.0,
    "unlock": {
-    "type": "starter",
+    "type": "shop",
+    "min_gunsmith_tier": 1,
+    "note": "was the starter; Cash starts with ht_presentation_arbiter (DECISIONS.md D30)",
     "story_flag": "game_start"
    },
    "upgrade_slots": [
@@ -1375,8 +1377,9 @@
    },
    "price_usd": 0.0,
    "unlock": {
-    "type": "story",
-    "story_flag": "harrowgate_hall_visited"
+    "type": "starter",
+    "story_flag": "game_start",
+    "note": "Cash's own revolver (story/missions/ch1/ch1_fine_craftsmanship.md): engraved by Fennimore & Vasey, crest filed off. DECISIONS.md D30."
    },
    "upgrade_slots": [
     "barrel",
@@ -1390,7 +1393,7 @@
    ],
    "special_rules": [
     "Factory finish is locked: counts as finish_gold_wash + engrave_gold_inlay + grip_ivory for cover_risk and intimidation.",
-    "While drawn in view of any gang member, Cover risk ticks per the systems agent's rules (cover_risk_add 0.5 base)."
+    "Crest filed off (game start): no Cover risk while drawn; the gang has seen this gun for five years. If story flag crest_recut is set, cover_risk_add 0.5 applies while drawn in view of any gang member (systems Cover rules)."
    ]
   },
   {

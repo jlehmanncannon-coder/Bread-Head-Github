@@ -43,10 +43,22 @@ export class CharacterRig {
   readonly seatOffset = new THREE.Vector3(0, 0.86, 0.02);
   /** Meshes making up the head (hidden in first person). */
   readonly headMeshes: THREE.Mesh[] = [];
+  /**
+   * The hat as its own object (child of the neck bone), when built with `{ separateHat: true }`;
+   * otherwise null and the hat is merged into the head mesh. Lets a hat be knocked off.
+   */
+  readonly hat: THREE.Group | null = null;
   private material: THREE.MeshPhongMaterial;
   private parts = new Map<THREE.Group, THREE.BufferGeometry[]>();
+  private buildMeshes = true;
 
-  constructor(pal: CowboyPalette = DEFAULT_PALETTE) {
+  /**
+   * @param opts.meshes false builds only the bones and sockets (no geometry): for figures that a crowd
+   *   renderer draws instanced, while gunplay and horses still use the sockets. Default true.
+   * @param opts.separateHat true puts the hat boxes in their own mesh under `rig.hat`. Default false.
+   */
+  constructor(pal: CowboyPalette = DEFAULT_PALETTE, opts: { meshes?: boolean; separateHat?: boolean } = {}) {
+    this.buildMeshes = opts.meshes ?? true;
     this.root.name = 'cowboy';
     this.material = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 38, specular: 0x2a2a2a, flatShading: true });
     const D = RIG_DIMS;
@@ -116,13 +128,21 @@ export class CharacterRig {
     head(0.03, 0.08, 0.13, -hs / 2 - 0.012, hy(0.48), 0, '#dc9e76'); // ears
     head(0.03, 0.08, 0.13, hs / 2 + 0.012, hy(0.48), 0, '#dc9e76');
     const hatY = hy(1) + 0.004;
-    head(0.7, 0.04, 0.64, 0, hatY, 0, pal.hat); // brim
-    head(0.56, 0.035, 0.12, 0, hatY + 0.03, 0.27, pal.hat); // brim curl back
-    head(0.12, 0.035, 0.46, -0.31, hatY + 0.03, 0, pal.hat); // brim curls at the sides
-    head(0.12, 0.035, 0.46, 0.31, hatY + 0.03, 0, pal.hat);
-    head(0.38, 0.055, 0.35, 0, hatY + 0.045, 0, pal.hatBand);
-    head(0.37, 0.16, 0.34, 0, hatY + 0.145, 0, pal.hat); // crown
-    head(0.12, 0.035, 0.35, 0, hatY + 0.235, 0, pal.hat); // crown crease ridge
+    let hatParent: THREE.Group = neck;
+    if (opts.separateHat) {
+      hatParent = new THREE.Group();
+      hatParent.name = 'hat';
+      neck.add(hatParent);
+      this.hat = hatParent;
+    }
+    const hat = (w: number, h: number, d: number, x: number, y: number, z: number, c: string) => this.box(hatParent, w, h, d, x, y, z, c);
+    hat(0.7, 0.04, 0.64, 0, hatY, 0, pal.hat); // brim
+    hat(0.56, 0.035, 0.12, 0, hatY + 0.03, 0.27, pal.hat); // brim curl back
+    hat(0.12, 0.035, 0.46, -0.31, hatY + 0.03, 0, pal.hat); // brim curls at the sides
+    hat(0.12, 0.035, 0.46, 0.31, hatY + 0.03, 0, pal.hat);
+    hat(0.38, 0.055, 0.35, 0, hatY + 0.045, 0, pal.hatBand);
+    hat(0.37, 0.16, 0.34, 0, hatY + 0.145, 0, pal.hat); // crown
+    hat(0.12, 0.035, 0.35, 0, hatY + 0.235, 0, pal.hat); // crown crease ridge
     // --- arms: shirt sleeves, vest-free forearms, hands
     for (const [arm, elbow, wrist] of [[armL, elbowL, wristL], [armR, elbowR, wristR]] as const) {
       this.box(arm, 0.135, D.upperArm + 0.03, 0.14, 0, -D.upperArm / 2 + 0.01, 0, pal.shirt);
@@ -146,7 +166,7 @@ export class CharacterRig {
       mesh.receiveShadow = true;
       mesh.name = `${g.name}_mesh`;
       g.add(mesh);
-      if (g === neck) this.headMeshes.push(mesh);
+      if (g === neck || g === this.hat) this.headMeshes.push(mesh);
       geos.forEach((x) => x.dispose());
     }
     this.parts.clear();
@@ -170,6 +190,7 @@ export class CharacterRig {
   }
 
   private box(parent: THREE.Group, w: number, h: number, d: number, x: number, y: number, z: number, hex: string): void {
+    if (!this.buildMeshes) return;
     const g = new THREE.BoxGeometry(w, h, d);
     g.translate(x, y, z);
     const c = new THREE.Color(hex);

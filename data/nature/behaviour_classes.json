@@ -531,6 +531,12 @@
      "anim": "crouch_walk",
      "speed": "walk",
      "desc": "only if allowed by the predator director (section k.2)"
+    },
+    {
+     "id": "fight",
+     "anim": "lunge_swipe",
+     "speed": "run",
+     "desc": "defends itself or its kill: attack block of the species; breaks off at give_up_distance_m or hp < 35%"
     }
    ],
    "transitions": [
@@ -3241,6 +3247,12 @@
      "anim": "slither",
      "speed": "walk",
      "desc": "moves 2 to 10 m to cover when left alone"
+    },
+    {
+     "id": "dead",
+     "anim": "toy_tip",
+     "speed": "still",
+     "desc": "HP 0: Toy Tip-Over (section e.6)"
     }
    ],
    "transitions": [

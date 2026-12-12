@@ -290,7 +290,12 @@ for name, doc in DATA.items():
     def fn(k, v, path, name=name):
         where = f"{name}:{'.'.join(path + [k])}"
         chapter_scalar = k in ("chapter", "chapter_min", "chapter_max", "unlock_chapter", "player_choice_from_chapter")
-        chapter_scalar = chapter_scalar or (path[-1:] == ["chapter_unlocks"] and not isinstance(v, (dict, list)))
+        chapter_scalar = chapter_scalar or (path[-1:] in (["chapter_unlocks"], ["region_gates"]) and not isinstance(v, (dict, list)) and not k.endswith("_note"))
+        if k == "region_gates" and isinstance(v, dict):
+            gates = {g["id"] for g in world.get("region_gates_proposal", [])}
+            for gid in v:
+                if gid not in gates:
+                    err(f"unknown region gate '{gid}' at {where}")
         if chapter_scalar and not isinstance(v, (dict, list)):
             if v is not None and not is_valid_ch(v):
                 err(f"chapter index {v!r} outside 1..7/epilogue at {where}")
@@ -451,7 +456,8 @@ for b in controls.get("bindings", []):
         by_ctx[b.get("context")][tok].append(b["action"])
 for ctx, keys in by_ctx.items():
     for key, actions in keys.items():
-        if len(set(actions)) > 1:
+        raws = [next(b.get("kbm", "") for b in controls.get("bindings", []) if b["action"] == a) for a in actions]
+        if len(set(actions)) > 1 and not any(re.search(r"hold|tap|\+|toggle|while", r) for r in raws):
             warn(f"controls.json: key '{key}' in context '{ctx}' bound to {sorted(set(actions))} (check tap/hold split)")
 
 # ---------------------------------------------------------------- report

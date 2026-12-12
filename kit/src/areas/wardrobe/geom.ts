@@ -127,3 +127,30 @@ export function meshCentroid(mesh: THREE.Mesh): Vec3 {
   const r = (v: number) => Math.round((v / total) * 1000) / 1000;
   return [r(sx), r(sy), r(sz)];
 }
+
+/**
+ * A flat ring (frame, lens rim, cockade) facing -Z: n-gon with outer radius r, rim width w, depth d,
+ * centred at `c`. Walls inside and out, so it reads from every angle. Optional disc fills the hole.
+ */
+export function ringZ(pb: PartBuilder, c: Vec3, r: number, w: number, d: number, color: ColorInput, opts: { n?: number; yScale?: number; disc?: ColorInput } = {}): void {
+  const n = opts.n ?? 8;
+  const ys = opts.yScale ?? 1;
+  const outer = ngon(n, r, ys);
+  const inner = ngon(n, r - w, ys);
+  pb.push(c, [-Math.PI / 2, 0, 0]);
+  loft(pb, outer, outer, -d / 2, d / 2, color, { capTop: false, capBottom: false });
+  loft(pb, [...inner].reverse(), [...inner].reverse(), -d / 2, d / 2, color, { capTop: false, capBottom: false });
+  loft(pb, outer, inner, d / 2, d / 2, color, { capTop: false, capBottom: false });
+  loft(pb, inner, outer, -d / 2, -d / 2, color, { capTop: false, capBottom: false });
+  if (opts.disc !== undefined) loft(pb, inner, inner, -d * 0.2, d * 0.2, opts.disc);
+  pb.pop();
+}
+
+/** A flat outline (x, y) extruded `d` deep along Z and centred on z: plates, badges, panels in the XY plane. */
+export function plate(pb: PartBuilder, outlineXY: P2[], c: Vec3, d: number, color: ColorInput, rot: Vec3 = [0, 0, 0]): void {
+  pb.push(c, rot);
+  pb.push([0, 0, 0], [-Math.PI / 2, 0, 0]);
+  loft(pb, outlineXY, outlineXY, -d / 2, d / 2, color);
+  pb.pop();
+  pb.pop();
+}

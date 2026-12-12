@@ -53,6 +53,9 @@ export function partition(b: TownBuilding, o: { z: number; doorX: number; height
     partition: true,
     openings: [{ kind: 'open', x: o.doorX - (r.x0 + r.x1) / 2, y: y0, w: dw, h: 2.15 }],
   });
+  const name = `inner_door_${b.doorMeta.filter((d) => d.leads === 'room').length + 1}`;
+  b.m.anchor(name, [o.doorX, y0, o.z - 0.6]);
+  b.doorMeta.push({ anchor: name, width_m: dw, leads: 'room' });
 }
 
 /**
@@ -82,6 +85,10 @@ export function stairs(b: TownBuilding, o: { x: number; z0: number; w?: number }
     boxF(pb, [0.06, 0.9, 0.06], [bx, b.FL + rise * f + 0.45, o.z0 + L * f], PAL.woodDark, 'XxZz');
   }
   m.anchor('upstairs', [o.x, b.y(1), o.z0 + L + 0.5]);
+  const k = ++b.stairRuns;
+  m.anchor(`stairs_${k}_bottom`, [o.x, b.FL, o.z0 - 0.4]);
+  m.anchor(`stairs_${k}_top`, [o.x, b.y(1), o.z0 + L + 0.3]);
+  b.doorMeta.push({ anchor: `stairs_${k}_bottom`, width_m: w, leads: 'stairs' });
   return { x0: o.x - w / 2 - 0.05, x1: o.x + w / 2 + 0.05, z0: o.z0 + 0.8, z1: o.z0 + L };
 }
 
@@ -121,7 +128,7 @@ export function table(b: TownBuilding, x: number, z: number, cloth?: number): vo
     boxF(pb, [0.34, 0.06, 0.34], [x + s * 0.75, y + 0.45, z], PAL.woodHoney, 'XxYyZz');
     boxF(pb, [0.08, 0.42, 0.08], [x + s * 0.75, y + 0.21, z], PAL.woodDark, 'XxZz');
   }
-  m.collider([x, y + 0.4, z], [1.0, 0.8, 1.0], 'cover_low');
+  m.collider([x, y + 0.4, z], [1.0, 0.8, 1.0], 'flippable', undefined, 'wood');
 }
 
 /** Desk with a chair (offices, school, sheriff). Faces -Z. */
@@ -182,7 +189,9 @@ export function bars(b: TownBuilding, o: { x0: number; x1: number; z: number; h?
     const mesh = p.build(o.door.part);
     m.part(o.door.part, mesh, [hx, 0, o.z]);
     b.motion[o.door.part] = { axis: 'y', open_rad: 1.5, note: 'cell door, opens toward -Z' };
-    m.collider([o.door.x, y + h / 2, o.z], [o.door.w, h, 0.08], 'door');
+    m.collider([o.door.x, y + h / 2, o.z], [o.door.w, h, 0.08], 'door', undefined, 'metal');
+    m.anchor(o.door.part, [o.door.x, y, o.z - 0.6]);
+    b.doorMeta.push({ anchor: o.door.part, width_m: o.door.w, leads: 'room' });
   }
 }
 

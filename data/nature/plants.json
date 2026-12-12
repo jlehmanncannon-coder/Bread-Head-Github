@@ -1,0 +1,1223 @@
+{
+ "schema_version": 1,
+ "file": "plants.json",
+ "owner": "nature",
+ "doc": "design/nature.md",
+ "rules": {
+  "gather_time_s": 1.2,
+  "prompt": "tap (harmless) per systems prompt rules",
+  "respawn": "per node; deterministic from rng('forage', seed, node_id, game_day)",
+  "node_placement": "world vegetation scatter (world.json) plus forage nodes at density_per_ha x habitat mask; nodes visible as their blocky look; a sparkle-free highlight at 6 m when Keeper's Eye is active",
+  "stack": "consumables stack 10 (systems satchel)",
+  "season_gate": "out of season: node shows the bare plant only"
+ },
+ "plants": [
+  {
+   "id": "glacier_lily",
+   "name": "Glacier Lily",
+   "kind": "plant",
+   "regions": [
+    "hollerhorn_mountains"
+   ],
+   "habitat": "meadows above 900 m near snow patches",
+   "season": [
+    "spring",
+    "summer"
+   ],
+   "uses": [
+    "cook",
+    "tonic",
+    "sell"
+   ],
+   "effect": "bulb: Fed +10; tonic ingredient (stamina)",
+   "price_c": 4,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "flower",
+    "boxes": "stem 0.04 x 0.25 x 0.04; 3 petal boxes 0.06 x 0.02 x 0.03 swept back",
+    "colours": {
+     "stem": "#5a7a3a",
+     "petal": "#f2d23a"
+    }
+   },
+   "density_per_ha": 40,
+   "note": ""
+  },
+  {
+   "id": "mountain_mint",
+   "name": "Mountain Mint",
+   "kind": "plant",
+   "regions": [
+    "hollerhorn_mountains",
+    "the_whisperpines"
+   ],
+   "habitat": "creek sides",
+   "season": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "tonic",
+    "cook"
+   ],
+   "effect": "chewed: cancels the wrong-outfit cold penalty for 1 game hour (systems hook)",
+   "price_c": 3,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "bush_small",
+    "boxes": "3 stacked 0.15 m cubes, top one smaller",
+    "colours": {
+     "leaf": "#6a9a5a",
+     "flower": "#c9b8e0"
+    }
+   },
+   "density_per_ha": 30,
+   "note": ""
+  },
+  {
+   "id": "wild_onion",
+   "name": "Wild Onion",
+   "kind": "plant",
+   "regions": [
+    "hollerhorn_mountains",
+    "big_lonesome",
+    "the_whisperpines"
+   ],
+   "habitat": "meadows, open slopes",
+   "season": [
+    "spring",
+    "summer"
+   ],
+   "uses": [
+    "cook"
+   ],
+   "effect": "recipe booster: meat + onion = Fed +15 extra",
+   "price_c": 1,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "tuft",
+    "boxes": "5 thin blades 0.02 x 0.3 x 0.02 and a pink 0.06 cube ball on top",
+    "colours": {
+     "blade": "#6a8a4a",
+     "flower": "#d99ac2"
+    }
+   },
+   "density_per_ha": 60,
+   "note": ""
+  },
+  {
+   "id": "juniper_berries",
+   "name": "Juniper Berries",
+   "kind": "plant",
+   "regions": [
+    "hollerhorn_mountains",
+    "the_scorch"
+   ],
+   "habitat": "dry slopes, pass scrub",
+   "season": [
+    "autumn",
+    "winter"
+   ],
+   "uses": [
+    "cook",
+    "craft",
+    "sell"
+   ],
+   "effect": "flavours meat (Fed +5); moonshine botanicals (Hickory stills buy them)",
+   "price_c": 3,
+   "respawn_game_days": 4,
+   "look": {
+    "shape": "shrub",
+    "boxes": "squat 0.8 m cone of 3 stacked boxes; blue 0.03 m berry cubes",
+    "colours": {
+     "leaf": "#4a6a5a",
+     "berry": "#5a6a9a"
+    }
+   },
+   "density_per_ha": 15,
+   "note": ""
+  },
+  {
+   "id": "huckleberry",
+   "name": "Huckleberry",
+   "kind": "plant",
+   "regions": [
+    "the_whisperpines",
+    "hollerhorn_mountains"
+   ],
+   "habitat": "forest understory, clearcuts",
+   "season": [
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "horse",
+    "sell"
+   ],
+   "effect": "snack Fed +12; horse treat (hunger +10, stamina +15); bears love it (bear spawn x2 within 100 m in late summer)",
+   "price_c": 3,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "bush",
+    "boxes": "0.7 m bush: 4 green cubes; 8 dark purple 0.03 m berries",
+    "colours": {
+     "leaf": "#3e6a3a",
+     "berry": "#3a2a5a"
+    }
+   },
+   "density_per_ha": 50,
+   "note": ""
+  },
+  {
+   "id": "chanterelle",
+   "name": "Chanterelle",
+   "kind": "fungus",
+   "regions": [
+    "the_whisperpines"
+   ],
+   "habitat": "under old conifers after rain",
+   "season": [
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "effect": "Fed +15 cooked; grand hotels pay double (Cover: Cash pronounces it correctly, a Minor slip if gang present)",
+   "price_c": 8,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "mushroom",
+    "boxes": "funnel: inverted 0.08 m stepped prism, stem 0.03 m",
+    "colours": {
+     "cap": "#e6a63a",
+     "stem": "#efc96a"
+    }
+   },
+   "density_per_ha": 20,
+   "note": "Spawns x3 for 2 game days after rain."
+  },
+  {
+   "id": "birch_sap",
+   "name": "Birch Sap",
+   "kind": "found",
+   "regions": [
+    "the_whisperpines"
+   ],
+   "habitat": "paper birch at lake edges (tap with a knife, 4 s, collect next game day)",
+   "season": [
+    "spring"
+   ],
+   "uses": [
+    "tonic",
+    "cook",
+    "sell"
+   ],
+   "effect": "drink: stamina regen +15% for 10 game min",
+   "price_c": 5,
+   "respawn_game_days": 7,
+   "look": {
+    "shape": "tap",
+    "boxes": "a 0.05 m spile box on a white trunk and a tin cup 0.08 m",
+    "colours": {
+     "bark": "#efece4",
+     "tin": "#9a9ea6"
+    }
+   },
+   "density_per_ha": 2,
+   "note": "The world table lists birch sap; world vegetation has no birch: world agent to add paper birch near Lake Hush (mismatch)."
+  },
+  {
+   "id": "morel",
+   "name": "Morel",
+   "kind": "fungus",
+   "regions": [
+    "the_whisperpines",
+    "hickory_hollows"
+   ],
+   "habitat": "burned ground and old orchards, spring",
+   "season": [
+    "spring"
+   ],
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "effect": "Fed +15; sells high in Grand Terminus",
+   "price_c": 25,
+   "respawn_game_days": 5,
+   "look": {
+    "shape": "mushroom",
+    "boxes": "honeycomb cap: 0.05 x 0.09 x 0.05 box with 2 notched rings, stem 0.03",
+    "colours": {
+     "cap": "#8a6a44",
+     "stem": "#e6dcc4"
+    }
+   },
+   "density_per_ha": 5,
+   "note": "Spawns x4 on burned cells (fire link)."
+  },
+  {
+   "id": "pine_pitch",
+   "name": "Pine Pitch",
+   "kind": "found",
+   "regions": [
+    "the_whisperpines",
+    "hollerhorn_mountains"
+   ],
+   "habitat": "wounded conifers and stumps",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "craft"
+   ],
+   "effect": "torches and fire arrows (gunplay fire arrow input 'pitch')",
+   "price_c": 2,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "blob",
+    "boxes": "amber 0.08 m cube stuck to bark",
+    "colours": {
+     "pitch": "#d99a2a"
+    }
+   },
+   "density_per_ha": 25,
+   "note": ""
+  },
+  {
+   "id": "apple",
+   "name": "Apple",
+   "kind": "plant",
+   "regions": [
+    "buttermilk_valley"
+   ],
+   "habitat": "orchards and estate gardens",
+   "season": [
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "horse",
+    "sell"
+   ],
+   "effect": "snack Fed +10; horse feed apple/carrot row (horse doc)",
+   "price_c": 1,
+   "respawn_game_days": 1,
+   "look": {
+    "shape": "fruit_on_tree",
+    "boxes": "0.08 m red cube with a 0.02 brown stem",
+    "colours": {
+     "fruit": "#c9402e",
+     "leaf": "#4a7a3a"
+    }
+   },
+   "density_per_ha": 400,
+   "note": "Picking from an owned orchard in view of the farmer is petty theft (systems)."
+  },
+  {
+   "id": "peach",
+   "name": "Peach",
+   "kind": "plant",
+   "regions": [
+    "buttermilk_valley"
+   ],
+   "habitat": "orchards",
+   "season": [
+    "summer"
+   ],
+   "uses": [
+    "cook",
+    "horse",
+    "sell"
+   ],
+   "effect": "snack Fed +12",
+   "price_c": 2,
+   "respawn_game_days": 1,
+   "look": {
+    "shape": "fruit_on_tree",
+    "boxes": "0.08 m orange-pink cube with a darker face",
+    "colours": {
+     "fruit": "#f0a070",
+     "blush": "#d9604a"
+    }
+   },
+   "density_per_ha": 300,
+   "note": ""
+  },
+  {
+   "id": "chamomile",
+   "name": "Chamomile",
+   "kind": "plant",
+   "regions": [
+    "buttermilk_valley"
+   ],
+   "habitat": "field margins, hedgerows",
+   "season": [
+    "spring",
+    "summer"
+   ],
+   "uses": [
+    "horse",
+    "tonic",
+    "sell"
+   ],
+   "effect": "feed to the horse: fear decay x1.5 for 10 game min (calms horses, world table)",
+   "price_c": 2,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "flower_patch",
+    "boxes": "6 white 0.04 m cubes with yellow centres on 0.15 m stems",
+    "colours": {
+     "petal": "#f2efe6",
+     "centre": "#e6c03a",
+     "stem": "#6a8a4a"
+    }
+   },
+   "density_per_ha": 80,
+   "note": ""
+  },
+  {
+   "id": "rosehip",
+   "name": "Rosehip",
+   "kind": "plant",
+   "regions": [
+    "buttermilk_valley",
+    "the_whisperpines"
+   ],
+   "habitat": "hedgerows",
+   "season": [
+    "autumn",
+    "winter"
+   ],
+   "uses": [
+    "tonic",
+    "cook",
+    "sell"
+   ],
+   "effect": "tonic: Health regen +10% for 10 game min",
+   "price_c": 2,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "bush",
+    "boxes": "thorny 0.9 m bush, red 0.04 m oval boxes",
+    "colours": {
+     "leaf": "#4a6a3a",
+     "hip": "#c9382a"
+    }
+   },
+   "density_per_ha": 40,
+   "note": ""
+  },
+  {
+   "id": "hickory_nut",
+   "name": "Hickory Nut",
+   "kind": "plant",
+   "regions": [
+    "hickory_hollows"
+   ],
+   "habitat": "under shagbark hickories",
+   "season": [
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "effect": "snack Fed +8; squirrels spawn x1.5 nearby in autumn",
+   "price_c": 1,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "nut",
+    "boxes": "0.04 m pale green cube with a brown inner cube when split",
+    "colours": {
+     "husk": "#8a9a5a",
+     "nut": "#a88a5a"
+    }
+   },
+   "density_per_ha": 200,
+   "note": ""
+  },
+  {
+   "id": "pawpaw",
+   "name": "Pawpaw",
+   "kind": "plant",
+   "regions": [
+    "hickory_hollows"
+   ],
+   "habitat": "creek bottoms under hardwoods",
+   "season": [
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "effect": "Fed +15; smells like a banana that went to church",
+   "price_c": 3,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "fruit_on_tree",
+    "boxes": "0.12 x 0.07 x 0.07 green-yellow box",
+    "colours": {
+     "fruit": "#a8b84a"
+    }
+   },
+   "density_per_ha": 30,
+   "note": ""
+  },
+  {
+   "id": "ginseng",
+   "name": "Ginseng",
+   "kind": "plant",
+   "regions": [
+    "hickory_hollows"
+   ],
+   "habitat": "north-facing slopes in deep hollows",
+   "season": [
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "sell",
+    "tonic"
+   ],
+   "effect": "sells high ($1.50 a root); fine tonic ingredient",
+   "price_c": 150,
+   "respawn_game_days": 10,
+   "look": {
+    "shape": "plant",
+    "boxes": "0.4 m stem with 3 five-leaf whorls (flat boxes) and a cluster of red 0.02 m berries",
+    "colours": {
+     "leaf": "#3e6a3a",
+     "berry": "#c9302a"
+    }
+   },
+   "density_per_ha": 1,
+   "note": "1893 dried ginseng sold for several dollars a pound (UNVERIFIED exact price). Diggers guard patches (encounter hook)."
+  },
+  {
+   "id": "ramps",
+   "name": "Ramps",
+   "kind": "plant",
+   "regions": [
+    "hickory_hollows"
+   ],
+   "habitat": "moist hardwood slopes",
+   "season": [
+    "spring"
+   ],
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "effect": "recipe booster (as wild onion, +20); eating them raw: NPCs within 3 m step back (Grime-like smell, 1 game hour)",
+   "price_c": 2,
+   "respawn_game_days": 4,
+   "look": {
+    "shape": "tuft",
+    "boxes": "2 broad flat leaves 0.05 x 0.2 x 0.005, red stem",
+    "colours": {
+     "leaf": "#4a8a4a",
+     "stem": "#a83a4a"
+    }
+   },
+   "density_per_ha": 40,
+   "note": ""
+  },
+  {
+   "id": "sassafras_root",
+   "name": "Sassafras Root",
+   "kind": "plant",
+   "regions": [
+    "hickory_hollows",
+    "mudcat_bayou"
+   ],
+   "habitat": "forest edges",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "tonic",
+    "cook",
+    "sell"
+   ],
+   "effect": "tea: stamina regen +10%; root beer at camp (Spirits +2)",
+   "price_c": 3,
+   "respawn_game_days": 4,
+   "look": {
+    "shape": "sapling",
+    "boxes": "0.6 m stick with mitten-shaped leaf boxes",
+    "colours": {
+     "leaf": "#6a9a4a",
+     "bark": "#8a6a4a"
+    }
+   },
+   "density_per_ha": 15,
+   "note": ""
+  },
+  {
+   "id": "blackberry",
+   "name": "Blackberry",
+   "kind": "plant",
+   "regions": [
+    "hickory_hollows",
+    "buttermilk_valley",
+    "mudcat_bayou"
+   ],
+   "habitat": "thickets and fencerows",
+   "season": [
+    "summer"
+   ],
+   "uses": [
+    "cook",
+    "horse",
+    "sell"
+   ],
+   "effect": "snack Fed +10; brambles: bramble cuts on horses (horse doc)",
+   "price_c": 2,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "bush",
+    "boxes": "1 m bramble: 5 cubes, thorny edges; black 0.03 m berries",
+    "colours": {
+     "leaf": "#3a5a32",
+     "berry": "#2a1e2a"
+    }
+   },
+   "density_per_ha": 60,
+   "note": ""
+  },
+  {
+   "id": "purple_coneflower",
+   "name": "Purple Coneflower",
+   "kind": "plant",
+   "regions": [
+    "big_lonesome"
+   ],
+   "habitat": "tallgrass",
+   "season": [
+    "summer"
+   ],
+   "uses": [
+    "tonic",
+    "sell"
+   ],
+   "effect": "tonic: Health regen +20% for 10 game min (world table: health regen)",
+   "price_c": 3,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "flower",
+    "boxes": "0.5 m stem, purple petal ring of 8 boxes, orange cone cube",
+    "colours": {
+     "petal": "#a85a9a",
+     "cone": "#c9702a"
+    }
+   },
+   "density_per_ha": 50,
+   "note": ""
+  },
+  {
+   "id": "wild_sunflower_seed",
+   "name": "Wild Sunflower Seed",
+   "kind": "plant",
+   "regions": [
+    "big_lonesome",
+    "buttermilk_valley"
+   ],
+   "habitat": "prairie and roadsides",
+   "season": [
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "horse",
+    "cook",
+    "sell"
+   ],
+   "effect": "horse treat (stamina +30; world table)",
+   "price_c": 1,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "flower_tall",
+    "boxes": "1.6 m stalk, 0.25 m flat yellow disc with brown centre",
+    "colours": {
+     "petal": "#e6c03a",
+     "centre": "#5a3a1e",
+     "stem": "#6a8a3a"
+    }
+   },
+   "density_per_ha": 100,
+   "note": ""
+  },
+  {
+   "id": "prairie_sage",
+   "name": "Prairie Sage",
+   "kind": "plant",
+   "regions": [
+    "big_lonesome"
+   ],
+   "habitat": "dry prairie",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "tonic",
+    "craft"
+   ],
+   "effect": "burned at camp: predators avoid camp radius +10 m; smudge removes skunk smell (Grime -40)",
+   "price_c": 1,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "bush_small",
+    "boxes": "silver-grey 0.4 m mound of 4 cubes",
+    "colours": {
+     "leaf": "#a8b0a0"
+    }
+   },
+   "density_per_ha": 120,
+   "note": ""
+  },
+  {
+   "id": "wild_plum",
+   "name": "Wild Plum",
+   "kind": "plant",
+   "regions": [
+    "big_lonesome",
+    "hickory_hollows"
+   ],
+   "habitat": "thickets in draws",
+   "season": [
+    "summer"
+   ],
+   "uses": [
+    "cook",
+    "horse",
+    "sell"
+   ],
+   "effect": "Fed +10",
+   "price_c": 2,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "fruit_on_tree",
+    "boxes": "0.05 m red-purple cube on a thorny 2 m thicket",
+    "colours": {
+     "fruit": "#8a2a4a",
+     "leaf": "#4a7a3a"
+    }
+   },
+   "density_per_ha": 30,
+   "note": ""
+  },
+  {
+   "id": "buffalo_chip",
+   "name": "Buffalo Chip",
+   "kind": "found",
+   "regions": [
+    "big_lonesome"
+   ],
+   "habitat": "where bison graze",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "craft"
+   ],
+   "effect": "campfire fuel where there is no wood (lights instantly, burns 1 game hour); the cook is unimpressed",
+   "price_c": 0,
+   "respawn_game_days": 1,
+   "look": {
+    "shape": "disc",
+    "boxes": "0.25 x 0.04 x 0.25 brown slab, slightly domed",
+    "colours": {
+     "chip": "#6a5a3a"
+    }
+   },
+   "density_per_ha": 30,
+   "note": "Real prairie fuel. Picking one up in view of a gang member: Hunch -1 (Cash is clearly common now)."
+  },
+  {
+   "id": "prickly_pear_fruit",
+   "name": "Prickly Pear Fruit",
+   "kind": "plant",
+   "regions": [
+    "the_scorch"
+   ],
+   "habitat": "on prickly pear pads",
+   "season": [
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "tonic",
+    "sell"
+   ],
+   "effect": "Fed +10; stamina regen +10% (world table: stamina); handling without gloves: 1 damage",
+   "price_c": 2,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "fruit",
+    "boxes": "0.06 m magenta cubes on the top edge of green paddle boxes",
+    "colours": {
+     "fruit": "#b8306a",
+     "pad": "#6a9a4a"
+    }
+   },
+   "density_per_ha": 60,
+   "note": ""
+  },
+  {
+   "id": "desert_sage",
+   "name": "Desert Sage",
+   "kind": "plant",
+   "regions": [
+    "the_scorch"
+   ],
+   "habitat": "washes and benches",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "tonic",
+    "sell"
+   ],
+   "effect": "tonic: Health +20 over 20 s (world table: health)",
+   "price_c": 2,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "bush_small",
+    "boxes": "pale blue-grey mound, 0.5 m",
+    "colours": {
+     "leaf": "#9aa8a8"
+    }
+   },
+   "density_per_ha": 80,
+   "note": ""
+  },
+  {
+   "id": "creosote_resin",
+   "name": "Creosote Resin",
+   "kind": "found",
+   "regions": [
+    "the_scorch"
+   ],
+   "habitat": "creosote bushes",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "craft",
+    "tonic",
+    "sell"
+   ],
+   "effect": "smells of rain; poultice: snakebite cure (player); craft: waterproofing",
+   "price_c": 3,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "bush",
+    "boxes": "1.2 m spindly bush of thin vertical sticks with tiny olive cubes",
+    "colours": {
+     "leaf": "#6a7a3a",
+     "stem": "#5a4a3a"
+    }
+   },
+   "density_per_ha": 100,
+   "note": ""
+  },
+  {
+   "id": "mesquite_beans",
+   "name": "Mesquite Beans",
+   "kind": "plant",
+   "regions": [
+    "the_scorch",
+    "big_lonesome"
+   ],
+   "habitat": "washes",
+   "season": [
+    "summer"
+   ],
+   "uses": [
+    "horse",
+    "cook"
+   ],
+   "effect": "horse feed (hunger +25); flour",
+   "price_c": 1,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "pods",
+    "boxes": "hanging 0.2 x 0.02 x 0.02 tan pods on a 3 m tree",
+    "colours": {
+     "pod": "#d9b87a"
+    }
+   },
+   "density_per_ha": 40,
+   "note": ""
+  },
+  {
+   "id": "yucca_root",
+   "name": "Yucca Root",
+   "kind": "plant",
+   "regions": [
+    "the_scorch"
+   ],
+   "habitat": "rocky slopes",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "craft",
+    "sell"
+   ],
+   "effect": "soap: a river wash with yucca soap sets Grime to 0 and Polish +2 (systems)",
+   "price_c": 3,
+   "respawn_game_days": 5,
+   "look": {
+    "shape": "rosette",
+    "boxes": "12 spiky blades 0.03 x 0.6 radiating; a tall white flower stalk in spring",
+    "colours": {
+     "blade": "#7a9a6a",
+     "flower": "#f2efe0"
+    }
+   },
+   "density_per_ha": 20,
+   "note": ""
+  },
+  {
+   "id": "pinyon_nuts",
+   "name": "Pinyon Nuts",
+   "kind": "plant",
+   "regions": [
+    "the_scorch"
+   ],
+   "habitat": "pass scrub pinyon trees",
+   "season": [
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "effect": "snack Fed +8; sells to Grand Terminus confectioners",
+   "price_c": 4,
+   "respawn_game_days": 4,
+   "look": {
+    "shape": "cone",
+    "boxes": "0.08 m brown stepped cone on a short round pine",
+    "colours": {
+     "cone": "#8a6a3a",
+     "tree": "#4a6a4a"
+    }
+   },
+   "density_per_ha": 30,
+   "note": ""
+  },
+  {
+   "id": "salt_crust",
+   "name": "Salt Crust",
+   "kind": "found",
+   "regions": [
+    "the_scorch"
+   ],
+   "habitat": "Sulky Flats playa",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "craft",
+    "sell",
+    "horse"
+   ],
+   "effect": "cures meat (no effect on value: no spoilage) - sells; horse salt lick (bond +1 once per game day)",
+   "price_c": 2,
+   "respawn_game_days": 1,
+   "look": {
+    "shape": "slab",
+    "boxes": "0.3 x 0.03 x 0.3 white slab with cracked edges",
+    "colours": {
+     "salt": "#f2f0ea"
+    }
+   },
+   "density_per_ha": 200,
+   "note": ""
+  },
+  {
+   "id": "swamp_bay_leaf",
+   "name": "Swamp Bay Leaf",
+   "kind": "plant",
+   "regions": [
+    "mudcat_bayou"
+   ],
+   "habitat": "swamp edges",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "effect": "recipe booster: stew Fed +15",
+   "price_c": 1,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "bush",
+    "boxes": "1.5 m bush, long leaf slabs",
+    "colours": {
+     "leaf": "#3e6a4a"
+    }
+   },
+   "density_per_ha": 60,
+   "note": ""
+  },
+  {
+   "id": "hanging_moss",
+   "name": "Hanging Moss",
+   "kind": "plant",
+   "regions": [
+    "mudcat_bayou",
+    "the_gilded_delta"
+   ],
+   "habitat": "cypress and live oak branches",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "craft",
+    "horse",
+    "sell"
+   ],
+   "effect": "bedroll stuffing (Rested +1 game h; world table); comes with chiggers: Grime +5",
+   "price_c": 1,
+   "respawn_game_days": 1,
+   "look": {
+    "shape": "drape",
+    "boxes": "grey-green 0.1 x 0.6 x 0.02 slabs hanging in clusters",
+    "colours": {
+     "moss": "#9aa892"
+    }
+   },
+   "density_per_ha": 300,
+   "note": ""
+  },
+  {
+   "id": "gator_tongue_fern",
+   "name": "Gator-Tongue Fern",
+   "kind": "plant",
+   "regions": [
+    "mudcat_bayou"
+   ],
+   "habitat": "wet shade",
+   "season": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "uses": [
+    "tonic",
+    "craft"
+   ],
+   "effect": "rubbed on: mosquito swarms ignore you for 1 game hour (world table)",
+   "price_c": 2,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "fern",
+    "boxes": "5 long tongue-shaped slabs 0.06 x 0.4 arching, with a darker midrib",
+    "colours": {
+     "leaf": "#4a8a5a",
+     "rib": "#2e5a3a"
+    }
+   },
+   "density_per_ha": 40,
+   "note": ""
+  },
+  {
+   "id": "muscadine",
+   "name": "Muscadine Grape",
+   "kind": "plant",
+   "regions": [
+    "mudcat_bayou",
+    "hickory_hollows"
+   ],
+   "habitat": "vines on swamp edges",
+   "season": [
+    "autumn"
+   ],
+   "uses": [
+    "cook",
+    "sell",
+    "craft"
+   ],
+   "effect": "snack Fed +10; ferment at camp: muscadine wine (Spirits +3)",
+   "price_c": 2,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "vine",
+    "boxes": "dark 0.03 m purple cubes in clusters on a twisting vine",
+    "colours": {
+     "grape": "#4a2a4a",
+     "leaf": "#4a7a3a"
+    }
+   },
+   "density_per_ha": 30,
+   "note": ""
+  },
+  {
+   "id": "oyster_pearl",
+   "name": "Oyster Pearl",
+   "kind": "found",
+   "regions": [
+    "the_gilded_delta"
+   ],
+   "habitat": "inside gathered oysters (1%)",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "sell"
+   ],
+   "effect": "valuable: $8 to $60 by size",
+   "price_c": 800,
+   "respawn_game_days": 0,
+   "look": {
+    "shape": "pearl",
+    "boxes": "0.015 m white cube with one bevelled edge (a pearl)",
+    "colours": {
+     "pearl": "#f2efe8"
+    }
+   },
+   "density_per_ha": 0,
+   "note": "From fish.json shellfish oyster."
+  },
+  {
+   "id": "cattail_root",
+   "name": "Cattail Root",
+   "kind": "plant",
+   "regions": [
+    "the_gilded_delta",
+    "mudcat_bayou",
+    "buttermilk_valley",
+    "the_whisperpines"
+   ],
+   "habitat": "marsh edges",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "cook",
+    "craft"
+   ],
+   "effect": "Fed +8; fluff is tinder; leaves weave into a fish creel (+5 fish stack)",
+   "price_c": 1,
+   "respawn_game_days": 2,
+   "look": {
+    "shape": "reed",
+    "boxes": "1.8 m blade cluster with a brown 0.04 x 0.2 cylinder-ish box head",
+    "colours": {
+     "leaf": "#6a8a4a",
+     "head": "#6a4a2a"
+    }
+   },
+   "density_per_ha": 300,
+   "note": ""
+  },
+  {
+   "id": "magnolia_blossom",
+   "name": "Magnolia Blossom",
+   "kind": "plant",
+   "regions": [
+    "the_gilded_delta"
+   ],
+   "habitat": "magnolia trees in estates and parks",
+   "season": [
+    "spring",
+    "summer"
+   ],
+   "uses": [
+    "craft",
+    "sell"
+   ],
+   "effect": "buttonhole: Polish +2 for 1 game day; perfume ingredient (sells to Grand Terminus perfumers)",
+   "price_c": 5,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "flower_large",
+    "boxes": "6 cream 0.1 m petal slabs in a cup",
+    "colours": {
+     "petal": "#f2ece0",
+     "centre": "#c9a86a"
+    }
+   },
+   "density_per_ha": 20,
+   "note": "Wearing one at camp: Hunch +1 (too fancy)."
+  },
+  {
+   "id": "shed_antler",
+   "name": "Shed Antler",
+   "kind": "found",
+   "regions": [
+    "hollerhorn_mountains",
+    "the_whisperpines",
+    "buttermilk_valley"
+   ],
+   "habitat": "winter ranges in spring",
+   "season": [
+    "spring"
+   ],
+   "uses": [
+    "craft",
+    "sell"
+   ],
+   "effect": "knife handles and buttons; sells as antlers_small",
+   "price_c": 40,
+   "respawn_game_days": 14,
+   "look": {
+    "shape": "antler",
+    "boxes": "a single beam of 3 boxes with 2 tines, bleached",
+    "colours": {
+     "antler": "#e6dcc8"
+    }
+   },
+   "density_per_ha": 1,
+   "note": ""
+  },
+  {
+   "id": "owl_pellet",
+   "name": "Owl Pellet",
+   "kind": "found",
+   "regions": [
+    "hollerhorn_mountains",
+    "the_whisperpines",
+    "buttermilk_valley",
+    "hickory_hollows",
+    "big_lonesome",
+    "the_gilded_delta",
+    "mudcat_bayou",
+    "the_scorch"
+   ],
+   "habitat": "under owl roosts",
+   "season": [
+    "any"
+   ],
+   "uses": [
+    "sell"
+   ],
+   "effect": "the Exposition's natural history professor pays 10 cents each and wants to talk about it",
+   "price_c": 10,
+   "respawn_game_days": 3,
+   "look": {
+    "shape": "pellet",
+    "boxes": "grey 0.05 x 0.03 x 0.03 box with a tiny white bone sliver",
+    "colours": {
+     "pellet": "#8a8680",
+     "bone": "#efe9dc"
+    }
+   },
+   "density_per_ha": 2,
+   "note": "Finding 10: the professor names a beetle after Cash (newspaper: Trail +3)."
+  }
+ ]
+}

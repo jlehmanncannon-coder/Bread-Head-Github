@@ -1,6 +1,6 @@
 import { ModelBuilder, PAL, PartBuilder, shade } from '../../core';
 import type { ColorInput, KitModel, Vec3 } from '../../core';
-import { COUPLER_Y, addBogie, addCoupler, bar, ladder, railing, round3, sideText, triN } from './common';
+import { COUPLER_Y, WHEEL_W, WHEEL_X, addBogie, addCoupler, bar, boxF, ladder, railing, round3, sideText, triN, wheelset } from './common';
 import type { BogieOpts, LadderMeta } from './common';
 
 /**
@@ -54,6 +54,16 @@ export interface ShellOpts {
   lining?: boolean;
   doorCol?: number;
   railCol?: number;
+  /** Leave the roof off (interior views, cut-scenes). */
+  cutaway?: boolean;
+  /** Underframe, trucks, couplers, deck and steps only (flat, gondola, tank, hopper). */
+  noBody?: boolean;
+  /** Skip the side walls only (stock car slats are built by the car). */
+  noSides?: boolean;
+  /** One rigid four-wheel truck under the middle (streetcars): wheel parts axle_1, axle_2. */
+  singleTruck?: { wheelbase: number };
+  /** Solid dash panel instead of an end railing (streetcars). */
+  dash?: boolean;
 }
 
 export interface ShellCtx {
@@ -122,8 +132,24 @@ export function carShell(o: ShellOpts): ShellCtx {
 
   // ---- trucks and couplers ---------------------------------------------------------------------
   const bc = o.bogie?.centre ?? Math.max(2.0, hz - 2.3);
-  addBogie(m, 'bogie_front', -bc, { style: o.freight ? 'freight' : 'passenger', ...o.bogie });
-  addBogie(m, 'bogie_rear', bc, { style: o.freight ? 'freight' : 'passenger', ...o.bogie });
+  if (o.singleTruck) {
+    // one rigid truck: frame is static, wheelsets are parts axle_1, axle_2
+    const r = o.bogie?.wheelR ?? 0.42;
+    const wb = o.singleTruck.wheelbase;
+    const fx = WHEEL_X + WHEEL_W / 2 + 0.07;
+    for (const sx of [-1, 1]) {
+      b.box([0.1, 0.28, wb + 0.8], [sx * fx, r + 0.05, 0], under);
+      b.box([0.16, 0.14, wb * 0.4], [sx * fx, r + 0.26, 0], PAL.steel);
+    }
+    for (const az of [-wb / 2, wb / 2]) {
+      const wpb = new PartBuilder();
+      wheelset(wpb, r, { sides: 8, wheel: PAL.iron });
+      m.part(`axle_${az < 0 ? 1 : 2}`, wpb.build('axle'), [0, r, az]);
+    }
+  } else {
+    addBogie(m, 'bogie_front', -bc, { style: o.freight ? 'freight' : 'passenger', ...o.bogie });
+    addBogie(m, 'bogie_rear', bc, { style: o.freight ? 'freight' : 'passenger', ...o.bogie });
+  }
   const couplerFront = frontEnd - 0.3;
   const couplerRear = rearEnd + 0.3;
   addCoupler(b, m, couplerFront, -1, frontEnd + 0.2, under);
@@ -159,27 +185,29 @@ export function carShell(o: ShellOpts): ShellCtx {
     return out;
   };
   const doorTop = (d: SideDoor) => floorY + (d.h ?? Math.max(win?.top ?? 2.0, 2.0));
-  for (const s of [-1, 1] as const) {
+  for (const s of (o.noBody || o.noSides ? [] : [-1, 1]) as (1 | -1)[]) {
     const x = s * (w2 - t / 2);
     const fc: (ColorInput | undefined)[] = s > 0 ? [undefined, inner] : [inner, undefined];
-    const wallBox = (y0: number, y1: number, za: number, zb: number, tag: string) => {
+    const wallBox = (y0: number, y1: number, za: number, zb: number, tag: string, skip: string[] = [], outer?: number) => {
       if (zb - za < 0.01 || y1 - y0 < 0.01) return;
-      b.box([t, y1 - y0, zb - za], [x, (y0 + y1) / 2, (za + zb) / 2], o.body, { faceColors: fc });
+      const f = [...fc];
+      if (outer !== undefined) f[s > 0 ? 0 : 1] = outer;
+      boxF(b, [t, y1 - y0, zb - za], [x, (y0 + y1) / 2, (za + zb) / 2], o.body, skip, f);
       m.collider([x, (y0 + y1) / 2, (za + zb) / 2], [t, y1 - y0, zb - za], tag);
     };
     // the wall is cut into bands; doors cut through the lower bands
     let full: Iv[] = [[-hz, hz]];
     for (const d of doors) full = subtract(full, [d.z - d.w / 2, d.z + d.w / 2]);
     // lower band
-    for (const [a, c] of full) wallBox(floorY - 0.02, Math.min(sill, eaveY), a, c, 'wall');
+    for (const [a, c] of full) wallBox(floorY - 0.02, Math.min(sill, eaveY), a, c, 'wall', [], win && !o.freight ? shade(o.body, -0.12) : undefined);
     if (win && win.count > 0) {
       let band: Iv[] = full;
       for (const wz of windowZs) band = subtract(band, [wz - win.w / 2, wz + win.w / 2]);
-      for (const [a, c] of band) wallBox(sill, winTop, a, c, 'wall');
+      for (const [a, c] of band) wallBox(sill, winTop, a, c, 'wall', ['+y', '-y']);
       // above the windows: full length, except doors taller than the window head
       let upper: Iv[] = [[-hz, hz]];
       for (const d of doors) if (doorTop(d) > winTop + 0.01) upper = subtract(upper, [d.z - d.w / 2, d.z + d.w / 2]);
-      for (const [a, c] of upper) wallBox(winTop, eaveY, a, c, 'wall');
+      for (const [a, c] of upper) wallBox(winTop, eaveY, a, c, 'wall', [], o.freight ? undefined : shade(o.body, 0.12));
       for (const d of doors) {
         if (doorTop(d) > winTop + 0.01 && doorTop(d) < eaveY) wallBox(doorTop(d), eaveY, d.z - d.w / 2, d.z + d.w / 2, 'wall');
       }
@@ -190,7 +218,12 @@ export function carShell(o: ShellOpts): ShellCtx {
           const gy0 = glassMode === 'full' ? sill : winTop - (winTop - sill) * 0.36;
           for (const n of [1, -1] as const) quadSide(b, x, n, gy0, winTop, wz - win.w / 2, wz + win.w / 2, PAL.glass);
         }
-        if (win.bars) for (let k = 1; k < 4; k++) b.box([0.03, winTop - sill, 0.03], [x + s * 0.05, (sill + winTop) / 2, wz - win.w / 2 + (k * win.w) / 4], PAL.brass);
+        if (win.bars) {
+          for (let k = 1; k < 4; k++) {
+            const bz = wz - win.w / 2 + (k * win.w) / 4;
+            for (const n of [1, -1] as const) quadSide(b, x + s * 0.03 + n * 0.012, n, sill, winTop, bz - 0.018, bz + 0.018, PAL.brass);
+          }
+        }
       }
     } else {
       // full-height wall where there are no windows (sill = eave)
@@ -222,7 +255,7 @@ export function carShell(o: ShellOpts): ShellCtx {
   // ---- end walls with doors ----------------------------------------------------------------
   const endDoorW = 0.8;
   const endDoorH = Math.min(2.05, wallH - 0.15);
-  for (const e of [-1, 1] as const) {
+  for (const e of (o.noBody ? [] : [-1, 1]) as (1 | -1)[]) {
     const z = e * (hz - t / 2);
     const fcE: (ColorInput | undefined)[] = e > 0 ? [undefined, undefined, undefined, undefined, undefined, inner] : [undefined, undefined, undefined, undefined, inner, undefined];
     const box = (x0: number, x1: number, y0: number, y1: number, tag = 'wall') => {
@@ -250,7 +283,7 @@ export function carShell(o: ShellOpts): ShellCtx {
   }
 
   // ---- roof ---------------------------------------------------------------------------------
-  const roof = o.roof ?? 'clerestory';
+  const roof = o.cutaway || o.noBody ? 'none' : o.roof ?? 'clerestory';
   const roofLen = L + (pl > 0 ? pl - 0.05 : 0.1) + (plRear > 0 ? plRear - 0.05 : 0.1);
   const roofMid = ((plRear > 0 ? plRear - 0.05 : 0.1) - (pl > 0 ? pl - 0.05 : 0.1)) / 2;
   let roofTopY = eaveY;
@@ -332,12 +365,18 @@ export function carShell(o: ShellOpts): ShellCtx {
     const zEnd = e * (hz + len - 0.04);
     const gap = 0.45;
     const railH = 1.0;
-    railing(b, [-w2 + 0.06, zEnd], [-gap, zEnd], floorY, railH, 2, railCol, 0.045, false);
-    railing(b, [gap, zEnd], [w2 - 0.06, zEnd], floorY, railH, 2, railCol, 0.045, false);
+    if (o.dash) {
+      // streetcar dash: a solid waist-high panel across the platform end, open at the sides
+      boxF(b, [width - 0.1, railH, 0.06], [0, floorY + railH / 2, zEnd], o.body, ['-y'], [undefined, undefined, o.trim]);
+      m.collider([0, floorY + railH / 2, zEnd], [width - 0.1, railH, 0.08], 'cover_low');
+    } else {
+      railing(b, [-w2 + 0.06, zEnd], [-gap, zEnd], floorY, railH, 2, railCol, 0.045, false);
+      railing(b, [gap, zEnd], [w2 - 0.06, zEnd], floorY, railH, 2, railCol, 0.045, false);
+    }
     for (const s of [-1, 1]) {
       // gate post and grab iron by the steps
       bar(b, [s * (w2 - 0.06), floorY, e * (hz + 0.08)], [s * (w2 - 0.06), floorY + railH + 0.5, e * (hz + 0.08)], 0.045, PAL.brass);
-      m.collider([s * (w2 - 0.05 - (w2 - gap) / 2 + 0.0), floorY + railH / 2, zEnd], [w2 - gap - 0.06, railH, 0.08], 'cover_low');
+      if (!o.dash) m.collider([s * (w2 - 0.05 - (w2 - gap) / 2 + 0.0), floorY + railH / 2, zEnd], [w2 - gap - 0.06, railH, 0.08], 'cover_low');
       // three steps down at the platform side
       const stepZ = e * (hz + len / 2 + 0.02);
       const stepD = Math.min(len - 0.15, 0.7);
@@ -354,7 +393,10 @@ export function carShell(o: ShellOpts): ShellCtx {
   if (o.freight || pl === 0) {
     // freight / closed ends: end sill steps and grab irons at the corners
     for (const e of [-1, 1]) for (const s of [-1, 1]) {
-      b.box([0.3, 0.04, 0.25], [s * (w2 - 0.2), 0.5, e * (hz + (e < 0 ? pl : plRear) + 0.05)], PAL.iron);
+      // sill step: a stirrup hanging under the side sill near each corner
+      const sz = e * (hz + (e < 0 ? pl : plRear) - 0.3);
+      b.box([0.3, 0.04, 0.28], [s * (w2 - 0.1), 0.5, sz], PAL.iron);
+      for (const dz of [-0.13, 0.13]) b.box([0.04, floorY - 0.5, 0.04], [s * (w2 - 0.03), (floorY + 0.5) / 2 - 0.1, sz + dz], PAL.iron);
       m.anchor(`step_${e < 0 ? 'f' : 'r'}${s < 0 ? 'l' : 'r'}`, [s * (w2 + 0.35), 0.2, e * (hz - 0.3)], [0, s < 0 ? -Math.PI / 2 : Math.PI / 2, 0]);
     }
   }
@@ -363,7 +405,7 @@ export function carShell(o: ShellOpts): ShellCtx {
   const ladders: LadderMeta[] = [];
   const lmode = o.ladders ?? (o.freight ? 'corners' : 'diagonal');
   let li = 1;
-  const topY = roof === 'clerestory' ? eaveY + 0.3 : roofTopY - 0.02;
+  const topY = roof === 'clerestory' ? eaveY + 0.3 : roof === 'gable' ? eaveY + 0.12 : roofTopY - 0.02;
   if (lmode === 'diagonal' || lmode === 'corners') {
     const spots: [number, number][] = lmode === 'diagonal' ? [[-1, -1], [1, 1]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     for (const [s, e] of spots) {
@@ -391,7 +433,7 @@ export function carShell(o: ShellOpts): ShellCtx {
     ladders,
     couplerFront,
     couplerRear,
-    bogieCentres: [-bc, bc],
+    bogieCentres: o.singleTruck ? [] : [-bc, bc],
     windowZs,
     wallT: t,
   };
@@ -450,8 +492,8 @@ export function fillProfile(pb: PartBuilder, z: number, n: 1 | -1, prof: [number
 
 /** A bench seat (seat box + back). Faces -Z when `dir` is -1 (sitter looks toward the front). */
 export function bench(pb: PartBuilder, x: number, z: number, floorY: number, w: number, dir: 1 | -1, seat: number, frame: number, backH = 0.62): void {
-  pb.box([w, 0.5, 0.48], [x, floorY + 0.25, z], seat, { faceColors: [frame, frame, undefined, undefined, frame, frame] });
-  pb.box([w, backH, 0.1], [x, floorY + 0.5 + backH / 2, z - dir * 0.24], seat);
+  boxF(pb, [w, 0.5, 0.48], [x, floorY + 0.25, z], seat, ['-y'], [frame, frame, undefined, undefined, frame, frame]);
+  boxF(pb, [w, backH, 0.1], [x, floorY + 0.5 + backH / 2, z - dir * 0.24], seat, ['-y']);
 }
 
 export function lamp(pb: PartBuilder, x: number, y: number, z: number, glow: number = PAL.lampGlow, metal: number = PAL.brass): void {

@@ -71,7 +71,19 @@ describe('interior area', () => {
             let meshes = 0;
             m.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
             expect(meshes).toBe(1);
-            expect(m.colliders.some((c) => c.tag === 'cover_low')).toBe(true);
+            expect(m.colliders.some((c) => c.tag === 'flippable')).toBe(true);
+            expect(m.colliders.some((c) => c.tag === 'cover_low')).toBe(false);
+          }
+        }
+      });
+
+      it('cover pieces carry cover data; collider materials are valid', () => {
+        const mats = ['wood', 'metal', 'glass', 'stone', 'brick', 'adobe', 'cloth', 'straw', 'paper', 'dirt'];
+        for (const m of models) {
+          for (const c of m.colliders) if (c.material !== undefined) expect(mats).toContain(c.material);
+          if (m.colliders.some((c) => ['cover_low', 'cover_high', 'flippable'].includes(c.tag ?? ''))) {
+            expect(typeof m.meta.cover_height_m).toBe('number');
+            if (m.meta.breakable) expect(typeof m.meta.destructible_hits).toBe('number');
           }
         }
       });
@@ -116,7 +128,8 @@ describe('interior area', () => {
           }
         }
         if (models[0]!.meta.interact === 'sit') {
-          expect(Object.keys(models[0]!.anchors).some((n) => /^seat/.test(n))).toBe(true);
+          const named = models[0]!.meta.seat_anchor as string | undefined;
+          expect(Object.keys(models[0]!.anchors).some((n) => /^seat/.test(n) || n === named)).toBe(true);
         }
       });
     });

@@ -7,15 +7,14 @@
 | Start | Coyote Elbow camp, sunrise; ride to Dry Wash (1.5 km west) |
 | Prerequisites | `ch1_where_have_you_been` |
 | Unlocks | with `ch1_horse_sense`: `ch1_wages_of_sin` |
-| Teaches | aim, fire, reload, ammunition, **taking cover** behind objects, moving targets, **FOCUS** |
+| Teaches | aim, fire, reload, ammunition, **ducking behind** objects (physical shelter), moving targets, **the Gilded Hour** |
 | Length | 10 to 14 minutes |
-| Reason to exist | Gunplay tutorial framed as the gang's most important friendship, and the first time Cash's upbringing (FOCUS) is visibly the thing that makes him dangerous. |
-| Best laugh | Fontcourt, in FOCUS: "Posture, young master. The elbow is a gentleman." |
+| Reason to exist | Gunplay tutorial framed as the gang's most important friendship, and the first time Cash's upbringing (the Gilded Hour) is visibly the thing that makes him dangerous. |
+| Best laugh | Fontcourt, in the Gilded Hour: "Posture, young master. The elbow is a gentleman." |
 
-**Naming note for builders:** "cover" (taking shelter) and **Cover** (the meter) collide. In this
-script the physical action is always "get behind" / "shelter"; prompts should use the gunplay
-team's term. Recommend the meter keep the capital-C name and an icon (a closed book), and the action
-prompt be `[SHELTER]` or similar.
+**Naming note for builders:** "cover" (taking shelter) and **Cover** (the meter) collide. Settled
+(BRIEF section 10, docs/DECISIONS.md D3): the meter is **Cover**; the on-screen prompt for physical
+shelter is `[DUCK BEHIND]` and never says "Cover"; rules code calls it `shelter`.
 
 ---
 
@@ -82,17 +81,18 @@ in a bowler hat that Lettie made and has shot four hundred times. She dismounts.
 > **LETTIE:** Now. Get behind that rock. I'm going to shoot near you.
 > **CASH:** Near.
 > **LETTIE:** Near. It's rock salt. Mostly.
-- Prompt: `[SHELTER]` behind the boulder. Lettie fires rock salt at any exposed part of Cash (small
+- Prompt: `[DUCK BEHIND]` the boulder. Lettie fires rock salt at any exposed part of Cash (small
   damage, a comic "OW"). Cash must pop out and hit the scarecrow beside her three times between her
   shots. Teaches peeking/blind-fire (gunplay team decides). Lettie's pattern: three shots, reload,
-  repeat; the reload is the window.
+  repeat; the reload is the window. (Builders: Lettie's '73 is loaded with `c44_40_wax` nonlethal
+  rounds, the closest real load in `data/weapons/ammo.json`; "Mostly." covers it.)
 - **Lettie barks while firing:**
   - "Elbow's out, Cash."
   - "I can see your hat. Your hat can see me."
   - "That's salt, you big baby."
 - **Cash barks when hit by salt:** "OW." / "That's not near." / "That's very near."
 
-### 6. Six at once (FOCUS)
+### 6. Six at once (the Gilded Hour)
 **[CUTSCENE. Lettie walks back, picks up six bottles, one in each hand and four in the crook of her
 arms. She looks at him.]**
 
@@ -101,8 +101,8 @@ arms. She looks at him.]**
 > **LETTIE:** I've hit five. I told everybody six. *(beat)* You tell anybody, I'll salt you somewhere that matters.
 
 **[She throws. The bottles go up in a glittering spray against the sunrise. The sound drops away. Time
-slows. Colour drains to sepia except the bottles, which stay sharp. A thin, elegant voice, French,
-elderly, close to Cash's ear.]**
+slows. The light goes warm and golden; the bottles hang in it. His christening watch ticks, loud as a
+metronome. A thin, elegant voice, French, elderly, close to Cash's ear.]**
 
 > **FONTCOURT (V.O.):** Posture, young master.
 
@@ -110,17 +110,18 @@ elderly, close to Cash's ear.]**
 
 > **FONTCOURT (V.O.):** The elbow is a gentleman.
 
-- **FOCUS tutorial.** UI shows the FOCUS meter, full. Prompts: `[FOCUS]` (already active in this
-  scripted moment), `[AIM]` to place marks on each bottle, `[FIRE]` to release. The player must mark
-  all six. If they try to fire with fewer than six marked, Fontcourt says: "Patience. Speed is merely
-  patience in a hurry." and time stays slowed (cannot fail here).
-- On release: six shots in one roll of thunder. Six bursts of glass. Colour returns.
+- **Gilded Hour tutorial** (gunplay.md F). UI shows the Nerve bar, full. Prompts: `[GILDED HOUR]`
+  (already active in this scripted moment), `[AIM]`, then `[FIRE] on the tick`: each shot fired on the
+  watch's tick has no kick and no bloom, and each on-tick hit builds the chain. The Hour never aims for
+  him: the player aims and hits all six. If they fire off the tick or miss, Fontcourt says: "Patience.
+  Speed is merely patience in a hurry." and time stays slowed (Nerve does not drain here; cannot fail).
+- On the sixth hit: the last ticks run together like one roll of thunder. Six bursts of glass. Colour returns.
 > **FONTCOURT (V.O.):** *(fading)* Bien. Again tomorrow.
 
 **[Silence. Glass rains onto the sand. LETTIE stares at the empty air.]**
 
-- Tooltip: *FOCUS slows time and lets you mark targets. It refills over time and with... composure.*
-  (Systems decide the refill economy.)
+- Tooltip: *The Gilded Hour slows time and spends Nerve. Fire on the tick. Nerve refills over time
+  and with... composure.* (Refills: systems.md 2.1 and gunplay.md F.2.)
 
 ### 7. Explain yourself
 > **LETTIE:** *(quietly)* Where'd you learn that.
@@ -209,6 +210,6 @@ options:
 
 ## Rewards
 - 2 boxes of revolver cartridges (Lettie's).
-- FOCUS unlocked.
+- The Gilded Hour unlocked (tier 1, gunplay.md F.3).
 - Lettie's hat-band score initialised at 40 to 40 (+1 to whoever won the bottle round); this score is a
   persistent stat that appears in `ch6_rain_check`.

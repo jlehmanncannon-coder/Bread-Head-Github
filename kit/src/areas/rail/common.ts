@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { ModelBuilder, PAL, PartBuilder, drawText, shade } from '../../core';
+import { ModelBuilder, PAL, PartBuilder, shade } from '../../core';
+import { drawTextLite as drawText } from './lettering';
 import type { ColorInput, Vec3 } from '../../core';
 
 /**
@@ -46,8 +47,8 @@ export const RP = {
   plushDark: 0x4e1622,
   mahogany: 0x6b3424,
   walnut: 0x553222,
-  plunkettPlum: 0x3e2a40,
-  plunkettPlumDark: 0x2b1d2d,
+  plunkettPlum: 0x5b3858,
+  plunkettPlumDark: 0x3e2640,
   brassDull: 0xa88a3c,
   frostGlass: 0xbcd2dc,
   lampOil: 0xf5d27a,
@@ -189,6 +190,55 @@ export function panel(
   }
 }
 
+const FACE_IDX: Record<string, number> = { '+x': 0, '-x': 1, '+y': 2, '-y': 3, '+z': 4, '-z': 5 };
+
+/**
+ * Axis-aligned box that leaves out hidden faces (e.g. '-y' for things standing on a floor).
+ * Same face order as PartBuilder.box: [+x, -x, +y, -y, +z, -z].
+ */
+export function boxF(
+  pb: PartBuilder,
+  size: Vec3,
+  c: Vec3,
+  color: ColorInput,
+  skip: string[] = ['-y'],
+  faceColors: (ColorInput | undefined)[] = [],
+): void {
+  const [hx, hy, hz] = [size[0] / 2, size[1] / 2, size[2] / 2];
+  const [x, y, z] = c;
+  const on = (f: string) => !skip.includes(f);
+  const col = (f: string) => faceColors[FACE_IDX[f]!] ?? color;
+  const v = (a: number, b: number, d: number): Vec3 => [x + a * hx, y + b * hy, z + d * hz];
+  if (on('+x')) pb.quad(v(1, -1, 1), v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), col('+x'));
+  if (on('-x')) pb.quad(v(-1, -1, -1), v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1), col('-x'));
+  if (on('+y')) pb.quad(v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1), v(-1, 1, -1), col('+y'));
+  if (on('-y')) pb.quad(v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1), v(-1, -1, 1), col('-y'));
+  if (on('+z')) pb.quad(v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1), col('+z'));
+  if (on('-z')) pb.quad(v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1), col('-z'));
+}
+
+/**
+ * A wheel along X without its hidden inner cap: n rim quads plus an outer fan (3n triangles).
+ * `s` is the outer side (+1 = faces +X). r is the flat-face radius (the bottom face sits at -r).
+ */
+export function wheelDisc(pb: PartBuilder, r: number, w: number, x: number, s: 1 | -1, n: number, rim: ColorInput, face: ColorInput): void {
+  const R = r / Math.cos(Math.PI / n);
+  const ph = Math.PI / n;
+  const xo = x + (s * w) / 2;
+  const xi = x - (s * w) / 2;
+  for (let i = 0; i < n; i++) {
+    const a0 = ph + (i / n) * Math.PI * 2;
+    const a1 = ph + ((i + 1) / n) * Math.PI * 2;
+    const y0 = Math.sin(a0) * R;
+    const z0 = Math.cos(a0) * R;
+    const y1 = Math.sin(a1) * R;
+    const z1 = Math.cos(a1) * R;
+    const nm: Vec3 = [0, (y0 + y1) / 2, (z0 + z1) / 2];
+    quadN(pb, [xi, y0, z0], [xo, y0, z0], [xo, y1, z1], [xi, y1, z1], rim, nm);
+    triN(pb, [xo, 0, 0], [xo, y0, z0], [xo, y1, z1], face, [s, 0, 0]);
+  }
+}
+
 /** Horizontal cylinder along X. `r` is the radius to the flat faces (so the bottom face sits at y - r). */
 export function cylX(pb: PartBuilder, r: number, len: number, c: Vec3, color: ColorInput, sides = 8, capColor?: ColorInput): void {
   pb.prism(r / Math.cos(Math.PI / sides), len, sides, c, color, { rot: [0, 0, Math.PI / 2], capColor });
@@ -296,7 +346,7 @@ export function wheelset(pb: PartBuilder, r: number, o: WheelOpts = {}): void {
   const wheelCol = o.wheel ?? PAL.iron;
   for (const s of [-1, 1] as const) {
     const x = s * WHEEL_X;
-    cylX(pb, r, w, [x, 0, 0], wheelCol, n, o.face ?? shade(wheelCol, -0.25));
+    wheelDisc(pb, r, w, x, s, n, wheelCol, o.face ?? shade(wheelCol, -0.25));
     const xf = x + s * (w / 2 + 0.004);
     const R = r / Math.cos(Math.PI / n);
     if (o.tyre !== undefined) ringX(pb, xf, s, 0, 0, R * 0.86, R * 0.995, n, o.tyre);
@@ -330,7 +380,7 @@ export function wheelset(pb: PartBuilder, r: number, o: WheelOpts = {}): void {
       pb.box([0.06, r * 0.34, r * 0.34], [xf + s * 0.03, 0, 0], o.hubColor ?? shade(sc, -0.15));
     }
   }
-  if (o.axle !== false) pb.box([WHEEL_X * 2, 0.12, 0.12], [0, 0, 0], PAL.ironDark);
+  if (o.axle === true) pb.box([WHEEL_X * 2, 0.12, 0.12], [0, 0, 0], PAL.ironDark);
 }
 
 export interface BogieOpts {
@@ -429,10 +479,17 @@ export function ladder(
     const pz = z + oz + (along === 'z' ? (s * width) / 2 : 0);
     pb.box([0.04, h, 0.04], [px, y0 + h / 2, pz], color);
   }
-  const rungs = Math.max(2, Math.round(h / 0.46));
+  const rungs = Math.max(2, Math.round(h / 0.42));
+  const nrm: Vec3 = normal[0] === 'x' ? [ns, 0, 0] : [0, 0, ns];
   for (let i = 0; i < rungs; i++) {
     const y = y0 + 0.25 + (i * (h - 0.35)) / Math.max(1, rungs - 1);
-    pb.box(along === 'x' ? [width, 0.03, 0.03] : [0.03, 0.03, width], [x + ox, y, z + oz], color);
+    // rung: an outward face and a top face (4 triangles)
+    const cx = x + ox + nrm[0] * 0.015;
+    const cz = z + oz + nrm[2] * 0.015;
+    const ax: Vec3 = along === 'x' ? [width / 2, 0, 0] : [0, 0, width / 2];
+    const p = (sa: number, dy: number, dn: number): Vec3 => [cx + ax[0] * sa + nrm[0] * dn, y + dy, cz + ax[2] * sa + nrm[2] * dn];
+    quadN(pb, p(-1, -0.018, 0), p(1, -0.018, 0), p(1, 0.018, 0), p(-1, 0.018, 0), color, nrm);
+    quadN(pb, p(-1, 0.018, 0), p(1, 0.018, 0), p(1, 0.018, -0.035), p(-1, 0.018, -0.035), shade(color as number, 0.2), [0, 1, 0]);
   }
   // climber stands ~0.45 m out from the face, looking back at it (anchor -Z toward the ladder)
   const fx = x + (normal[0] === 'x' ? ns * 0.45 : 0);

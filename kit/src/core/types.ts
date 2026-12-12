@@ -9,8 +9,14 @@ export interface KitCollider {
   size: Vec3;
   /** Rotation about Y in radians. */
   rotY?: number;
-  /** What it is: 'wall', 'floor', 'roof', 'door', 'cover_low', 'cover_high', 'stairs', 'prop'... */
+  /**
+   * What it is: 'wall', 'floor', 'roof', 'door', 'stairs', 'cover_low' (waist-high: crouch behind it),
+   * 'cover_high' (hides a standing person), 'prop', 'ladder' (climbable face), 'window' (an opening or
+   * glass that bullets and sight pass but bodies do not), 'flippable' (a table that can be tipped for cover).
+   */
   tag?: string;
+  /** 'wood' | 'metal' | 'glass' | 'stone' | 'brick' | 'adobe' | 'cloth' | 'straw' | 'paper' | 'dirt'. Bullets and sound use it. Defaults to the model's meta.material. */
+  material?: string;
 }
 
 /**

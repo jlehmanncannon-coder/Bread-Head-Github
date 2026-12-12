@@ -64,6 +64,19 @@ export interface WallSpec {
   partition?: boolean;
   /** Bottom of the wall (default 0). */
   bottom?: number;
+  /** Draw the end faces at +-length/2 (false when the wall butts into other walls). */
+  ends?: boolean;
+  /** The inside will be seen (interior on): glass gets a back face. */
+  inside?: boolean;
+  /** Multiplier on plank/line spacing (backs of buildings use fewer lines). */
+  lineScale?: number;
+  /** Collider material for the solid wall ('wood', 'stone', 'brick'...). Default from the treatment. */
+  material?: string;
+}
+
+/** Bullet/sound material for a wall treatment. */
+export function treatMaterial(t: Treatment): string {
+  return t === 'stone' ? 'stone' : t === 'brick' ? 'brick' : 'wood';
 }
 
 /** The area around an opening that its frame and shutters cover (so plank lines stop short of it). */
@@ -82,10 +95,20 @@ export function drawWall(c: WallCtx, s: WallSpec): void {
   const outer = s.partition ? s.inner : s.outer;
   const rev = shade(outer, -0.14);
   s.frame.begin(pb);
+  const e = 1e-3;
+  const L2 = s.length / 2;
+  const yOver = (h: Rect, r: Rect): boolean => h.y0 < r.y1 - e && h.y1 > r.y0 + e;
+  const xOver = (h: Rect, r: Rect): boolean => h.x0 < r.x1 - e && h.x1 > r.x0 + e;
   for (const r of solidRects(s.length, y0, s.height, holes)) {
     const size: [number, number, number] = [r.x1 - r.x0, r.y1 - r.y0, t];
     const ctr: [number, number, number] = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, 0];
-    boxF(pb, size, ctr, outer, r.y0 > 0.01 ? 'XxYyZz' : 'XxYZz', { X: rev, x: rev, Y: rev, y: rev, Z: s.inner, z: outer });
+    // Only faces someone can see: outside, inside, reveals next to holes, exposed ends and tops.
+    let faces = 'Zz';
+    if (r.x1 >= L2 - e ? s.ends !== false : holes.some((h) => Math.abs(h.x0 - r.x1) < e && yOver(h, r))) faces += 'X';
+    if (r.x0 <= -L2 + e ? s.ends !== false : holes.some((h) => Math.abs(h.x1 - r.x0) < e && yOver(h, r))) faces += 'x';
+    if (r.y1 >= s.height - e || holes.some((h) => Math.abs(h.y0 - r.y1) < e && xOver(h, r))) faces += 'Y';
+    if (r.y0 > y0 + e && holes.some((h) => Math.abs(h.y1 - r.y0) < e && xOver(h, r))) faces += 'y';
+    boxF(pb, size, ctr, outer, faces, { X: rev, x: rev, Y: rev, y: rev, Z: s.inner, z: outer });
   }
   if (!s.partition) {
     treatment(c, s, outer);
@@ -93,10 +116,11 @@ export function drawWall(c: WallCtx, s: WallSpec): void {
   }
   s.frame.end(pb);
   for (const r of solidRects(s.length, y0, s.height, holes)) {
-    s.frame.collider(m, [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, 0], [r.x1 - r.x0, r.y1 - r.y0, t], 'wall');
+    s.frame.collider(m, [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, 0], [r.x1 - r.x0, r.y1 - r.y0, t], 'wall', s.material ?? treatMaterial(s.treat));
   }
+  // windows: their own thin collider in the wall plane (bullets and sight pass, bodies do not)
   for (const o of s.openings) {
-    if (!PASSABLE.has(o.kind)) s.frame.collider(m, [o.x, o.y + o.h / 2, 0], [o.w, o.h, t], 'window');
+    if (!PASSABLE.has(o.kind)) s.frame.collider(m, [o.x, o.y + o.h / 2, 0], [o.w, o.h, Math.min(0.06, t)], 'window', o.boarded ? 'wood' : 'glass');
   }
 }
 
@@ -115,16 +139,16 @@ function treatment(c: WallCtx, s: WallSpec, outer: number): void {
   };
   switch (s.treat) {
     case 'clapboard':
-      hLines(0.27, 0.035, s.line, y0 + 0.3);
+      hLines(0.34 * (s.lineScale ?? 1), 0.035, s.line, y0 + 0.3);
       break;
     case 'log':
       hLines(0.3, 0.05, s.line, y0 + 0.28);
       break;
     case 'brick':
-      hLines(0.34, 0.03, s.line, y0 + 0.3);
+      hLines(0.36 * (s.lineScale ?? 1), 0.03, s.line, y0 + 0.3);
       break;
     case 'board': {
-      const step = 0.44;
+      const step = 0.46 * (s.lineScale ?? 1);
       const n = Math.floor(L / step);
       for (let i = 1; i < n; i++) {
         const x = -L / 2 + (L - (n - 1) * step) / 2 + (i - 0.5) * step;
@@ -170,7 +194,7 @@ function drawOpening(c: WallCtx, s: WallSpec, o: Opening): void {
         pb.box([w * 1.1, 0.16, 0.03], [x, y + h * f, zf - 0.02], PAL.woodWeathered, { rot: [0, 0, f > 0.5 ? 0.18 : -0.12] });
       }
     } else {
-      boxF(pb, [w, h, 0.03], [x, y + h / 2, gz + 0.015], col.glass, 'zZ');
+      boxF(pb, [w, h, 0.03], [x, y + h / 2, gz + 0.015], col.glass, s.inside ? 'zZ' : 'z');
       const mz = gz - 0.004;
       const mc = masonry ? col.trim : shade(col.trim, 0);
       if (o.kind === 'shop') {
@@ -210,14 +234,14 @@ function drawOpening(c: WallCtx, s: WallSpec, o: Opening): void {
       pb.box([len, 0.1, 0.06], [x - w / 4, y + h + ah / 2 + 0.03, zf - 0.03], trim, { rot: [0, 0, a] });
       pb.box([len, 0.1, 0.06], [x + w / 4, y + h + ah / 2 + 0.03, zf - 0.03], trim, { rot: [0, 0, -a] });
     } else {
-      boxF(pb, [w + (masonry ? 0.3 : 0.28), masonry ? 0.22 : 0.12, 0.08], [x, y + h + (masonry ? 0.11 : 0.06), zf - 0.04], trim, 'XxYyz');
+      boxF(pb, [w + (masonry ? 0.3 : 0.28), masonry ? 0.22 : 0.12, 0.08], [x, y + h + (masonry ? 0.11 : 0.06), zf - 0.04], trim, 'Yyz');
     }
-    if (o.kind !== 'french') boxF(pb, [w + 0.2, 0.07, 0.13], [x, y - 0.035, zf - 0.065 + 0.03], trim, 'XxYyz');
+    if (o.kind !== 'french') boxF(pb, [w + 0.2, 0.07, 0.13], [x, y - 0.035, zf - 0.065 + 0.03], trim, 'Yyz');
     if (o.shutters && !o.boarded) {
       const sw = w * 0.5;
       for (const sgn of [-1, 1]) {
         const sx = x + sgn * (w / 2 + 0.1 + sw / 2);
-        boxF(pb, [sw, h, 0.04], [sx, y + h / 2, zf - 0.02], col.shutter, 'XxYz');
+        boxF(pb, [sw, h, 0.04], [sx, y + h / 2, zf - 0.02], col.shutter, sgn < 0 ? 'xz' : 'Xz');
         for (const f of [0.25, 0.75]) decal(pb, sx - sw / 2 + 0.05, sx + sw / 2 - 0.05, y + h * f - 0.03, y + h * f + 0.03, zf - 0.042, shade(col.shutter, -0.25));
       }
     }

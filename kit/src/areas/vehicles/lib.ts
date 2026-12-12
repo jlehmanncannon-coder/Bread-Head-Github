@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { ModelBuilder, PAL, PartBuilder, Rng, drawText, hashString, shade } from '../../core';
+import { ModelBuilder, PAL, PartBuilder, Rng, hashString, shade } from '../../core';
+import { vText } from './text';
 import type { ColorInput, KitModel, Vec3 } from '../../core';
 
 /**
@@ -107,7 +108,7 @@ export interface WheelOpts {
 
 /** Spoked (or solid) wheel centred on the origin, axle along X, a flat of the tyre straight down. */
 export function wheelGeo(pb: PartBuilder, o: WheelOpts): PartBuilder {
-  const n = o.sides ?? (o.r >= 0.42 ? 10 : 8);
+  const n = o.sides ?? (o.r >= 0.58 ? 10 : 8);
   const w = o.w ?? Math.max(0.05, o.r * 0.13);
   const ro = o.r;
   const ri = o.r - (o.rimDepth ?? Math.max(0.035, o.r * 0.12));
@@ -228,7 +229,6 @@ export function runningGear(m: ModelBuilder, body: PartBuilder, g: GearSpec): Ge
   const ax = new PartBuilder();
   ax.box([g.track - 0.02, 0.08, 0.08], [0, 0, 0], metal);
   if (top - g.rF > 0.03) ax.box([bw, top - g.rF, 0.1], [0, (top - g.rF) / 2, 0], g.wood);
-  for (const s of [-1, 1]) beam(ax, [s * 0.28, 0, 0], [s * 0.06, 0.0, -0.42], 0.05, shade(g.wood, -0.2));
   const axle = m.part('axle_front', ax.build('axle_front'), [0, g.rF, zF]);
   addWheel(m, 'wheel_fl', [-x, 0, 0], wF, axle);
   addWheel(m, 'wheel_fr', [x, 0, 0], wF, axle);
@@ -247,7 +247,6 @@ export function runningGear(m: ModelBuilder, body: PartBuilder, g: GearSpec): Ge
     t.box([1.15, 0.07, 0.08], [0, tipY * f + 0.02, -0.3], shade(g.wood, -0.1)); // doubletree
     for (const s of [-1, 1]) t.box([0.55, 0.05, 0.06], [s * 0.55, tipY * f + 0.02, -0.38], shade(g.wood, 0.1)); // singletrees
     t.box([1.15, 0.06, 0.06], [0, tipY + 0.02, tip[2] + 0.12], shade(g.wood, -0.1)); // neck yoke
-    t.box([0.06, 0.06, 0.12], [0, tipY, tip[2] - 0.02], metal);
     draughtPart = m.part('tongue', t.build('tongue'), [0, 0, pz], axle);
     const pairs = g.team / 2;
     for (let p = 0; p < pairs; p++) {
@@ -300,7 +299,6 @@ export function brakeLever(m: ModelBuilder, pivot: Vec3, len: number, color: Col
   const pb = new PartBuilder();
   beam(pb, [0, 0, 0], [0, len, -0.12], 0.045, color);
   pb.box([0.07, 0.09, 0.07], [0, len, -0.12], PAL.leatherDark);
-  pb.box([0.1, 0.1, 0.06], [0, 0.02, 0], color);
   const p = m.part('brake_lever', pb.build('brake_lever'), pivot);
   m.anchor('brake', [0, len, -0.12], [0, 0, 0], p);
   return p;
@@ -522,14 +520,14 @@ export function vrng(id: string, seed: number): Rng {
 
 /**
  * Lettering on a side wall: side +1 reads from +X (the right side), -1 from -X.
- * `x` is the wall's outer face; text is placed 5 mm proud of it.
+ * `x` is the distance of the wall's outer face from the centre line (sign ignored); text sits 6 mm proud of it.
  */
 export function sideText(pb: PartBuilder, text: string, side: 1 | -1, x: number, y: number, z: number, height: number, color: ColorInput, maxWidth?: number): number {
-  const wx = x + side * 0.006;
+  const wx = side * (Math.abs(x) + 0.006);
   pb.push([0, 0, 0], [0, -side * Math.PI / 2, 0]);
   // local -> world: for side +1, world x = -lz, world z = lx; for side -1, world x = lz, world z = -lx
   const center: Vec3 = side > 0 ? [z, y, -wx] : [-z, y, wx];
-  const w = drawText(pb, text, { height, center, color, maxWidth });
+  const w = vText(pb, text, { height, center, color, maxWidth });
   pb.pop();
   return w;
 }

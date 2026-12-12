@@ -1,6 +1,6 @@
 import { PAL, PartBuilder, Rng } from '../../core';
 import type { KitEntry, KitModel } from '../../core';
-import { LIVERIES, RP, bar, cylY, endText, panel, railing, seatAnchor, sideText } from './common';
+import { LIVERIES, RP, bar, boxF, cylY, endText, panel, railing, seatAnchor, sideText } from './common';
 import type { LiveryId } from './common';
 import { bench, carShell, finishCar, lamp } from './carshell';
 import type { ShellCtx, ShellOpts } from './carshell';
@@ -11,11 +11,13 @@ export interface PaxOptions {
   /** Car name lettered under the windows (parlour, dining, sleeping cars). */
   carName: string;
   doorsOpen: boolean;
+  cutaway: boolean;
 }
 
 const PAX_VARIANTS = [
   { id: 'ht', name: 'Harrowgate Transcontinental', options: { livery: 'ht' as LiveryId } },
   { id: 'cw', name: 'Rival line "C.& W."', options: { livery: 'cw' as LiveryId } },
+  { id: 'cutaway', name: 'Cutaway (no roof, for interior views)', options: { cutaway: true } },
 ];
 
 function paxColours(id: LiveryId): Pick<ShellOpts, 'body' | 'trim' | 'roofCol' | 'interiorWall' | 'ceiling' | 'railCol'> {
@@ -73,6 +75,7 @@ export const dayCoach: KitEntry<PaxOptions> = {
       platformLen: 1.0,
       windows: { count: 11, w: 0.62, sill: 0.78, top: 1.85 },
       ...paxColours(lv),
+      cutaway: o.cutaway,
     });
     const { b, m, floorY, innerX } = ctx;
     letter(ctx, lv, number);
@@ -130,6 +133,7 @@ export const parlourCar: KitEntry<PaxOptions> = {
       windows: { count: 8, w: 0.95, sill: 0.75, top: 1.9, z0: -8 + 2.6, z1: 8 - 0.8 },
       bogie: { axles: 3, wheelbase: 2.6, centre: 5.6 },
       ...paxColours(lv),
+      cutaway: o.cutaway,
       interiorWall: PAL.woodRed,
     });
     const { b, m, floorY, innerX } = ctx;
@@ -151,9 +155,9 @@ export const parlourCar: KitEntry<PaxOptions> = {
     // armchairs along both windows, turned a little toward the aisle
     const chair = (x: number, z: number, yaw: number) => {
       b.push([x, floorY, z], [0, yaw, 0]);
-      b.box([0.3, 0.2, 0.3], [0, 0.1, 0], PAL.brass);
-      b.box([0.7, 0.3, 0.62], [0, 0.35, 0], RP.plush, { faceColors: [RP.plushDark, RP.plushDark] });
-      b.box([0.7, 0.62, 0.14], [0, 0.72, 0.26], RP.plush);
+      boxF(b, [0.3, 0.2, 0.3], [0, 0.1, 0], PAL.brass, ['-y', '+y']);
+      boxF(b, [0.7, 0.3, 0.62], [0, 0.35, 0], RP.plush, ['-y'], [RP.plushDark, RP.plushDark]);
+      boxF(b, [0.7, 0.62, 0.14], [0, 0.72, 0.26], RP.plush, ['-y']);
       b.pop();
     };
     ctx.windowZs.forEach((wz) => {
@@ -197,10 +201,11 @@ export const diningCar: KitEntry<PaxOptions> = {
       windows: { count: 6, w: 0.9, sill: 0.8, top: 1.9, z0: -8 + 4.6, z1: 8 - 0.6 },
       bogie: { axles: 3, wheelbase: 2.6, centre: 5.6 },
       ...paxColours(lv),
+      cutaway: o.cutaway,
       interiorWall: PAL.woodWarm,
     });
     const { b, m, floorY, innerX } = ctx;
-    letter(ctx, lv, number, o.carName ?? 'ADEQUATE');
+    letter(ctx, lv, number, o.carName);
     // kitchen at the front: side corridor on -X, kitchen on +X behind a partition
     const kz0 = ctx.zIn0;
     const kz1 = -8 + 4.2;
@@ -231,16 +236,16 @@ export const diningCar: KitEntry<PaxOptions> = {
       for (const s of [-1, 1]) {
         const x = s * tx;
         // tablecloth falls to a skirt: one box with white top and sides, plus a brass pedestal foot
-        b.box([tableW, 0.3, 0.8], [x, floorY + 0.63, wz], PAL.paintWhite);
-        b.box([0.12, 0.48, 0.12], [x, floorY + 0.24, wz], PAL.brass);
-        b.box([0.1, 0.12, 0.1], [x + s * 0.25, floorY + 0.84, wz], PAL.glassLit);
-        // booths shared back to back between tables
+        boxF(b, [tableW, 0.3, 0.8], [x, floorY + 0.63, wz], PAL.paintWhite, ['-y']);
+        boxF(b, [0.12, 0.48, 0.12], [x, floorY + 0.24, wz], PAL.brass, ['-y', '+y']);
+        // booths shared back to back between tables (one per gap, plus the two ends)
         for (const d of [-1, 1] as const) {
+          for (const k of [-1, 1]) seatAnchor(m, `seat_${n++}`, [x + (k * tableW) / 4, floorY + 0.5, wz + d * 0.62], d > 0);
+          if (d > 0 && i !== ctx.windowZs.length - 1) continue;
           const bz = wz + d * pitch / 2;
           const edge = (i === 0 && d < 0) || (i === ctx.windowZs.length - 1 && d > 0);
-          b.box([tableW, 0.48, edge ? 0.5 : 1.0], [x, floorY + 0.24, bz - (edge ? d * 0.2 : 0)], seatCol, { faceColors: [PAL.woodDark, PAL.woodDark] });
-          b.box([tableW, 0.62, 0.1], [x, floorY + 0.79, bz], PAL.woodDark);
-          for (const k of [-1, 1]) seatAnchor(m, `seat_${n++}`, [x + (k * tableW) / 4, floorY + 0.5, wz + d * 0.62], d > 0);
+          boxF(b, [tableW, 0.48, edge ? 0.5 : 1.0], [x, floorY + 0.24, bz - (edge ? d * 0.2 : 0)], seatCol, ['-y'], [PAL.woodDark, PAL.woodDark]);
+          boxF(b, [tableW, 0.62, 0.1], [x, floorY + 0.79, bz], PAL.woodDark, ['-y']);
         }
         m.collider([x, floorY + 0.45, wz], [tableW, 0.9, pitch], 'cover_low');
       }
@@ -270,6 +275,7 @@ export const sleepingCar: KitEntry<PaxOptions & { curtainsClosed: number }> = {
       windows: { count: 6, w: 0.75, sill: 0.8, top: 1.75, z0: -8 + 1.2, z1: 8 - 1.8 },
       bogie: { axles: 3, wheelbase: 2.6, centre: 5.6 },
       ...paxColours(lv),
+      cutaway: o.cutaway,
       interiorWall: RP.walnut,
     });
     const { b, m, floorY, innerX } = ctx;
@@ -339,6 +345,7 @@ export const baggageMailCar: KitEntry<PaxOptions & { safeOpenRad: number; sideDo
       windows: { count: 4, w: 0.55, sill: 1.0, top: 1.75, z0: -7.5 + 0.6, z1: -7.5 + 5.0, bars: true },
       sideDoors: [{ z: 2.2, w: 1.5, name: 'side_door', h: 2.05 }],
       ...paxColours(lv),
+      cutaway: o.cutaway,
       interiorWall: PAL.woodPale,
       lining: true,
     });
@@ -346,8 +353,7 @@ export const baggageMailCar: KitEntry<PaxOptions & { safeOpenRad: number; sideDo
     const w2 = ctx.o.width / 2;
     for (const s of [-1, 1] as const) {
       sideText(b, L.name, s, s * w2, ctx.eaveY - 0.32, -0.5, 0.22, L.letter, 6);
-      sideText(b, 'U.S. MAIL', s, s * w2, floorY + 0.55, -4.9, 0.2, L.letter, 2.2);
-      sideText(b, 'BAGGAGE', s, s * w2, floorY + 0.55, 5.4, 0.18, L.letter, 2.0);
+      sideText(b, 'MAIL', s, s * w2, floorY + 0.55, -4.9, 0.22, L.letter, 2.2);
     }
     // mail end (front): sorting desk with pigeonholes and mail sacks
     const deskZ = -7.5 + 2.8;
@@ -441,6 +447,7 @@ export const expressCar: KitEntry<PaxOptions & { lidOpenRad: number }> = {
       windows: { count: 2, w: 0.5, sill: 1.05, top: 1.7, z0: -6.5 + 0.6, z1: -6.5 + 2.4, bars: true },
       sideDoors: [{ z: 1.0, w: 1.4, name: 'side_door', h: 2.05 }],
       ...paxColours(lv),
+      cutaway: o.cutaway,
       body: lv === 'ht' ? 0x6e5a2a : 0x2f3f52,
       interiorWall: PAL.woodPale,
     });
@@ -508,10 +515,11 @@ export const observationCar: KitEntry<PaxOptions> = {
       windows: { count: 9, w: 0.95, sill: 0.65, top: 1.95, glass: 'transom' },
       bogie: { axles: 3, wheelbase: 2.6, centre: 5.2 },
       ...paxColours(lv),
+      cutaway: o.cutaway,
       interiorWall: PAL.woodRed,
     });
     const { b, m, floorY } = ctx;
-    letter(ctx, lv, number, o.carName ?? 'GRAND TERMINUS');
+    letter(ctx, lv, number, o.carName ?? 'HORIZON');
     // lounge: sofas facing the windows, armchairs at the rear windows
     panel(b, 'y', 1, [0, floorY + 0.005, 0], 2.5, 13.2, RP.plush);
     let n = 1;

@@ -188,3 +188,37 @@ fixed. The full, growing list lives in `docs/DECISIONS.md`.
   non-lethal capture tactics. Horses owns everything inside the horse.
 - **Player.** Health 150. On foot: walk 1.5, jog 3.5, run 5, sprint 7 m/s.
 - **Tone of violence.** Bloodless toy violence: paint chips and a small puff, never gore.
+
+## 11. The look (owner feedback: the first landscape was "a little boring"; make it pop)
+
+**Target:** a storybook toy diorama of the American West, lit like a lovingly built model
+railway at golden hour. Chunky low-poly forms with crisp facets, but RICH surfaces and a
+world with a lot going on in it. It should look good enough in a single screenshot that
+someone asks what game it is.
+
+- **Surfaces have detail.** Flat colour alone reads as unfinished. Ground, rock, timber,
+  brick, shingle, cloth and metal each get a stylised pattern (plank lines, courses of
+  brick, rock strata, brush-stroke grass, wagon ruts), painted-looking rather than
+  photographic, generated in code or taken from CC0 packs. Detail supports the form; it
+  never turns the toy look into realism.
+- **Big skies.** Layered blocky clouds that drift and catch the light, a real sun and moon,
+  stars, weather. The sky is a third of most frames, so it must be worth looking at.
+- **Light does the work.** Warm key light, cool shadows, long soft shadows, rim light on
+  figures, strong aerial perspective (distance goes blue and pale), colour grading that
+  shifts by time of day and region. Dusk and dawn should be showpieces.
+- **Dense and alive.** Tall grass that sways, flowers, shrubs, many tree shapes, rocks and
+  outcrops, cliffs and mesa edges with strata, reeds at the water, dust and pollen in the
+  air, birds, tumbleweeds, distant smoke from chimneys and trains, cloud shadows crossing
+  the plain. No square kilometre without something to look at or ride toward.
+- **Each region has a signature.** Its own palette, plants, rock and sky mood, so a player
+  knows where they are from one glance.
+- **Readable.** Clean silhouettes, saturated accents against quieter fields, figures and
+  interactive things always pop from the background. Colour is never muddy.
+- **Ours.** Do not imitate any existing game's or platform's look. No real brands.
+- **Fast.** It runs in a browser tab on a mid-range laptop: every effect has a quality
+  setting and an off switch, shaders stay cheap, draw calls and triangles stay inside the
+  budgets in `design/art.md`.
+
+`design/art.md` (owned by the art director agent) holds the palettes, the lighting and
+post-processing recipe, the performance budgets and the standard set of beauty-shot
+viewpoints that every visual change is judged against.

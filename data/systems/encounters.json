@@ -474,7 +474,7 @@
       "id": "lumberjack_contest",
       "name": "Log Rolling",
       "regions": [
-        "whisperpines"
+        "the_whisperpines"
       ],
       "place": "logging_camp",
       "time": "day",
@@ -528,7 +528,7 @@
       "id": "society_reporter",
       "name": "The Society Column",
       "regions": [
-        "gilded_delta",
+        "the_gilded_delta",
         "buttermilk_valley",
         "any_large_town"
       ],
@@ -558,7 +558,7 @@
       "name": "Butler on Holiday",
       "regions": [
         "buttermilk_valley",
-        "gilded_delta",
+        "the_gilded_delta",
         "the_scorch"
       ],
       "place": "town",

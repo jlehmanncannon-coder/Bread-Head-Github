@@ -13,9 +13,9 @@
         35
       ],
       "rewards": [
-        "health_cap+20",
-        "health_cap+20",
-        "health_cap+20"
+        "health_cap+10",
+        "health_cap+10",
+        "health_cap+10"
       ]
     },
     {
@@ -160,7 +160,7 @@
     }
   ],
   "pool_caps_at_full_ranks": {
-    "health": 160,
+    "health": 180,
     "stamina": 150,
     "nerve": 150
   },
@@ -377,7 +377,16 @@
     },
     "camp_relocation": 3,
     "small_banks": 3,
-    "gilded_limited": 4
+    "gilded_limited": 4,
+    "region_gates": {
+      "shavings_bridge_out": 3,
+      "chilblain_pass_snow": 4,
+      "clinker_gap_rockfall": 5,
+      "spite_strike": 6,
+      "terminus_toll": 7,
+      "hollows_quarantine": "epilogue"
+    },
+    "region_gates_note": "Gate ids are world.json region_gates_proposal. Each opens at the start of the chapter set behind it (story/plot.md); Big Lonesome and Buttermilk Valley are open from the start. DECISIONS D51."
   },
   "regional_standing": {
     "min": -100,

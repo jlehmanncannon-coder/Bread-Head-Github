@@ -1,4 +1,5 @@
-import { PAL, PartBuilder, drawText, measureText, shade } from '../../core';
+import { PAL, PartBuilder, measureText, shade } from '../../core';
+import { drawTextMerged as drawText } from './lettering';
 import type { Vec3 } from '../../core';
 import type { TownBuilding } from './building';
 import type { SignStyle } from './colors';
@@ -41,7 +42,7 @@ export function falseFront(b: TownBuilding, o: { top: number; shape?: FalseFront
     } else if (shape === 'pediment') {
       const pw = W * 0.62, ph = Math.min(1.1, W * 0.13);
       boxF(pb, [W + 0.32, 0.18, 0.32], [0, top + 0.09, zF + 0.09], trim, 'XxYyZz');
-      pb.gable([pw, ph, t], [0, top + 0.18 + ph / 2, zc], col.front, { endColor: col.front });
+      pb.gable([t, ph, pw], [0, top + 0.18 + ph / 2, zc], col.front, { endColor: col.front, rot: [0, Math.PI / 2, 0] });
       const a = Math.atan2(ph, pw / 2), len = Math.hypot(pw / 2, ph) + 0.2;
       for (const s of [-1, 1]) {
         pb.box([len, 0.14, t + 0.14], [(s * pw) / 4, top + 0.18 + ph / 2 + 0.05, zc], trim, { rot: [0, 0, -s * a] });
@@ -187,13 +188,14 @@ export function railing(b: TownBuilding, y: number, span: [number, number], gaps
     const len = x1 - x0;
     const mid = (x0 + x1) / 2;
     const at = (u: number, yy: number, sz: Vec3, faces: string): void => {
-      if (alongZ) boxF(pb, [sz[2], sz[1], sz[0]], [zz, yy, u], c, faces === 'XxZz' ? 'XxZz' : 'XxYyZz');
+      if (alongZ) boxF(pb, [sz[2], sz[1], sz[0]], [zz, yy, u], c, faces === 'Zz' ? 'Xx' : 'XxYyZz');
       else boxF(pb, sz, [u, yy, zz], c, faces);
     };
     at(mid, y + 0.95, [len, 0.08, 0.1], 'YyZz');
     at(mid, y + 0.22, [len, 0.06, 0.06], 'YyZz');
-    const n = Math.max(1, Math.round(len / 0.32));
-    for (let i = 0; i <= n; i++) at(x0 + (len * i) / n, y + 0.58, [0.05, 0.72, 0.05], 'XxZz');
+    const n = Math.max(1, Math.round(len / 0.4));
+    // flat slats: front and back faces only, the 3 cm sides are invisible at any distance
+    for (let i = 0; i <= n; i++) at(x0 + (len * i) / n, y + 0.58, [0.07, 0.72, 0.03], 'Zz');
     if (alongZ) m.collider([zz, y + 0.5, mid], [0.12, 1.0, len], 'cover_low');
     else m.collider([mid, y + 0.5, zz], [len, 1.0, 0.12], 'cover_low');
   };
@@ -313,8 +315,11 @@ export function awning(b: TownBuilding, o: { x: number; w: number; y: number; de
     const sw = o.w / n;
     const x = o.x - o.w / 2 + sw * (i + 0.5);
     const c = i % 2 ? c2 : c1;
-    pb.box([sw, 0.04, L], [x, o.y - drop / 2, z0 - d / 2], c, { rot: [-a, 0, 0] });
-    boxF(pb, [sw, 0.25, 0.03], [x, o.y - drop - 0.12, z0 - d], c, 'XxYyZz');
+    const end = i === 0 ? 'x' : i === n - 1 ? 'X' : '';
+    pb.push([x, o.y - drop / 2, z0 - d / 2], [-a, 0, 0]);
+    boxF(pb, [sw, 0.04, L], [0, 0, 0], c, 'Yy' + end, { y: shade(c, -0.2) });
+    pb.pop();
+    boxF(pb, [sw, 0.25, 0.03], [x, o.y - drop - 0.12, z0 - d], c, 'zZ' + end);
   }
 }
 
@@ -326,7 +331,7 @@ export function chimney(b: TownBuilding, o: { x: number; z: number; base: number
   if (kind === 'pipe') {
     pb.prism(0.13, o.top - o.base, 8, [o.x, (o.top + o.base) / 2, o.z], PAL.ironDark);
     pb.prism(0.26, 0.14, 8, [o.x, o.top + 0.07, o.z], PAL.iron, { radiusTop: 0.08 });
-    m.collider([o.x, (o.top + o.base) / 2, o.z], [0.26, o.top - o.base, 0.26], 'prop');
+    m.collider([o.x, (o.top + o.base) / 2, o.z], [0.26, o.top - o.base, 0.26], 'prop', undefined, 'metal');
   } else {
     const c = kind === 'brick' ? PAL.brickRed : PAL.stoneGrey;
     boxF(pb, [0.62, o.top - o.base, 0.62], [o.x, (o.top + o.base) / 2, o.z], c, 'XxYZz');
@@ -335,7 +340,7 @@ export function chimney(b: TownBuilding, o: { x: number; z: number; base: number
     }
     boxF(pb, [0.78, 0.14, 0.78], [o.x, o.top + 0.07, o.z], shade(c, -0.15), 'XxYyZz');
     boxF(pb, [0.42, 0.04, 0.42], [o.x, o.top + 0.15, o.z], PAL.coal, 'Y');
-    m.collider([o.x, (o.top + o.base) / 2, o.z], [0.62, o.top - o.base, 0.62], 'prop');
+    m.collider([o.x, (o.top + o.base) / 2, o.z], [0.62, o.top - o.base, 0.62], 'prop', undefined, kind === 'brick' ? 'brick' : 'stone');
   }
   m.anchor('chimney_smoke', [o.x, o.top + 0.25, o.z]);
   b.top = Math.max(b.top, o.top + 0.2);
@@ -455,7 +460,7 @@ export function barrel(b: TownBuilding, x: number, z: number, y = b.FL, color: n
   const { pb, m } = b;
   pb.prism(0.3, 0.9, 8, [x, y + 0.45, z], color, { capColor: shade(color, -0.2) });
   for (const hy of [0.18, 0.72]) pb.prism(0.315, 0.06, 8, [x, y + hy, z], PAL.iron);
-  m.collider([x, y + 0.45, z], [0.6, 0.9, 0.6], 'cover_low');
+  m.collider([x, y + 0.45, z], [0.6, 0.9, 0.6], 'cover_low', undefined, 'wood');
 }
 
 /** Hay bale (cover_low). */
@@ -463,7 +468,7 @@ export function hayBale(b: TownBuilding, x: number, z: number, y = 0, rotY = 0):
   const { pb, m } = b;
   pb.box([1.0, 0.5, 0.55], [x, y + 0.25, z], PAL.hay, { rot: [0, rotY, 0] });
   pb.box([1.01, 0.04, 0.56], [x, y + 0.35, z], shade(PAL.hay, -0.25), { rot: [0, rotY, 0] });
-  m.collider([x, y + 0.25, z], [1.0, 0.5, 1.0], 'cover_low');
+  m.collider([x, y + 0.25, z], [1.0, 0.5, 1.0], 'cover_low', undefined, 'straw');
 }
 
 /** Paper notices pinned to the front wall (wanted posters, menus, notices). */

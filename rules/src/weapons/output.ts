@@ -198,11 +198,14 @@ export interface WeaponStepOutput {
   cancelSprint: boolean;
   /** Movement speed multiplier while this weapon is in its current state (bow draw, ADS move mult). */
   moveSpeedMult: number;
+  /** Extra sway multiplier from the weapon (bow hold shake, Front-Loader hot barrel). */
+  swayMult: number;
+  /** Melee block held (D.13: melee damage taken × 0.3). */
+  blocking: boolean;
   /** Thrown weapon ran out: switch back to the previous weapon. */
   requestSwitchBack: boolean;
   /** The Valet did this reload (tier 3): the Gilded Hour should mark it used. */
   valetConsumed: boolean;
-  /** Extra Nerve earned by the weapon itself on hit (longbow club form): attach to the shot via flags. */
   pose: WeaponPose;
 }
 
@@ -215,6 +218,8 @@ export function emptyOutput(pose: WeaponPose): WeaponStepOutput {
     melee: [],
     cancelSprint: false,
     moveSpeedMult: 1,
+    swayMult: 1,
+    blocking: false,
     requestSwitchBack: false,
     valetConsumed: false,
     pose,

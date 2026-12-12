@@ -187,6 +187,7 @@ export function flatRoof(b: TownBuilding, o: { y0?: number; parapetTop?: number 
   m.collider(c, s, 'roof');
   if (o.parapetTop) {
     const pt = o.parapetTop;
+    ladder(b, b.W / 2 - 1.0, pt);
     const t = b.t;
     const cap = shade(col.side, -0.2);
     pb.box([b.W + 0.08, 0.1, t + 0.08], [0, pt + 0.05, b.zB - t / 2], cap);
@@ -199,4 +200,22 @@ export function flatRoof(b: TownBuilding, o: { y0?: number; parapetTop?: number 
 export function spire(b: TownBuilding, cx: number, cz: number, y0: number, w: number, h: number, color: number): void {
   b.pb.prism((w / 2) * Math.SQRT2, h, 4, [cx, y0 + h / 2, cz], color, { radiusTop: 0 });
   b.top = Math.max(b.top, y0 + h);
+}
+
+/**
+ * Iron ladder up the back wall to a flat roof. Adds a thin 'ladder' collider on the wall face and
+ * anchors ladder_bottom, ladder_top and roof_access (standing spot on the roof).
+ */
+export function ladder(b: TownBuilding, x: number, top: number): void {
+  const { pb, m } = b;
+  const z = b.zB + 0.18;
+  const h = top + 0.9;
+  for (const s of [-0.22, 0.22]) boxF(pb, [0.05, h, 0.05], [x + s, h / 2, z], PAL.iron, 'XxZz');
+  for (let y = 0.35; y < h - 0.1; y += 0.4) boxF(pb, [0.44, 0.04, 0.04], [x, y, z], PAL.iron, 'YZ');
+  for (const y of [1.0, top - 0.3]) boxF(pb, [0.04, 0.04, 0.2], [x, y, z - 0.1], PAL.iron, 'XxYy');
+  m.collider([x, h / 2, z], [0.5, h, 0.1], 'ladder', undefined, 'metal');
+  m.anchor('ladder_bottom', [x, 0, z + 0.5], [0, Math.PI, 0]);
+  m.anchor('ladder_top', [x, b.Ht + 0.2, z - 0.6]);
+  m.anchor('roof_access', [x, b.Ht + 0.2, z - 1.2]);
+  b.doorMeta.push({ anchor: 'ladder_bottom', width_m: 0.5, leads: 'roof' });
 }

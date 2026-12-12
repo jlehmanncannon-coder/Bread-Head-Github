@@ -1,0 +1,1524 @@
+{
+ "schema_version": 1,
+ "file": "spawn_tables.json",
+ "owner": "nature",
+ "doc": "design/nature.md",
+ "rules": {
+  "cell_size_m": 256,
+  "population_epoch": "game day (04:00), applied only to cells at N3 when the epoch turns",
+  "rng_stream": "rng('nature_spawn', world_seed, cell_x, cell_z, species_id, epoch)",
+  "expected_count": "density_per_km2 x cell_area_km2 x biome_mult x habitat_fraction x season_mult(species) x weather_mult(class) x (1 - 0.6 x pressure)",
+  "groups": "number of groups = Poisson(expected_count / mean_group_size); members uniform in [size_min, size_max]",
+  "never_in_view": {
+   "materialise_min_distance_m": 150,
+   "materialise_requires": "outside the camera frustum + 10 deg margin, or occluded by terrain from the eye, or beyond 350 m (group impostors already drawn)",
+   "despawn_same_rule": true,
+   "impostor_visible_to_m": 1500
+  },
+  "caps": {
+   "n0_individuals": [
+    24,
+    48,
+    72
+   ],
+   "n1_individuals": 200,
+   "n2_groups": 120,
+   "instanced_critters": 600
+  },
+  "time_of_day": "species.activity curve gates whether an individual is active (travel/feeding) or bedded (spawned in cover)",
+  "home_range_m": {
+   "herd_grazer": 1500,
+   "skittish_small_game": 150,
+   "ambush_predator": 4000,
+   "pursuit_predator": 5000,
+   "pack_hunter": 8000,
+   "scavenger": 2000,
+   "territorial_bruiser": 3000,
+   "flocking_bird": 800,
+   "raptor": 3000,
+   "water_bird": 1500,
+   "burrower": 60,
+   "fish": 50,
+   "livestock": 500,
+   "pet": 100,
+   "swarm": 60,
+   "coiled_defender": 40
+  },
+  "territory_rules": "one territorial_bruiser or ambush_predator individual per home range of its species; packs hold exclusive ranges; herds may overlap"
+ },
+ "pressure": {
+  "range_cell_km": 1.0,
+  "add_per_kill": "1 / expected_count of that species in the range (min 0.05)",
+  "density_mult": "max(0.4, 1 - 0.6 x pressure)",
+  "half_life_game_days": 3,
+  "bison_half_life_game_days": 6,
+  "excluded": [
+   "legendary",
+   "livestock",
+   "pet",
+   "swarm"
+  ],
+  "wariness_threshold": 0.3
+ },
+ "weather_mult": {
+  "storm": {
+   "herd_grazer": 0.6,
+   "flocking_bird": 0.3,
+   "raptor": 0.1,
+   "water_bird": 0.7,
+   "skittish_small_game": 0.4,
+   "burrower": 0.1,
+   "ambush_predator": 0.7,
+   "pack_hunter": 0.8,
+   "swarm": 0.0
+  },
+  "rain": {
+   "flocking_bird": 0.6,
+   "raptor": 0.4,
+   "burrower": 0.4,
+   "swarm": 0.3,
+   "water_bird": 1.1
+  },
+  "snow": {
+   "skittish_small_game": 0.6,
+   "flocking_bird": 0.7,
+   "swarm": 0.0,
+   "coiled_defender": 0.0
+  },
+  "blizzard": {
+   "*": 0.15
+  },
+  "dust_storm": {
+   "*": 0.2
+  },
+  "fog": {
+   "water_bird": 1.2,
+   "raptor": 0.3
+  },
+  "scorching": {
+   "*": 0.4,
+   "coiled_defender": 1.3,
+   "scavenger": 1.2
+  },
+  "muggy": {
+   "swarm": 2.0,
+   "skittish_small_game": 0.8
+  }
+ },
+ "anchored": {
+  "settlement": [
+   {
+    "species": "chicken",
+    "count": [
+     6,
+     14
+    ]
+   },
+   {
+    "species": "dog",
+    "count": [
+     2,
+     5
+    ]
+   },
+   {
+    "species": "cat",
+    "count": [
+     2,
+     6
+    ]
+   },
+   {
+    "species": "brown_rat",
+    "count": [
+     4,
+     30
+    ],
+    "note": "x4 in Grand Terminus"
+   },
+   {
+    "species": "pig",
+    "count": [
+     0,
+     4
+    ],
+    "regions": [
+     "hickory_hollows",
+     "buttermilk_valley",
+     "mudcat_bayou"
+    ]
+   },
+   {
+    "species": "mule",
+    "count": [
+     0,
+     6
+    ],
+    "regions": [
+     "hollerhorn_mountains",
+     "the_scorch"
+    ]
+   },
+   {
+    "species": "domestic_goose",
+    "count": [
+     0,
+     3
+    ]
+   }
+  ],
+  "homestead": [
+   {
+    "species": "chicken",
+    "count": [
+     4,
+     8
+    ]
+   },
+   {
+    "species": "dog",
+    "count": [
+     1,
+     1
+    ]
+   },
+   {
+    "species": "cat",
+    "count": [
+     0,
+     1
+    ]
+   },
+   {
+    "species": "pig",
+    "count": [
+     0,
+     3
+    ]
+   },
+   {
+    "species": "goat",
+    "count": [
+     0,
+     4
+    ]
+   },
+   {
+    "species": "dairy_cow",
+    "count": [
+     0,
+     2
+    ]
+   },
+   {
+    "species": "domestic_turkey",
+    "count": [
+     0,
+     4
+    ],
+    "regions": [
+     "buttermilk_valley",
+     "hickory_hollows",
+     "big_lonesome"
+    ]
+   },
+   {
+    "species": "domestic_goose",
+    "count": [
+     0,
+     4
+    ],
+    "regions": [
+     "buttermilk_valley",
+     "hickory_hollows",
+     "mudcat_bayou",
+     "the_gilded_delta"
+    ]
+   }
+  ],
+  "ranch": [
+   {
+    "species": "longhorn_cattle",
+    "count": [
+     20,
+     60
+    ],
+    "regions": [
+     "big_lonesome",
+     "the_scorch"
+    ]
+   },
+   {
+    "species": "dairy_cow",
+    "count": [
+     6,
+     16
+    ],
+    "regions": [
+     "buttermilk_valley",
+     "hickory_hollows",
+     "the_whisperpines"
+    ]
+   },
+   {
+    "species": "sheep",
+    "count": [
+     20,
+     80
+    ],
+    "regions": [
+     "big_lonesome",
+     "hollerhorn_mountains",
+     "buttermilk_valley"
+    ]
+   },
+   {
+    "species": "dog",
+    "count": [
+     1,
+     3
+    ]
+   },
+   {
+    "species": "chicken",
+    "count": [
+     4,
+     10
+    ]
+   },
+   {
+    "species": "ox",
+    "count": [
+     0,
+     4
+    ]
+   }
+  ],
+  "mill": [
+   {
+    "species": "ox",
+    "count": [
+     2,
+     8
+    ],
+    "regions": [
+     "the_whisperpines"
+    ]
+   },
+   {
+    "species": "brown_rat",
+    "count": [
+     4,
+     12
+    ]
+   }
+  ],
+  "mine": [
+   {
+    "species": "mule",
+    "count": [
+     2,
+     8
+    ]
+   },
+   {
+    "species": "brown_rat",
+    "count": [
+     2,
+     8
+    ]
+   }
+  ],
+  "gang_camp": [
+   {
+    "species": "chicken",
+    "count": [
+     1,
+     1
+    ],
+    "note": "the camp chicken, a named individual"
+   },
+   {
+    "species": "dog",
+    "count": [
+     1,
+     1
+    ],
+    "note": "the camp dog"
+   },
+   {
+    "species": "cat",
+    "count": [
+     0,
+     1
+    ],
+    "note": "arrives at Spirits >= 60"
+   }
+  ],
+  "open_range_herd": [
+   {
+    "species": "longhorn_cattle",
+    "count": [
+     15,
+     40
+    ],
+    "regions": [
+     "big_lonesome"
+    ],
+    "note": "2 drives per game week on the Adequate trail (section j.2)"
+   }
+  ]
+ },
+ "regions": [
+  {
+   "id": "hollerhorn_mountains",
+   "name": "Hollerhorn Mountains",
+   "biomes": [
+    "alpine_mountain",
+    "alpine_peaks",
+    "mining_valley",
+    "cirque"
+   ],
+   "area_km2": 25.23,
+   "entries": [
+    {
+     "species": "mountain_goat",
+     "density_per_km2": 1.5,
+     "biome_mult": {
+      "alpine_peaks": 2.0,
+      "mining_valley": 0.2,
+      "cirque": 1.5
+     },
+     "habitat": [
+      "cliff"
+     ]
+    },
+    {
+     "species": "bighorn_sheep",
+     "density_per_km2": 1.0,
+     "biome_mult": {
+      "alpine_peaks": 1.5,
+      "mining_valley": 0.3
+     },
+     "habitat": [
+      "cliff",
+      "open"
+     ]
+    },
+    {
+     "species": "elk",
+     "density_per_km2": 2.0,
+     "biome_mult": {
+      "alpine_peaks": 0.3,
+      "mining_valley": 0.4,
+      "cirque": 1.2
+     },
+     "habitat": [
+      "meadow",
+      "forest_edge"
+     ]
+    },
+    {
+     "species": "mule_deer",
+     "density_per_km2": 2.0,
+     "biome_mult": {
+      "mining_valley": 0.5
+     }
+    },
+    {
+     "species": "marmot",
+     "density_per_km2": 20,
+     "biome_mult": {
+      "alpine_peaks": 1.2,
+      "mining_valley": 0.3
+     },
+     "habitat": [
+      "scree"
+     ],
+     "note": "colony spawn, instanced critters"
+    },
+    {
+     "species": "golden_eagle",
+     "density_per_km2": 0.3
+    },
+    {
+     "species": "grizzly_bear",
+     "density_per_km2": 0.15,
+     "biome_mult": {
+      "mining_valley": 0.3
+     }
+    },
+    {
+     "species": "cougar",
+     "density_per_km2": 0.1
+    },
+    {
+     "species": "gray_wolf",
+     "density_per_km2": 0.12,
+     "biome_mult": {
+      "mining_valley": 0.2
+     }
+    },
+    {
+     "species": "coyote",
+     "density_per_km2": 0.3,
+     "biome_mult": {
+      "mining_valley": 1.5
+     }
+    },
+    {
+     "species": "wolverine",
+     "density_per_km2": 0.05,
+     "biome_mult": {
+      "alpine_peaks": 1.5
+     }
+    },
+    {
+     "species": "beaver",
+     "density_per_km2": 1.0,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "ruffed_grouse",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "alpine_peaks": 0.2
+     },
+     "habitat": [
+      "forest"
+     ]
+    },
+    {
+     "species": "red_tailed_hawk",
+     "density_per_km2": 0.3
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 0.5,
+     "habitat": [
+      "forest"
+     ]
+    },
+    {
+     "species": "american_crow",
+     "density_per_km2": 3,
+     "biome_mult": {
+      "mining_valley": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_whisperpines",
+   "name": "The Whisperpines",
+   "biomes": [
+    "giant_conifer_forest",
+    "old_growth_giants",
+    "logged_stumps",
+    "lakeshore_forest"
+   ],
+   "area_km2": 22.32,
+   "entries": [
+    {
+     "species": "black_bear",
+     "density_per_km2": 0.6,
+     "biome_mult": {
+      "logged_stumps": 1.3
+     }
+    },
+    {
+     "species": "elk",
+     "density_per_km2": 2.5,
+     "biome_mult": {
+      "logged_stumps": 1.6,
+      "old_growth_giants": 0.6
+     },
+     "note": "spawns the roosevelt variant"
+    },
+    {
+     "species": "mule_deer",
+     "density_per_km2": 6,
+     "biome_mult": {
+      "logged_stumps": 1.5
+     },
+     "note": "spawns the black-tailed variant"
+    },
+    {
+     "species": "beaver",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "lakeshore_forest": 2.0
+     },
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 1
+    },
+    {
+     "species": "ruffed_grouse",
+     "density_per_km2": 8
+    },
+    {
+     "species": "grizzly_bear",
+     "density_per_km2": 0.05,
+     "biome_mult": {
+      "old_growth_giants": 2.0
+     }
+    },
+    {
+     "species": "cougar",
+     "density_per_km2": 0.08
+    },
+    {
+     "species": "gray_wolf",
+     "density_per_km2": 0.1
+    },
+    {
+     "species": "gray_squirrel",
+     "density_per_km2": 30,
+     "biome_mult": {
+      "logged_stumps": 0.3
+     }
+    },
+    {
+     "species": "raccoon",
+     "density_per_km2": 4
+    },
+    {
+     "species": "striped_skunk",
+     "density_per_km2": 2
+    },
+    {
+     "species": "red_fox",
+     "density_per_km2": 0.5,
+     "biome_mult": {
+      "logged_stumps": 1.5
+     }
+    },
+    {
+     "species": "canada_goose",
+     "density_per_km2": 6,
+     "biome_mult": {
+      "lakeshore_forest": 5.0
+     },
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "mallard",
+     "density_per_km2": 8,
+     "biome_mult": {
+      "lakeshore_forest": 3.0
+     },
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "great_blue_heron",
+     "density_per_km2": 1,
+     "biome_mult": {
+      "lakeshore_forest": 3.0
+     },
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "american_crow",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "logged_stumps": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "buttermilk_valley",
+   "name": "Buttermilk Valley",
+   "biomes": [
+    "farmland_orchards",
+    "manicured_park",
+    "orchards"
+   ],
+   "area_km2": 14.22,
+   "entries": [
+    {
+     "species": "ring_necked_pheasant",
+     "density_per_km2": 12,
+     "biome_mult": {
+      "manicured_park": 2.0
+     }
+    },
+    {
+     "species": "cottontail_rabbit",
+     "density_per_km2": 30
+    },
+    {
+     "species": "whitetail_deer",
+     "density_per_km2": 3,
+     "biome_mult": {
+      "manicured_park": 4.0
+     },
+     "note": "the Harrowgate deer park"
+    },
+    {
+     "species": "red_fox",
+     "density_per_km2": 0.8
+    },
+    {
+     "species": "mute_swan",
+     "density_per_km2": 2,
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "canada_goose",
+     "density_per_km2": 15,
+     "habitat": [
+      "water_edge",
+      "field"
+     ]
+    },
+    {
+     "species": "coyote",
+     "density_per_km2": 0.4
+    },
+    {
+     "species": "raccoon",
+     "density_per_km2": 6
+    },
+    {
+     "species": "opossum",
+     "density_per_km2": 6
+    },
+    {
+     "species": "striped_skunk",
+     "density_per_km2": 3
+    },
+    {
+     "species": "gray_squirrel",
+     "density_per_km2": 20,
+     "biome_mult": {
+      "orchards": 1.5
+     }
+    },
+    {
+     "species": "wild_turkey",
+     "density_per_km2": 3
+    },
+    {
+     "species": "american_crow",
+     "density_per_km2": 12,
+     "biome_mult": {
+      "orchards": 2.0
+     }
+    },
+    {
+     "species": "red_tailed_hawk",
+     "density_per_km2": 0.5
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 0.8
+    },
+    {
+     "species": "mallard",
+     "density_per_km2": 10,
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "great_blue_heron",
+     "density_per_km2": 1,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "bullfrog",
+     "density_per_km2": 40,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "honeybee_swarm",
+     "density_per_km2": 0.5,
+     "biome_mult": {
+      "orchards": 3.0
+     },
+     "habitat": [
+      "hollow_tree"
+     ]
+    },
+    {
+     "species": "brown_rat",
+     "density_per_km2": 10,
+     "habitat": [
+      "farm",
+      "town"
+     ]
+    },
+    {
+     "species": "turkey_vulture",
+     "density_per_km2": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hickory_hollows",
+   "name": "Hickory Hollows",
+   "biomes": [
+    "deciduous_hill_forest",
+    "coal_country",
+    "deep_hollow",
+    "coastal_bluff"
+   ],
+   "area_km2": 21.65,
+   "entries": [
+    {
+     "species": "whitetail_deer",
+     "density_per_km2": 7,
+     "biome_mult": {
+      "coal_country": 0.3
+     }
+    },
+    {
+     "species": "black_bear",
+     "density_per_km2": 0.4,
+     "biome_mult": {
+      "deep_hollow": 2.0,
+      "coal_country": 0.3
+     }
+    },
+    {
+     "species": "feral_hog",
+     "density_per_km2": 2,
+     "biome_mult": {
+      "deep_hollow": 1.5
+     }
+    },
+    {
+     "species": "wild_turkey",
+     "density_per_km2": 10,
+     "biome_mult": {
+      "coal_country": 0.3
+     }
+    },
+    {
+     "species": "gray_squirrel",
+     "density_per_km2": 60,
+     "biome_mult": {
+      "coal_country": 0.2
+     }
+    },
+    {
+     "species": "opossum",
+     "density_per_km2": 8
+    },
+    {
+     "species": "raccoon",
+     "density_per_km2": 8
+    },
+    {
+     "species": "copperhead",
+     "density_per_km2": 1,
+     "habitat": [
+      "rock",
+      "forest_floor"
+     ]
+    },
+    {
+     "species": "red_fox",
+     "density_per_km2": 0.6
+    },
+    {
+     "species": "striped_skunk",
+     "density_per_km2": 3
+    },
+    {
+     "species": "ruffed_grouse",
+     "density_per_km2": 3
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 1
+    },
+    {
+     "species": "american_crow",
+     "density_per_km2": 6,
+     "biome_mult": {
+      "coal_country": 2.0
+     }
+    },
+    {
+     "species": "red_tailed_hawk",
+     "density_per_km2": 0.4
+    },
+    {
+     "species": "turkey_vulture",
+     "density_per_km2": 0.6,
+     "biome_mult": {
+      "coastal_bluff": 2.0
+     }
+    },
+    {
+     "species": "beaver",
+     "density_per_km2": 1,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "canada_goose",
+     "density_per_km2": 2,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "mallard",
+     "density_per_km2": 4,
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "bullfrog",
+     "density_per_km2": 30,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "honeybee_swarm",
+     "density_per_km2": 1,
+     "habitat": [
+      "hollow_tree"
+     ]
+    },
+    {
+     "species": "great_blue_heron",
+     "density_per_km2": 0.5,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "brown_rat",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "coal_country": 4.0
+     },
+     "habitat": [
+      "town"
+     ]
+    },
+    {
+     "species": "cottontail_rabbit",
+     "density_per_km2": 15
+    }
+   ]
+  },
+  {
+   "id": "big_lonesome",
+   "name": "Big Lonesome",
+   "biomes": [
+    "tallgrass_prairie",
+    "rolling_prairie",
+    "eroded_breaks"
+   ],
+   "area_km2": 20.35,
+   "entries": [
+    {
+     "species": "bison",
+     "density_per_km2": 3,
+     "biome_mult": {
+      "eroded_breaks": 0.3
+     },
+     "habitat": [
+      "open"
+     ]
+    },
+    {
+     "species": "pronghorn",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "eroded_breaks": 0.3
+     },
+     "habitat": [
+      "open"
+     ]
+    },
+    {
+     "species": "prairie_dog",
+     "density_per_km2": 200,
+     "biome_mult": {
+      "eroded_breaks": 0.1
+     },
+     "habitat": [
+      "open"
+     ],
+     "note": "towns of 40 to 400; instanced critters"
+    },
+    {
+     "species": "coyote",
+     "density_per_km2": 0.8
+    },
+    {
+     "species": "prairie_chicken",
+     "density_per_km2": 6,
+     "biome_mult": {
+      "eroded_breaks": 0.2
+     }
+    },
+    {
+     "species": "red_tailed_hawk",
+     "density_per_km2": 0.5
+    },
+    {
+     "species": "gray_wolf",
+     "density_per_km2": 0.08
+    },
+    {
+     "species": "mule_deer",
+     "density_per_km2": 1.5,
+     "biome_mult": {
+      "eroded_breaks": 3.0
+     }
+    },
+    {
+     "species": "whitetail_deer",
+     "density_per_km2": 1,
+     "habitat": [
+      "riparian"
+     ]
+    },
+    {
+     "species": "jackrabbit",
+     "density_per_km2": 8
+    },
+    {
+     "species": "cottontail_rabbit",
+     "density_per_km2": 10,
+     "biome_mult": {
+      "eroded_breaks": 1.5
+     }
+    },
+    {
+     "species": "western_diamondback",
+     "density_per_km2": 1,
+     "biome_mult": {
+      "eroded_breaks": 2.5
+     },
+     "habitat": [
+      "rock",
+      "burrow"
+     ]
+    },
+    {
+     "species": "striped_skunk",
+     "density_per_km2": 2
+    },
+    {
+     "species": "golden_eagle",
+     "density_per_km2": 0.1
+    },
+    {
+     "species": "turkey_vulture",
+     "density_per_km2": 0.6
+    },
+    {
+     "species": "american_crow",
+     "density_per_km2": 5
+    },
+    {
+     "species": "mallard",
+     "density_per_km2": 2,
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 0.4,
+     "habitat": [
+      "riparian"
+     ]
+    },
+    {
+     "species": "brown_rat",
+     "density_per_km2": 2,
+     "habitat": [
+      "town",
+      "rail_yard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_gilded_delta",
+   "name": "The Gilded Delta",
+   "biomes": [
+    "river_delta_coast",
+    "city",
+    "exposition_grounds",
+    "salt_marsh",
+    "resort_beach"
+   ],
+   "area_km2": 16.67,
+   "entries": [
+    {
+     "species": "brown_pelican",
+     "density_per_km2": 10,
+     "biome_mult": {
+      "city": 0.5,
+      "exposition_grounds": 1.5
+     },
+     "habitat": [
+      "water",
+      "pier"
+     ]
+    },
+    {
+     "species": "great_egret",
+     "density_per_km2": 6,
+     "biome_mult": {
+      "salt_marsh": 2.0,
+      "city": 0.1
+     }
+    },
+    {
+     "species": "american_alligator",
+     "density_per_km2": 0.3,
+     "biome_mult": {
+      "city": 0.0,
+      "salt_marsh": 2.0
+     },
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "mallard",
+     "density_per_km2": 20,
+     "biome_mult": {
+      "exposition_grounds": 2.0
+     },
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "great_blue_heron",
+     "density_per_km2": 2,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "canada_goose",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "exposition_grounds": 2.0
+     }
+    },
+    {
+     "species": "raccoon",
+     "density_per_km2": 6,
+     "biome_mult": {
+      "city": 1.5
+     }
+    },
+    {
+     "species": "opossum",
+     "density_per_km2": 5
+    },
+    {
+     "species": "gray_squirrel",
+     "density_per_km2": 15,
+     "biome_mult": {
+      "city": 1.5,
+      "salt_marsh": 0.0
+     },
+     "habitat": [
+      "trees"
+     ]
+    },
+    {
+     "species": "brown_rat",
+     "density_per_km2": 60,
+     "biome_mult": {
+      "city": 5.0,
+      "salt_marsh": 0.2
+     },
+     "habitat": [
+      "town",
+      "dock",
+      "rail_yard"
+     ]
+    },
+    {
+     "species": "cottontail_rabbit",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "city": 0.1
+     }
+    },
+    {
+     "species": "red_fox",
+     "density_per_km2": 0.3,
+     "biome_mult": {
+      "city": 0.2
+     }
+    },
+    {
+     "species": "cottonmouth",
+     "density_per_km2": 0.5,
+     "biome_mult": {
+      "city": 0.0
+     },
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "alligator_snapping_turtle",
+     "density_per_km2": 0.3,
+     "biome_mult": {
+      "city": 0.0
+     },
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "american_crow",
+     "density_per_km2": 8
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 0.3
+    },
+    {
+     "species": "mosquito_swarm",
+     "density_per_km2": 3,
+     "biome_mult": {
+      "city": 0.3
+     },
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "bullfrog",
+     "density_per_km2": 20,
+     "biome_mult": {
+      "city": 0.1
+     },
+     "habitat": [
+      "water_edge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mudcat_bayou",
+   "name": "Mudcat Bayou",
+   "biomes": [
+    "cypress_swamp",
+    "swamp_lake",
+    "dense_swamp",
+    "salt_marsh"
+   ],
+   "area_km2": 18.07,
+   "entries": [
+    {
+     "species": "american_alligator",
+     "density_per_km2": 3,
+     "biome_mult": {
+      "swamp_lake": 1.5,
+      "salt_marsh": 0.5
+     },
+     "habitat": [
+      "water",
+      "water_edge"
+     ]
+    },
+    {
+     "species": "great_blue_heron",
+     "density_per_km2": 4,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "alligator_snapping_turtle",
+     "density_per_km2": 2,
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "cottonmouth",
+     "density_per_km2": 3,
+     "habitat": [
+      "water_edge"
+     ]
+    },
+    {
+     "species": "bullfrog",
+     "density_per_km2": 300,
+     "habitat": [
+      "water_edge"
+     ],
+     "note": "instanced critters; chorus is ambient"
+    },
+    {
+     "species": "cougar",
+     "density_per_km2": 0.05,
+     "biome_mult": {
+      "dense_swamp": 2.0
+     },
+     "note": "the panther variant"
+    },
+    {
+     "species": "mosquito_swarm",
+     "density_per_km2": 6,
+     "biome_mult": {
+      "salt_marsh": 0.5
+     },
+     "habitat": [
+      "water_edge"
+     ],
+     "note": "dusk and dawn x3, night x2, wind > 5 m/s x0.2"
+    },
+    {
+     "species": "great_egret",
+     "density_per_km2": 3
+    },
+    {
+     "species": "feral_hog",
+     "density_per_km2": 1.5
+    },
+    {
+     "species": "whitetail_deer",
+     "density_per_km2": 2,
+     "biome_mult": {
+      "salt_marsh": 0.2
+     }
+    },
+    {
+     "species": "raccoon",
+     "density_per_km2": 6
+    },
+    {
+     "species": "opossum",
+     "density_per_km2": 5
+    },
+    {
+     "species": "wild_turkey",
+     "density_per_km2": 2,
+     "biome_mult": {
+      "salt_marsh": 0.0
+     }
+    },
+    {
+     "species": "mallard",
+     "density_per_km2": 10,
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "canada_goose",
+     "density_per_km2": 2,
+     "habitat": [
+      "water"
+     ],
+     "note": "winter"
+    },
+    {
+     "species": "brown_pelican",
+     "density_per_km2": 2,
+     "biome_mult": {
+      "salt_marsh": 4.0,
+      "cypress_swamp": 0.2,
+      "dense_swamp": 0.0
+     },
+     "habitat": [
+      "water"
+     ]
+    },
+    {
+     "species": "red_fox",
+     "density_per_km2": 0.2
+    },
+    {
+     "species": "turkey_vulture",
+     "density_per_km2": 1
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 0.8
+    },
+    {
+     "species": "cottontail_rabbit",
+     "density_per_km2": 6
+    },
+    {
+     "species": "brown_rat",
+     "density_per_km2": 3,
+     "habitat": [
+      "town"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_scorch",
+   "name": "The Scorch",
+   "biomes": [
+    "desert_mesa",
+    "mesa_plateau",
+    "slot_canyon",
+    "salt_playa",
+    "volcanic_hills",
+    "pass_scrub"
+   ],
+   "area_km2": 29.48,
+   "entries": [
+    {
+     "species": "western_diamondback",
+     "density_per_km2": 4,
+     "biome_mult": {
+      "salt_playa": 0.1,
+      "volcanic_hills": 1.5
+     },
+     "habitat": [
+      "rock",
+      "brush"
+     ]
+    },
+    {
+     "species": "coyote",
+     "density_per_km2": 1
+    },
+    {
+     "species": "turkey_vulture",
+     "density_per_km2": 2
+    },
+    {
+     "species": "jackrabbit",
+     "density_per_km2": 25,
+     "biome_mult": {
+      "salt_playa": 0.1
+     }
+    },
+    {
+     "species": "javelina",
+     "density_per_km2": 2,
+     "biome_mult": {
+      "salt_playa": 0.0,
+      "pass_scrub": 1.5
+     }
+    },
+    {
+     "species": "roadrunner",
+     "density_per_km2": 3,
+     "biome_mult": {
+      "salt_playa": 0.2
+     }
+    },
+    {
+     "species": "bighorn_sheep",
+     "density_per_km2": 0.4,
+     "biome_mult": {
+      "mesa_plateau": 2.0,
+      "slot_canyon": 2.0,
+      "salt_playa": 0.0
+     },
+     "habitat": [
+      "cliff"
+     ],
+     "note": "desert variant"
+    },
+    {
+     "species": "bark_scorpion",
+     "density_per_km2": 20,
+     "biome_mult": {
+      "salt_playa": 0.2
+     },
+     "habitat": [
+      "rock"
+     ],
+     "note": "night only, instanced hazard critters; boots left outside at camp"
+    },
+    {
+     "species": "cougar",
+     "density_per_km2": 0.05,
+     "biome_mult": {
+      "mesa_plateau": 2.0,
+      "slot_canyon": 2.0
+     }
+    },
+    {
+     "species": "mule_deer",
+     "density_per_km2": 0.8,
+     "biome_mult": {
+      "pass_scrub": 3.0,
+      "salt_playa": 0.0
+     }
+    },
+    {
+     "species": "gambels_quail",
+     "density_per_km2": 10,
+     "biome_mult": {
+      "salt_playa": 0.0,
+      "pass_scrub": 1.5
+     }
+    },
+    {
+     "species": "golden_eagle",
+     "density_per_km2": 0.1,
+     "biome_mult": {
+      "mesa_plateau": 2.0
+     }
+    },
+    {
+     "species": "red_tailed_hawk",
+     "density_per_km2": 0.4
+    },
+    {
+     "species": "great_horned_owl",
+     "density_per_km2": 0.3
+    },
+    {
+     "species": "spadefoot_toad",
+     "density_per_km2": 0,
+     "habitat": [
+      "water_edge",
+      "playa_puddle"
+     ],
+     "note": "event spawn: 500 per km2 within 200 m of water on the first storm night of a season"
+    },
+    {
+     "species": "brown_rat",
+     "density_per_km2": 2,
+     "habitat": [
+      "town"
+     ]
+    }
+   ]
+  }
+ ]
+}

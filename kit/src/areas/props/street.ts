@@ -99,7 +99,7 @@ const trough = prop<{ length: number }>({
     });
     m.anchor('drink', [0, h - 0.07, 0]);
     colMinMax(m, [-len / 2, 0, -0.35], [len / 2, h, 0.35], 'cover_low');
-    return { material: 'wood', breakable: false, interact: 'drink', holds_water: true, footprint_m: [len, 0.7] };
+    return { material: 'wood', breakable: true, destructible_hits: 10, leaks: 'water', interact: 'drink', holds_water: true, footprint_m: [len, 0.7] };
   },
 });
 
@@ -162,6 +162,7 @@ const barrelEntry = prop<{ contents: BarrelContents }>({
       material: 'wood',
       breakable: true,
       mass_kg: c.mass,
+      destructible_hits: c.explosive ? 1 : contents === 'plain' ? 5 : 7,
       contents,
       explosive: c.explosive ?? false,
       leaks: contents === 'water' || contents === 'whiskey' || contents === 'pickles' ? contents : undefined,
@@ -190,7 +191,7 @@ const crateEntry = prop<{ size: number; stencil: boolean }>({
     addBody(m, (pb) => crate(pb, [0, 0, 0], size, wood, 0, o.stencil === false ? undefined : rng.pick(STENCILS)));
     m.anchor('top', [0, size[1], 0]);
     colMinMax(m, [-size[0] / 2, 0, -size[2] / 2], [size[0] / 2, size[1], size[2] / 2], 'cover_low');
-    return { material: 'wood', breakable: true, mass_kg: Math.round(40 * s * s * s + 8), interact: 'loot', footprint_m: [size[0], size[2]] };
+    return { material: 'wood', breakable: true, destructible_hits: Math.max(3, Math.round(s * 6)), mass_kg: Math.round(40 * s * s * s + 8), interact: 'loot', footprint_m: [size[0], size[2]] };
   },
 });
 
@@ -234,7 +235,7 @@ const crateStack = prop<{ count: number }>({
       const top = u.at[1] + u.size[1];
       m.collider([u.at[0], u.at[1] + u.size[1] / 2, u.at[2]], [u.size[0] * 0.98, u.size[1], u.size[2] * 0.98], coverTag(top), u.yaw);
     }
-    return { material: 'wood', breakable: true, crates: count, footprint_m: [2.0, 2.0] };
+    return { material: 'wood', breakable: true, destructible_hits: 4, crates: count, footprint_m: [2.0, 2.0] };
   },
 });
 
@@ -349,8 +350,8 @@ const bench = prop<{ length: number }>({
     });
     m.anchor('seat_1', [-len / 4, 0.47, 0.02]);
     m.anchor('seat_2', [len / 4, 0.47, 0.02]);
-    colMinMax(m, [-len / 2, 0, -0.2], [len / 2, 0.47, 0.25], 'prop');
-    return { material: 'wood', breakable: true, interact: 'sit', seats: 2, footprint_m: [len, 0.5] };
+    colMinMax(m, [-len / 2, 0, -0.2], [len / 2, 0.47, 0.25], 'flippable');
+    return { material: 'wood', breakable: true, destructible_hits: 6, interact: 'sit', seats: 2, footprint_m: [len, 0.5] };
   },
 });
 

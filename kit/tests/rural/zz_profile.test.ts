@@ -9,7 +9,7 @@ it('profile', () => {
     const counts: Record<string, number> = {};
     const orig = PartBuilder.prototype.tri;
     PartBuilder.prototype.tri = function (this: PartBuilder, ...args: Parameters<typeof orig>) {
-      const st = new Error().stack!.split('\n').slice(2).find((l) => l.includes('areas/rural') && !l.includes('lib.ts:3') ) ?? '?';
+      const st = new Error().stack!.split('\n').slice(2).find((l) => l.includes('areas/rural') ) ?? '?';
       const m = st.match(/rural\/(\w+\.ts):(\d+)/);
       const k = m ? `${m[1]}:${m[2]}` : '?';
       counts[k] = (counts[k] ?? 0) + 1;

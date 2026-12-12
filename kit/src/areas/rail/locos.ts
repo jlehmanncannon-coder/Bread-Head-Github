@@ -21,6 +21,7 @@ import {
   round3,
   sideText,
   triN,
+  wheelDisc,
 } from './common';
 import type { LiveryId } from './common';
 
@@ -614,7 +615,7 @@ function driverWheels(w: PartBuilder, r: number, spec: LocoSpec, spoke: number, 
   const n = spec.driverSides;
   for (const s of [-1, 1] as const) {
     const x = s * WHEEL_X;
-    cylX(w, r, WHEEL_W, [x, 0, 0], PAL.ironDark, n, PAL.ironDark);
+    wheelDisc(w, r, WHEEL_W, x, s, n, PAL.ironDark, PAL.ironDark);
   }
   // left crank leads by 90 degrees: pin at (cos(PI/2), sin(PI/2)) = +Z at rest.
   wheelsetFaces(w, r, { sides: n, tyre, spokes: spec.spokes, spokeColor: spoke, hubColor: hub, crank: [Math.PI / 2, 0], crankR: spec.crankR }, pinLen);

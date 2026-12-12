@@ -84,14 +84,14 @@ const HAIRS: HairDef[] = [
       const up = h.under ? 0 : 0.02;
       box(h, [0.25, 0.03 + up, 0.34], [0.065, 0.2 + up / 2, 0.0]);
       box(h, [0.24, 0.03 + up, 0.06], [0.06, 0.19 + up / 2, -0.175], h.hi, [0.15, 0, -0.08]);
-      box(h, [0.012, 0.012, 0.3], [-0.062, 0.197, 0.0], h.lo);
+      box(h, [0.012, 0.012, 0.3], [-0.062, 0.226, 0.0], h.lo);
     },
   },
   {
     id: 'wear_hair_slicked', name: 'Slicked back', color: HAIR.hairJet,
     draw: (h) => {
       cap(h, { nape: -0.09 });
-      for (const x of [-0.1, -0.03, 0.04, 0.11]) box(h, [0.014, 0.006, 0.34], [x, 0.197, 0.01], h.hi);
+      for (const x of [-0.1, -0.03, 0.04, 0.11]) box(h, [0.014, 0.006, 0.34], [x, 0.211, 0.01], h.hi);
       box(h, [0.3, 0.03, 0.03], [0, -0.095, 0.188], h.c, [0.5, 0, 0]);
     },
   },
@@ -134,7 +134,7 @@ const HAIRS: HairDef[] = [
     id: 'wear_hair_braids', name: 'Two braids', color: HAIR.hairFlaxen, tags: ['ladies'],
     draw: (h) => {
       cap(h, { fringe: 0.015 });
-      box(h, [0.012, 0.01, 0.3], [0, 0.197, 0.0], h.lo);
+      box(h, [0.012, 0.01, 0.3], [0, 0.211, 0.0], h.lo);
       for (const s of [-1, 1]) {
         const pts: Vec3[] = [[s * 0.17, -0.03, 0.08], [s * 0.2, -0.2, 0.01], [s * 0.18, -0.25, -0.17], [s * 0.17, -0.34, -0.175], [s * 0.165, -0.43, -0.17]];
         for (let i = 0; i + 1 < pts.length; i++) strap(h.pb, pts[i]!, pts[i + 1]!, 0.055, 0.045, i % 2 ? h.lo : h.c, [0, 0, -1], 0.02);

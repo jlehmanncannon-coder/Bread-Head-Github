@@ -161,6 +161,11 @@ export function sack(pb: PartBuilder, at: Vec3, rng: Rng, h = 0.6, yaw = 0, colo
   pb.pop();
 }
 
+/** A cheap jar or tin: 5-sided, top only, with a lid colour. ~15 triangles. For shelves and dressing. */
+export function jar(pb: PartBuilder, at: Vec3, color: number, h = 0.14, r = 0.045, lid: number = PAL.tin): void {
+  tube(pb, r, h, 5, [at[0], at[1] + h / 2, at[2]], color, { bottom: false, capColor: lid });
+}
+
 /** Simple stone, slightly irregular. Origin at the bottom centre. 10 triangles. */
 export function stone(pb: PartBuilder, at: Vec3, size: number, rng: Rng, color: number = PAL.stoneGrey): void {
   const c = vary(rng, color, 0.1);

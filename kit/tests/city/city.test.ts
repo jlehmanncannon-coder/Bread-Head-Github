@@ -41,6 +41,7 @@ function inside(c: KitCollider, p: THREE.Vector3): boolean {
 }
 
 const all = entries as KitEntry<any>[];
+const MATERIALS = new Set(['wood', 'metal', 'glass', 'stone', 'brick', 'adobe', 'cloth', 'straw', 'paper', 'dirt']);
 
 describe('city area catalogue', () => {
   it('has unique, snake_case, prefixed ids', () => {
@@ -83,6 +84,24 @@ for (const e of all) {
         }
 
         expect(a.colliders.length).toBeGreaterThan(0);
+        // bullet materials, door list, run anchors (AI cover and navigation data)
+        expect(MATERIALS.has(String(a.meta.material)), `${e.id} meta.material ${a.meta.material}`).toBe(true);
+        for (const c of a.colliders) expect(MATERIALS.has(String(c.material)), `${e.id} collider ${c.tag} material ${c.material}`).toBe(true);
+        if (!e.category.startsWith('demo/')) {
+          expect(typeof a.meta.storey_height_m).toBe('number');
+          const doors = a.meta.doors as { anchor: string; width_m: number; leads: string }[];
+          expect(Array.isArray(doors) && doors.length > 0, `${e.id} meta.doors`).toBe(true);
+          for (const d of doors) {
+            expect(a.anchors[d.anchor], `${e.id} meta.doors names missing anchor ${d.anchor}`).toBeDefined();
+            expect(['outside', 'room', 'roof', 'stairs']).toContain(d.leads);
+            expect(d.width_m).toBeGreaterThan(0.7);
+          }
+        }
+        for (const name of Object.keys(a.anchors)) {
+          const m = /^(stairs|ladder)_(\d+)_bottom(.*)$/.exec(name);
+          if (m) expect(a.anchors[`${m[1]}_${m[2]}_top${m[3]}`], `${e.id} ${name} has a top`).toBeDefined();
+        }
+        if (a.colliders.some((c) => c.tag === 'ladder')) expect(Object.keys(a.anchors).some((k) => k.startsWith('ladder_'))).toBe(true);
         const grown = ba.clone().expandByScalar(0.05);
         for (const c of a.colliders) {
           expect(c.tag, `${e.id} collider tag`).toBeTruthy();

@@ -158,7 +158,10 @@ describe('vehicle meta and rigging', () => {
       expect(m.meta.beam_m as number).toBeGreaterThan(0);
       expect(m.anchors.mooring_fore).toBeDefined();
       expect(m.anchors.mooring_aft).toBeDefined();
-      const b = bounds(m);
+      // the static hull (not oars, poles, rudders, propellers) sits in the water to its draft
+      m.root.updateWorldMatrix(true, true);
+      const b = new THREE.Box3();
+      for (const c of m.root.children) if ((c as THREE.Mesh).isMesh) b.expandByObject(c);
       expect(b.min.y).toBeLessThan(0); // hull reaches below the waterline
       expect(b.min.y).toBeGreaterThan(-(m.meta.draft_m as number) - 0.05);
     });
@@ -171,5 +174,33 @@ describe('vehicle meta and rigging', () => {
       return `${e.id.padEnd(40)} ${String(n).padStart(6)} / ${budget === Infinity ? '-' : budget}${n > budget ? '  OVER' : ''}`;
     });
     console.log(rows.join('\n'));
+  });
+});
+
+describe('vText (merged lettering)', () => {
+  it('covers exactly the same area as core drawText, with fewer triangles', async () => {
+    const { PartBuilder, drawText } = await import('../../src/core');
+    const { vText } = await import('../../src/areas/vehicles/text');
+    const area = (pb: InstanceType<typeof PartBuilder>) => {
+      const p = pb.build().geometry.getAttribute('position');
+      let a = 0;
+      for (let i = 0; i < p.count; i += 3) {
+        const ux = p.getX(i + 1) - p.getX(i), uy = p.getY(i + 1) - p.getY(i);
+        const vx = p.getX(i + 2) - p.getX(i), vy = p.getY(i + 2) - p.getY(i);
+        a += Math.abs(ux * vy - uy * vx) / 2;
+      }
+      return a;
+    };
+    for (const facing of ['front', 'back'] as const) {
+      const a = new PartBuilder(), b = new PartBuilder();
+      const opts = { height: 0.3, center: [0.2, 1, 0] as [number, number, number], color: 0, facing };
+      drawText(a, "PIPWICK'S VOLCANIC TONIC 1893!", opts);
+      vText(b, "PIPWICK'S VOLCANIC TONIC 1893!", opts);
+      expect(area(b)).toBeCloseTo(area(a), 6);
+      expect(b.triangleCount).toBeLessThan(a.triangleCount);
+      const ba = new THREE.Box3().setFromObject(a.build()), bb = new THREE.Box3().setFromObject(b.build());
+      expect(bb.min.distanceTo(ba.min)).toBeLessThan(1e-6);
+      expect(bb.max.distanceTo(ba.max)).toBeLessThan(1e-6);
+    }
   });
 });

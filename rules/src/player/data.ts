@@ -42,6 +42,10 @@ export interface PlayerJson {
     card_win: number;
     stifle_cost: number;
     sleep_full_h: number;
+    fine_meal?: number;
+    brandy?: number;
+    clean_outfit?: number;
+    hot_bath_to_full?: boolean;
   };
   fed: { decay_per_game_h: number; ceiling: { min: number; frac: number }[]; meals: Record<string, number> };
   rested: { sleep_min_game_h: number; duration_game_h: number };

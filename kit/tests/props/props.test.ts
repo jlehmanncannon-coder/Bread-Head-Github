@@ -87,6 +87,19 @@ describe('props area', () => {
               const list = Array.isArray(a.meta.interact) ? a.meta.interact : [a.meta.interact];
               for (const i of list) expect(INTERACTS).toContain(i);
             }
+            // cover data for the AI
+            const COVER = ['cover_low', 'cover_high', 'flippable'];
+            if (a.colliders.some((c) => COVER.includes(c.tag ?? ''))) {
+              expect(typeof a.meta.cover_height_m, `${e.id} cover_height_m`).toBe('number');
+              if (a.meta.breakable) expect(a.meta.destructible_hits, `${e.id} destructible_hits`).toBeGreaterThan(0);
+            }
+            for (const c of a.colliders) {
+              if (c.material !== undefined) expect([...MATERIALS, 'brick', 'adobe', 'dirt']).toContain(c.material);
+              if (c.tag === 'ladder') {
+                expect(a.anchors.ladder_1_bottom).toBeTruthy();
+                expect(a.anchors.ladder_1_top).toBeTruthy();
+              }
+            }
             // every listed shootable part exists
             for (const p of (a.meta.shootable_parts as string[] | undefined) ?? []) expect(a.parts[p], p).toBeTruthy();
           }

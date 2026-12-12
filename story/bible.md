@@ -84,7 +84,7 @@ horizon. The problem is that people keep trying to give our hero forty million d
 4. **Who owns the railroad.** The gang's grievance (the H.T. took farms, broke workers, ran lines through
    graveyards) is correct. Cash could fix it with a signature. That is the knife.
 5. **Manners as a weapon and a cage.** His upbringing is the thing that gives him away and, in the end,
-   the thing that lets him win (FOCUS, the duel, the Convention floor).
+   the thing that lets him win (the Gilded Hour, the duel, the Convention floor).
 
 ---
 
@@ -192,13 +192,16 @@ appear?* Bookmakers in Grand Terminus are giving 9 to 1 against.
 don't count unless a gang member is in earshot).
 
 - Range **0 to 100**, higher is safer. Chapter 1 starts at **70** (he just vanished for three days).
+- **How it is computed (systems owns the maths, `design/systems.md` 6):** Cover is derived from each
+  gang member's suspicion, **Hunch** (0 to 100). A choice block's `cover: N` with witnesses applies
+  Hunch −N to each listed witness; with no witnesses it applies nothing (docs/DECISIONS.md D21).
 - Tiers, with the UI label and what the writing does at each:
 
 | Cover | Tier label | Gang behaviour (camp barks, dialogue variants) |
 |---|---|---|
 | 80 to 100 | **Airtight** | Teasing about his odd habits, no suspicion. "You and your little napkin." |
 | 60 to 79 | **Snug** | Occasional questions. Scholar Pratt starts using Latin at him on purpose. |
-| 40 to 59 | **Fraying** | Members compare notes in barks Cash can overhear. Hen watches him. |
+| 40 to 59 | **Frayed** | Members compare notes in barks Cash can overhear. Hen watches him. |
 | 20 to 39 | **Threadbare** | Members test him (offer him caviar "as a joke", mention Harrowgate by name to watch his face). |
 | 0 to 19 | **Hanging by a Thread** | Triggers a **Hard Questions** encounter (see below). |
 
@@ -218,8 +221,9 @@ don't count unless a gang member is in earshot).
   people from his old life (butler, tutor, nanny, ex-fiancée, tailor), agency sightings near camp,
   his clothes and smell after a Plunketting ("Scrubbed" status), his horse's shine, Pip copying his
   manners.
-- **Hard Questions:** when Cover drops below 20, the gang member with the highest per-member suspicion
-  corners Cash privately. It is a short social scene with a lie minigame.
+- **Hard Questions:** when Cover drops below 20, or any member's Hunch reaches 100, the eligible gang
+  member with the highest Hunch corners Cash privately. It is a short social scene with a lie minigame
+  (systems' structure and numbers: `design/systems.md` 6.9; data key `squint`).
   - Talk your way out: Cover set to 45, that member's suspicion resets.
   - Fail (or choose to confess): that member becomes **In the Know**. Cover set to 50. They keep his
     secret, gain a unique banter set, and react differently at the reveal (they defend him). See each
@@ -228,13 +232,17 @@ don't count unless a gang member is in earshot).
     learn at the scripted reveal (Chapter 5). Lettie is "too close to see it" (her barks lampshade
     this gently: "Cash? Rich? He doesn't even own socks.").
   - Corny Webb becomes In the Know by script in Chapter 3.
-- **After the reveal** (end of Chapter 5), Cover is retired. The meter becomes **Trust** (0 to 100),
+- **In the Know** is the systems "Confidant" state (data key `confidant`); story-scripted members (Dee,
+  Corny) do not count toward the cap of three.
+- **After the reveal** (end of Chapter 5), Cover is retired. The meter becomes **Trust** (0 to 100, owned
+  by systems: `data/systems/cover.json` `trust`),
   starting at a value computed from Cover history: base 20, +5 per member In the Know, +10 if average
   Cover across Chapters 1 to 5 was above 60 ("he really was one of us"), -10 if it was below 40 ("he
   wasn't even trying"). Trust gates the Chapter 6 reconciliation and the endings.
 
 ### 6.2 Honor
-Standard -100 to +100, starting at 0. Honor answers "what kind of man is Cash when nobody's watching";
+Standard -100 to +100, starting at +5 (systems' start value). On screen and in systems this axis is
+**Decency**; choice blocks keep the key `honor` (BRIEF section 10). Honor answers "what kind of man is Cash when nobody's watching";
 Cover answers "who does the gang think he is". The two are independent and the writing should cross
 them:
 - High honor, high Cover: a good outlaw. The tragedy version.
@@ -252,12 +260,14 @@ action happens automatically after ~2.5 s unless the player inputs the **rough**
 Examples: at dinner (dab mouth with napkin vs. wipe on sleeve), entering a room (hold door and bow vs.
 shoulder through), a lady sits (stand up vs. keep eating), a toast (proper toast in Latin vs. "drink").
 Failing a Habit Check is a tiny slip (-2) or slip (-5) depending on witnesses. Writers mark them in
-scripts as `[HABIT CHECK: refined / rough | delta]`.
+scripts as `[HABIT CHECK: refined / rough | delta]`. Mechanically it is the systems Habit Check prompt
+(`design/systems.md` 6.5.2, data key `reflex`, 3.0 s window): hold to stifle = rough, tap = indulge.
 
 ### 6.4 Plunketted (the capture loop)
 When Plunkett agents complete a capture (systemic or scripted), the screen fades. Card:
 **"PLUNKETTED."** The player wakes aboard **the Courtesy** at some point on the H.T. network, bathed,
-shaved, scented and in evening dress, with **Mr. Pomfrey** in attendance. They must escape the car
+shaved, scented and in evening dress, with **Mr. Pomfrey** in attendance (systems: the capture loop,
+`design/systems.md` 10). They must escape the car
 (short stealth/traversal level with procedural variants: guards, locked doors, the car's position,
 the train's speed). On escape they keep the evening dress (equipped) and the **Scrubbed** status
 (lasts one in-game day or until a bath in a river/trough). Both lower Cover if he returns to camp
@@ -265,12 +275,14 @@ before dealing with them. Weapons are in the luggage van, "laundered". Lost: tim
 train has been heading for Grand Terminus). Never lost: money, honor, horse (the agency stables the
 horse and it will be waiting at the next station; agents leave a claim ticket).
 
-### 6.5 FOCUS
-The slow-time aim ability. Story framing: it is **fencing composure**, drilled into a boy by his
-fencing master **Maître Auguste Fontcourt**, whose voice Cash hears when time slows ("Posture, young
-master. The elbow is a gentleman."). It is literally his privileged upbringing making him lethal. Using
-FOCUS in sight of gang members has no Cover cost; using it while saying something French does
-(scripted moments only).
+### 6.5 The Gilded Hour
+The slow-time aim ability (`design/gunplay.md` F; it spends **Nerve**). Story framing: it is **fencing
+composure**, drilled into a boy by his fencing master **Maître Auguste Fontcourt**, whose voice Cash
+hears when time slows ("Posture, young master. The elbow is a gentleman."), keeping time to the tick of
+his christening watch. It is literally his privileged upbringing making him lethal. It never aims for
+him. Using it in sight of gang members has no Cover cost; using it while saying something French does
+(scripted moments only), and so does its late tier **On the Account**, which spends family money
+(`design/systems.md` 7.2). Its tier-3 helper, **the Valet**, is a memory of Mr. Pomfrey.
 
 ### 6.6 The three standard Cover answers
 When a gang member gets close to the truth in a scripted scene, offer the player (where it fits) the

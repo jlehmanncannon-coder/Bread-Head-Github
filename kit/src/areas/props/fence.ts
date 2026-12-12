@@ -66,7 +66,7 @@ const postRail = prop<FenceOpts & { rails: number }>({
     });
     ends(m, len);
     colMinMax(m, [-len / 2, 0, -0.1], [len / 2, h, 0.06], 'prop');
-    return { material: 'wood', breakable: false, bullet_stop: false, length_m: len, height_m: h, footprint_m: [len, 0.16] };
+    return { material: 'wood', breakable: true, destructible_hits: 6, bullet_stop: false, length_m: len, height_m: h, footprint_m: [len, 0.16] };
   },
 });
 
@@ -99,7 +99,7 @@ const picket = prop<FenceOpts & { paint: number }>({
     });
     ends(m, len);
     colMinMax(m, [-len / 2, 0, -0.05], [len / 2, h, 0.09], 'prop');
-    return { material: 'wood', breakable: true, bullet_stop: false, length_m: len, height_m: h, footprint_m: [len, 0.14] };
+    return { material: 'wood', breakable: true, destructible_hits: 3, bullet_stop: false, length_m: len, height_m: h, footprint_m: [len, 0.14] };
   },
 });
 
@@ -145,7 +145,7 @@ const splitRail = prop<FenceOpts>({
       m.collider([(x0 + x1) / 2, 0.6, (z0 + z1) / 2], [l, 1.2, 0.12], 'prop', Math.atan2(-(z1 - z0), x1 - x0));
     }
     ends(m, len);
-    return { material: 'wood', breakable: false, bullet_stop: false, length_m: len, height_m: 1.1, footprint_m: [len, zz * 2 + 0.2] };
+    return { material: 'wood', breakable: true, destructible_hits: 8, bullet_stop: false, length_m: len, height_m: 1.1, footprint_m: [len, zz * 2 + 0.2] };
   },
 });
 
@@ -214,7 +214,7 @@ const plankCorral = prop<FenceOpts>({
     });
     ends(m, len);
     colMinMax(m, [-len / 2, 0, -0.12], [len / 2, h, 0.1], 'cover_high');
-    return { material: 'wood', breakable: false, bullet_stop: false, length_m: len, height_m: h, footprint_m: [len, 0.22] };
+    return { material: 'wood', breakable: true, destructible_hits: 12, cover_height_m: h, bullet_stop: false, length_m: len, height_m: h, footprint_m: [len, 0.22] };
   },
 });
 
@@ -302,7 +302,7 @@ const brush = prop<FenceOpts>({
     });
     ends(m, len);
     colMinMax(m, [-len / 2, 0, -0.25], [len / 2, h, 0.25], 'prop');
-    return { material: 'wood', breakable: true, bullet_stop: false, concealment: true, length_m: len, height_m: h, footprint_m: [len, 0.5] };
+    return { material: 'wood', breakable: true, destructible_hits: 4, bullet_stop: false, concealment: true, length_m: len, height_m: h, footprint_m: [len, 0.5] };
   },
 });
 
@@ -417,7 +417,7 @@ const gate = prop<{ style: GateStyle; width: number; double: boolean; openRad: n
       g2.rotation.y = -open;
     }
     m.anchor('through', [0, 0, 0]);
-    for (const s of [-1, 1]) colMinMax(m, [s * (w / 2 + pw / 2) - pw / 2, 0, -pw / 2], [s * (w / 2 + pw / 2) + pw / 2, ph, pw / 2], 'prop');
+    for (const s of [-1, 1]) colMinMax(m, [s * (w / 2 + pw / 2) - pw / 2, 0, -pw / 2], [s * (w / 2 + pw / 2) + pw / 2, ph, pw / 2], 'prop', style === 'iron' ? 'stone' : 'wood');
     if (open === 0) colMinMax(m, [-w / 2, 0, -0.1], [w / 2, h, 0.1], 'door');
     return {
       material: style === 'iron' ? 'metal' : 'wood',

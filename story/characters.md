@@ -420,6 +420,8 @@ hands over with a small bow. Huge. Never runs. Always arrives anyway.
 dresses Cash every time he is Plunketted. Unflappable. Has a dozen variant lines per capture (see
 `barks.json` `courtesy_wake`). Formerly a Harrowgate Hall footman; was Cash's valet when Cash was
 twelve.
+**In the Gilded Hour:** at tier 3 ("The Valet", gunplay.md F.3) Cash remembers him: a translucent white
+glove, the young Pomfrey's, reloads the revolver once and fades. Cash has never mentioned this to him.
 **Running gag:** he always has one last item for Cash as Cash escapes (a hat, an umbrella, a sandwich,
 a letter from his mother). He throws it after him.
 **Sample lines.**
@@ -488,7 +490,7 @@ mine office. Attempts mild blackmail, is terrible at it.
 3. "The vocative, Cornelius! Even in danger! *Especially* in danger!"
 
 ### Maître Auguste Fontcourt (voice only) (`chr_fontcourt`)
-**The fencing master.** Long dead. Heard only in FOCUS.
+**The fencing master.** Long dead. Heard only in the Gilded Hour (the slow-time ability, gunplay.md F).
 **Sample lines.**
 1. "Posture, young master. The elbow is a gentleman."
 2. "Breathe out. A gentleman fires on the exhale."
@@ -675,9 +677,9 @@ riverboat; Ch7 at his side or not, based on the flag.
 
 ## 11. Horses with story roles
 
-| id | Name | Breed (horse agent: confirm in breed list) | Role |
+| id | Name | Breed (checked against `data/horses/breeds.json`) | Role |
 |---|---|---|---|
-| `horse_biscuit` | Biscuit (registered: *Harrowgate's Imperial Consequence*) | Akhal-Teke, golden metallic coat | Cash's mare. Brought from the Harrowgate stables when he ran. Her coat **shines like money**; Cash muddies her to look cheap. A clean Biscuit at camp is a tiny Cover slip. Her papers are in his saddlebag (a Cover item). Breeding star of Ch2. |
+| `horse_biscuit` | Biscuit (registered: *Harrowgate's Imperial Consequence*) | Akhal-Teke (`akhal_teke`), Palomino, metallic (`cream_chestnut` + `metallic`; see horses.md i.2) | Cash's mare. Brought from the Harrowgate stables when he ran. Her coat **shines like money**; Cash muddies her to look cheap. A clean Biscuit at camp is a tiny Cover slip. Her papers are in his saddlebag (a Cover item). Breeding star of Ch2. |
 | `horse_turnip` | Turnip Augustine | Mustang | Hob's horse. Bites Rufus. |
 | `horse_mrs_doyle` | Mrs. Doyle Catherine | Shire | Pulls the gang's chuck wagon. Unhurried. |
 | `horse_sir_reginald` | Sir Reginald of Sweetbriar | Thoroughbred stallion | Ch2 stud at Sweetbriar Stud; breeding intro partner for Biscuit. |

@@ -285,6 +285,7 @@ const stall = prop<Record<string, never>>({
     });
     m.anchor('vendor', [0, 0, 0.35]);
     colMinMax(m, [-w / 2, 0, -0.45], [w / 2, 0.95, 0.25], 'cover_low');
+    colMinMax(m, [-w / 2 - 0.04, 0.95, -0.52], [w / 2 + 0.04, 2.42, 0.54], 'prop', 'cloth');
     return { material: 'wood', breakable: true, interact: 'use', footprint_m: [w + 0.3, d + 0.4] };
   },
 });
@@ -349,7 +350,9 @@ const ladder = prop<{ length: number }>({
     });
     m.anchor('bottom', [0, 0, z0 - 0.3]);
     m.anchor('top', [0, rise, z1]);
-    colMinMax(m, [-0.25, 0, z0 - 0.04], [0.25, rise, z1 + 0.04], 'prop');
+    m.anchor('ladder_1_bottom', [0, 0, z0 - 0.3]);
+    m.anchor('ladder_1_top', [0, rise, z1]);
+    colMinMax(m, [-0.25, 0, z0 - 0.04], [0.25, rise, z1 + 0.04], 'ladder');
     return { material: 'wood', breakable: true, interact: 'use', climbable: true, mass_kg: 12, top_height_m: +rise.toFixed(2), lean_against: '+Z', footprint_m: [0.5, run] };
   },
 });

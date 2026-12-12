@@ -239,8 +239,8 @@ export class ModelBuilder {
     return o;
   }
 
-  collider(center: Vec3, size: Vec3, tag?: string, rotY?: number): this {
-    this.colliders.push({ shape: 'box', center, size, tag, rotY });
+  collider(center: Vec3, size: Vec3, tag?: string, rotY?: number, material?: string): this {
+    this.colliders.push({ shape: 'box', center, size, tag, rotY, material });
     return this;
   }
 

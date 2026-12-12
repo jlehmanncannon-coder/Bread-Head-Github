@@ -1,4 +1,5 @@
 import type { BlockInfo } from './block';
+import { bulletMat } from './palette';
 
 /** Standard meta for anything built on the block system. */
 export function blockMeta(info: BlockInfo, type: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -6,7 +7,10 @@ export function blockMeta(info: BlockInfo, type: string, extra: Record<string, u
     footprint_m: [r2(info.W), r2(info.D)],
     storeys: info.N,
     type,
-    material: info.o.material,
+    material: bulletMat(info.o.material),
+    facade_material: info.o.material,
+    storey_height_m: r2(info.sH),
+    ground_storey_height_m: r2(info.gH),
     has_interior: info.o.interiorGround,
     roof_height_m: r2(info.roofY),
     ...extra,
@@ -27,6 +31,7 @@ export function meta(
     storeys,
     type,
     material,
+    storey_height_m: r2(storeys > 0 ? roofHeight / storeys : roofHeight),
     has_interior: hasInterior,
     roof_height_m: r2(roofHeight),
     ...extra,

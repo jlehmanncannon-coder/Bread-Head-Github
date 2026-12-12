@@ -45,7 +45,7 @@ const shopCounter = def({
     for (let i = 0; i < Math.floor(L / 0.9); i++) m.anchor(`stand_${i + 1}`, [-L / 2 + 0.45 + i * 0.9, 0, -0.6], [0, Math.PI, 0]);
     m.anchor('shopkeeper', [0, 0, 0.7]);
     m.anchor('register', [0, 0.95, 0.05]);
-    m.collider([0, 0.475, 0], [L + 0.08, 0.95, 0.66], 'cover_low');
+    m.collider([0, 0.475, 0], [L + 0.08, 0.95, 0.66], 'cover_low', undefined, o.glassFront ? 'glass' : 'wood');
     return { material: 'wood', breakable: false, interact: 'shop', footprint_m: [L, 0.66], height_m: 0.95 };
   },
 });
@@ -111,8 +111,9 @@ const displayCase = def({
       else { bx(b, [0.08, 0.05, 0.06], [x, 0.742, 0], PAL.velvet); bx(b, [0.12, 0.008, 0.02], [x, 0.722, -0.14], PAL.gold); }
     }
     m.anchor('stand', [0, 0, -0.6], [0, Math.PI, 0]);
-    m.collider([0, 0.525, 0], [W, 1.05, D], 'cover_low');
-    return { material: 'glass', breakable: true, interact: 'shop', footprint_m: [W, D], note: 'Glass faces are implied (glints); shatter VFX on hit, then contents are lootable.' };
+    m.collider([0, 0.35, 0], [W, 0.7, D], 'cover_low', undefined, 'wood');
+    m.collider([0, 0.875, 0], [W, 0.35, D], 'prop', undefined, 'glass');
+    return { material: 'glass', breakable: true, destructible_hits: 1, cover_height_m: 0.7, interact: 'shop', footprint_m: [W, D], note: 'Glass faces are implied (glints); shatter VFX on hit, then contents are lootable.' };
   },
 });
 
@@ -632,8 +633,8 @@ const forge = def({
     m.anchor('stand', [0, 0, -0.85], [0, Math.PI, 0]);
     m.anchor('bellows_handle', [bx0, 1.4, 0.75]);
     m.collider([0, H / 2, 0], [W, H, D], 'cover_low');
-    m.collider([0, 2.2, 0.25], [1.0, 1.25, 0.6], 'prop');
-    m.collider([bx0, 0.45, 0.2], [0.5, 0.9, 0.9], 'prop');
+    m.collider([0, 2.2, 0.25], [1.0, 1.25, 0.6], 'prop', undefined, 'metal');
+    m.collider([bx0, 0.45, 0.2], [0.5, 0.9, 0.9], 'prop', undefined, 'wood');
     m.collider([-W / 2 - 0.35, 0.225, -0.2], [0.5, 0.45, 0.5], 'prop');
     return { material: 'stone', breakable: false, interact: 'use', footprint_m: [W + 1.3, D], parts_note: 'bellows top board hinges about X at the back; pump 0 to 1.' };
   },

@@ -166,7 +166,7 @@ Written in the grim register. One fact, one joke.
 6. Dee's stew restores health and stamina. Dee's stew is different every day. Dee's stew is the same every day.
 7. Rock salt does not kill. It merely educates.
 8. Sheriff Fitch will fine you for evening dress before evening. Plan accordingly.
-9. FOCUS slows time. It does not slow Lettie. Nothing slows Lettie.
+9. The Gilded Hour slows time. It does not slow Lettie. Nothing slows Lettie.
 10. Brushing your horse raises your bond. Muddying your horse raises your Cover. Life is choices.
 11. Heirlooms are worth a fortune. A fortune is exactly what you're trying to avoid being caught with.
 12. You can call your horse from a long way off. Biscuit will come. She will come at her own pace, because she is a lady.

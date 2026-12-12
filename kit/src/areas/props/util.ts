@@ -91,7 +91,9 @@ export function prop<O>(d: PropDef<O>): KitEntry<O> {
       const rng = new Rng(seed);
       const m = new ModelBuilder(d.id);
       const meta = d.make(options, rng, m, seed);
-      return m.finish(meta);
+      const model = m.finish(meta);
+      coverMeta(model);
+      return model;
     },
   };
 }
@@ -285,13 +287,35 @@ export function addBody(m: ModelBuilder, draw: (pb: PartBuilder) => void, name =
   if (pb.triangleCount > 0) m.add(pb.build(name));
 }
 
-/** Box collider from min / max corners. */
-export function colMinMax(m: ModelBuilder, min: Vec3, max: Vec3, tag: string): void {
+/** Collider materials (bullets and sound); falls back to meta.material when omitted. */
+export type ColliderMaterial = Material | 'brick' | 'adobe' | 'dirt';
+
+/** Box collider from min / max corners, with an optional per-collider material. */
+export function colMinMax(m: ModelBuilder, min: Vec3, max: Vec3, tag: string, material?: ColliderMaterial): void {
   m.collider(
     [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2],
     [max[0] - min[0], max[1] - min[1], max[2] - min[2]],
     tag,
+    undefined,
+    material,
   );
+}
+
+/** Hits before a breakable cover prop gives way, by material (meta.destructible_hits default). */
+export const HITS_BY_MATERIAL: Partial<Record<Material, number>> = { wood: 8, glass: 1, paper: 1, cloth: 12, straw: 10 };
+
+/**
+ * Cover data for the AI, filled in after make(): meta.cover_height_m from the tallest cover or flippable
+ * collider, and meta.destructible_hits for breakable cover unless the entry set it.
+ */
+function coverMeta(model: KitModel): void {
+  const cover = model.colliders.filter((c) => c.tag === 'cover_low' || c.tag === 'cover_high' || c.tag === 'flippable');
+  if (!cover.length) return;
+  const meta = model.meta as PropMeta;
+  if (meta.cover_height_m === undefined) {
+    meta.cover_height_m = +Math.max(...cover.map((c) => c.center[1] + c.size[1] / 2)).toFixed(2);
+  }
+  if (meta.breakable && meta.destructible_hits === undefined) meta.destructible_hits = HITS_BY_MATERIAL[meta.material] ?? 8;
 }
 
 /** Cover tag from the height of a solid thing: under 1.3 m is waist-high cover. */

@@ -25,6 +25,7 @@ export type ItemCategory =
   | 'book'
   | 'document'
   | 'keepsake'
+  | 'horse'
   | 'service';
 
 /** Where an item lives when the player owns it. */

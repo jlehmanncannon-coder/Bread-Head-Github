@@ -217,11 +217,13 @@ options:
 > **CASH:** *(quietly, into her mane)* Ma chère. They'll see you being beautiful. *(He scoops a handful of mud from the paddock and rubs it down her neck.)*
 
 - Tooltip: *A clean horse in camp can raise questions. Biscuit's **Shine** is lowered by mud and dust
-  and raised by brushing.* (Horse agent: this is a story-facing overlay on horse cleanliness.)
+  and raised by brushing.* (Horse agent: `shine` is defined in design/horses.md f, from cleanliness and
+  the metallic coat finish.)
 
 ### 8. Ride out of Adequate (riding tutorial)
 - Prompts in order, each advancing on success: `[MOUNT]`, `[WALK]`, `[TROT]` (tap), `[CANTER]`
-  (tap again), `[GALLOP]` (hold, uses horse stamina), `[STOP]`, `[CALM HORSE]`.
+  (tap again), `[GALLOP]` (tap again), `[PUSH]` (hold, uses horse stamina), `[STOP]`, `[CALM HORSE]`.
+  (Gait ladder and keys: design/horses.md b.9 and data/systems/controls.json.)
 - Objective: **Ride to Coyote Elbow camp** (marker 5 km north-east). The mission completes when Cash
   passes the town line; the ride continues into `ch1_where_have_you_been`.
 - On the town-line crossing, Biscuit snorts at the wanted-poster board. Close-up: an old poster.

@@ -42,7 +42,9 @@ export interface HouseOpts {
   door?: (Partial<DoorOpts> & { at: number }) | null;
   extraDoors?: (Partial<DoorOpts> & { at: number; side: Side; name: string })[];
   windows?: Opening[];
-  porch?: { depth: number; rail?: boolean; roof?: number; post?: number; deck?: number; w?: number; x?: number; roofY?: number } | null;
+  porch?: { depth: number; rail?: boolean; roof?: number; post?: number; deck?: number; w?: number; x?: number; roofY?: number; noSteps?: boolean } | null;
+  /** Floor on stilts (caller adds the stilts): no solid foundation. */
+  raised?: boolean;
   chimney?: { kind: 'stone' | 'pipe'; side?: 'left' | 'right'; x?: number; z?: number; color?: number } | null;
   /** Front stoop steps when there is no porch. */
   stoop?: boolean;
@@ -65,7 +67,10 @@ export function buildHouse(B: Bld, o: HouseOpts): HouseInfo {
   const wallTop = fy + wallH;
   const found = o.foundation ?? PAL.stoneGrey;
   // floor / foundation
-  if (fy > 0.01) {
+  if (o.raised) {
+    B.box([w + 0.08, 0.2, d + 0.08], [0, fy - 0.1, 0], PAL.woodDark, 'floor');
+    B.b.box([w - 2 * t, 0.02, d - 2 * t], [0, fy + 0.01, 0], o.floorColor ?? PAL.woodWarm);
+  } else if (fy > 0.01) {
     B.box([w + 0.08, fy, d + 0.08], [0, fy / 2, 0], found, 'floor');
     B.b.box([w - 2 * t, 0.02, d - 2 * t], [0, fy + 0.01, 0], o.floorColor ?? PAL.woodWarm);
   } else {
@@ -157,6 +162,8 @@ export function buildHouse(B: Bld, o: HouseOpts): HouseInfo {
       roof: p.roof ?? r.color,
       rail: p.rail,
       stepsAt: dr?.at ?? 0,
+      raised: o.raised,
+      noSteps: p.noSteps,
     });
   } else if (o.stoop && fy > 0.1 && dr && doorSide === 'front') {
     steps(B, dr.at, -d / 2 - 0.28 * Math.max(1, Math.round(fy / 0.2)), fy, 1.3, PAL.woodWeathered);
@@ -193,6 +200,11 @@ export function buildHouse(B: Bld, o: HouseOpts): HouseInfo {
       if (o.stoop && fy > 0.1) a[2] = -d / 2 - 0.28 * Math.max(1, Math.round(fy / 0.2)) - 0.4;
     }
     B.anchor('door', a);
+  }
+  for (const ed of o.extraDoors ?? []) {
+    const p: Vec3 =
+      ed.side === 'back' ? [ed.at, 0, d / 2 + 0.7] : ed.side === 'left' ? [-w / 2 - 0.7, 0, ed.at] : ed.side === 'right' ? [w / 2 + 0.7, 0, ed.at] : [ed.at, 0, -d / 2 - 0.7];
+    B.anchor(ed.name, p);
   }
   B.anchor('interior', [0, fy, 0]);
   return { wallTop, roofTop, doorZ };

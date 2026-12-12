@@ -1,0 +1,3830 @@
+{
+ "schema_version": 1,
+ "file": "weather.json",
+ "owner": "nature",
+ "doc": "design/nature.md",
+ "world_mapping_note": "world.json weather_pct_of_2h_blocks: cloudy is split into cloudy + overcast; 'special' maps to blizzard (Hollerhorn), supercell + dust_storm (Big Lonesome), scorching + dust_storm (Scorch), muggy (Mudcat); Delta smog is a time overlay. Snow in Whisperpines, Buttermilk, Hickory and Big Lonesome is a proposal (world table has 0).",
+ "clock": {
+  "game_minutes_per_real_second": 0.5,
+  "game_day_real_min": 48,
+  "source": "systems.md 1.1 (adopted)",
+  "weather_block_game_min": 120,
+  "blend_game_min": 20,
+  "block_index": "floor(world_time_gm / 120)",
+  "rng": "rng('weather', world_seed, region_id, block_index)",
+  "laziness": 0.3,
+  "evaluation": "state(region, b) = fold of the chain from block 0 (start_state) with checkpoints every 120 blocks cached; time-skip catch-up steps blocks (12 per game day, cheap)",
+  "overrides": "story/mission weather overrides are an overlay: they never advance or reseed the chain"
+ },
+ "seasons": {
+  "order": [
+   "spring",
+   "summer",
+   "autumn",
+   "winter"
+  ],
+  "game_days_per_season": 14,
+  "year_game_days": 56,
+  "start": "spring, day 0 = systems calendar 1893-04-03",
+  "index": "floor(game_day / 14) mod 4",
+  "story_pin": "a chapter may pin a season (story flag nature.season_pin); the chain uses the pinned season's matrix",
+  "visual": {
+   "spring": {
+    "grass": "#7fa860",
+    "leaf": "#6fa050",
+    "flowers": true
+   },
+   "summer": {
+    "grass": "#8fa858",
+    "leaf": "#4f7d4a",
+    "flowers": true
+   },
+   "autumn": {
+    "grass": "#b8a060",
+    "leaf_deciduous": [
+     "#d98a3a",
+     "#c9502e",
+     "#e6c03a"
+    ],
+    "flowers": false
+   },
+   "winter": {
+    "grass": "#a89a78",
+    "leaf_deciduous": null,
+    "snow_line_drop_m": 250
+   }
+  }
+ },
+ "day": {
+  "sunrise_game_h": {
+   "spring": 5.5,
+   "summer": 4.8,
+   "autumn": 6.0,
+   "winter": 6.7
+  },
+  "sunset_game_h": {
+   "spring": 19.5,
+   "summer": 20.3,
+   "autumn": 18.7,
+   "winter": 17.5
+  },
+  "twilight_game_min": 60,
+  "sun_max_elevation_deg": {
+   "spring": 52,
+   "summer": 75,
+   "autumn": 48,
+   "winter": 28
+  },
+  "latitude_note": "about 38 N",
+  "sun_azimuth": "rises east (90 deg), noon south (180), sets west (270); +X east, +Z south",
+  "sky_keyframes": [
+   {
+    "sun_elev_deg": -18,
+    "zenith": "#0b1020",
+    "horizon": "#1a2236",
+    "sun": "#000000",
+    "ambient": 0.06
+   },
+   {
+    "sun_elev_deg": -6,
+    "zenith": "#1e2a4a",
+    "horizon": "#c9704a",
+    "sun": "#e0603a",
+    "ambient": 0.15
+   },
+   {
+    "sun_elev_deg": 0,
+    "zenith": "#3a5a8a",
+    "horizon": "#f0a060",
+    "sun": "#ffb070",
+    "ambient": 0.3
+   },
+   {
+    "sun_elev_deg": 10,
+    "zenith": "#4f7ab8",
+    "horizon": "#e8d0b0",
+    "sun": "#fff0d8",
+    "ambient": 0.4
+   },
+   {
+    "sun_elev_deg": 40,
+    "zenith": "#4f86c6",
+    "horizon": "#bcd6ea",
+    "sun": "#fffaf0",
+    "ambient": 0.45
+   }
+  ],
+  "region_light_tint": {
+   "hollerhorn_mountains": "#e6eef8",
+   "the_whisperpines": "#e0f0d8",
+   "buttermilk_valley": "#fff2d0",
+   "hickory_hollows": "#eef0d8",
+   "big_lonesome": "#fff0dc",
+   "the_scorch": "#fff0e0",
+   "mudcat_bayou": "#e0ecd8",
+   "the_gilded_delta": "#f8ecd0"
+  },
+  "tide": {
+   "regions": [
+    "the_gilded_delta",
+    "mudcat_bayou",
+    "hickory_hollows"
+   ],
+   "period_game_h": 12,
+   "low_at_game_h": [
+    6,
+    18
+   ],
+   "amplitude_m": 0.5
+  }
+ },
+ "moon": {
+  "cycle_game_days": 8,
+  "phases": [
+   "new",
+   "waxing_crescent",
+   "first_quarter",
+   "waxing_gibbous",
+   "full",
+   "waning_gibbous",
+   "last_quarter",
+   "waning_crescent"
+  ],
+  "phase_index": "(game_day + hash(world_seed) mod 8) mod 8",
+  "moonrise_offset_game_h": "moonrise = sunset + (4 - phase_index) x 3 h, mod 24 (full rises at sunset)",
+  "night_ambient": "0.06 + 0.12 x illumination when the moon is up; illumination = (1 - cos(2 pi x phase_index / 8)) / 2",
+  "effects": {
+   "full": [
+    "wolf and coyote howl rate x2",
+    "awareness sight light factor 0.5 instead of 0.25",
+    "scorpions glow (cosmetic)",
+    "the Murk Monarch does not bite"
+   ],
+   "new": [
+    "predator stalk success +15%",
+    "the Murk Monarch bites"
+   ]
+  },
+  "render": "a flat square moon quad with the phase drawn as a lit sub-rectangle (blocky); stars: 600 one-pixel points, twinkle on clear nights"
+ },
+ "temperature": {
+  "formula": "T = T_season + A x cos(2 pi (hour - 15) / 24) + state.temp_offset_c - 6.5 x (elev_m - reference_elev_m) / 1000",
+  "T_season": {
+   "summer": "summer_mean_c",
+   "winter": "winter_mean_c",
+   "spring": "(summer + winter) / 2",
+   "autumn": "(summer + winter) / 2 + 1"
+  },
+  "bands": [
+   {
+    "id": "freezing",
+    "max_c": -5
+   },
+   {
+    "id": "cold",
+    "max_c": 5
+   },
+   {
+    "id": "cool",
+    "max_c": 14
+   },
+   {
+    "id": "mild",
+    "max_c": 22
+   },
+   {
+    "id": "warm",
+    "max_c": 30
+   },
+   {
+    "id": "hot",
+    "max_c": 37
+   },
+   {
+    "id": "scorching",
+    "max_c": 99
+   }
+  ],
+  "outfit_hook": "systems wrong-outfit rule reads the band: cold or freezing without a coat, hot or scorching in a coat"
+ },
+ "wind": {
+  "base": "uniform in state.wind_mps from rng per block; direction = prevailing_wind_deg + uniform(-60, 60) per block; Delta: onshore 135 deg 09:00 to 18:00, offshore 315 deg at night",
+  "cap_mps": 8,
+  "gust": "gunplay B.4 gust(t)",
+  "local": "gunplay B.4 local factor (forest 0.5, ridgelines 1.3)",
+  "reads": [
+   "smoke drift",
+   "grass sway amplitude = 0.03 x w",
+   "hats blow off at >= 7 m/s (gunplay)",
+   "scent cone length (behaviour_classes awareness_model.smell)"
+  ]
+ },
+ "ground": {
+  "wetness": {
+   "range": [
+    0,
+    1
+   ],
+   "dry_rate_per_game_h": {
+    "default": 0.08,
+    "the_scorch": 0.3,
+    "sun_mult": 1.5
+   },
+   "horse_hook": "horse doc b.4: speed x (1 - 0.15 w), grip x (1 - 0.4 w)"
+  },
+  "surface_overrides": [
+   {
+    "when": "snow_depth_m > 0 and < 0.2",
+    "surface": "snow under 0.2 m"
+   },
+   {
+    "when": "snow_depth_m 0.2 to 0.5",
+    "surface": "snow 0.2 to 0.5 m"
+   },
+   {
+    "when": "snow_depth_m > 0.5",
+    "surface": "snow 0.2 to 0.5 m (cap walk)"
+   },
+   {
+    "when": "wetness > 0.7 on dirt or road",
+    "surface": "mud (shallow)"
+   },
+   {
+    "when": "wetness > 0.9 in mudcat_bayou or the_gilded_delta lowlands",
+    "surface": "mud (deep)"
+   },
+   {
+    "when": "lake frozen",
+    "surface": "ice"
+   }
+  ],
+  "snow_melt_m_per_game_h_per_c": 0.004,
+  "snow_settle": "snow persists only where T < 2 C; at the snow line (world climate.snow_line_m) it is permanent",
+  "lake_ice": {
+   "lakes": [
+    "chilblain_tarn",
+    "lake_hush"
+   ],
+   "freeze": "daily mean < -3 C for 2 consecutive game days",
+   "thaw": "daily mean > 2 C for 1 game day",
+   "walkable": true
+  }
+ },
+ "tracks": {
+  "life_game_h": {
+   "mud": 48,
+   "snow": 24,
+   "dust": 6,
+   "sand": 6,
+   "grass": 2,
+   "forest_floor": 4,
+   "rock": 0,
+   "road": 1
+  },
+  "note": "multiplied by state.track_life_mult; snowfall covers prints in 2 game h; systems law: snow shows tracks for a full game day"
+ },
+ "events": [
+  {
+   "id": "dust_devil",
+   "regions": [
+    "the_scorch",
+    "big_lonesome"
+   ],
+   "when": "scorching or clear, 11:00 to 17:00, summer",
+   "rate_per_game_h_per_km2": 0.2,
+   "effect": "horse spook +20 R 15 (horse doc); hats lifted; tracks erased in path"
+  },
+  {
+   "id": "flash_flood",
+   "regions": [
+    "the_scorch"
+   ],
+   "where": "mild_peril_canyon",
+   "when": "storm block in the Scorch",
+   "chance_per_block": 0.25,
+   "warning": "a roar heard 40 s ahead (brown noise swell) and the creek going brown",
+   "effect": "water rises 1.5 m over 60 s in the canyon floor for 1 game hour"
+  },
+  {
+   "id": "tornado",
+   "regions": [
+    "big_lonesome"
+   ],
+   "when": "supercell",
+   "chance_per_block": 0.01,
+   "effect": "a 30 m funnel of grey cubes crossing 2 km at 12 m/s; ragdolls props; animals stampede",
+   "note": "world table"
+  },
+  {
+   "id": "grass_fire",
+   "regions": [
+    "big_lonesome",
+    "the_scorch"
+   ],
+   "when": "lightning strike on dry grass (wetness < 0.2)",
+   "chance_per_strike": 0.03,
+   "effect": "fire front 0.5 m/s downwind; all animals flee 150 m; bison stampede"
+  },
+  {
+   "id": "aurora",
+   "regions": [
+    "hollerhorn_mountains"
+   ],
+   "when": "clear winter night",
+   "chance_per_night": 0.03,
+   "effect": "green and violet ribbons of thin boxes across the north sky; NPCs stop and look"
+  },
+  {
+   "id": "spadefoot_emergence",
+   "regions": [
+    "the_scorch"
+   ],
+   "when": "first storm night of a season",
+   "effect": "spadefoot_toad x500 per km2 within 200 m of water; bleating chorus"
+  },
+  {
+   "id": "grasshopper_swarm",
+   "regions": [
+    "big_lonesome"
+   ],
+   "when": "summer, clear, after 5 dry game days",
+   "chance_per_game_day": 0.02,
+   "effect": "a 300 m cloud of olive cubes moving 4 m/s; eats crops, laundry and hats; birds feast (crow, hawk x3)",
+   "note": "Rocky Mountain locust (fading by 1893; extinct 1902)"
+  },
+  {
+   "id": "coal_smog",
+   "regions": [
+    "the_gilded_delta"
+   ],
+   "where": "grand_terminus_urban",
+   "when": "21:00 to 06:00 any state",
+   "effect": "visibility 300 m, fog colour #6a6258, sound x0.9",
+   "note": "world table special"
+  },
+  {
+   "id": "dawn_mist",
+   "regions": [
+    "hollerhorn_mountains",
+    "the_whisperpines",
+    "hickory_hollows",
+    "mudcat_bayou"
+   ],
+   "when": "05:00 to 09:30 on days whose 04:00 block is not storm/blizzard",
+   "chance_per_day": {
+    "hollerhorn_mountains": 0.4,
+    "the_whisperpines": 0.6,
+    "hickory_hollows": 0.7,
+    "mudcat_bayou": 0.6
+   },
+   "effect": "ground fog 3 m deep in valleys, visibility 80 m below 3 m, burns off by 10:00 (Hickory: world 'burns off by 10:00')"
+  },
+  {
+   "id": "sea_fog",
+   "regions": [
+    "the_gilded_delta"
+   ],
+   "when": "dusk",
+   "chance_per_day": 0.3,
+   "effect": "fog state forced for 2 blocks from 18:00 (world: sea fog rolls in at dusk)"
+  }
+ ],
+ "states": [
+  {
+   "id": "clear",
+   "description": "Blue sky, a few block clouds.",
+   "visibility_m": 3000,
+   "sound_mult": 1.0,
+   "wind_mps": [
+    0,
+    4
+   ],
+   "temp_offset_c": 1,
+   "wetness_per_game_h": -0.1,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 1.0,
+   "fire_spread_mult": 1.2,
+   "animal_activity_mult": 1.0,
+   "render": {
+    "sky_zenith": "#4f86c6",
+    "sky_horizon": "#bcd6ea",
+    "sun_intensity": 1.0,
+    "ambient_intensity": 0.45,
+    "fog_colour": "#c9dbe8",
+    "fog_far_m": 3000,
+    "cloud_cover": 0.1,
+    "cloud_colour": "#ffffff",
+    "precipitation": null,
+    "extra": []
+   },
+   "npc": {
+    "seek_shelter_prob": 0,
+    "outdoor_work_mult": 1.0,
+    "notes": "normal routines"
+   },
+   "flags": []
+  },
+  {
+   "id": "cloudy",
+   "description": "",
+   "visibility_m": 2500,
+   "sound_mult": 1.0,
+   "wind_mps": [
+    1,
+    5
+   ],
+   "temp_offset_c": -1,
+   "wetness_per_game_h": -0.06,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 1.0,
+   "fire_spread_mult": 1.0,
+   "animal_activity_mult": 1.0,
+   "render": {
+    "sky_zenith": "#6f93bd",
+    "sky_horizon": "#c9d6e0",
+    "sun_intensity": 0.75,
+    "ambient_intensity": 0.5,
+    "fog_colour": "#c9d3dc",
+    "fog_far_m": 2500,
+    "cloud_cover": 0.5,
+    "cloud_colour": "#f2f2f0",
+    "precipitation": null,
+    "extra": []
+   },
+   "npc": {
+    "seek_shelter_prob": 0,
+    "outdoor_work_mult": 1.0,
+    "notes": "normal routines"
+   },
+   "flags": []
+  },
+  {
+   "id": "overcast",
+   "description": "",
+   "visibility_m": 1800,
+   "sound_mult": 1.0,
+   "wind_mps": [
+    2,
+    6
+   ],
+   "temp_offset_c": -2,
+   "wetness_per_game_h": -0.03,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 1.0,
+   "fire_spread_mult": 0.9,
+   "animal_activity_mult": 0.9,
+   "render": {
+    "sky_zenith": "#8d98a4",
+    "sky_horizon": "#b8bec4",
+    "sun_intensity": 0.45,
+    "ambient_intensity": 0.6,
+    "fog_colour": "#aeb5bc",
+    "fog_far_m": 1800,
+    "cloud_cover": 0.95,
+    "cloud_colour": "#a8adb2",
+    "precipitation": null,
+    "extra": []
+   },
+   "npc": {
+    "seek_shelter_prob": 0.1,
+    "outdoor_work_mult": 0.9,
+    "notes": "laundry taken in"
+   },
+   "flags": []
+  },
+  {
+   "id": "fog",
+   "description": "Valley and sea fog; animals see as badly as you (grazer flight distance x0.7).",
+   "visibility_m": 60,
+   "sound_mult": 1.1,
+   "wind_mps": [
+    0,
+    1.5
+   ],
+   "temp_offset_c": -1,
+   "wetness_per_game_h": 0.02,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 1.0,
+   "fire_spread_mult": 0.8,
+   "animal_activity_mult": 1.0,
+   "render": {
+    "sky_zenith": "#a8b0b4",
+    "sky_horizon": "#c9cdcf",
+    "sun_intensity": 0.35,
+    "ambient_intensity": 0.7,
+    "fog_colour": "#c9cdcf",
+    "fog_far_m": 60,
+    "cloud_cover": 0.6,
+    "cloud_colour": "#c9cdcf",
+    "precipitation": null,
+    "extra": [
+     "dense variant 30 m in hollows and at dawn"
+    ]
+   },
+   "npc": {
+    "seek_shelter_prob": 0.1,
+    "outdoor_work_mult": 0.9,
+    "notes": "lanterns lit at noon; foghorn in Terminus Bay every 30 s; stagecoaches at walk"
+   },
+   "flags": [
+    "sight_fog"
+   ]
+  },
+  {
+   "id": "rain",
+   "description": "",
+   "visibility_m": 500,
+   "sound_mult": 0.7,
+   "wind_mps": [
+    2,
+    7
+   ],
+   "temp_offset_c": -3,
+   "wetness_per_game_h": 0.25,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 0.25,
+   "fire_spread_mult": 0.3,
+   "animal_activity_mult": 0.8,
+   "render": {
+    "sky_zenith": "#7d8894",
+    "sky_horizon": "#a4abb2",
+    "sun_intensity": 0.4,
+    "ambient_intensity": 0.55,
+    "fog_colour": "#9aa3ab",
+    "fog_far_m": 500,
+    "cloud_cover": 0.9,
+    "cloud_colour": "#8a9198",
+    "precipitation": {
+     "kind": "rain",
+     "particle_m": [
+      0.01,
+      0.25,
+      0.01
+     ],
+     "colour": "#9fb3c8",
+     "alpha": 0.5,
+     "per_100m2": 400,
+     "fall_mps": 9,
+     "wind_slant": true,
+     "splash": true
+    },
+    "extra": []
+   },
+   "npc": {
+    "seek_shelter_prob": 0.6,
+    "outdoor_work_mult": 0.5,
+    "notes": "porches fill; umbrellas (Delta upper class); field hands keep working at 0.5"
+   },
+   "flags": [
+    "ground_wetting",
+    "rinses_tracks"
+   ]
+  },
+  {
+   "id": "storm",
+   "description": "Thunderstorm. Lightning on dry grass in Big Lonesome: 3% chance per strike within 1 km to start a grass fire.",
+   "visibility_m": 300,
+   "sound_mult": 0.5,
+   "wind_mps": [
+    5,
+    8
+   ],
+   "temp_offset_c": -5,
+   "wetness_per_game_h": 0.5,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 0.1,
+   "fire_spread_mult": 0.3,
+   "animal_activity_mult": 0.4,
+   "render": {
+    "sky_zenith": "#3e4652",
+    "sky_horizon": "#6a727c",
+    "sun_intensity": 0.2,
+    "ambient_intensity": 0.35,
+    "fog_colour": "#5a626c",
+    "fog_far_m": 300,
+    "cloud_cover": 1.0,
+    "cloud_colour": "#4a5058",
+    "precipitation": {
+     "kind": "rain",
+     "particle_m": [
+      0.012,
+      0.35,
+      0.012
+     ],
+     "colour": "#9fb3c8",
+     "alpha": 0.6,
+     "per_100m2": 900,
+     "fall_mps": 11,
+     "wind_slant": true,
+     "splash": true
+    },
+    "extra": [
+     "lightning: one flash every 8 to 20 s (full-screen ambient x3 for 0.08 s, then a jagged box-chain bolt 0.3 s)",
+     "thunder 0.5 to 6 s after the flash (distance / 343 m/s)"
+    ]
+   },
+   "npc": {
+    "seek_shelter_prob": 0.9,
+    "outdoor_work_mult": 0.2,
+    "notes": "everyone indoors; horses in barns; saloons full"
+   },
+   "flags": [
+    "ground_wetting",
+    "lightning",
+    "thunder"
+   ]
+  },
+  {
+   "id": "snow",
+   "description": "",
+   "visibility_m": 250,
+   "sound_mult": 0.8,
+   "wind_mps": [
+    1,
+    5
+   ],
+   "temp_offset_c": -6,
+   "wetness_per_game_h": 0,
+   "snow_m_per_game_h": 0.04,
+   "track_life_mult": 2.0,
+   "fire_spread_mult": 0.1,
+   "animal_activity_mult": 0.7,
+   "render": {
+    "sky_zenith": "#a8b0b8",
+    "sky_horizon": "#d4d8dc",
+    "sun_intensity": 0.5,
+    "ambient_intensity": 0.7,
+    "fog_colour": "#dfe3e6",
+    "fog_far_m": 250,
+    "cloud_cover": 0.95,
+    "cloud_colour": "#cfd4d8",
+    "precipitation": {
+     "kind": "snow",
+     "particle_m": [
+      0.04,
+      0.04,
+      0.04
+     ],
+     "colour": "#f4f6f8",
+     "alpha": 1.0,
+     "per_100m2": 300,
+     "fall_mps": 1.2,
+     "drift": 0.6,
+     "wind_slant": true
+    },
+    "extra": []
+   },
+   "npc": {
+    "seek_shelter_prob": 0.5,
+    "outdoor_work_mult": 0.6,
+    "notes": "Pickaxe shovels paths; footsteps muffled (player noise x0.6)"
+   },
+   "flags": [
+    "snow_cover",
+    "tracks_perfect"
+   ]
+  },
+  {
+   "id": "blizzard",
+   "description": "World table: sight 30 m. Systems cut cold damage; here the cost is visibility and horse footing.",
+   "visibility_m": 30,
+   "sound_mult": 0.4,
+   "wind_mps": [
+    6,
+    8
+   ],
+   "temp_offset_c": -10,
+   "wetness_per_game_h": 0,
+   "snow_m_per_game_h": 0.12,
+   "track_life_mult": 0.2,
+   "fire_spread_mult": 0.05,
+   "animal_activity_mult": 0.15,
+   "render": {
+    "sky_zenith": "#c9ced2",
+    "sky_horizon": "#e6e8ea",
+    "sun_intensity": 0.25,
+    "ambient_intensity": 0.8,
+    "fog_colour": "#eceef0",
+    "fog_far_m": 30,
+    "cloud_cover": 1.0,
+    "cloud_colour": "#e6e8ea",
+    "precipitation": {
+     "kind": "snow",
+     "particle_m": [
+      0.03,
+      0.03,
+      0.03
+     ],
+     "colour": "#f4f6f8",
+     "alpha": 1.0,
+     "per_100m2": 1500,
+     "fall_mps": 2.0,
+     "drift": 3.0,
+     "wind_slant": true
+    },
+    "extra": []
+   },
+   "npc": {
+    "seek_shelter_prob": 1.0,
+    "outdoor_work_mult": 0.0,
+    "notes": "indoors; stagecoaches cancelled; roads empty"
+   },
+   "flags": [
+    "snow_cover",
+    "whiteout"
+   ]
+  },
+  {
+   "id": "dust_storm",
+   "description": "Gunplay condition drain 'sandstorm -1/min' applies.",
+   "visibility_m": 40,
+   "sound_mult": 0.6,
+   "wind_mps": [
+    7,
+    8
+   ],
+   "temp_offset_c": 2,
+   "wetness_per_game_h": -0.3,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 0.1,
+   "fire_spread_mult": 0.8,
+   "animal_activity_mult": 0.2,
+   "render": {
+    "sky_zenith": "#b9895a",
+    "sky_horizon": "#c8935a",
+    "sun_intensity": 0.3,
+    "ambient_intensity": 0.55,
+    "fog_colour": "#c8935a",
+    "fog_far_m": 40,
+    "cloud_cover": 1.0,
+    "cloud_colour": "#b0804e",
+    "precipitation": {
+     "kind": "dust",
+     "particle_m": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "colour": "#a8784a",
+     "alpha": 0.7,
+     "per_100m2": 800,
+     "fall_mps": 0.2,
+     "drift": 6.0,
+     "wind_slant": true
+    },
+    "extra": []
+   },
+   "npc": {
+    "seek_shelter_prob": 0.8,
+    "outdoor_work_mult": 0.3,
+    "notes": "every NPC raises a bandana: recognition x0.3 for everyone (systems law hook)"
+   },
+   "flags": [
+    "erases_tracks",
+    "gun_condition_drain"
+   ]
+  },
+  {
+   "id": "supercell",
+   "description": "World table: 1% tornado event (per 2 h block of supercell).",
+   "visibility_m": 400,
+   "sound_mult": 0.5,
+   "wind_mps": [
+    6,
+    8
+   ],
+   "temp_offset_c": -6,
+   "wetness_per_game_h": 0.4,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 0.1,
+   "fire_spread_mult": 0.3,
+   "animal_activity_mult": 0.3,
+   "render": {
+    "sky_zenith": "#4a5a4e",
+    "sky_horizon": "#6b7d6a",
+    "sun_intensity": 0.25,
+    "ambient_intensity": 0.35,
+    "fog_colour": "#6b7d6a",
+    "fog_far_m": 400,
+    "cloud_cover": 1.0,
+    "cloud_colour": "#3e4a44",
+    "precipitation": {
+     "kind": "hail_rain",
+     "particle_m": [
+      0.03,
+      0.03,
+      0.03
+     ],
+     "colour": "#e6eef2",
+     "alpha": 1.0,
+     "per_100m2": 200,
+     "fall_mps": 14,
+     "wind_slant": true
+    },
+    "extra": [
+     "green-grey sky",
+     "wall cloud: a 2 km-wide stack of dark boxes 1.2 km up",
+     "hail: 1 HP per 5 s in the open, horse fear +5 per s (proposal)"
+    ]
+   },
+   "npc": {
+    "seek_shelter_prob": 1.0,
+    "outdoor_work_mult": 0.0,
+    "notes": "storm cellars; church bell rings warning"
+   },
+   "flags": [
+    "lightning",
+    "thunder",
+    "tornado_risk"
+   ]
+  },
+  {
+   "id": "scorching",
+   "description": "Heat haze state (world 'special'). Horse desert-heat stamina x1.3 applies (horse doc).",
+   "visibility_m": 2500,
+   "sound_mult": 1.0,
+   "wind_mps": [
+    1,
+    5
+   ],
+   "temp_offset_c": 6,
+   "wetness_per_game_h": -0.3,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 0.8,
+   "fire_spread_mult": 1.6,
+   "animal_activity_mult": 0.4,
+   "render": {
+    "sky_zenith": "#5a8ad0",
+    "sky_horizon": "#f2e6c8",
+    "sun_intensity": 1.15,
+    "ambient_intensity": 0.4,
+    "fog_colour": "#f2e6c8",
+    "fog_far_m": 2500,
+    "cloud_cover": 0.0,
+    "cloud_colour": "#ffffff",
+    "precipitation": null,
+    "extra": [
+     "heat shimmer: vertical sine offset on terrain beyond 300 m, 0.4 m amplitude, 2 Hz",
+     "dust devils: one per 3 game min within 1 km, a 4 m-wide spinning stack of tan cubes, 40 m tall, travelling 3 m/s for 60 s",
+     "mirages on Sulky Flats"
+    ]
+   },
+   "npc": {
+    "seek_shelter_prob": 0.3,
+    "outdoor_work_mult": 0.5,
+    "notes": "siesta 12:00 to 15:00 in Scorch towns"
+   },
+   "flags": [
+    "heat"
+   ]
+  },
+  {
+   "id": "muggy",
+   "description": "World table: black-powder misfire 3% and stamina regen -20% (gunplay and systems own those numbers; nature raises the flag).",
+   "visibility_m": 1500,
+   "sound_mult": 1.0,
+   "wind_mps": [
+    0,
+    2
+   ],
+   "temp_offset_c": 3,
+   "wetness_per_game_h": 0.02,
+   "snow_m_per_game_h": 0,
+   "track_life_mult": 1.0,
+   "fire_spread_mult": 0.7,
+   "animal_activity_mult": 0.8,
+   "render": {
+    "sky_zenith": "#8fa8b4",
+    "sky_horizon": "#d9dcc8",
+    "sun_intensity": 0.8,
+    "ambient_intensity": 0.55,
+    "fog_colour": "#c9cfb8",
+    "fog_far_m": 1500,
+    "cloud_cover": 0.4,
+    "cloud_colour": "#e6e8e0",
+    "precipitation": null,
+    "extra": [
+     "steam mist at the water surface 0.5 m deep"
+    ]
+   },
+   "npc": {
+    "seek_shelter_prob": 0.3,
+    "outdoor_work_mult": 0.7,
+    "notes": "porch sitting, fanning"
+   },
+   "flags": [
+    "humid"
+   ]
+  }
+ ],
+ "regions": [
+  {
+   "id": "hollerhorn_mountains",
+   "name": "Hollerhorn Mountains",
+   "annual_target_pct": {
+    "clear": 25,
+    "cloudy": 12,
+    "overcast": 8,
+    "rain": 5,
+    "storm": 5,
+    "fog": 10,
+    "snow": 30,
+    "blizzard": 5
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 23.3,
+      "cloudy": 11.89,
+      "overcast": 8.24,
+      "rain": 6.26,
+      "storm": 5.5,
+      "fog": 10.29,
+      "snow": 32.19,
+      "blizzard": 2.33
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow",
+      "blizzard"
+     ],
+     "transition": [
+      [
+       0.86677,
+       0.07141,
+       0.0,
+       0.0,
+       0.0,
+       0.06182,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.43698,
+       0.09708,
+       0.0,
+       0.06474,
+       0.1212,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.38034,
+       0.1063,
+       0.09336,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.14,
+       0.45703,
+       0.12297,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.11214,
+       0.08514,
+       0.0,
+       0.52272,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.05169,
+       0.03585,
+       0.02722,
+       0.0,
+       0.0,
+       0.87509,
+       0.01015
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.14,
+       0.86
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 42.55,
+      "cloudy": 16.99,
+      "overcast": 9.16,
+      "rain": 6.88,
+      "storm": 11.41,
+      "fog": 9.8,
+      "snow": 3.2
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.91185,
+       0.05589,
+       0.0,
+       0.0,
+       0.0,
+       0.03226,
+       0.0
+      ],
+      [
+       0.14,
+       0.58329,
+       0.07551,
+       0.0,
+       0.09407,
+       0.0808,
+       0.02633
+      ],
+      [
+       0.0,
+       0.14,
+       0.42605,
+       0.10513,
+       0.14,
+       0.14,
+       0.04882
+      ],
+      [
+       0.0,
+       0.0,
+       0.14,
+       0.51499,
+       0.14,
+       0.14,
+       0.06501
+      ],
+      [
+       0.0,
+       0.14,
+       0.11238,
+       0.08438,
+       0.66324,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.13083,
+       0.09824,
+       0.0,
+       0.49093,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 22.74,
+      "cloudy": 11.6,
+      "overcast": 8.43,
+      "rain": 4.92,
+      "storm": 2.36,
+      "fog": 13.39,
+      "snow": 33.66,
+      "blizzard": 2.89
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow",
+      "blizzard"
+     ],
+     "transition": [
+      [
+       0.84616,
+       0.07141,
+       0.0,
+       0.0,
+       0.0,
+       0.08243,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.44983,
+       0.10171,
+       0.0,
+       0.02846,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.45906,
+       0.08177,
+       0.03917,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.14,
+       0.51293,
+       0.06707,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.12129,
+       0.08811,
+       0.05146,
+       0.0,
+       0.59914,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.04825,
+       0.03505,
+       0.02047,
+       0.0,
+       0.0,
+       0.8842,
+       0.01203
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.14,
+       0.86
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 11.4,
+      "cloudy": 7.53,
+      "overcast": 6.17,
+      "rain": 1.94,
+      "storm": 0.73,
+      "fog": 6.51,
+      "snow": 50.95,
+      "blizzard": 14.77
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow",
+      "blizzard"
+     ],
+     "transition": [
+      [
+       0.82757,
+       0.09242,
+       0.0,
+       0.0,
+       0.0,
+       0.08001,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.47048,
+       0.11474,
+       0.0,
+       0.01358,
+       0.1212,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.5194,
+       0.04403,
+       0.01657,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.14,
+       0.5273,
+       0.0527,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.13253,
+       0.04168,
+       0.0,
+       0.54579,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.02068,
+       0.01695,
+       0.00533,
+       0.0,
+       0.0,
+       0.91644,
+       0.0406
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.14,
+       0.86
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 12,
+    "winter_mean_c": -9,
+    "reference_elev_m": 572,
+    "diurnal_amplitude_c": 6,
+    "prevailing_wind_deg": 270,
+    "fog_note": "valley fog at dawn"
+   },
+   "start_state": "clear"
+  },
+  {
+   "id": "the_whisperpines",
+   "name": "The Whisperpines",
+   "annual_target_pct": {
+    "clear": 28,
+    "cloudy": 15,
+    "overcast": 10,
+    "rain": 23,
+    "storm": 5,
+    "fog": 14,
+    "snow": 5
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 26.53,
+      "cloudy": 14.35,
+      "overcast": 9.53,
+      "rain": 28.95,
+      "storm": 6.25,
+      "fog": 13.4,
+      "snow": 1.0
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.85361,
+       0.07571,
+       0.0,
+       0.0,
+       0.0,
+       0.07068,
+       0.0
+      ],
+      [
+       0.14,
+       0.56566,
+       0.09294,
+       0.0,
+       0.06094,
+       0.1307,
+       0.00976
+      ],
+      [
+       0.0,
+       0.14,
+       0.47349,
+       0.14,
+       0.0918,
+       0.14,
+       0.01471
+      ],
+      [
+       0.0,
+       0.0,
+       0.04606,
+       0.85412,
+       0.0302,
+       0.06478,
+       0.00484
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.09955,
+       0.14,
+       0.0,
+       0.48045,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 35.34,
+      "cloudy": 14.96,
+      "overcast": 7.72,
+      "rain": 23.21,
+      "storm": 9.46,
+      "fog": 9.31
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog"
+     ],
+     "transition": [
+      [
+       0.87984,
+       0.07406,
+       0.0,
+       0.0,
+       0.0,
+       0.0461
+      ],
+      [
+       0.175,
+       0.51505,
+       0.09035,
+       0.0,
+       0.11068,
+       0.10892
+      ],
+      [
+       0.0,
+       0.175,
+       0.3,
+       0.175,
+       0.175,
+       0.175
+      ],
+      [
+       0.0,
+       0.0,
+       0.05822,
+       0.8003,
+       0.07131,
+       0.07017
+      ],
+      [
+       0.0,
+       0.175,
+       0.14286,
+       0.175,
+       0.50714,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.14518,
+       0.175,
+       0.0,
+       0.32982
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 27.57,
+      "cloudy": 14.91,
+      "overcast": 10.37,
+      "rain": 24.25,
+      "storm": 2.85,
+      "fog": 18.56,
+      "snow": 1.49
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.83005,
+       0.07571,
+       0.0,
+       0.0,
+       0.0,
+       0.09424,
+       0.0
+      ],
+      [
+       0.14,
+       0.5819,
+       0.09736,
+       0.0,
+       0.02679,
+       0.14,
+       0.01395
+      ],
+      [
+       0.0,
+       0.14,
+       0.52142,
+       0.14,
+       0.03852,
+       0.14,
+       0.02006
+      ],
+      [
+       0.0,
+       0.0,
+       0.05988,
+       0.8079,
+       0.01647,
+       0.10717,
+       0.00858
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.11247,
+       0.07822,
+       0.14,
+       0.0,
+       0.52931,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 22.55,
+      "cloudy": 15.78,
+      "overcast": 12.38,
+      "rain": 15.59,
+      "storm": 1.44,
+      "fog": 14.74,
+      "snow": 17.51
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.81055,
+       0.09798,
+       0.0,
+       0.0,
+       0.0,
+       0.09147,
+       0.0
+      ],
+      [
+       0.14,
+       0.46669,
+       0.10983,
+       0.0,
+       0.01278,
+       0.1307,
+       0.14
+      ],
+      [
+       0.0,
+       0.14,
+       0.4237,
+       0.14,
+       0.0163,
+       0.14,
+       0.14
+      ],
+      [
+       0.0,
+       0.0,
+       0.1112,
+       0.60353,
+       0.01294,
+       0.13233,
+       0.14
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.11765,
+       0.14,
+       0.0,
+       0.46235,
+       0.0
+      ],
+      [
+       0.0,
+       0.12617,
+       0.09899,
+       0.12462,
+       0.0,
+       0.0,
+       0.65022
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 17,
+    "winter_mean_c": -2,
+    "reference_elev_m": 378,
+    "diurnal_amplitude_c": 5,
+    "prevailing_wind_deg": 270,
+    "fog_note": "low ground fog most mornings"
+   },
+   "start_state": "clear"
+  },
+  {
+   "id": "buttermilk_valley",
+   "name": "Buttermilk Valley",
+   "annual_target_pct": {
+    "clear": 43,
+    "cloudy": 15,
+    "overcast": 10,
+    "rain": 15,
+    "storm": 10,
+    "fog": 5,
+    "snow": 2
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 40.43,
+      "cloudy": 13.99,
+      "overcast": 9.15,
+      "rain": 18.67,
+      "storm": 12.98,
+      "fog": 4.6,
+      "snow": 0.17
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.93565,
+       0.04843,
+       0.0,
+       0.0,
+       0.0,
+       0.01592,
+       0.0
+      ],
+      [
+       0.14,
+       0.59072,
+       0.09161,
+       0.0,
+       0.1299,
+       0.04603,
+       0.00174
+      ],
+      [
+       0.0,
+       0.14,
+       0.50701,
+       0.14,
+       0.14,
+       0.07033,
+       0.00266
+      ],
+      [
+       0.0,
+       0.0,
+       0.06864,
+       0.79826,
+       0.09732,
+       0.03448,
+       0.0013
+      ],
+      [
+       0.0,
+       0.14,
+       0.09874,
+       0.14,
+       0.62126,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.44,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 47.37,
+      "cloudy": 12.83,
+      "overcast": 6.53,
+      "rain": 13.17,
+      "storm": 17.29,
+      "fog": 2.81
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog"
+     ],
+     "transition": [
+      [
+       0.94224,
+       0.04738,
+       0.0,
+       0.0,
+       0.0,
+       0.01038
+      ],
+      [
+       0.175,
+       0.52258,
+       0.08907,
+       0.0,
+       0.175,
+       0.03835
+      ],
+      [
+       0.0,
+       0.175,
+       0.39964,
+       0.175,
+       0.175,
+       0.07536
+      ],
+      [
+       0.0,
+       0.0,
+       0.08675,
+       0.7009,
+       0.175,
+       0.03735
+      ],
+      [
+       0.0,
+       0.12981,
+       0.06607,
+       0.13328,
+       0.67084,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.175,
+       0.175,
+       0.0,
+       0.3
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 44.32,
+      "cloudy": 15.33,
+      "overcast": 10.51,
+      "rain": 16.49,
+      "storm": 6.25,
+      "fog": 6.72,
+      "snow": 0.36
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.93034,
+       0.04843,
+       0.0,
+       0.0,
+       0.0,
+       0.02123,
+       0.0
+      ],
+      [
+       0.14,
+       0.64224,
+       0.09598,
+       0.0,
+       0.0571,
+       0.06137,
+       0.00331
+      ],
+      [
+       0.0,
+       0.14,
+       0.54236,
+       0.14,
+       0.08329,
+       0.08952,
+       0.00483
+      ],
+      [
+       0.0,
+       0.0,
+       0.08923,
+       0.79756,
+       0.05308,
+       0.05705,
+       0.00308
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.44,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 39.87,
+      "cloudy": 17.85,
+      "overcast": 13.81,
+      "rain": 11.66,
+      "storm": 3.47,
+      "fog": 5.87,
+      "snow": 7.46
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.91671,
+       0.06268,
+       0.0,
+       0.0,
+       0.0,
+       0.02061,
+       0.0
+      ],
+      [
+       0.14,
+       0.61992,
+       0.10827,
+       0.0,
+       0.02725,
+       0.04603,
+       0.05853
+      ],
+      [
+       0.0,
+       0.14,
+       0.57129,
+       0.11828,
+       0.03524,
+       0.05951,
+       0.07568
+      ],
+      [
+       0.0,
+       0.0,
+       0.14,
+       0.65827,
+       0.04171,
+       0.07044,
+       0.08958
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.44,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 24,
+    "winter_mean_c": 1,
+    "reference_elev_m": 224,
+    "diurnal_amplitude_c": 6,
+    "prevailing_wind_deg": 270,
+    "fog_note": "river mist in autumn"
+   },
+   "start_state": "clear"
+  },
+  {
+   "id": "hickory_hollows",
+   "name": "Hickory Hollows",
+   "annual_target_pct": {
+    "clear": 29,
+    "cloudy": 15,
+    "overcast": 10,
+    "rain": 24,
+    "storm": 5,
+    "fog": 15,
+    "snow": 2
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 26.89,
+      "cloudy": 13.94,
+      "overcast": 9.2,
+      "rain": 29.66,
+      "storm": 6.21,
+      "fog": 13.93,
+      "snow": 0.18
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.85492,
+       0.07256,
+       0.0,
+       0.0,
+       0.0,
+       0.07252,
+       0.0
+      ],
+      [
+       0.14,
+       0.56345,
+       0.09241,
+       0.0,
+       0.0624,
+       0.13993,
+       0.00181
+      ],
+      [
+       0.0,
+       0.14,
+       0.48273,
+       0.14,
+       0.09452,
+       0.14,
+       0.00275
+      ],
+      [
+       0.0,
+       0.0,
+       0.04343,
+       0.86064,
+       0.02932,
+       0.06576,
+       0.00085
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.09246,
+       0.14,
+       0.0,
+       0.48754,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 35.58,
+      "cloudy": 14.43,
+      "overcast": 7.41,
+      "rain": 23.62,
+      "storm": 9.34,
+      "fog": 9.62
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog"
+     ],
+     "transition": [
+      [
+       0.88172,
+       0.07098,
+       0.0,
+       0.0,
+       0.0,
+       0.0473
+      ],
+      [
+       0.175,
+       0.50521,
+       0.08985,
+       0.0,
+       0.11333,
+       0.11661
+      ],
+      [
+       0.0,
+       0.175,
+       0.3,
+       0.175,
+       0.175,
+       0.175
+      ],
+      [
+       0.0,
+       0.0,
+       0.05489,
+       0.80464,
+       0.06923,
+       0.07124
+      ],
+      [
+       0.0,
+       0.175,
+       0.13874,
+       0.175,
+       0.51126,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.13483,
+       0.175,
+       0.0,
+       0.34017
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 28.01,
+      "cloudy": 14.52,
+      "overcast": 10.04,
+      "rain": 24.89,
+      "storm": 2.84,
+      "fog": 19.34,
+      "snow": 0.36
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.83074,
+       0.07256,
+       0.0,
+       0.0,
+       0.0,
+       0.0967,
+       0.0
+      ],
+      [
+       0.14,
+       0.5923,
+       0.09681,
+       0.0,
+       0.02743,
+       0.14,
+       0.00346
+      ],
+      [
+       0.0,
+       0.14,
+       0.53534,
+       0.14,
+       0.03966,
+       0.14,
+       0.005
+      ],
+      [
+       0.0,
+       0.0,
+       0.05646,
+       0.81673,
+       0.01599,
+       0.1088,
+       0.00202
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.10505,
+       0.07265,
+       0.14,
+       0.0,
+       0.5423,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 25.52,
+      "cloudy": 17.12,
+      "overcast": 13.35,
+      "rain": 17.83,
+      "storm": 1.6,
+      "fog": 17.11,
+      "snow": 7.46
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.81225,
+       0.0939,
+       0.0,
+       0.0,
+       0.0,
+       0.09385,
+       0.0
+      ],
+      [
+       0.14,
+       0.53674,
+       0.10922,
+       0.0,
+       0.01309,
+       0.13993,
+       0.06102
+      ],
+      [
+       0.0,
+       0.14,
+       0.485,
+       0.14,
+       0.01678,
+       0.14,
+       0.07822
+      ],
+      [
+       0.0,
+       0.0,
+       0.10485,
+       0.68966,
+       0.01257,
+       0.13434,
+       0.05858
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.58,
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.10927,
+       0.14,
+       0.0,
+       0.47073,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.58
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 25,
+    "winter_mean_c": 2,
+    "reference_elev_m": 186,
+    "diurnal_amplitude_c": 4,
+    "prevailing_wind_deg": 270,
+    "fog_note": "hollow fog every morning, burns off by 10:00"
+   },
+   "start_state": "clear"
+  },
+  {
+   "id": "big_lonesome",
+   "name": "Big Lonesome",
+   "annual_target_pct": {
+    "clear": 42,
+    "cloudy": 12,
+    "overcast": 8,
+    "rain": 10,
+    "storm": 10,
+    "supercell": 6,
+    "dust_storm": 8,
+    "snow": 4
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 39.55,
+      "cloudy": 11.08,
+      "overcast": 7.19,
+      "rain": 12.44,
+      "storm": 13.38,
+      "supercell": 10.98,
+      "dust_storm": 4.73,
+      "snow": 0.65
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "supercell",
+      "dust_storm",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.95337,
+       0.03268,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.01395,
+       0.0
+      ],
+      [
+       0.11667,
+       0.51877,
+       0.07567,
+       0.0,
+       0.11667,
+       0.1156,
+       0.04979,
+       0.00683
+      ],
+      [
+       0.0,
+       0.11667,
+       0.63946,
+       0.11667,
+       0.11667,
+       0.0,
+       0.0,
+       0.01053
+      ],
+      [
+       0.0,
+       0.0,
+       0.06741,
+       0.80984,
+       0.11667,
+       0.0,
+       0.0,
+       0.00608
+      ],
+      [
+       0.0,
+       0.09659,
+       0.06265,
+       0.10844,
+       0.63661,
+       0.09571,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.11667,
+       0.0,
+       0.0,
+       0.11667,
+       0.76666,
+       0.0,
+       0.0
+      ],
+      [
+       0.11667,
+       0.11667,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.76666,
+       0.0
+      ],
+      [
+       0.0,
+       0.11667,
+       0.11667,
+       0.11667,
+       0.0,
+       0.0,
+       0.0,
+       0.64999
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 42.04,
+      "cloudy": 9.22,
+      "overcast": 4.65,
+      "rain": 7.96,
+      "storm": 16.18,
+      "supercell": 9.02,
+      "dust_storm": 10.93
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "supercell",
+      "dust_storm"
+     ],
+     "transition": [
+      [
+       0.93291,
+       0.0307,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.03639
+      ],
+      [
+       0.14,
+       0.37236,
+       0.07063,
+       0.0,
+       0.14,
+       0.13701,
+       0.14
+      ],
+      [
+       0.0,
+       0.14,
+       0.58,
+       0.14,
+       0.14,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.08179,
+       0.77821,
+       0.14,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.07977,
+       0.04025,
+       0.06889,
+       0.73302,
+       0.07807,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.0,
+       0.0,
+       0.14,
+       0.72,
+       0.0
+      ],
+      [
+       0.14,
+       0.11809,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.74191
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 43.99,
+      "cloudy": 12.32,
+      "overcast": 8.37,
+      "rain": 11.15,
+      "storm": 6.54,
+      "supercell": 3.23,
+      "dust_storm": 13.36,
+      "snow": 1.03
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "supercell",
+      "dust_storm",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.93189,
+       0.03268,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.03543,
+       0.0
+      ],
+      [
+       0.11667,
+       0.5851,
+       0.07928,
+       0.0,
+       0.06194,
+       0.03058,
+       0.11667,
+       0.00976
+      ],
+      [
+       0.0,
+       0.11667,
+       0.66115,
+       0.11667,
+       0.09115,
+       0.0,
+       0.0,
+       0.01436
+      ],
+      [
+       0.0,
+       0.0,
+       0.08763,
+       0.83313,
+       0.06846,
+       0.0,
+       0.0,
+       0.01078
+      ],
+      [
+       0.0,
+       0.11667,
+       0.11667,
+       0.11667,
+       0.59239,
+       0.0576,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.11667,
+       0.0,
+       0.0,
+       0.11667,
+       0.76666,
+       0.0,
+       0.0
+      ],
+      [
+       0.11667,
+       0.10763,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.7757,
+       0.0
+      ],
+      [
+       0.0,
+       0.11667,
+       0.11667,
+       0.11667,
+       0.0,
+       0.0,
+       0.0,
+       0.64999
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 42.41,
+      "cloudy": 15.38,
+      "overcast": 11.79,
+      "rain": 8.45,
+      "storm": 3.9,
+      "supercell": 0.77,
+      "dust_storm": 2.98,
+      "snow": 14.32
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "supercell",
+      "dust_storm",
+      "snow"
+     ],
+     "transition": [
+      [
+       0.94949,
+       0.0423,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.00821,
+       0.0
+      ],
+      [
+       0.11667,
+       0.62722,
+       0.08943,
+       0.0,
+       0.02956,
+       0.00584,
+       0.02263,
+       0.10865
+      ],
+      [
+       0.0,
+       0.11667,
+       0.64446,
+       0.08364,
+       0.03856,
+       0.0,
+       0.0,
+       0.11667
+      ],
+      [
+       0.0,
+       0.0,
+       0.11667,
+       0.71287,
+       0.05379,
+       0.0,
+       0.0,
+       0.11667
+      ],
+      [
+       0.0,
+       0.11667,
+       0.11667,
+       0.11667,
+       0.62695,
+       0.02304,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.11667,
+       0.0,
+       0.0,
+       0.11667,
+       0.76666,
+       0.0,
+       0.0
+      ],
+      [
+       0.11667,
+       0.11667,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.76666,
+       0.0
+      ],
+      [
+       0.0,
+       0.11667,
+       0.09603,
+       0.06884,
+       0.0,
+       0.0,
+       0.0,
+       0.71846
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 27,
+    "winter_mean_c": -4,
+    "reference_elev_m": 92,
+    "diurnal_amplitude_c": 7,
+    "prevailing_wind_deg": 270,
+    "fog_note": "rare; dust storms in late summer"
+   },
+   "start_state": "clear"
+  },
+  {
+   "id": "the_gilded_delta",
+   "name": "The Gilded Delta",
+   "annual_target_pct": {
+    "clear": 30,
+    "cloudy": 18,
+    "overcast": 12,
+    "rain": 20,
+    "storm": 5,
+    "fog": 15
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 27.73,
+      "cloudy": 16.61,
+      "overcast": 10.94,
+      "rain": 24.65,
+      "storm": 6.23,
+      "fog": 13.83
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog"
+     ],
+     "transition": [
+      [
+       0.80786,
+       0.10484,
+       0.0,
+       0.0,
+       0.0,
+       0.0873
+      ],
+      [
+       0.175,
+       0.49838,
+       0.11522,
+       0.0,
+       0.06568,
+       0.14572
+      ],
+      [
+       0.0,
+       0.175,
+       0.37524,
+       0.175,
+       0.09976,
+       0.175
+      ],
+      [
+       0.0,
+       0.0,
+       0.07763,
+       0.77994,
+       0.04425,
+       0.09818
+      ],
+      [
+       0.0,
+       0.175,
+       0.175,
+       0.175,
+       0.475,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.13837,
+       0.175,
+       0.0,
+       0.33663
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 36.23,
+      "cloudy": 16.99,
+      "overcast": 8.7,
+      "rain": 19.39,
+      "storm": 9.26,
+      "fog": 9.43
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog"
+     ],
+     "transition": [
+      [
+       0.8724,
+       0.08205,
+       0.0,
+       0.0,
+       0.0,
+       0.04555
+      ],
+      [
+       0.175,
+       0.54281,
+       0.08961,
+       0.0,
+       0.09543,
+       0.09715
+      ],
+      [
+       0.0,
+       0.175,
+       0.3,
+       0.175,
+       0.175,
+       0.175
+      ],
+      [
+       0.0,
+       0.0,
+       0.07849,
+       0.75283,
+       0.08359,
+       0.08509
+      ],
+      [
+       0.0,
+       0.175,
+       0.16433,
+       0.175,
+       0.48567,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.16143,
+       0.175,
+       0.0,
+       0.31357
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 28.63,
+      "cloudy": 17.15,
+      "overcast": 11.83,
+      "rain": 20.51,
+      "storm": 2.83,
+      "fog": 19.04
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog"
+     ],
+     "transition": [
+      [
+       0.77876,
+       0.10484,
+       0.0,
+       0.0,
+       0.0,
+       0.1164
+      ],
+      [
+       0.175,
+       0.50043,
+       0.1207,
+       0.0,
+       0.02887,
+       0.175
+      ],
+      [
+       0.0,
+       0.175,
+       0.43314,
+       0.175,
+       0.04186,
+       0.175
+      ],
+      [
+       0.0,
+       0.0,
+       0.10092,
+       0.71249,
+       0.02414,
+       0.16245
+      ],
+      [
+       0.0,
+       0.175,
+       0.175,
+       0.175,
+       0.475,
+       0.0
+      ],
+      [
+       0.175,
+       0.15762,
+       0.10872,
+       0.175,
+       0.0,
+       0.38366
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 27.41,
+      "cloudy": 21.25,
+      "overcast": 16.53,
+      "rain": 15.44,
+      "storm": 1.67,
+      "fog": 17.69
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog"
+     ],
+     "transition": [
+      [
+       0.75136,
+       0.13567,
+       0.0,
+       0.0,
+       0.0,
+       0.11297
+      ],
+      [
+       0.175,
+       0.52933,
+       0.13617,
+       0.0,
+       0.01378,
+       0.14572
+      ],
+      [
+       0.0,
+       0.175,
+       0.46889,
+       0.1634,
+       0.01771,
+       0.175
+      ],
+      [
+       0.0,
+       0.0,
+       0.175,
+       0.63103,
+       0.01897,
+       0.175
+      ],
+      [
+       0.0,
+       0.175,
+       0.175,
+       0.175,
+       0.475,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.16352,
+       0.15269,
+       0.0,
+       0.33379
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 29,
+    "winter_mean_c": 10,
+    "reference_elev_m": 18,
+    "diurnal_amplitude_c": 4,
+    "prevailing_wind_deg": 135,
+    "fog_note": "sea fog rolls into Terminus Bay at dusk"
+   },
+   "start_state": "clear"
+  },
+  {
+   "id": "mudcat_bayou",
+   "name": "Mudcat Bayou",
+   "annual_target_pct": {
+    "clear": 20,
+    "cloudy": 12,
+    "overcast": 8,
+    "rain": 25,
+    "storm": 10,
+    "fog": 15,
+    "muggy": 10
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 18.19,
+      "cloudy": 10.66,
+      "overcast": 6.9,
+      "rain": 30.24,
+      "storm": 13.01,
+      "fog": 13.11,
+      "muggy": 7.9
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "muggy"
+     ],
+     "transition": [
+      [
+       0.7563,
+       0.08204,
+       0.0,
+       0.0,
+       0.0,
+       0.10089,
+       0.06077
+      ],
+      [
+       0.14,
+       0.38571,
+       0.09059,
+       0.0,
+       0.14,
+       0.14,
+       0.1037
+      ],
+      [
+       0.0,
+       0.14,
+       0.44,
+       0.14,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.03193,
+       0.84717,
+       0.06022,
+       0.06068,
+       0.0
+      ],
+      [
+       0.0,
+       0.11471,
+       0.07423,
+       0.14,
+       0.58609,
+       0.0,
+       0.08497
+      ],
+      [
+       0.14,
+       0.11384,
+       0.07367,
+       0.14,
+       0.0,
+       0.53249,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.14,
+       0.0,
+       0.58
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 20.33,
+      "cloudy": 9.33,
+      "overcast": 4.69,
+      "rain": 20.35,
+      "storm": 16.54,
+      "fog": 7.65,
+      "muggy": 21.11
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "muggy"
+     ],
+     "transition": [
+      [
+       0.74315,
+       0.06421,
+       0.0,
+       0.0,
+       0.0,
+       0.05264,
+       0.14
+      ],
+      [
+       0.14,
+       0.39476,
+       0.07046,
+       0.0,
+       0.14,
+       0.11478,
+       0.14
+      ],
+      [
+       0.0,
+       0.14,
+       0.44,
+       0.14,
+       0.14,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.03228,
+       0.80137,
+       0.11376,
+       0.05259,
+       0.0
+      ],
+      [
+       0.0,
+       0.07894,
+       0.03973,
+       0.14,
+       0.60133,
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.08594,
+       0.14,
+       0.0,
+       0.49406,
+       0.0
+      ],
+      [
+       0.13487,
+       0.06185,
+       0.0,
+       0.0,
+       0.10969,
+       0.0,
+       0.69359
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 19.95,
+      "cloudy": 11.69,
+      "overcast": 7.93,
+      "rain": 26.73,
+      "storm": 6.27,
+      "fog": 19.17,
+      "muggy": 8.25
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "muggy"
+     ],
+     "transition": [
+      [
+       0.72556,
+       0.08204,
+       0.0,
+       0.0,
+       0.0,
+       0.13452,
+       0.05788
+      ],
+      [
+       0.14,
+       0.45121,
+       0.09491,
+       0.0,
+       0.07511,
+       0.14,
+       0.09877
+      ],
+      [
+       0.0,
+       0.14,
+       0.46921,
+       0.14,
+       0.11079,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.04151,
+       0.82524,
+       0.03285,
+       0.1004,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.44,
+       0.0,
+       0.14
+      ],
+      [
+       0.14,
+       0.08538,
+       0.05788,
+       0.14,
+       0.0,
+       0.57674,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.10647,
+       0.0,
+       0.61353
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 21.52,
+      "cloudy": 16.32,
+      "overcast": 12.48,
+      "rain": 22.67,
+      "storm": 4.18,
+      "fog": 20.07,
+      "muggy": 2.75
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "fog",
+      "muggy"
+     ],
+     "transition": [
+      [
+       0.74539,
+       0.10617,
+       0.0,
+       0.0,
+       0.0,
+       0.13057,
+       0.01787
+      ],
+      [
+       0.14,
+       0.55352,
+       0.10706,
+       0.0,
+       0.03585,
+       0.14,
+       0.02357
+      ],
+      [
+       0.0,
+       0.14,
+       0.53313,
+       0.14,
+       0.04687,
+       0.14,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.07709,
+       0.77314,
+       0.02581,
+       0.12396,
+       0.0
+      ],
+      [
+       0.0,
+       0.14,
+       0.14,
+       0.14,
+       0.48795,
+       0.0,
+       0.09205
+      ],
+      [
+       0.14,
+       0.11384,
+       0.08706,
+       0.14,
+       0.0,
+       0.5191,
+       0.0
+      ],
+      [
+       0.14,
+       0.14,
+       0.0,
+       0.0,
+       0.14,
+       0.0,
+       0.58
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 31,
+    "winter_mean_c": 11,
+    "reference_elev_m": 57,
+    "diurnal_amplitude_c": 4,
+    "prevailing_wind_deg": 160,
+    "fog_note": "steam mist at dawn and after rain"
+   },
+   "start_state": "clear"
+  },
+  {
+   "id": "the_scorch",
+   "name": "The Scorch",
+   "annual_target_pct": {
+    "clear": 55,
+    "cloudy": 9,
+    "overcast": 6,
+    "rain": 3,
+    "storm": 7,
+    "scorching": 14,
+    "dust_storm": 6
+   },
+   "seasons": {
+    "spring": {
+     "stationary_pct": {
+      "clear": 55.46,
+      "cloudy": 8.72,
+      "overcast": 5.57,
+      "rain": 2.53,
+      "storm": 10.47,
+      "scorching": 13.24,
+      "dust_storm": 4.01
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "scorching",
+      "dust_storm"
+     ],
+     "transition": [
+      [
+       0.91808,
+       0.0275,
+       0.0,
+       0.0,
+       0.0,
+       0.04177,
+       0.01265
+      ],
+      [
+       0.175,
+       0.45765,
+       0.11183,
+       0.0,
+       0.175,
+       0.0,
+       0.08052
+      ],
+      [
+       0.0,
+       0.175,
+       0.57036,
+       0.07964,
+       0.175,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.175,
+       0.65,
+       0.175,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.14572,
+       0.09312,
+       0.04238,
+       0.71878,
+       0.0,
+       0.0
+      ],
+      [
+       0.175,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.825,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.65
+      ]
+     ]
+    },
+    "summer": {
+     "stationary_pct": {
+      "clear": 44.92,
+      "cloudy": 5.53,
+      "overcast": 2.75,
+      "rain": 4.46,
+      "storm": 9.64,
+      "scorching": 25.64,
+      "dust_storm": 7.06
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "scorching",
+      "dust_storm"
+     ],
+     "transition": [
+      [
+       0.8511,
+       0.02152,
+       0.0,
+       0.0,
+       0.0,
+       0.09987,
+       0.02751
+      ],
+      [
+       0.175,
+       0.38802,
+       0.08698,
+       0.0,
+       0.175,
+       0.0,
+       0.175
+      ],
+      [
+       0.0,
+       0.175,
+       0.475,
+       0.175,
+       0.175,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.10767,
+       0.71733,
+       0.175,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.10029,
+       0.04985,
+       0.08102,
+       0.76884,
+       0.0,
+       0.0
+      ],
+      [
+       0.175,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.825,
+       0.0
+      ],
+      [
+       0.175,
+       0.13692,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.68808
+      ]
+     ]
+    },
+    "autumn": {
+     "stationary_pct": {
+      "clear": 55.56,
+      "cloudy": 8.73,
+      "overcast": 5.85,
+      "rain": 2.42,
+      "storm": 4.61,
+      "scorching": 12.63,
+      "dust_storm": 10.2
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "scorching",
+      "dust_storm"
+     ],
+     "transition": [
+      [
+       0.90058,
+       0.0275,
+       0.0,
+       0.0,
+       0.0,
+       0.03978,
+       0.03214
+      ],
+      [
+       0.175,
+       0.44046,
+       0.11716,
+       0.0,
+       0.09238,
+       0.0,
+       0.175
+      ],
+      [
+       0.0,
+       0.175,
+       0.61461,
+       0.0724,
+       0.13799,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.175,
+       0.65,
+       0.175,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.175,
+       0.175,
+       0.09182,
+       0.55818,
+       0.0,
+       0.0
+      ],
+      [
+       0.175,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.825,
+       0.0
+      ],
+      [
+       0.175,
+       0.14976,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.67524
+      ]
+     ]
+    },
+    "winter": {
+     "stationary_pct": {
+      "clear": 64.05,
+      "cloudy": 13.03,
+      "overcast": 9.84,
+      "rain": 2.58,
+      "storm": 3.28,
+      "scorching": 4.5,
+      "dust_storm": 2.72
+     },
+     "states": [
+      "clear",
+      "cloudy",
+      "overcast",
+      "rain",
+      "storm",
+      "scorching",
+      "dust_storm"
+     ],
+     "transition": [
+      [
+       0.94469,
+       0.03559,
+       0.0,
+       0.0,
+       0.0,
+       0.01228,
+       0.00744
+      ],
+      [
+       0.175,
+       0.61215,
+       0.13216,
+       0.0,
+       0.04409,
+       0.0,
+       0.0366
+      ],
+      [
+       0.0,
+       0.175,
+       0.72067,
+       0.04595,
+       0.05838,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.175,
+       0.65,
+       0.175,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.175,
+       0.175,
+       0.13773,
+       0.51227,
+       0.0,
+       0.0
+      ],
+      [
+       0.175,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.825,
+       0.0
+      ],
+      [
+       0.175,
+       0.175,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.65
+      ]
+     ]
+    }
+   },
+   "climate": {
+    "summer_mean_c": 36,
+    "winter_mean_c": 8,
+    "reference_elev_m": 192,
+    "diurnal_amplitude_c": 9,
+    "prevailing_wind_deg": 250,
+    "fog_note": "none; dust devils and heat shimmer"
+   },
+   "start_state": "clear"
+  }
+ ]
+}

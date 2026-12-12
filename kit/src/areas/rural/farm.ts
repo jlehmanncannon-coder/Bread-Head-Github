@@ -113,7 +113,8 @@ const farmhouse: KitEntry<SizeOpts> = {
       for (let k = 0; k < 3; k++) B.b.box([0.2, 0.14, 0.14], [s * w * 0.3 - 0.3 + k * 0.3, fy + sh + 0.85, -d / 2 - 0.12], rng.pick([PAL.paintRed, PAL.paintPink, PAL.paintMustard, PAL.paintGreen]));
     }
     B.anchor('upstairs', [0, f2, -1.3]);
-    return B.finish({ footprint_m: [w + 0.8, d + 2.9], storeys: 2, type: 'farmhouse', region_style: 'buttermilk_valley', enterable: true });
+    B.stairRun([w / 2 - 0.7, fy, sz0 - 0.4], [w / 2 - 0.7, f2, sz0 + 2.9]);
+    return B.finish({ footprint_m: [w + 0.8, d + 2.9], storeys: 2, type: 'farmhouse', region_style: 'buttermilk_valley', enterable: true, storey_height_m: sh });
   },
 };
 
@@ -138,7 +139,7 @@ const smokehouse: KitEntry<{ doorOpen: number; stone: boolean }> = {
     B.box([w + 0.1, 0.15, d + 0.1], [0, 0.075, 0], PAL.stoneDark, 'floor');
     shell(B, { w, d, h: 2.4, y0: 0.15, t: stone ? 0.3 : 0.12, color: wall, siding: stone ? 'stone' : 'plank', frame: PAL.woodDark, openings: [{ side: 'front', at: 0, w: 0.85, h: 1.9, kind: 'door' }] });
     // soot streaks
-    for (let i = 0; i < 4; i++) B.b.box([0.12 + rng.next() * 0.2, 0.5, 0.01], [rng.range(-1, 1), 2.2, -d / 2 - 0.006], PAL.coal);
+    for (let i = 0; i < 3; i++) B.b.box([0.1 + rng.next() * 0.15, 0.35, 0.01], [rng.range(-1, 1), 2.35, -d / 2 - 0.006], shade(wall, -0.35));
     const roof = rng.pick([PAL.shingle, PAL.woodDark, PAL.tinRoof]);
     gableRoof(B, { w, d, y: 2.55, rise: 1.7, color: roof, gableColor: wall, over: 0.3, overEnd: 0.25, axis: 'z' });
     // ridge vent with its own little roof
@@ -161,7 +162,7 @@ const smokehouse: KitEntry<{ doorOpen: number; stone: boolean }> = {
     B.col([0, 0.25, 0.3], [0.7, 0.2, 0.7], 'prop');
     B.anchor('door', [0, 0, -d / 2 - 0.6]);
     B.anchor('interior', [0, 0.15, 0]);
-    return B.finish({ footprint_m: [w + 0.6, d + 0.6], storeys: 1, type: 'smokehouse', region_style: 'territory', enterable: true });
+    return B.finish({ footprint_m: [w + 0.6, d + 0.6], storeys: 1, type: 'smokehouse', region_style: 'territory', enterable: true, material: stone ? 'stone' : 'wood' });
   },
 };
 
@@ -246,7 +247,7 @@ const rootCellar: KitEntry<{ doorOpen: number; length: number }> = {
     B.b.box([0.3, 0.06, 0.3], [0, H + 1.22, 0.8], PAL.iron);
     B.anchor('door', [0, 0, fz - 0.9]);
     B.anchor('interior', [0, 0.05, 0.4]);
-    return B.finish({ footprint_m: [W * 1.9, L + 1.6], storeys: 1, type: 'root_cellar', region_style: 'territory', enterable: true, tornado_shelter: true });
+    return B.finish({ footprint_m: [W * 1.9, L + 1.6], storeys: 1, type: 'root_cellar', region_style: 'territory', enterable: true, material: 'dirt', tornado_shelter: true });
   },
 };
 
@@ -285,7 +286,7 @@ const silo: KitEntry<{ height: number; radius: number }> = {
     B.col([0, 0.4 + H / 2, 0], [r * 1.45, H + 0.8, r * 1.9], 'wall');
     B.anchor('top', [0, 0.4 + H + 1.6, 0]);
     B.anchor('ladder', [0.65, 0, cz - 0.5]);
-    return B.finish({ footprint_m: [r * 2 + 0.4, r * 2 + 1.0], storeys: 1, type: 'silo', region_style: 'buttermilk_valley', enterable: false, material: kind });
+    return B.finish({ footprint_m: [r * 2 + 0.4, r * 2 + 1.0], storeys: 1, type: 'silo', region_style: 'buttermilk_valley', enterable: false, material: kind === 'stave' ? 'wood' : kind, silo_material: kind });
   },
 };
 

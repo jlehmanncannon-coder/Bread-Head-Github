@@ -106,7 +106,7 @@ options:
 - `[HABIT CHECK: refined ("Actually, it's the property of the shareholders—") / rough (shoot the shotgun out of his hands) | -2, witnesses: gang]`
 - Fight: 4 **company bulls** (guards, pistol and shotgun) at the coach + 2 **outriders** (rifles) who
   ride in from behind after 10 s. Gang members fire from the shoulders. This is the first fight with
-  hostile enemies: teach shelter behind the rocks of the cut, and that FOCUS works in a real fight.
+  hostile enemies: teach ducking behind the rocks of the cut (`[DUCK BEHIND]`), and that the Gilded Hour works in a real fight.
 - Enemies knocked down are "laid out" (cartoon unconscious or dead per systems; blocky figures go flat
   with little stars or crosses; systems decide). Gang members can be "winged" but not die in this
   mission.

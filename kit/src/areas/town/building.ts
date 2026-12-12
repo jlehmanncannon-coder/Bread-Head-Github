@@ -1,9 +1,9 @@
-import { ModelBuilder, PAL, PartBuilder, Rng, shade } from '../../core';
+import { ModelBuilder, PAL, PartBuilder, Rng, hashString, shade } from '../../core';
 import type { KitModel, Vec3 } from '../../core';
 import { resolveColors } from './colors';
 import type { Colors, PaintChoice, WallStyle } from './colors';
 import { Frame, boxF, decal, decalBack, decalUp, rectMinusHole } from './prim';
-import { HAS_LEAF, PASSABLE, drawWall } from './walls';
+import { HAS_LEAF, PASSABLE, drawWall, treatMaterial } from './walls';
 import type { Opening, OpeningKind } from './walls';
 
 /** Options every town building accepts. All optional when calling build(). */
@@ -22,6 +22,8 @@ export interface TownOptions {
   interior: boolean;
   /** Night: windows glow, lamps lit. */
   lit: boolean;
+  /** Debug / dollhouse view: leave the roofs off so the interior shows from above. */
+  cutaway?: boolean;
 }
 
 /** Layout numbers a building type chooses (not exposed as options). */
@@ -110,6 +112,13 @@ export class TownBuilding {
   readonly doors: DoorInfo[] = [];
   readonly motion: Record<string, PartMotion> = {};
   readonly meta: Record<string, unknown> = {};
+  private boardedLeft = 1;
+  /** Collider material of the ground floor ('wood', or 'dirt' for stables and forges). */
+  floorMat = 'wood';
+  /** Stair runs so far, for stairs_N_bottom / stairs_N_top anchors. */
+  stairRuns = 0;
+  /** Extra AI door records (interior doors such as cell doors): { anchor, width_m, leads }. */
+  readonly doorMeta: { anchor: string; width_m: number; leads: 'outside' | 'room' | 'roof' | 'stairs' }[] = [];
   /** Highest point of any roof or false front so far, for anchors and sanity. */
   top = 0;
   signText: string;
@@ -118,7 +127,7 @@ export class TownBuilding {
   constructor(id: string, type: string, o: TownOptions, seed: number, layout: Layout) {
     this.o = o;
     this.type = type;
-    this.rng = new Rng(seed);
+    this.rng = new Rng((seed * 2654435761) ^ hashString(id));
     this.m = new ModelBuilder(id);
     this.col = resolveColors(o.style, o.paint, o.lit, this.rng);
     this.wear = this.rng.fork('wear').next();
@@ -188,7 +197,11 @@ export class TownBuilding {
     const w = extra.w ?? 0.9;
     const h = extra.h ?? (storey === 0 ? 1.45 : 1.4);
     const sill = storey === 0 ? 0.85 : 0.9;
-    const boarded = extra.boarded ?? (this.wear > 0.85 && this.rng.fork('board' + x + storey).chance(0.35));
+    let boarded = extra.boarded ?? false;
+    if (extra.boarded === undefined && this.wear > 0.8 && this.boardedLeft > 0 && this.rng.fork('board' + x + storey).chance(0.25)) {
+      boarded = true;
+      this.boardedLeft--;
+    }
     return { kind: 'window', x, y: this.y(storey) + sill, w, h, ...extra, boarded };
   }
 
@@ -228,6 +241,9 @@ export class TownBuilding {
         line: front ? this.col.line : this.col.sideLine,
         treat: front ? this.col.frontTreat : this.col.sideTreat,
         openings: ops,
+        ends: front || side === 'back',
+        inside: this.o.interior,
+        lineScale: side === 'back' ? 1.5 : 1,
       });
       for (const op of ops) if (HAS_LEAF.has(op.kind) || op.kind === 'open') this.doorway(side, op);
     }
@@ -267,8 +283,9 @@ export class TownBuilding {
         const q = treat === 'brick' ? PAL.stoneLight : shade(col.side, -0.18);
         for (let y = 0.25, i = 0; y < h - 0.15; y += 0.42, i++) {
           const big = i % 2 === 0;
-          boxF(pb, [big ? 0.55 : 0.32, 0.36, 0.05], [x - sx * (big ? 0.27 : 0.16), y, z - sz * 0.0 + sz * 0.02], q, 'XxYyZz');
-          boxF(pb, [0.05, 0.36, big ? 0.32 : 0.55], [x + sx * 0.02, y, z - sz * (big ? 0.16 : 0.27)], q, 'XxYyZz');
+          // only the two outward faces and the top of each block: the corner reads as stacked stone
+          boxF(pb, [big ? 0.55 : 0.32, 0.36, 0.05], [x - sx * (big ? 0.27 : 0.16), y, z + sz * 0.02], q, (sz < 0 ? 'z' : 'Z') + 'Y');
+          boxF(pb, [0.05, 0.36, big ? 0.32 : 0.55], [x + sx * 0.02, y, z - sz * (big ? 0.16 : 0.27)], q, (sx > 0 ? 'X' : 'x') + 'Y');
         }
       }
     }
@@ -317,7 +334,7 @@ export class TownBuilding {
       }
     }
     if (op.kind !== 'loft') {
-      if (op.kind !== 'open') f.collider(this.m, [op.x, op.y + op.h / 2, 0], [op.w, op.h, this.t], 'door');
+      if (op.kind !== 'open') f.collider(this.m, [op.x, op.y + op.h / 2, 0], [op.w, op.h, this.t], 'door', op.kind === 'heavy_door' ? 'metal' : 'wood');
       this.doors.push({ parts, kind: op.kind, center: f.pt([op.x, op.y, 0]), width: op.w, height: op.h, wall: side });
     }
   }
@@ -401,8 +418,8 @@ export class TownBuilding {
     if (this.o.interior) {
       for (let x = r.x0 + 0.5; x < r.x1 - 0.2; x += 0.75) decalUp(pb, x, x + 0.03, r.z0, r.z1, this.FL + 0.003, shade(col.floor, -0.15));
     }
-    m.collider([cx, this.FL / 2, cz], [r.x1 - r.x0, Math.max(this.FL, 0.05), r.z1 - r.z0], 'floor');
-    const levels = this.o.interior ? this.o.storeys - 1 : Math.min(1, this.o.storeys - 1);
+    m.collider([cx, this.FL / 2, cz], [r.x1 - r.x0, Math.max(this.FL, 0.05), r.z1 - r.z0], 'floor', undefined, this.floorMat);
+    const levels = this.o.cutaway ? 0 : this.o.interior ? this.o.storeys - 1 : Math.min(1, this.o.storeys - 1);
     for (let k = 1; k <= levels; k++) {
       const y = this.y(k);
       const pieces = this.o.interior && stairwell && k === 1 ? rectMinusHole(r, stairwell) : [r];
@@ -419,11 +436,31 @@ export class TownBuilding {
 
   finish(extra: Record<string, unknown> = {}): KitModel {
     this.m.add(this.pb.build('body'));
-    if (!this.m.anchors.door && this.doors[0]) {
-      const d = this.doors[0];
-      this.m.anchor('door', [d.center[0], this.FL, Math.min(d.center[2] - 0.9, this.zF - 0.6)]);
-    }
+    // One anchor per exterior doorway, just outside it. The first front door is 'door'.
+    const out: Record<Side, [number, number]> = { front: [0, -1], back: [0, 1], left: [-1, 0], right: [1, 0] };
+    const doorsMeta: { anchor: string; width_m: number; leads: 'outside' | 'room' | 'roof' | 'stairs' }[] = [];
+    this.doors.forEach((d, i) => {
+      const first = d.wall === 'front' && !this.m.anchors.door;
+      let name = first ? 'door' : d.parts[0] ?? `doorway_${d.wall}`;
+      if (!first) name = name.startsWith('door') ? `${name}_out` : name;
+      if (this.m.anchors[name]) name = `${name}_${i}`;
+      const [ox, oz] = out[d.wall];
+      const pos: Vec3 =
+        d.wall === 'front'
+          ? [d.center[0], this.FL, Math.min(d.center[2] - 0.9, this.zF - 0.6)]
+          : [d.center[0] + ox * (this.t + 0.6), this.FL, d.center[2] + oz * (this.t + 0.6)];
+      this.m.anchor(name, pos);
+      doorsMeta.push({ anchor: name, width_m: r2(d.width), leads: 'outside' });
+    });
+    doorsMeta.push(...this.doorMeta);
+    // Materials: anything not set explicitly falls back by tag (bullets and sound read these).
+    const wallMat = treatMaterial(this.col.sideTreat);
+    const roofMat = this.col.roof === PAL.tinRoof ? 'metal' : this.col.roof === PAL.slate ? 'stone' : this.col.roof === PAL.thatch ? 'straw' : 'wood';
+    const byTag: Record<string, string> = { wall: wallMat, window: 'glass', door: 'wood', roof: roofMat, floor: this.floorMat, bars: 'metal' };
+    for (const c of this.m.colliders) if (!c.material) c.material = byTag[c.tag ?? ''] ?? 'wood';
     return this.m.finish({
+      material: wallMat,
+      storey_height_m: this.H,
       type: this.type,
       footprint_m: [r2(this.W), r2(this.T)],
       body_m: [r2(this.W), r2(this.D)],
@@ -440,7 +477,8 @@ export class TownBuilding {
       wall_thickness_m: this.t,
       front_wall_z: r2(this.zF),
       street_edge_z: r2(this.zStreet),
-      doors: this.doors.map((d) => ({ ...d, center: d.center.map(r2) })),
+      doors: doorsMeta,
+      doorways: this.doors.map((d) => ({ ...d, center: d.center.map(r2) })),
       part_motion: this.motion,
       ...this.meta,
       ...extra,

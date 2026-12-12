@@ -4,7 +4,7 @@ import type { Ctx } from './ctx';
 import {
   ALL, FACE, LEDGE, NO_BACK, board, doorLeaf, ladder, lathe, oquad, plainWindow, pyramid, rect, rectBack, slab, slabMM, wallLamp, windowF,
 } from './geom';
-import { AWNING_PAIRS, CPAL, SHOP_COLORS, matColors } from './palette';
+import { AWNING_PAIRS, CPAL, SHOP_COLORS, bulletMat, matColors } from './palette';
 import type { MatColors, Material } from './palette';
 
 export type GroundFloor = 'shop' | 'bank' | 'saloon' | 'office' | 'warehouse' | 'plain';
@@ -45,6 +45,8 @@ export interface BlockOptions {
   doorOpen: number;
   /** Which bay the door sits in; -1 centres it. */
   doorBay: number;
+  /** Warehouse only: loading doors on every floor and a hoist beam. */
+  hoist: boolean;
   /** Door leaf colour; -1 picks one for the ground-floor type. */
   doorColor: number;
   /** Storefront paint colour; -1 picks one from the seed. */
@@ -80,6 +82,7 @@ export const BLOCK_DEFAULTS: BlockOptions = {
   doorBay: -1,
   shopColor: -1,
   doorColor: -1,
+  hoist: true,
   groundHeight: 0,
   storeyHeight: 3.6,
 };
@@ -135,6 +138,30 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
  */
 export function addBlock(ctx: Ctx, opts: Partial<BlockOptions> = {}): BlockInfo {
   const o: BlockOptions = { ...BLOCK_DEFAULTS, ...opts };
+  return ctx.withMat(bulletMat(o.material), () => buildBlock(ctx, o));
+}
+
+/** Ground-floor openings a person could shoot through: [x0, x1, y0, y1] in model space. */
+function groundOpenings(info: BlockInfo, xl: number, xr: number, top: number): [number, number, number, number][] {
+  const { W, o, bayX, bayW, doorX, doorW } = info;
+  const out: [number, number, number, number][] = [];
+  const clear = (x: number, w: number) => Math.abs(x - doorX) > doorW / 2 + w / 2 + 0.25;
+  if (o.groundFloor === 'shop' || o.groundFloor === 'saloon') {
+    if (xl > -W / 2 + 0.6) out.push([-W / 2 + 0.6, xl - 0.15, 0.72, top - 0.12]);
+    if (xr < W / 2 - 0.6) out.push([xr + 0.15, W / 2 - 0.6, 0.72, top - 0.12]);
+    return out;
+  }
+  for (const x of bayX) {
+    const w = Math.min(bayW * 0.5, o.groundFloor === 'warehouse' ? 1.3 : 1.4);
+    if (!clear(x, w)) continue;
+    if (o.groundFloor === 'bank') out.push([x - w / 2, x + w / 2, 1.0, 3.1 + w / 2]);
+    else if (o.groundFloor === 'warehouse') out.push([x - w / 2, x + w / 2, 2.1, 3.4]);
+    else out.push([x - w / 2, x + w / 2, 0.95, o.groundFloor === 'plain' ? 2.95 : 3.15]);
+  }
+  return out;
+}
+
+function buildBlock(ctx: Ctx, o: BlockOptions): BlockInfo {
   const rng = new Rng(Math.floor(ctx.rng.next() * 4294967296));
   const b = ctx.b;
   const W = Math.max(4, o.width);
@@ -178,13 +205,27 @@ export function addBlock(ctx: Ctx, opts: Partial<BlockOptions> = {}): BlockInfo 
   const xl = doorX - ow / 2;
   const xr = doorX + ow / 2;
   const innerFront = interior ? wallpaper : undefined;
+  const openings = groundOpenings(info, xl, xr, top).sort((p, q) => p[0] - q[0]);
+  // pier colliders, split around the windows: wall below and above, a thin 'window' in the wall plane
+  const pier = (p0: number, p1: number) => {
+    let cur = p0;
+    for (const [a, c, y0, y1] of openings) {
+      if (a < p0 - 1e-6 || c > p1 + 1e-6) continue;
+      if (a > cur + 1e-6) ctx.colMM([cur, 0, z0], [a, gH, z0 + rd], 'wall');
+      ctx.colMM([a, 0, z0], [c, y0, z0 + rd], 'wall');
+      ctx.colMM([a, y0, z0], [c, y1, z0 + 0.12], 'window');
+      ctx.colMM([a, y1, z0], [c, gH, z0 + rd], 'wall');
+      cur = c;
+    }
+    if (p1 > cur + 1e-6) ctx.colMM([cur, 0, z0], [p1, gH, z0 + rd], 'wall');
+  };
   if (xl > -W / 2 + 0.01) {
     slabMM(b, [-W / 2, 0, z0], [xl, gH, z0 + rd], mc.wall, ALL & ~FACE.ny & ~FACE.py, [undefined, sideCol, undefined, undefined, innerFront]);
-    ctx.colMM([-W / 2, 0, z0], [xl, gH, z0 + rd], 'wall');
+    pier(-W / 2, xl);
   }
   if (xr < W / 2 - 0.01) {
     slabMM(b, [xr, 0, z0], [W / 2, gH, z0 + rd], mc.wall, ALL & ~FACE.ny & ~FACE.py, [sideCol, undefined, undefined, undefined, innerFront]);
-    ctx.colMM([xr, 0, z0], [W / 2, gH, z0 + rd], 'wall');
+    pier(xr, W / 2);
   }
   slabMM(b, [xl, top, z0], [xr, gH, z0 + rd], mc.wall, ALL & ~FACE.py, [undefined, undefined, undefined, shade(mc.wall, -0.2), innerFront]);
   ctx.colMM([xl, top, z0], [xr, gH, z0 + rd], 'wall');
@@ -192,7 +233,7 @@ export function addBlock(ctx: Ctx, opts: Partial<BlockOptions> = {}): BlockInfo 
   slabMM(b, [xl, 0, z0], [xr, 0.03, z0 + rd], CPAL.tile, FACE.py);
   slabMM(b, [xl, dh, z0 + rd - 0.04], [xr, top, z0 + rd + 0.02], PAL.glassDark, ALL & ~FACE.ny, [undefined, undefined, undefined, undefined, undefined, lit ? PAL.glassLit : PAL.glass]);
   slabMM(b, [xl, dh - 0.06, z0 + rd - 0.07], [xr, dh + 0.04, z0 + rd + 0.03], shade(sc, -0.2));
-  ctx.colMM([xl, dh, z0 + rd - 0.05], [xr, top, z0 + rd + 0.05], 'wall');
+  ctx.colMM([xl, dh, z0 + rd - 0.05], [xr, top, z0 + rd + 0.05], 'window');
   const leafCol = o.doorColor >= 0 ? o.doorColor : o.groundFloor === 'warehouse' ? PAL.woodRed : o.groundFloor === 'bank' ? PAL.woodDark : o.groundFloor === 'plain' ? rng.pick([PAL.paintNavy, PAL.paintGreen, PAL.woodDark, PAL.paintBarn]) : sc;
   const leafGlass = o.groundFloor === 'warehouse' || o.groundFloor === 'bank' ? null : lit ? PAL.glassLit : PAL.glassDark;
   if (gf.leaves === 2) {
@@ -279,10 +320,10 @@ export function addBlock(ctx: Ctx, opts: Partial<BlockOptions> = {}): BlockInfo 
   }
   if (o.fireEscape !== 'none' && N >= 2) {
     const front = o.fireEscape === 'front';
-    ctx.at([0, 0, front ? z0 : D / 2], front ? 0 : Math.PI, () => fireEscape(ctx, info));
+    ctx.at([0, 0, front ? z0 : D / 2], front ? 0 : Math.PI, () => ctx.withMat('metal', () => fireEscape(ctx, info)));
   }
 
-  ctx.anchor('door', [doorX, 0, z0 - 0.7]);
+  ctx.door('door', [doorX, 0, z0 - 0.7], ow, 'room');
   return info;
 }
 
@@ -439,7 +480,7 @@ function upperFront(ctx: Ctx, info: BlockInfo, arched: (s: number) => boolean): 
     const arch = arched(s);
     if (arch) h -= w / 2;
     for (const x of bayX) {
-      if (o.groundFloor === 'warehouse' && Math.abs(x - doorX) < bayW / 2) {
+      if (o.groundFloor === 'warehouse' && o.hoist && Math.abs(x - doorX) < bayW / 2) {
         // loading door on every floor, under the hoist
         rect(b, x - 0.75, floorY + 0.1, x + 0.75, floorY + 2.5, -0.01, shade(mc.wall, -0.45));
         rect(b, x - 0.68, floorY + 0.1, x - 0.02, floorY + 2.45, -0.02, PAL.woodRed);
@@ -456,7 +497,7 @@ function upperFront(ctx: Ctx, info: BlockInfo, arched: (s: number) => boolean): 
       });
     }
   }
-  if (o.groundFloor === 'warehouse') {
+  if (o.groundFloor === 'warehouse' && o.hoist) {
     // hoist beam at the top of the loading doors
     slab(b, [0.3, 0.3, 1.6], [doorX, wallTop - 0.35, -0.8], PAL.woodDark, NO_BACK);
     slab(b, [0.12, 0.3, 0.12], [doorX, wallTop - 0.7, -1.45], PAL.iron);
@@ -493,7 +534,7 @@ function corniceAndParapet(ctx: Ctx, info: BlockInfo, face: 'front' | 'back' | '
     const tw = Math.min(W - 1.5, o.parapetText.length * 0.42 + 1.0);
     slab(b, [tw, 0.9, 0.3], [0, wallTop + pH + 0.55, 0.15], mc.wall, ALL & ~FACE.ny);
     b.gable([tw + 0.3, 0.6, 0.42], [0, wallTop + pH + 1.3, 0.15], mc.cornice);
-    drawText(b, o.parapetText, { height: 0.42, center: [0, wallTop + pH + 0.5, -0.006], color: mc.trim === mc.wall ? PAL.ink : mc.trim, maxWidth: tw - 0.3 });
+    drawText(b, o.parapetText, { height: 0.42, center: [0, wallTop + pH + 0.5, -0.006], color: o.material === 'brick_red' || o.material === 'brick_brown' ? PAL.paintCream : PAL.ink, maxWidth: tw - 0.3 });
     ctx.colMM([-tw / 2, wallTop + pH + 0.1, 0], [tw / 2, wallTop + pH + 1.0, 0.3], 'cover_high');
   }
 }
@@ -507,11 +548,18 @@ function buildMansard(ctx: Ctx, info: BlockInfo, z0: number): void {
   const yb = wallTop + 0.18;
   const h = sH - 0.18;
   const slate = rng.pick([PAL.slate, shade(PAL.slate, -0.15), CPAL.verdigris]);
-  b.wedge([W, h, run], [0, yb + h / 2, z0 + run / 2], slate, { rot: [0, Math.PI, 0] });
-  b.wedge([W, h, run], [0, yb + h / 2, D / 2 - run / 2], slate);
-  slabMM(b, [-W / 2, yb, z0 + run], [W / 2, yb + h, D / 2 - run], slate, FACE.px | FACE.nx | FACE.py, [mc.wallDark, mc.wallDark, CPAL.roofTar]);
+  // four sloped faces (sides stay vertical on party walls so terraces join), flat walkable top
+  const si = info.o.partyWalls ? 0 : run;
+  const xa = -W / 2, xb = W / 2, za = z0, zb = D / 2;
+  const yt = yb + h;
+  const tx0 = xa + si, tx1 = xb - si, tz0 = za + run, tz1 = zb - run;
+  oquad(b, [xa, yb, za], [xb, yb, za], [tx1, yt, tz0], [tx0, yt, tz0], slate, [0, run, -h]);
+  oquad(b, [xb, yb, zb], [xa, yb, zb], [tx0, yt, tz1], [tx1, yt, tz1], slate, [0, run, h]);
+  oquad(b, [xa, yb, zb], [xa, yb, za], [tx0, yt, tz0], [tx0, yt, tz1], si ? slate : mc.wallDark, [-h, si, 0]);
+  oquad(b, [xb, yb, za], [xb, yb, zb], [tx1, yt, tz1], [tx1, yt, tz0], si ? slate : mc.wallDark, [h, si, 0]);
+  oquad(b, [tx0, yt, tz0], [tx1, yt, tz0], [tx1, yt, tz1], [tx0, yt, tz1], CPAL.roofTar, [0, 1, 0]);
   // cresting rail along the top
-  slab(b, [W, 0.12, 0.12], [0, yb + h + 0.06, z0 + run], PAL.ironDark);
+  slab(b, [W - 2 * si, 0.12, 0.12], [0, yb + h + 0.06, z0 + run], PAL.ironDark);
   ctx.colMM([-W / 2, yb, z0 + run * 0.5], [W / 2, yb + h - 0.2, D / 2 - run * 0.5], 'wall');
   ctx.colMM([-W / 2, yb + h - 0.2, z0 + run], [W / 2, yb + h, D / 2 - run], 'roof');
   // dormers on the front slope
@@ -537,7 +585,7 @@ function roofFurniture(ctx: Ctx, info: BlockInfo): void {
   const hz = 0;
   slab(b, [1.0, 0.6, 1.2], [hx, y + 0.3, hz], PAL.woodDark, NO_BOTTOM_ONLY);
   slab(b, [1.1, 0.06, 1.3], [hx, y + 0.63, hz], PAL.tinRoof);
-  ctx.colMM([hx - 0.5, y, hz - 0.6], [hx + 0.5, y + 0.66, hz + 0.6], 'cover_low');
+  ctx.colMM([hx - 0.5, y, hz - 0.6], [hx + 0.5, y + 0.66, hz + 0.6], 'cover_low', 'wood');
   // chimney stacks on the party-wall lines
   for (let i = 0; i < o.chimneys; i++) {
     const side = i % 2 ? 1 : -1;
@@ -558,7 +606,7 @@ function roofFurniture(ctx: Ctx, info: BlockInfo): void {
     for (const dx of [-1, 1]) for (const dz of [-1, 1]) slab(b, [0.14, legH, 0.14], [tx + dx * r * 0.75, y + legH / 2, tz + dz * r * 0.75], PAL.woodDark);
     slab(b, [r * 2.1, 0.12, r * 2.1], [tx, y + legH, tz], PAL.woodDark);
     lathe(b, [[r, legH + 0.06], [r, legH + 0.9], [r * 1.02, legH + 0.95], [r * 1.02, legH + 1.05], [r, legH + 1.1], [r, legH + 2.2], [r * 1.08, legH + 2.2], [0, legH + 2.9]], 8, [tx, y, tz], [PAL.woodWarm, PAL.iron, PAL.iron, PAL.iron, PAL.woodWarm, PAL.woodDark, PAL.woodDark]);
-    ctx.colMM([tx - r, y, tz - r], [tx + r, y + legH + 2.9, tz + r], 'prop');
+    ctx.colMM([tx - r, y, tz - r], [tx + r, y + legH + 2.9, tz + r], 'prop', 'wood');
   }
 }
 
@@ -640,6 +688,7 @@ function fireEscape(ctx: Ctx, info: BlockInfo): void {
         oquad(b, [tx - 0.13, ty, -1.15], [tx + 0.13, ty, -1.15], [tx + 0.13, ty, -0.55], [tx - 0.13, ty, -0.55], PAL.iron, [0, 1, 0]);
       }
       ctx.colMM([fx - run / 2, y, -1.15], [fx + run / 2, y + sH, -0.55], 'stairs');
+      ctx.run('stairs', [fx - (dir * run) / 2 - dir * 0.3, y, -0.85], [fx + (dir * run) / 2 + dir * 0.3, y + sH, -0.85]);
     }
   }
   // drop ladder (retracted) from the lowest landing
@@ -648,7 +697,8 @@ function fireEscape(ctx: Ctx, info: BlockInfo): void {
   ladder(lp, 0, -3.0, 0, 0, iron);
   const ladderTop = gH + 1.0;
   ctx.part('fire_ladder', lp.build('fire_ladder'), [lx, ladderTop, -1.05]);
-  ctx.colMM([lx - 0.3, 0, -1.2], [lx + 0.3, gH, -0.9], 'stairs');
+  ctx.colMM([lx - 0.3, 0, -1.2], [lx + 0.3, gH, -0.9], 'ladder');
+  ctx.run('ladder', [lx, 0, -1.6], [lx, gH, -0.6], Math.PI);
   // roof ladder from the top landing over the parapet
   const yTopLanding = gH + (levels - 1) * sH;
   const roofY = info.roofY;
@@ -656,7 +706,8 @@ function fireEscape(ctx: Ctx, info: BlockInfo): void {
   const yEnd = mansard ? roofY + 0.9 : wallTop + 1.0 + 0.9;
   ladder(b, rx, yTopLanding, yEnd, 0.25, iron);
   for (const s of [-0.25, 0.25]) slab(b, [0.06, 0.06, 1.0], [rx + s, yEnd, 0.2], iron);
-  ctx.colMM([rx - 0.3, yTopLanding, -0.4], [rx + 0.3, yEnd, -0.1], 'stairs');
+  ctx.colMM([rx - 0.3, yTopLanding, -0.4], [rx + 0.3, yEnd, -0.1], 'ladder');
+  ctx.run('ladder', [rx, yTopLanding, -0.7], [rx, roofY, mansard ? 1.6 : 0.9], Math.PI);
   ctx.anchor('roof_access', [rx, roofY, mansard ? 1.6 : 0.9], Math.PI);
 }
 
@@ -682,7 +733,7 @@ function buildInterior(
   // floor and skirting
   const floorCol = o.groundFloor === 'bank' ? CPAL.tile : CPAL.floorPlank;
   slabMM(b, [-W / 2 + t, 0, zf], [W / 2 - t, 0.05, zb], floorCol, FACE.py);
-  ctx.colMM([-W / 2 + t, 0, zf], [W / 2 - t, 0.05, zb], 'floor');
+  ctx.colMM([-W / 2 + t, 0, zf], [W / 2 - t, 0.05, zb], 'floor', 'wood');
   // counter, leaving a gap on the -X side to get behind it
   const depthRoom = zb - zf;
   const zc = zf + depthRoom * 0.6;
@@ -692,7 +743,7 @@ function buildInterior(
   const counterCol = o.groundFloor === 'bank' ? PAL.woodDark : o.groundFloor === 'saloon' ? PAL.woodRed : PAL.woodWarm;
   slabMM(b, [cx0, 0.05, zc - 0.3], [cx1, 1.0, zc + 0.3], counterCol, ALL & ~FACE.ny & ~FACE.px);
   slabMM(b, [cx0 - 0.05, 1.0, zc - 0.36], [cx1, 1.08, zc + 0.36], PAL.woodHoney, ALL & ~FACE.px);
-  ctx.colMM([cx0, 0, zc - 0.3], [cx1, 1.08, zc + 0.3], 'cover_low');
+  ctx.colMM([cx0, 0, zc - 0.3], [cx1, 1.08, zc + 0.3], 'cover_low', 'wood');
   if (o.groundFloor === 'bank') {
     for (let x = cx0 + 0.3; x < cx1 - 0.1; x += 0.5) slab(b, [0.04, 1.1, 0.04], [x, 1.63, zc], PAL.brass, ALL & ~FACE.ny);
     slab(b, [cx1 - cx0, 0.06, 0.06], [ccx, 2.2, zc], PAL.brass);
@@ -702,10 +753,10 @@ function buildInterior(
   if (o.groundFloor === 'bank') {
     const vx = Math.min(W / 2 - t - 1.4, 2.0);
     slabMM(b, [vx - 1.3, 0.05, zb - 0.12], [vx + 1.3, 2.7, zb], PAL.iron, ALL & ~FACE.pz & ~FACE.ny);
-    ctx.colMM([vx - 1.3, 0, zb - 0.12], [vx + 1.3, 2.7, zb], 'wall');
+    ctx.colMM([vx - 1.3, 0, zb - 0.12], [vx + 1.3, 2.7, zb], 'wall', 'metal');
   } else {
   slabMM(b, [-W / 2 + t + 0.3, 0.05, zb - 0.45], [W / 2 - t - 0.3, 2.3, zb], shelfCol, ALL & ~FACE.pz & ~FACE.ny);
-  ctx.colMM([-W / 2 + t + 0.3, 0, zb - 0.45], [W / 2 - t - 0.3, 2.3, zb], 'prop');
+  ctx.colMM([-W / 2 + t + 0.3, 0, zb - 0.45], [W / 2 - t - 0.3, 2.3, zb], 'prop', 'wood');
   ctx.at([0, 0, zb - 0.45], 0, () => {
     if (o.groundFloor === 'saloon') rect(b, -W / 2 + t + 0.8, 1.3, W / 2 - t - 0.8, 2.1, -0.01, PAL.glass);
     for (let y = 0.6; y < 2.2; y += 0.55) {

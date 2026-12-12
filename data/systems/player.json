@@ -5,8 +5,8 @@
   "doc": "design/systems.md",
   "pools": {
     "health": {
-      "base": 100,
-      "max": 160
+      "base": 150,
+      "max": 180
     },
     "stamina": {
       "base": 100,
@@ -80,7 +80,12 @@
     "bravado_cooldown_s": 25,
     "card_win": 10,
     "stifle_cost": 10,
-    "sleep_full_h": 6
+    "sleep_full_h": 6,
+    "fine_meal": 40,
+    "brandy": 25,
+    "hot_bath_to_full": true,
+    "clean_outfit": 15,
+    "combat_style_gains": "amounts per event are gunplay's (gunplay.md F.2); precise_hit_cap_per_10s applies to their sum"
   },
   "fed": {
     "decay_per_game_h": 8,
@@ -421,13 +426,14 @@
       90
     ],
     "fists_lethal_below_hp_frac": 0.1,
-    "guard_block": 0.8,
+    "guard_block": 0.7,
     "duck_window_s": 0.25,
     "heavy_windup_s": 0.35,
     "choke_s": 4,
     "takedown_s": 1.2,
     "hogtie_s": 1.6,
     "carry_mps": 1.3,
-    "hogtie_free_game_h": 3
+    "hogtie_free_game_h": 3,
+    "owner_note": "gunplay owns melee numbers (BRIEF 10); these fist values are gunplay-owned provisional values until weapons.json has a fists entry (DECISIONS D9)"
   }
 }

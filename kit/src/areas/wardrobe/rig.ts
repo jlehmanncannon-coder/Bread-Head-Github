@@ -140,3 +140,12 @@ export function attachRest(name: AttachName): Vec3 {
   const p = boneRest(a.bone);
   return [p[0] + a.offset[0], p[1] + a.offset[1], p[2] + a.offset[2]];
 }
+
+/**
+ * Torso layering. Outer surface z (front, negative) of each layer over the upper chest, relative to the
+ * torso bone. The shirt box front is -0.125 below the shoulder box and -0.135 on it. Each layer sits
+ * clear of the one beneath by at least 5 mm, so badges and chains can be placed on any of them.
+ */
+export const LAYER_Z = { skin: -0.13, shirt: -0.136, vest: -0.148, coat: -0.163 } as const;
+/** Half-widths (x) of the side panels of each layer; the arms overlap from x 0.2375. */
+export const LAYER_X = { shirt: 0.23, vest: 0.24, coat: 0.255 } as const;

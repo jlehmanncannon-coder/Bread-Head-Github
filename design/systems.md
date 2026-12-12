@@ -39,7 +39,7 @@ Time skip (sleep, ride as train passenger, jail, the capture loop) advances `wor
 | Tick | Rate | Who runs on it |
 |---|---|---|
 | Frame | display rate | rendering, input sampling, camera |
-| Sim | 30 Hz fixed | player movement, combat, perception, Snare, pursuit AI |
+| Sim | 60 Hz fixed (engine `FixedStepper`; DECISIONS D40) | player movement, combat, perception, Snare, pursuit AI |
 | Slow | 1 Hz | NPC needs, law search timers, Trail decay accumulators |
 | Hourly | each game hour (every 2 real min) | Hunch gossip diffusion, Fed decay, town talk decay, schedules |
 | Daily | each game day at 04:00 | Hunch decay, bounty interest, camp upkeep, shop restock |
@@ -105,6 +105,8 @@ Awareness fills at 60/s at 5 m, falling linearly to 10/s at the edge of range; i
 
 **Recognition** additionally needs the face visible inside 12 m (day) / 6 m (night) for 1.0 s, multiplied by face cover: none ×1.0, hat pulled low ×1.5, bandana ×3.0, full mask or sack hood ×6.0, theatrical disguise ×4.0 (section 8.4). In a crowd of 6+ NPCs, recognition time ×2.
 
+**Combat sight (AI, DECISIONS D47).** Once an NPC is alerted to a fight, its combat tracking reaches 350 m by day (`data/ai/perception.json`); the ranges above stay the limits for witnessing a crime or recognising a face.
+
 Witness weight used by consumers: `w = 1.0` (Recognised), `0.7` (Witness), `0.3` (sound-only Suspicious), `0.5 × source w` (told). Consumers that care about *who* (Law bounty, Cover) require Recognised; consumers that care about *what* (Decency, Town Talk) accept Witness.
 
 ### 1.6 Common stat block pattern
@@ -117,21 +119,21 @@ Every meter in this doc is a `Meter{ value, min, max, floor }` with pure functio
 
 ### 2.1 Pools
 
-Three pools. All start at 100 cap. Caps grow only through **Habits** (section 15.1), never by consumables (a fine tonic's +10% is a temporary overcharge, not a cap change).
+Three pools. Health starts at 150 (BRIEF 10); Stamina and Nerve at 100. Caps grow only through **Habits** (section 15.1), never by consumables (a fine tonic's +10% is a temporary overcharge, not a cap change).
 
 | Pool | Base cap | Max cap | What empties it | What refills it |
 |---|---|---|---|---|
-| **Health** (HP) | 100 | 160 | damage (gunplay owns damage values), falls, drowning | out-of-combat regen up to the **Fed ceiling**, tonics, sleep |
+| **Health** (HP) | 150 | 180 | damage (gunplay owns damage values), falls, drowning | out-of-combat regen up to the **Fed ceiling**, tonics, sleep |
 | **Stamina** (ST) | 100 | 150 | sprinting, swimming, climbing, melee, holding breath | fast regen when not spending; Rested buff |
-| **Nerve** (NV) | 100 | 150 | the gunplay agent's focus ability (they set drain); stifling a slip (10) | stylish play and vices (below); slow passive trickle |
+| **Nerve** (NV) | 100 | 150 | **The Gilded Hour** (gunplay owns its drain, `design/gunplay.md` F); stifling a slip (10) | stylish play and vices (below); slow passive trickle |
 
-**Nerve** is the resource pool the slow-motion focus ability draws on. The gunplay agent owns the ability, its name and its drain rate; systems owns the pool, cap and refills. Interface: `nerve.spend(amount, reason)`, `nerve.gain(amount, source)`, `nerve.value`, `nerve.cap`.
+**Nerve** is the resource pool the slow-motion ability, **The Gilded Hour**, draws on (BRIEF 10: the pool is Nerve, the ability is The Gilded Hour; they never share a name). The gunplay agent owns the ability and its drain rate; systems owns the pool, cap, passive trickle and consumable refills; gunplay owns the amounts of combat-style gains (gunplay F.2). Interface: `nerve.spend(amount, reason)`, `nerve.gain(amount, source)`, `nerve.value`, `nerve.cap`.
 
 #### Health rules
 
 | Rule | Value |
 |---|---|
-| Regen | after a delay since the last damage taken, at a rate set by the difficulty preset (section 21.2). Default (Hand): 15 HP/s after 5 s. Regen runs in combat too: the delay is the gate, so breaking line of sight is the healing skill. |
+| Regen | after a delay since the last damage taken, at a rate set by the difficulty preset (section 21.2). Default (Hand): 15 HP/s after 5 s (one set of numbers for all specs; gunplay's proposal was the same). Regen runs in combat too: the delay is the gate, so breaking line of sight is the healing skill. |
 | Regen ceiling | `Fed ceiling` (2.2) × cap |
 | Fall damage | section 2.6 |
 | Drowning | after breath runs out (20 s), 10 HP/s |
@@ -154,7 +156,7 @@ Stamina is a sprint-and-scrap budget, never a tax on ordinary movement. Walking,
 
 Breath is a separate hidden 20 s timer while submerged (refills in 3 s at the surface).
 
-#### Nerve rules (refills, the gunplay agent's ability is the main spender)
+#### Nerve rules (refills; The Gilded Hour is the main spender)
 
 | Source | Gain | Cooldown / cap |
 |---|---|---|
@@ -163,7 +165,9 @@ Breath is a separate hidden 20 s timer while submerged (refills in 3 s at the su
 | Cigar / cigarette | +20 instant, +0.6 NV/s for 60 s | |
 | Chewing tobacco | +25 | Grime +3 (rough) |
 | Heirloom watch "glance" (see Cover) | +15 | 120 s cooldown, Cover risk |
-| Gunplay event `precise_hit` (gunplay defines: headshot, disarm, trick shot) | +6 | max 30 per 10 s |
+| Combat style events (gunplay F.2: head shot +6, hat +10, disarm +10, buckle +12, rope +15, ricochet kill +15, nonlethal takedown +8) | per gunplay | sum capped at +30 per 10 s |
+| Fine meal / brandy / clean pressed outfit | +40 / +25 / +15 | from gunplay F.2 luxuries |
+| Hot bath (hotel, Last Resort spa) | to full | |
 | Bravado (taunt from Palaver "Wry" tone at a hostile) | +12 | 25 s cooldown |
 | Win a card hand / domino round | +10 | |
 | Stifle a slip successfully | −10 | (cost, not gain: suppressing breeding is tiring) |
@@ -270,10 +274,12 @@ Ledge detection: three forward sphere casts at 0.6, 1.2 and 2.2 m; the ledge mus
 |---|---|---|
 | Crouch | C toggle (hold option) / B | capsule 1.1 m; noise radius −60%; NPC awareness fill ×0.6 |
 | Slide | C / B while sprinting | starts 8.5 m/s, decays to 3.5 m/s over 0.6 s; capsule 0.8 m (fits under 1.0 m gaps); on slopes > 20° continues until the slope ends |
-| Take cover | Q / RB tap | snaps only on the button, from up to 2.5 m away; low (< 1.2 m) and high cover. Leaving: any move input away, no cost. Peek, blind-fire and cover-to-cover belong to gunplay. |
+| Duck behind (physical shelter) | Q / RB tap | snaps only on the button, from up to 2.5 m away; low (< 1.2 m) and high shelter. Leaving: any move input away, no cost. Peek, blind-fire and shelter-to-shelter belong to gunplay. **Naming (BRIEF 10):** the on-screen prompt says "Duck behind", never "Cover"; rules code says `shelter`; AI and model metadata keep `cover_low` / `cover_high`. Data ids `take_cover` and `player.cover` are kept. |
 | Dive roll | Left Alt + dir / B double-tap | 3 m, 0.55 s, reduced hit capsule for 0.25 s (no invulnerability). Gunplay may own its combat properties (conflict C1). |
 | Water | automatic by depth | < 0.6 m normal ×0.9, all weapons; 0.6–1.2 wade, all weapons; 1.2–1.6 deep wade, pistols only; > 1.6 swim, no weapons. Dive under (C / B) for up to 20 s of breath: no LOS, so awareness cannot fill. |
 | Mount / dismount | F / Y | horse agent owns; priority rule 20.4 |
+
+**Shelter state for the AI (DECISIONS D43).** Each tick the movement module publishes `player.shelter` = `none | in_cover | peeking | leaning | blind_firing` (ids kept from the AI spec), the shelter surface normal, the peek position and the aim ray (`design/ai.md` e.7).
 
 #### 2.3.6 Exploration camera (on foot)
 
@@ -293,12 +299,12 @@ Look input is never smoothed or lagged; only position follows on a spring. Head 
 
 ### 2.4 Melee and grappling (requirement level)
 
-Fisticuffs must be fast, readable, comic and **non-lethal by default**.
+Fisticuffs must be fast, readable, comic and **non-lethal by default**. **Ownership (BRIEF 10):** gunplay owns every melee number (damage, timings, block, Daze); the values here and in `player.json` `melee` are gunplay-owned provisional values until gunplay adds a fists entry. Systems keeps the crime, Cover and Decency hooks (R-M5, R-M6, R-M9) and the grapple and hogtie inputs. The lasso is gunplay's (`design/gunplay.md` D.14).
 
 | Requirement | Spec |
 |---|---|
 | R-M1 | Unarmed and melee weapons (bottle, chair leg, rifle butt) share one system. Rifle butt strike is available with any long gun (gunplay supplies damage). |
-| R-M2 | Moves: light jab, heavy haymaker (0.35 s windup, telegraphed), guard (blocks 80%), duck (counter window 0.25 s), shove, grapple, tackle (sprint + grapple), hogtie (grapple on downed). |
+| R-M2 | Moves: light jab, heavy haymaker (0.35 s windup, telegraphed), guard (blocks 70%, same as gunplay D.13), duck (counter window 0.25 s), shove, grapple, tackle (sprint + grapple), hogtie (grapple on downed). |
 | R-M3 | Fist damage hits a separate **Daze** meter on NPCs (0–100). At 100 Daze: knocked out 30–90 s. Fists never kill unless the target is already ≤ 10% HP or the hit sends them off a ledge > 12 m. |
 | R-M4 | Grapple: from front: headlock (hold to choke-out 4 s, or throw 2 m), use as shield (moves at 1.5 m/s, gunplay handles shooting from it); from behind: silent takedown in 1.2 s (knockout, not kill, unless a knife is equipped and the player holds the input 1 s, which is a `murder` deed). |
 | R-M5 | Hogtie: 1.6 s on a downed/dazed NPC; carry over shoulder (walk 1.3 m/s, no sprint) or put on horse (horse agent provides `stow_body` slot). Hogtied NPCs struggle free after 3 game hours. Hogtying agents is how "Return to Sender" works (section 16). |
@@ -313,8 +319,9 @@ Fisticuffs must be fast, readable, comic and **non-lethal by default**.
 |---|---|
 | HP 0 in the open world | 1.5 s slump, screen washes to a sepia card with a randomized deadpan line ("He has been more embarrassed. Not often."), respawn at **nearest safe point**: town doctor (if a town within 2 km), else camp (if within 4 km), else last road waypoint. Doctor's bill: 5% of cash, min $1, max $40. Nothing else lost. Time advances 4 game hours. |
 | HP 0 while wanted | Same, but respawn at the nearest doctor or camp **outside** the wanted region if possible. Response Tier resets to 0. Pay 25% of that region's bounty as "legal and medical fees"; the rest stays. Bounty never grows on death. Death never costs weapons, horses or story progress. |
-| HP 0 during an Agency encounter, from any source | **The agency saves him.** No death: he wakes in the private rail car (capture loop, section 10). "We Never Nap" applies to medical care too. |
+| HP 0 during an Agency encounter, from any source | **The agency saves him.** No death: he wakes aboard **the Courtesy** (capture loop, section 10). "We Never Nap" applies to medical care too. |
 | HP 0 in a mission | Restart from last mission checkpoint, no fees, no time skip. |
+| HP 0 in a gang mission with a companion within 20 m | **Winded** first (DECISIONS D49, from `design/ai.md` k.3): 10 s on the ground; a companion runs over and revives him in 2 s to 30% HP. Once per checkpoint; otherwise the row above applies. |
 | Drowning/falls with no witnesses | Same as open world. |
 | Horse | If alive, the horse waits where it was or at the nearest stable (horse agent decides; systems calls `horse.on_rider_respawn(pos)`). |
 
@@ -629,7 +636,7 @@ Supporting meters:
 
 ### 6.2 Per-member suspicion (Hunch)
 
-Each gang member `m` (roster supplied by the story agent) carries these traits **[data: story roster must provide; defaults in cover.json `member_defaults`]**:
+Each gang member `m` (roster supplied by the story agent) carries these traits **[data: story roster must provide; defaults in cover.json `member_defaults`]**. Two more defaults: `start_hunch` 30 (story starts Chapter 1 at Cover 70, `story/bible.md` 6.1) and `hard_questions_eligible` true (false for the Captain, Lettie and Virgil, by story rule).
 
 | Trait | Range | Effect |
 |---|---|---|
@@ -637,7 +644,7 @@ Each gang member `m` (roster supplied by the story agent) carries these traits *
 | `gossip` | 0–1 | how much they add to and draw from Camp Gossip |
 | `class_resentment` | 0.5–1.5 | multiplies gains from `money` and `baron` categories |
 | `worldliness` | 0–1 | chance they *recognise* what a slip means. Low worldliness members may just think he is odd: gain × (0.4 + 0.6 × worldliness) for `learning` and `taste` categories |
-| `can_confide` | bool | story permission to become a Confidant |
+| `can_confide` | bool | story permission to become a Confidant (on screen: **In the Know**, the story's name; data keys keep `confidant`) |
 | `vice` | `drink`/`cards`/`none`/... | enables the "drink them under the table" and "let them win" reducers |
 | `fondness` | 0–100 | bond with Cash (story/companion activities raise it). Hunch gains × (1.2 − 0.004 × fondness): friends give the benefit of the doubt (×1.2 at 0, ×0.8 at 100) |
 
@@ -663,7 +670,7 @@ Gossip can only lift a member *up to* G, never past it. Only first-hand witnessi
 
 **Natural decay (daily at 04:00):** if no Cover deed involved `m` that day, `Hunch_m −= 2`, not below `floor_m`.
 
-**Residue floor:** each time `m` crosses 25, 50, 75 for the first time, `floor_m += 5` (max 20 before any Squint; +10 after a Squint is survived; hard max 35). Once someone has wondered, they never fully forget. This is the key to 40-hour tension: early carelessness echoes.
+**Residue floor:** each time `m` crosses 25, 50, 75 for the first time, `floor_m += 5` (max 20 before any Hard Questions; +10 after Hard Questions is survived; hard max 35). Once someone has wondered, they never fully forget. This is the key to 40-hour tension: early carelessness echoes.
 
 ### 6.3 Raise sources (categories and base values)
 
@@ -716,7 +723,7 @@ Washing money (section 7.3) converts unknown money into Known Take, so the arith
 
 **Silencing without murder is the only kind that works.** Any `murder` deed whose victim recognised him in the last 10 game minutes adds G +5 and Trail +20. It is mechanically worse than a bribe, by design.
 
-### 6.5 Slips and the Reflex prompt
+### 6.5 Slips and the Habit Check prompt
 
 A **slip** is a moment where his upbringing tries to surface. The player decides what happens.
 
@@ -737,23 +744,25 @@ P(slip this second) = rate_per_real_min / 60
 | Tunable | Value |
 |---|---|
 | `base_rate` | 1 / 25 real min |
-| `cooldown` | 8 real min (after a Squint: 1 game day) |
+| `cooldown` | 8 real min (after Hard Questions: 1 game day) |
 | `max_per_day` | 4 per game day |
-| `chapter_mult` | 0.7, 0.9, 1.0, 1.1, 1.2, 1.2 |
+| `chapter_mult` | 0.7, 0.9, 1.0, 1.1, 1.2, 1.2, 1.2 (seven chapters; the director is suspended from the end of Chapter 5 while `global.cover_retired` is set) |
 | `difficulty_mult` | Gossip slider (21.2): Greenhorn 0.5, Hand 1.0, Old Hand and Purist 1.4 |
 
 Expected: ~1.5 to 2.5 slips per real hour of gang-adjacent play at average Polish. Rough-living players see fewer; dandies see more. That is a player-owned dial, not a nag.
 
-**Director bias (gentle rubber band).** Target mean Hunch per chapter: 12, 22, 32, 40, 48, 55. If actual mean is 15+ below target, bias 1.3 and severity up one tier; if 15+ above, bias 0.6 and the next slip always offers a strong excuse. Never pushes anyone into a Squint: no director-driven slip can take a member from below 90 to 100.
+**Director bias (gentle rubber band).** Target mean Hunch per chapter: 30, 36, 42, 48, 55, then 55, 55 held for Chapters 6 and 7 (unused: Cover is retired after the Chapter 5 reveal). Chapter 1 starts at 30 because the story starts Cover at 70. If actual mean is 15+ below target, bias 1.3 and severity up one tier; if 15+ above, bias 0.6 and the next slip always offers a strong excuse. Never pushes anyone into Hard Questions: no director-driven slip can take a member from below 90 to 100.
 
 **Content**: slips are drawn from the `slips` table (cover.json, 31 entries) filtered by context tags (`camp`, `saloon`, `dinner`, `mission_social`, `store`, `ride`) with a no-repeat window of the last 12 slips. Story missions may inject authored slips.
 
-#### 6.5.2 The Reflex prompt
+#### 6.5.2 The Habit Check prompt
 
-When a slip fires, the camera does not cut. A **Reflex card** slides down from the top centre: a hand-drawn panel with the urge ("Your little finger is rising from the cup.") and a **Composure gauge**.
+Naming (DECISIONS D20): this prompt is the **Habit Check**, the story's name (`story/bible.md` 6.3); the data key stays `reflex`. Scripted `[HABIT CHECK: refined / rough | delta]` tags compile to the `slip` action with a forced Habit Check; hold to stifle = rough, tap to indulge = refined.
+
+When a slip fires, the camera does not cut. A **Habit Check card** slides down from the top centre: a hand-drawn panel with the urge ("Your little finger is rising from the cup.") and a **Composure gauge**.
 
 ```
- ┌────────────────────── THE REFLEX ──────────────────────┐
+ ┌────────────────────── THE HABIT CHECK ──────────────────────┐
  │  "Someone just said 'irregardless'."                   │
  │                                                        │
  │   COMPOSURE ▕████████████░░░░▏ ▲ urge  ─── breeding line│
@@ -764,7 +773,7 @@ When a slip fires, the camera does not cut. A **Reflex card** slides down from t
 
 | Phase | Rule |
 |---|---|
-| Window | 3.0 s total (×1.5 with "Relaxed Reflex" accessibility) |
+| Window | 3.0 s total (×1.5 with "Relaxed Habit Check" accessibility) |
 | Urge marker | starts at 40% height, rises at `v = 18 + 10 × tier` %/s, plus sinusoidal wobble amplitude `6 × tier` % at 1.3 Hz |
 | Stifle | holding pushes the marker down at 45 %/s. Releasing lets it rise. |
 | Success | marker spends ≥ 1.8 s of the 3.0 s window below the breeding line (75%) and never touches 100%. Cost: Nerve −10. No deed. |
@@ -772,7 +781,7 @@ When a slip fires, the camera does not cut. A **Reflex card** slides down from t
 | Indulge | tap F: do it on purpose. The slip happens with its **reward** (each slip has one: a discount, a tip, a laugh, information, a won bet, Nerve +20). Then the Fib window opens. |
 | Witness dots | one dot per gang member who will perceive it (filled = clear sight, half = peripheral). Zero dots: indulging is free. Players learn to look. |
 
-Accessibility: "One-press Reflex" replaces the gauge with a single timed press (any time in the window = success); "Auto-Stifle" makes every slip auto-stifled at Nerve −10 (Cover becomes a story-only system).
+Accessibility: "One-press Habit Check" replaces the gauge with a single timed press (any time in the window = success); "Auto-Stifle" makes every slip auto-stifled at Nerve −10 (Cover becomes a story-only system).
 
 #### 6.5.3 The Fib window
 
@@ -845,14 +854,14 @@ Per member band:
 | Suspicious | 50–69 | **Quizzes**: once per 2 game days, asks a trap question in camp (Palaver with 3 answers, one rough/right: −5, one posh/wrong: +8) |
 | Onto Something | 70–89 | **Tests**: leaves a bait (fine cigar, French novel, a lady's glove dropped) near his cot, watches (a slip with tier+1). **Satchel search**: each game night 25% chance; if the heirloom watch or Fresh Notes are carried (not stashed), +30 / +15. **Tailing**: 15% chance per ride to town that they follow (visible on compass as a hat icon if spotted with binoculars) |
 | Nearly There | 90–99 | confides in their closest member: that member +10 (once per day); refuses to ride alone with him |
-| — | 100 | **The Squint** fires at the next calm moment (camp or ride) |
+| — | 100 | **Hard Questions** fires at the next calm moment (camp or ride) |
 
-**The Squint (confrontation with one member).** A staged scene (story supplies the lines per member; systems supplies the structure):
+**Hard Questions (confrontation with one member; data key `squint`, formerly called Hard Questions).** It fires when a member's Hunch reaches 100, **or** when displayed Cover falls below 20 (story rule: the eligible member with the highest Hunch). Members with `hard_questions_eligible: false` (the Captain, Lettie, Virgil) are skipped. A staged scene (story supplies the lines per member, `story/characters.md` "If they learned the truth"; systems supplies the structure):
 
 | Option | Requirement | Result |
 |---|---|---|
-| **Deny** | always | a 3-round Fib duel: each round the member makes a claim, player picks one of 3 excuses with plausibility vs that member. Need 2 of 3 rounds with plausibility ≥ 0.5 after fatigue. Win: Hunch 60, floor +10. Lose: Hunch stays 100, member becomes **Hostile Knower** (below). |
-| **Confide** | `can_confide` | member becomes a **Confidant**: Hunch locked at 0 for them, they shield (6.2), they occasionally demand favours (story) and have `loose_lips` risk: each game week, with probability `0.15 × gossip_m`, they let something slip: G +15. Max confidants: 3. |
+| **Deny** | always | a 3-round Fib duel: each round the member makes a claim, player picks one of 3 excuses with plausibility vs that member. Need 2 of 3 rounds with plausibility ≥ 0.5 after fatigue. Win: Hunch 60, floor +10. Lose: if `can_confide`, the member becomes **In the Know** (the story's rule: they keep the secret); otherwise Hunch stays 100 and the member becomes a **Hostile Knower** (below). |
+| **Confide** | `can_confide` | member becomes **In the Know** (data: confidant): Hunch locked at 0 for them, they shield (6.2), they occasionally demand favours (story) and have `loose_lips` risk: each game week, with probability `0.15 × gossip_m`, they let something slip: G +15. Max 3, not counting members the story makes In the Know by script (Dee, Corny). |
 | **Buy silence** | cash ≥ $150 × chapter | member becomes **Bought**: Hunch locked at 50, recurring demand of $50 × chapter every 7 game days. Missing a payment → Hunch 100 and Squint again with only Deny/Confide. |
 | **Bluster away** | Decency ≤ −36 or Polish ≤ 20 | "Do I look like a rich man?" Instant, Hunch 75, floor +10. Rough men are hard to suspect. |
 
@@ -866,7 +875,7 @@ Displayed **Cover** = `100 − (0.6 × max Hunch + 0.4 × mean Hunch)` over acti
 |---|---|
 | 80–100 | Airtight |
 | 60–79 | Snug |
-| 40–59 | Frayed |
+| 40–59 | Frayed (story uses the same word) |
 | 20–39 | Threadbare |
 | 1–19 | Hanging by a Thread |
 | 0, or ≥ 50% of active members at 100 | **Unmasked** |
@@ -875,6 +884,10 @@ Displayed **Cover** = `100 − (0.6 × max Hunch + 0.4 × mean Hunch)` over acti
 - **Acquitted** (≥ 2 of 3 rebutted): all Hunch set to 55, floors +10.
 - **Probation** (else): exiled from camp 3 game days; Kitty fine $100 × chapter; return via a "prove yourself" job (rob an H.T. train solo: the ultimate rough deed); then all Hunch set to 65.
 - The story agent may declare a chapter-specific **true unmasking** ending branch: hook `cover_unmasked(chapter)` fires; if the story handles it, systems defers.
+
+**After the reveal: Trust.** At the end of Chapter 5 the story sets `global.cover_retired`. From then Cover, Hunch, slips' Hunch effects and Hard Questions are off, and **Trust** (0–100, data `cover.json` `trust`) is live. Start value: 20 + 5 per member In the Know + 10 if average displayed Cover over Chapters 1–5 was above 60, − 10 if below 40 (`story/bible.md` 6.1). Effect kind `trust` changes it. Trust gates the Chapter 6 reconciliation and the endings (story).
+
+**Story `cover` deltas.** Writers label events with Cover sizes (bible 6.1: −2, −5, −10, −20, +5). A choice block's `cover: N` with `witnesses` becomes Hunch −N on each witness (as `hunch` Effects); with no witnesses it does nothing. A bare `{kind: 'cover', delta}` Effect applies Hunch −delta to every active member. Writers' `loyalty` is this doc's `fondness` (Effect kind `loyalty`).
 
 Story hooks (systems → story): `cover_band_changed(member, band)`, `squint_ready(member)`, `confidant_added(member)`, `cover_unmasked(chapter)`, `legend_proved(legend)`, `slip_indulged(slip_id, witnesses)`. Ending matrix input: `{ decency_band, cover_band, confidants[], captures_count, fortune_drawn_usd }`.
 
@@ -907,9 +920,9 @@ At any telegraph office (towns with a station), ASK the clerk → "Wire Harrowga
 
 Cooldown: 3 game days. Lifetime tracked as `fortune_drawn_usd` (ending input, journal shows it: "Withdrawn from the family: $2,600. Remaining: $41,377,204.15 and rising.").
 
-### 7.2 "Put it on Father's account" (Signet credit)
+### 7.2 On the Account (signet credit: "Put it on Father's account")
 
-At `upper`-tier establishments only (grand hotels, tailors, gunsmith showrooms, fine dining, the opera, high-stakes tables), any purchase up to $500 can be signed for with the Harrowgate signet. Money not spent at all.
+At `upper`-tier establishments only (grand hotels, tailors, gunsmith showrooms, fine dining, the opera, high-stakes tables), any purchase up to $500 can be signed for with the Harrowgate signet. Money not spent at all. **One mechanic, one name (DECISIONS D13):** "On the Account" is this charge; The Gilded Hour's tier 5 (gunplay F.3) is the same charge billed per second when Nerve is empty ($2/s doubling every 2 s, cap $64/s, data `cover.json` `family_purse.signet_credit.gilded_hour`): it adds to `fortune_drawn`, takes 1 ledger mark per activation, Trail +20 + 1 per $10, and a Major `money` deed on any gang member within 30 m with line of sight. Unlocked by story flag `global.on_the_account`.
 
 | Cost | Value |
 |---|---|
@@ -1061,9 +1074,9 @@ A scheduled ambush with tells, not a spawn loop. They arrive only when every rul
 
 | Tier | Bounty | Group | Health each | Behaviour |
 |---|---|---|---|---|
-| Two-Bit Hunters | $100+ | 2–3 | 150 | shout a warning first; flee at 50% losses |
+| Two-Bit Hunters | $100+ | 2–3 | 160 | shout a warning first; flee at 50% losses |
 | Professionals | $250+ | 3–4 | 175 | flank in pairs; lasso and hogtie |
-| Legends (story names them) | $600+ | 4–6 | 200, leader 400 | named boss with an intro line; dogs |
+| Legends (story names them) | $600+ | 4–6 | 175, leader 400 | named boss with an intro line; dogs |
 
 Weapons come from the gunplay agent's NPC loadouts. **Hunters want him alive**: downing him means a hogtie and a ride to the nearest jail on a cart, with a struggle chance every 20 s and a gang-rescue window; his horse (horse agent: high bond) can follow and be whistled to break the cart. When hunters lose:
 
@@ -1111,7 +1124,7 @@ The Plunkett National Detective Agency ("We Never Nap") wants Cornelius **delive
 | **Trail** `T_r` | per region, short-term | 0–100 | rises from sources (9.2); decays 12 per game day (×2 while the player is in another region; ×0.5 in Gilded Delta and Buttermilk Valley, their home turf). Drives encounter chance and trap placement. |
 | **Dossier** `D` | global, campaign-long | points, ratchet (never decays) | sets **Tier**. Each chapter defines a floor tier and a cap tier (the story agent may override). |
 
-Tier from Dossier: T1 0–19, T2 20–49, T3 50–99, T4 100–169, T5 ≥ 170; clamped to `[chapter_floor, chapter_cap]`. Default floors/caps by chapter: Ch1 [1,1], Ch2 [1,2], Ch3 [2,3], Ch4 [2,4], Ch5 [3,5], Ch6 [3,5].
+Tier from Dossier: T1 0–19, T2 20–49, T3 50–99, T4 100–169, T5 ≥ 170; clamped to `[chapter_floor, chapter_cap]`. Default floors/caps by chapter (seven chapters, story `plot.md`): Ch1 [1,1], Ch2 [1,2], Ch3 [2,3], Ch4 [2,4], Ch5 [3,4], Ch6 [3,5], Ch7 [4,5]. Ch7 is Grand Terminus, agency home turf and the Convention, so it floors at 4.
 
 ### 9.2 Heat sources
 
@@ -1149,7 +1162,7 @@ Tier from Dossier: T1 0–19, T2 20–49, T3 50–99, T4 100–169, T5 ≥ 170; 
 
 ### 9.4 Agent archetypes and the non-lethal toolkit
 
-All agents: HP via gunplay damage model; they never deal lethal damage. Agency damage cannot reduce player HP below 1; at 1 HP further agency hits convert to Snare. They never shoot horses; they may grab reins (`horse.reins_grabbed(agent)` interface).
+All agents: health per `data/ai/archetypes.json` (AI owns NPC health: 120 most agents, 100 valet, photographer and apothecary, Chaperone 220); they never deal lethal damage. Every tool is listed once, with its Snare value, in `agency.json` `tools` (DECISIONS D45). Agency damage cannot reduce player HP below 1; at 1 HP further agency hits convert to Snare. They never shoot horses; they may grab reins (`horse.reins_grabbed(agent)` interface).
 
 | Archetype | Tier min | Tool | Tool spec | Behaviour |
 |---|---|---|---|---|
@@ -1202,13 +1215,13 @@ Chosen encounter type weighted by Tier and context (town → Old Friend, Apothec
 
 | Trap | Lure | Tell (always visible to an attentive player) | Springs |
 |---|---|---|---|
-| `picnic_of_temptation` | linen-covered picnic, a vintage bottle, cold pheasant | the bottle's label is in French; nobody eats | Polish ≥ 40: a Reflex prompt fires to sample it; sampling = Drowsy |
+| `picnic_of_temptation` | linen-covered picnic, a vintage bottle, cold pheasant | the bottle's label is in French; nobody eats | Polish ≥ 40: a Habit Check prompt fires to sample it; sampling = Drowsy |
 | `damsel_on_the_road` | a lady with a broken carriage wheel | her shoes are spotless; the wheel is fine | WARM tone → net from the carriage |
-| `school_song_band` | a brass band playing his old academy song at a crossroads | they keep looking at the road | Reflex (Major): fail = he hums along, Netmen close |
+| `school_song_band` | a brass band playing his old academy song at a crossroads | they keep looking at the road | Habit Check (Major): fail = he hums along, Netmen close |
 | `portrait_on_a_tree` | a portrait of his mother nailed to a tree | "a portrait. in the woods." | interact → leaves-covered pit net |
 | `free_whiskey_crate` | a crate stencilled FREE WHISKEY | crate is very clean | approach → Bolas from ridge |
 | `lost_wallet` | a wallet with the Harrowgate crest | crest | pick up → Accountant + Netmen; also a `heirloom` Cover risk if seen by gang |
-| `polo_match` | a polo match in a field | polo, in the Territory | Reflex to join |
+| `polo_match` | a polo match in a field | polo, in the Territory | Habit Check to join |
 | `fake_stagecoach` | an easy-looking stagecoach to rob | the strongbox is labelled "TOTALLY GOLD" | rob it → it is full of agents |
 
 Tells are diegetic and fixed per template so players learn them (readability). Binoculars show tells more clearly at range.
@@ -1233,7 +1246,7 @@ SNATCH: tool use, Snare builds ─► player escapes (outrun, break LOS 30 s, ri
 BAGGED → capture loop (10)        ESCAPED: Trail −10 (they lost him), Dossier +2, agents may be hogtied → Return to Sender
 ```
 
-Gang interplay: agents avoid engaging when ≥ 2 gang members are with him (they wait). If a gang member is present anyway, they see it: `agency` deeds. Agents never reveal his name in front of gang members unless the archetype is Old Friend, who cannot help himself.
+Gang interplay: agents avoid engaging when ≥ 2 gang members are with him (they wait). Gang members who fight them get the same capture stance (nets and lassos, never lethal); agents never carry a gang member off (DECISIONS D44). If a gang member is present anyway, they see it: `agency` deeds. Agents never reveal his name in front of gang members unless the archetype is Old Friend, who cannot help himself.
 
 ---
 
@@ -1243,7 +1256,7 @@ Getting caught is a level, not a loss.
 
 ### 10.1 Wake-up
 
-He wakes in a **private rail car** of Harrowgate Transcontinental, bathed, shaved, barbered, dressed in white tie and tails, with a carnation. Polish set to 100, Grime 0. A valet is laying out breakfast. The train is moving toward Grand Terminus.
+He wakes aboard **the Courtesy** (BRIEF 10), the agency's private car, coupled to an H.T. train, bathed, shaved, barbered, dressed in white tie and tails, with a carnation. Polish set to 100, Grime 0. **Mr. Pomfrey** (story `chr_pomfrey`; he is the capture `valet` staff role) is laying out breakfast. The story calls this being **Plunketted**. The train is moving toward Grand Terminus.
 
 ### 10.2 Scenario generation (deterministic from `rng("capture_car", capture_count)`)
 
@@ -1267,7 +1280,7 @@ Car modules: `private_parlour` (start), `sleeper`, `dining_saloon`, `galley`, `o
 | Roof run | climb from a vestibule ladder to roofs; jump off on a bridge over water (no damage) or at a slow curve | agents follow on roofs; low bridges duck prompt |
 | Uncouple | reach the coupling between two cars behind the agent car, pull the pin (4 s hold); the rear cars coast to a stop | the most satisfying route; needs the rear half free of agents |
 | Emergency brake | pull the cord in the dining saloon; train halts 60 s; run for it | agents alert |
-| Pose as staff | swap into the porter's or chef's spare uniform (found in sleeper/galley) and walk off at a water stop | Polish 100 makes this a Reflex-heavy route: staff must not be too posh |
+| Pose as staff | swap into the porter's or chef's spare uniform (found in sleeper/galley) and walk off at a water stop | Polish 100 makes this a Habit Check-heavy route: staff must not be too posh |
 | Bribe the porter | Palaver ASK, $20 × Tier (Fresh Notes ok) | Sympathiser does it free at 3+ |
 | Mail yourself | climb into a mail sack in the mail car; sorted off at the next town | 1/3 of scenarios |
 | Feign illness | Palaver with the valet → the train stops at a doctor's town | doctor is an agent at Tier ≥ 4 |
@@ -1277,7 +1290,7 @@ Car modules: `private_parlour` (start), `sleeper`, `dining_saloon`, `galley`, `o
 
 ### 10.4 Complications (pick 2)
 
-`fitting` (the valet chases him with a tape measure: Snare +15 per touch), `dinner_service` (5-course dinner: Reflex slips galore; a sleeping-draught course; choose the right spoon to avoid it, the one place *good breeding saves him*), `portrait_sitting` (agents insist on a portrait; sit still or the train stops at the next station to "find a better light"), `mothers_letter` (reading it costs Nerve; skipping it means Decency −1; reading it gives a story beat line from the story agent), `locked_trunk` (the Trunk needs a key from the agent car), `second_heir_impersonator` (a con man claiming to be Cornelius is also aboard: agents argue which one is real; free 60 s of chaos), `water_stop` (the train stops 90 s midway: easy exit, heavier guard), `bridge` (a long trestle over a river at minute 4–6: roof-jump route guaranteed), `brass_band` (a station band plays the academy song: Reflex Major).
+`fitting` (the valet chases him with a tape measure: Snare +15 per touch), `dinner_service` (5-course dinner: Habit Check slips galore; a sleeping-draught course; choose the right spoon to avoid it, the one place *good breeding saves him*), `portrait_sitting` (agents insist on a portrait; sit still or the train stops at the next station to "find a better light"), `mothers_letter` (reading it costs Nerve; skipping it means Decency −1; reading it gives a story beat line from the story agent), `locked_trunk` (the Trunk needs a key from the agent car), `second_heir_impersonator` (a con man claiming to be Cornelius is also aboard: agents argue which one is real; free 60 s of chaos), `water_stop` (the train stops 90 s midway: easy exit, heavier guard), `bridge` (a long trestle over a river at minute 4–6: roof-jump route guaranteed), `brass_band` (a station band plays the academy song: Habit Check Major).
 
 ### 10.5 Arrival fallback: "The Terminus Gauntlet"
 
@@ -1295,6 +1308,7 @@ If the timer expires, he arrives in Grand Terminus Station still captured: a 3-m
 | Satchel | kept; but the valet "tidies": consumables of class `rough` (chewing tobacco, rotgut) are confiscated (comic, minor) |
 | Bounty | 50% of the capture region's bounty is paid by the agency |
 | Grime/Polish | Grime 0, Polish 100 (slip-prone until he roughs up again; that is the real penalty) |
+| Statuses | **Evening Dress** (the equipped formal-wear outfit, tag `formal_wear`) and **Scrubbed** (status: lasts 1 game day or until a wash in a river or trough; returning to camp Scrubbed is a Minor `formal_wear`-category deed, the story's −2). Status ids `evening_dress`, `scrubbed` (INTERFACES.md 5) |
 | Wanted Tier | cleared in the capture region |
 | Time | 1–2 game days pass (capture + travel) |
 
@@ -1337,14 +1351,18 @@ Anchored on real 1890s prices with consumables rounded for readability. Other ag
 | Telegram | $0.50 | |
 | Train ticket | $0.02 per km (min $0.25) | first class ×3 |
 | Box of 50 pistol cartridges | $1.00 | gunplay agent sets per-calibre ±50% |
-| Box of 20 rifle cartridges | $0.75 | |
+| Box of 20 rifle cartridges | $1.00 | band $0.50–$1.50 for common calibres; long-range, match and special calibres up to ×4 |
 | Common revolver | $15 | band $10–$25 |
 | Common rifle / shotgun | $25 / $20 | band $15–$45 |
-| Fine/engraved firearm | $60–$250 | signet-credit bait |
-| Gun upgrade (gunsmith part) | $3–$40 | gunplay agent; total upgrade spend over the game targeted ≈ $2,500 |
+| Fine/engraved firearm | $60–$400 | On the Account bait (top: the $400 Express Double Rifle) |
+| Gun upgrade (gunsmith part) | $1–$100 | `cost_usd_base` × class factor; tier-3 cosmetics and the 8x scope at the top; total upgrade spend over the game ≈ $2,500 |
 | Common horse / good horse / prize horse | $60 / $250 / $900 | horse agent |
+| Rare breed (Arabian, Akhal-Teke, Andalusian, Friesian, top Thoroughbreds) | $900–$2,500 | On the Account bait |
+| Horse feed / treat / remedy | $0.05–$0.20 / $0.05 / $0.25–$3.00 | horses.md e.3 (rescaled to this index) |
+| Vet: heal / carted-horse bill | $5 + 1% of value / 5% of value ($5–$60) | horses.md d.8, e.3 |
+| Breeding stall per game day / stud fee | $3 / $25–$400 | horses.md h.11 |
 | Saddle | $35 | band $20–$150 |
-| Stable boarding per day | $0.25 | horse agent |
+| Stable hand care per horse per game day | $0.25 | roster stabling itself is free (horses.md h.11) |
 | Stud fee (breeding) | $25–$400 | horse agent |
 | Work shirt / hat / boots | $1.00 / $3.00 / $4.00 | |
 | Everyday suit | $15 | outfit class middle |
@@ -1386,7 +1404,7 @@ Shop interface for other agents: an item record must provide `{item_id, base_pri
 
 ### 11.3 Income sources and target rates (per real hour of focused play)
 
-| Source | Ch1–2 | Ch3–4 | Ch5–6 | Notes |
+| Source | Ch1–2 | Ch3–4 | Ch5–7 | Notes |
 |---|---|---|---|---|
 | Story missions (player share) | ~45% of income | ~40% | ~35% | story agent sets payouts using 11.5 |
 | Gang jobs (systemic, 12.6) | $40/job | $120/job | $250/job | player share 30% |
@@ -1418,16 +1436,19 @@ Shop interface for other agents: an item record must provide `{item_id, base_pri
 | Bought gang members (if any) | $0–$1,500 |
 | Luxuries (Polish sources) | player choice |
 
-### 11.5 Target money curve (assumes 6 chapters; scale proportionally if story uses a different count)
+### 11.5 Target money curve (seven chapters and an epilogue, `story/plot.md`)
+
+Remapped from the six-chapter draft with the same totals (earned $12,520, spent $10,800, final wallet $1,720); hours follow each chapter's mission count; Chapter 6 (exile in the bayou, no gang jobs or Kitty) dips by design.
 
 | Chapter | Cumulative play (h) | Earned in chapter | Spent in chapter | Wallet at end (target) | Max affordable purchase feel |
 |---|---|---|---|---|---|
 | 1 | 0–5 | $220 | $150 | $70 | a second revolver |
-| 2 | 5–12 | $1,000 | $750 | $320 | a good horse |
-| 3 | 12–20 | $2,000 | $1,700 | $620 | first camp tier 2 upgrades |
-| 4 | 20–28 | $2,900 | $2,600 | $920 | fine weapons |
-| 5 | 28–36 | $3,400 | $3,000 | $1,320 | prize horse, breeding |
-| 6 | 36–44 | $3,000 | $2,600 | $1,720 | anything legal |
+| 2 | 5–11 | $900 | $680 | $290 | a good horse |
+| 3 | 11–18 | $1,800 | $1,540 | $550 | first camp tier 2 upgrades |
+| 4 | 18–24 | $2,200 | $1,950 | $800 | fine weapons |
+| 5 | 24–30 | $2,700 | $2,400 | $1,100 | prize horse, breeding |
+| 6 | 30–36 | $2,000 | $1,800 | $1,300 | the ranch |
+| 7 | 36–44 | $2,700 | $2,280 | $1,720 | anything legal |
 | Epilogue | 44+ | open | open | — | |
 
 Tuning rule: if telemetry shows wallet > 2× target at a chapter end, the next chapter's shop stock adds an expensive desirable (a showroom weapon, a stud) rather than cutting income. The family fortune exists to tempt players who are *below* target.
@@ -1514,7 +1535,7 @@ Chop wood (15 s), haul water (20 s), feed the chickens (10 s), stir the stew (10
 
 | Event | Trigger | Content |
 |---|---|---|
-| Sing-along | Spirits ≥ 60, evening | Join (Nerve +20) or hum the wrong song (Reflex: he knows only operettas) |
+| Sing-along | Spirits ≥ 60, evening | Join (Nerve +20) or hum the wrong song (Habit Check: he knows only operettas) |
 | Poker night | weekly | camp poker, laundering not possible (only cash) |
 | Campfire Yarns | evening, ≥ 3 members | the storytelling activity (16.2) |
 | Newspaper day | when a paper reaches camp | members read aloud; any society-page story about him resolves G +10 unless bought up |
@@ -1533,7 +1554,7 @@ Members offer (via camp Palaver ASK) short activities: fishing, hunting, drinkin
 
 ### 12.7 Moving camp
 
-Story moves camp at chapter boundaries. From Ch3 the player may also relocate within the current story region allowance: 2–3 authored sites per region (world agent provides `camp_site` POIs). Cost: $150 from the Kitty and a short "wagon train" ride (playable or skippable). Upgrades carry over. Moving resets the camp region's Trail to 0 and moves the Lookout radius. A **Close call** forces a move within 2 game days or the agency raids camp (story-flavoured encounter, never fatal; a raid is how the gang may see agents, a Cover risk).
+Story moves camp at chapter boundaries. From Ch3 the player may also relocate within the current story region to any world POI tagged `gang_camp_candidate` (`data/world/world.json`: 13 sites, 1 to 3 per region). In Chapter 6 there is no gang camp (Cash is exiled, `story/plot.md`); camp systems are suspended until the gang returns. In Chapter 7 the camp is the story's Grand Terminus hideout. Cost: $150 from the Kitty and a short "wagon train" ride (playable or skippable). Upgrades carry over. Moving resets the camp region's Trail to 0 and moves the Lookout radius. A **Close call** forces a move within 2 game days or the agency raids camp (story-flavoured encounter, never fatal; a raid is how the gang may see agents, a Cover risk).
 
 ---
 
@@ -1574,7 +1595,7 @@ Story moves camp at chapter boundaries. From Ch3 the player may also relocate wi
 | 16 | `rival_toll` | Toll Road | road | — | a rival gang charges $1 toll | pay / fight / Wry negotiate |
 | 17 | `wolves_at_the_flock` | Wolves at the Flock | Big Lonesome, Hollerhorn | night | wolves on sheep | defend: +3, pelts |
 | 18 | `chained_convicts` | Two Men, One Chain | any road | — | escaped convicts chained together | free them (crime sev 2) / turn in ($30 bounty) |
-| 19 | `wedding_witness` | Need a Witness | towns, chapels | day | couple needs a witness | sign the register: +2; **the register needs a signature**: Reflex (Minor, he writes in copperplate) |
+| 19 | `wedding_witness` | Need a Witness | towns, chapels | day | couple needs a witness | sign the register: +2; **the register needs a signature**: Habit Check (Minor, he writes in copperplate) |
 | 20 | `runaway_heiress` | The Other Runaway | any road | Ch ≥ 2 | a rich girl fleeing her family's agents (not Plunkett) | help her escape: +5; kinship lines; she may recognise his manners (Hunch if gang present) |
 | 21 | `revival_wagon` | Revival | towns | Sunday | travelling preacher | donate: +; heckle: −0.5 |
 | 22 | `moonshine_still` | The Still | Hickory Hollows | — | moonshiners | buy rotgut (rough +), report to sheriff (+2, $10), get chased |
@@ -1590,7 +1611,7 @@ Story moves camp at chapter boundaries. From Ch3 the player may also relocate wi
 | 32 | `agency_courier` | An Engraved Invitation | any | Agency T1+ | a courier delivers an invitation on a silver tray | accept (voluntary capture) / decline / run |
 | 33 | `agency_net_pair` | Two Gentlemen on a Road | road | T1+ | two agents "fixing a fence" | Netman pair ambush |
 | 34 | `agency_old_friend` | An Old Friend | towns | T2+ | a figure from his past | Hush; Netmen approach in 30 s |
-| 35 | `agency_apothecary` | On the House | saloon | T2+ | a free drink, too fine for this place | Reflex to sample (Polish ≥ 40); Drowsy |
+| 35 | `agency_apothecary` | On the House | saloon | T2+ | a free drink, too fine for this place | Habit Check to sample (Polish ≥ 40); Drowsy |
 | 36 | `agency_photographer` | Hold Still | towns, roads | T3+ | a photographer sets up a camera | break LOS / smash camera (crime sev 1) |
 | 37 | `agency_accountant` | The Auditor | towns | 3 Ledger marks | an accountant follows him | lose him in crowds / bribe |
 | 38 | `agency_roper` | Riders | road, plains | T2+ | mounted Ropers | chase |
@@ -1673,7 +1694,7 @@ No XP, no levels, no grind. Three layers.
 
 | Habit | Counter | Ranks at | Rank rewards |
 |---|---|---|---|
-| Hide (health) | damage survived (×100 HP), meals eaten | 5 / 15 / 35 | Health cap +20 / +20 / +20 |
+| Hide (health) | damage survived (×100 HP), meals eaten | 5 / 15 / 35 | Health cap +10 / +10 / +10 |
 | Lungs (stamina) | sprint km + swim km ×3 | 3 / 10 / 25 | Stamina cap +15 / +15 / +20 |
 | Cool Head (Nerve) | focus ability uses (gunplay emits) | 10 / 40 / 100 | Nerve cap +15 / +15 / +20 |
 | Brawler | brawls won | 3 / 10 / 25 | Daze dealt +10% / +20% / tackle knocks down 2 |
@@ -1685,7 +1706,7 @@ No XP, no levels, no grind. Three layers.
 | Slippery | agency escapes (encounters escaped, captures escaped) | 3 / 8 / 20 | struggle −7 → −9 / −11 / net restraint 1.5 s |
 | Old Money Instinct | mansions burgled, gentry Palaver | 3 / 10 / 25 | valuables highlighted in fine houses / safe combination hints / impersonation success +0.15. Note: each rank-up is itself a `taste` slip opportunity (he enjoys it a bit too much) |
 
-Totals: Health 160, Stamina 150, Nerve 150 at all ranks (matches 2.1).
+Totals: Health 180, Stamina 150, Nerve 150 at all ranks (matches 2.1).
 
 ### 15.2 Feats (challenges)
 
@@ -1693,7 +1714,7 @@ Totals: Health 160, Stamina 150, Nerve 150 at all ranks (matches 2.1).
 
 ### 15.3 Unlocks by chapter (story gates)
 
-Shop tiers, Wire Home tiers, Legend availability (2 at Ch2, 4 at Ch3, all at Ch4), camp relocation (Ch3), banks (Ch3), gilded limited (Ch4), Tier caps (9.1).
+Shop tiers, Wire Home tiers, Legend availability (2 at Ch2, 4 at Ch3, all at Ch4), camp relocation (Ch3), banks (Ch3), gilded limited (Ch4), Tier caps (9.1), and **region gates** (`progression.json` `chapter_unlocks.region_gates`, gate ids from `world.json`): the Whisperpines open at Ch3, Hollerhorn Ch4, the Scorch Ch5, Mudcat Bayou Ch6, the Gilded Delta Ch7, Hickory Hollows in the epilogue; Big Lonesome and Buttermilk Valley are open from the start (DECISIONS D51).
 
 ### 15.4 Regional Standing
 
@@ -1721,7 +1742,7 @@ Per region −100..+100. +2 per lawful job/help encounter in region, +5 per boun
 | **Bounty hunting** | 11.8 | |
 | **Horse racing** | Point-to-point (roads, 2–5 km), circuit (racecourse in Grand Terminus, 1.6 km), steeplechase (Buttermilk Valley, jumps). Entry fee $1–$20, purse 6× entry to the winner, 2× second. Parimutuel betting on NPC races at the racecourse. | Horse agent provides horse performance and riding controls; systems provides race framework (checkpoints, AI racer spline following, results, purses). The racecourse members' paddock is a high-recognition zone. |
 | **Cattle driving** | Move a herd (20–80 head, boids: cohesion/separation/flee) from ranch to railhead along a route; keep ≥ 85% of the herd; hazards: rustlers, a river crossing, a storm. Pay $0.50 per head delivered + bonus. | Uses horse controls + a herding action ("haw!" shout, whistle). Lasso: if the gunplay agent owns the lasso as a weapon, systems uses its `lasso_attach` event. |
-| **Duels** | Two forms: *street duel* (challenge via Palaver Wry×2 or a drunk_challenge encounter) and *formal duel* (story/encounter: seconds, pistols, paces). Systems frames: 15 paces, a signal (dropped coin, church bell). The draw itself is the gunplay agent's mechanic. Drawing before the signal: `dishonorable_duel` (Decency −5, crowd jeers, opponent fires free). Outcomes: kill (not murder if the duel was public and accepted), disarm (Decency +2, "spare" Feat), humiliate (shoot the hat: +Town Talk). Formal duels have a Reflex: he knows the code duello too well (Minor). | |
+| **Duels** | Two forms: *street duel* (challenge via Palaver Wry×2 or a drunk_challenge encounter) and *formal duel* (story/encounter: seconds, pistols, paces). Systems frames: 15 paces, a signal (dropped coin, church bell). The draw itself is the gunplay agent's mechanic. Drawing before the signal: `dishonorable_duel` (Decency −5, crowd jeers, opponent fires free). Outcomes: kill (not murder if the duel was public and accepted), disarm (Decency +2, "spare" Feat), humiliate (shoot the hat: +Town Talk). Formal duels have a Habit Check: he knows the code duello too well (Minor). | |
 | **Train robbery** | 14.3 | |
 | **Stagecoach jobs** | 11.6 | |
 | **Treasure maps** | 12 hand-drawn maps (world agent places sites) forming 3 chains of 4. Each map is a sketch of landmarks with a cryptic line; no markers. Rewards $50–$500 and unique trinkets; the final chain prize is the deed to a gold claim (passive $10/game week). | Map item opens a full-screen sketch in the journal. |
@@ -1731,10 +1752,10 @@ Per region −100..+100. +2 per lawful job/help encounter in region, +5 per boun
 | Activity | Rules | Why it exists |
 |---|---|---|
 | **Campfire Yarns** | At the evening fire with ≥ 3 members, tell a tall tale. Player is dealt 5 **yarn cards** from a deck built from his *actual Deed log* (e.g. "The time I robbed the Splinter stagecoach", "The bear", "That bounty who was a mime") plus generic cards. Play 4 in order: **Opening, Trouble, Brag, Punchline**. Each member has tastes (likes action, hates boasting, loves animals) and reacts per card (+/−). Score = Σ reactions × "tellingness" (cards from real deeds ×1.5). Posh cards (from posh deeds: "The opera") are a Minor slip risk. Rewards: G −10 (fair) to −25 (great), listeners Hunch −3..−8, Spirits +5. Once per game night. | Turns the Deed log into comedy; converts the player's adventures into Cover repair. |
-| **Spittoon Shot** | Spit at a spittoon 1–4 m away. Aim with mouse/RS, hold to charge, release. No arc preview; wind indoors is zero, outdoors 0–3 m/s shown by a smoke curl. Trick shots: bank off a boot or a wall (×2 score). 5 shots, best total. Saloon bets $0.10–$2. | The roughest possible act: Hunch −3 to each watching member (daily cap applies). Squeamish Reflex on first attempt. |
+| **Spittoon Shot** | Spit at a spittoon 1–4 m away. Aim with mouse/RS, hold to charge, release. No arc preview; wind indoors is zero, outdoors 0–3 m/s shown by a smoke curl. Trick shots: bank off a boot or a wall (×2 score). 5 shots, best total. Saloon bets $0.10–$2. | The roughest possible act: Hunch −3 to each watching member (daily cap applies). Squeamish Habit Check on first attempt. |
 | **Return to Sender** | Hogtie an agent (melee R-M5), carry or horse him to any post office, ASK the clerk "parcel post". Postage $0.50 per agent. Agent struggles free after 3 game hours; struggling agents on a horse wriggle (horse agent: spook risk). Reward: Trail −15, Dossier +1, a letter of complaint from the agency in the mail (collectible, escalating outrage, 10 unique letters). Feat at 1/5/10 agents mailed. | Gives a non-lethal, funny, satisfying response to the pursuit system. |
 | **Buy Up the Edition** | When a society-page story about him is scheduled (wire home, capture, recognition), the journal warns: "The *Territory Tattler* goes to press tomorrow." On release, 3–5 newsboys (one per nearby town) start routes with stacks (20–60 copies). Find and buy them (Palaver ASK, $0.05/copy; newsboys raise price when they realise: ×4), or bribe the editor before press time ($25, Polish ≥ 40 helps: "As one gentleman to another..."). Success if the camp's copy never arrives (G gain cancelled); partial: G gain scaled by copies remaining. Timer: 2 game days. | Silencing a rumour without murder, as a frantic errand. |
-| **Pass for Common** | A gentry dinner where someone suspects he is Cornelius (agency test, Old Friend, story). Six courses; each course offers 3 actions: proper (raises suspicion), common-but-tolerable, outrageous. Two meters: **Suspicion** (host's belief he's Cornelius, starts 70) and **Tolerance** (host's patience, starts 100). Win: Suspicion ≤ 20 with Tolerance > 0. Thrown out early (Tolerance 0) = partial win (Suspicion −30). Each course has one hidden Reflex. Reward: region Trail −40 and **Dossier doubt**: agency encounters in that region suppressed for 7 game days. | The inverse of the slip system: his breeding is the obstacle he must fake *out of*. |
+| **Pass for Common** | A gentry dinner where someone suspects he is Cornelius (agency test, Old Friend, story). Six courses; each course offers 3 actions: proper (raises suspicion), common-but-tolerable, outrageous. Two meters: **Suspicion** (host's belief he's Cornelius, starts 70) and **Tolerance** (host's patience, starts 100). Win: Suspicion ≤ 20 with Tolerance > 0. Thrown out early (Tolerance 0) = partial win (Suspicion −30). Each course has one hidden Habit Check. Reward: region Trail −40 and **Dossier doubt**: agency encounters in that region suppressed for 7 game days. | The inverse of the slip system: his breeding is the obstacle he must fake *out of*. |
 | **Ghost-Writer** | Townsfolk (and gang members) who can't write ask for a letter. They dictate in fragments; for each line choose 1 of 3 phrasings (plain, flowery, posh). Clients have a taste (a love letter wants flowery; a debt letter wants plain). Pay $0.50–$3 by satisfaction. Writing posh for a gang member: Minor `learning` slip, but they love it (fondness +5). A letter can become a quest hook (story). | Lawful income that tempts posh behaviour; a gentle way to deepen gang bonds. |
 | **The Fitting Room Dash** (optional, unlocked after 1st capture) | At any outfitter: "rough up" a fine suit into something wearable in camp: drag it behind the horse, roll in mud, have the camp dog chew it. Creates a `ruined_formal` outfit (class middle, Grime-proof) from formal wear. | Converts the capture penalty (formal wear) into a funny crafting moment. |
 
@@ -1788,7 +1809,7 @@ Built-in reads: `story.chapter`, `player.{hp,stamina,nerve,cash_c,polish,grime,d
 
 ### 17.4 Actions
 
-`set_var`, `inc_var`, `spawn` (role, at), `despawn`, `say` (role, line_id: story dialogue hook), `scene` (scene_id: scripted sequence), `objective_add/complete/fail`, `stage_goto`, `checkpoint`, `hud_text`, `music` (cue id), `delta` (cover/decency/trail/...), `slip` (slip_id, severity: forced Reflex), `agency_encounter` (template id), `law_alert` (tier), `give_item`, `take_item`, `set_outfit`, `timer_start/stop`, `camera` (shot id), `fade`, `fail` (fail id), `complete`, `set_flag` / `clear_flag` (name; `global.` prefix for story-wide flags), `embellish` (id: awards an embellishment), `dialogue` (dialogue_id: starts a dialogue tree; the stage waits until it ends unless `async: true`).
+`set_var`, `inc_var`, `spawn` (role, at), `despawn`, `say` (role, line_id: story dialogue hook), `scene` (scene_id: scripted sequence), `objective_add/complete/fail`, `stage_goto`, `checkpoint`, `hud_text`, `music` (cue id), `delta` (cover/decency/trail/...), `slip` (slip_id, severity: forced Habit Check), `agency_encounter` (template id), `law_alert` (tier), `give_item`, `take_item`, `set_outfit`, `timer_start/stop`, `camera` (shot id), `fade`, `fail` (fail id), `complete`, `set_flag` / `clear_flag` (name; `global.` prefix for story-wide flags), `embellish` (id: awards an embellishment), `dialogue` (dialogue_id: starts a dialogue tree; the stage waits until it ends unless `async: true`).
 
 ### 17.5 Runtime state machine
 
@@ -1814,7 +1835,7 @@ Every mission carries `dialogues[]`. A dialogue is a small graph of nodes; a nod
 | `entry` | first node id |
 | `nodes[]` | `{id, lines[{speaker_role, line_id}], choice?, next?}`; a node with a `choice` ignores `next` |
 | `choice` | `{choice_id, prompt_line_id, timer_s (optional; 0 = no timer), default_option, options[2..4]}` |
-| option | `{option_id, text_id, tone (warm|wry|hard|cool|ask|posh), requires (DSL, optional), reply[{speaker_role, line_id}], deltas, set_flags[], clear_flags[], next (node id or "end"), reflex (optional slip id: picking this option fires a Reflex first)}` |
+| option | `{option_id, text_id, tone (warm|wry|hard|cool|ask|posh), requires (DSL, optional), reply[{speaker_role, line_id}], deltas, set_flags[], clear_flags[], next (node id or "end"), reflex (optional slip id: picking this option fires a Habit Check first)}` |
 | `deltas` | same shape as mission deltas: `hunch` per role, `gossip`, `decency`, `trail`, `dossier`, `cash_c`, `kitty_c`, `fondness` per role, `polish` |
 
 **Presentation.** Options appear on the **Brim Dial** (4.1): each option sits in the slot of its tone (WARM top, HARD right, COOL bottom, WRY left; ASK in the centre; a POSH option glows gold in the COOL slot). So a tree reads like the rest of Palaver: the player learns tones once. Two options with the same tone are offered as the dial's slot and its centre. HARD options need the 0.4 s dwell. Timed choices show a burning fuse around the dial; on timeout `default_option` is taken (usually the safe or the funniest one).
@@ -1823,7 +1844,7 @@ Every mission carries `dialogues[]`. A dialogue is a small graph of nodes; a nod
 
 ### 17.7 Example
 
-`missions/example_mission.json`: **"Soup to Nuts"**, a Chapter 2-style gang job: Cash and the gang's planner infiltrate an orchard garden party in Buttermilk Valley as hired waiters to lift the guests' jewellery. Demonstrates a branching comedic dialogue tree with Cover and Decency deltas per option, disguise objectives, forced Reflex slips, a recognition by a guest, an agency Old Friend reaction, branching via triggers, checkpoints, fail states, Cover/Decency deltas and three embellishments. All character and location ids are placeholders the story and world agents bind.
+`missions/example_mission.json`: **"Soup to Nuts"**, a Chapter 2-style gang job: Cash and the gang's planner infiltrate an orchard garden party in Buttermilk Valley as hired waiters to lift the guests' jewellery. Demonstrates a branching comedic dialogue tree with Cover and Decency deltas per option, disguise objectives, forced Habit Check slips, a recognition by a guest, an agency Old Friend reaction, branching via triggers, checkpoints, fail states, Cover/Decency deltas and three embellishments. All character and location ids are placeholders the story and world agents bind.
 
 ---
 
@@ -1918,7 +1939,7 @@ Elements:
 | Hat (Decency) | 7-step shading | on change, status glance |
 | Fed / Rested pips | buff dots | status glance |
 | Weapon panel | gunplay agent owns content; systems reserves the bottom-right 320×120 px region | weapon drawn |
-| Reflex card | top centre (6.5.2) | slip |
+| Habit Check card | top centre (6.5.2) | slip |
 | Fib choices | three paper slips bottom centre with D-pad / 1-2-3 glyphs | Fib window |
 | Brim Dial | around reticle | Palaver held |
 
@@ -1938,7 +1959,7 @@ Elements:
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Differences: compact single-line vitals, prompts anchored to reticle (not the NPC), compass 60% width, tintypes as a 4-up mini row. Pocket map and Reflex card identical.
+Differences: compact single-line vitals, prompts anchored to reticle (not the NPC), compass 60% width, tintypes as a 4-up mini row. Pocket map and Habit Check card identical.
 
 ### 19.4 Pause map
 
@@ -2000,78 +2021,79 @@ Tabs: Controls (full rebinding, per device; hold/toggle choices), Camera (FOV 60
 
 **[data: `controls.json`]**. Owners: **S** = systems, **G** = reserved for gunplay agent, **H** = reserved for horse agent. Reserved bindings are proposals; the owning agent may change them only to keys that are free in this table, or must raise a conflict with the coordinator.
 
-### 20.1 Keyboard + mouse
+### 20.1 The map (mirrors `controls.json`; the JSON wins if they ever differ)
 
-| Action | Key | Owner | Context |
-|---|---|---|---|
-| Move | W A S D | S | on foot |
-| Look | Mouse | S | |
-| Sprint | Left Shift (hold; toggle option) | S | on foot; while aiming, Shift is free for G (suggested: steady aim) |
-| Walk toggle | Caps Lock | S | |
-| Jump / vault / climb | Space | S | |
-| Crouch (toggle) / slide (while sprinting) / dive underwater (swimming) | C | S | |
-| Dive roll | Left Alt + direction | S (G may claim for combat dodge) | |
-| Take cover | Q | S | |
-| Palaver (hold: Brim Dial; tap: ASK) | E | S | |
-| Use / pick up / open / mount-dismount | F | S + H share | priority 20.4 |
-| Grapple / hogtie / tackle (with sprint) | G | S | melee context |
-| Bandana up/down | T | S | |
-| Emote wheel (spit, belch, tip hat, roll in mud...) | U (hold) | S | |
-| Lantern | L | S | |
-| Binoculars | B | S | |
-| Camera FP/TP toggle | V | S | |
-| Fire | LMB | G | |
-| Aim | RMB | G | |
-| Reload | R | G | |
-| Holster (hold 1 s: hands up / surrender) | X | G (S owns the hold) | |
-| Weapon wheel | Tab (hold) | G | |
-| Weapon slots | 1–6, mouse wheel | G | |
-| Focus ability (slow-motion) | Z, and Mouse 3 (middle) | G | |
-| Quick items | 7 8 9 | S | |
-| Horse whistle | H | H | |
-| Horse panel | K | H | |
-| Pedigree book | N | H | |
-| Map / pocket map (hold 0.4 s) | M | S | |
-| Journal (tap) / status glance (hold) | J | S | |
-| Satchel | I | S | |
-| Pause | Esc | S | browser: Esc also releases pointer lock; pause opens on `pointerlockchange` |
-| Reflex: Stifle (hold) / Indulge (tap) | Space / F | S | modal prompt layer |
-| Fib choices | 1 / 2 / 3 | S | modal prompt layer |
-| Struggle (Snare) | A / D alternate | S | restrained |
-| Mounted: pace, steer, spur, horse jump, stop | W/S, A/D, Shift, Space, C | H | mounted |
-| Train cab | W/S throttle, Space brake, R reverser (stopped), H whistle, F shovel (hold), Q junction | S | in cab |
+Settled 2026-12-12 across gunplay, horses and systems (DECISIONS D16, D17). Gunplay's Draw Points own the D-pad and keys 1–7; systems' pocket items moved to 8 9 0 and, on the pad, to a pocket wheel on LB hold with no weapon drawn. Tap/hold splits are deliberate: tap is harmless, hold 0.4 s is consequential (20.4).
 
-**Browser-reserved, never bound:** Ctrl+W / Ctrl+T / Ctrl+N / Ctrl+Tab (cannot be blocked outside fullscreen keyboard lock), F5, F11, F12, Alt+F4, Ctrl+L. **Left Ctrl is unbound by default** because Ctrl+W while moving forward closes the tab. Quicksave lives in the pause menu, not on F-keys. Alt: call `preventDefault` on keydown/keyup to stop the Firefox menu bar.
+| Action id | Keyboard + mouse | Gamepad | Owner | Context |
+|---|---|---|---|---|
+| `move` | W A S D | LS | S | on_foot |
+| `look` | Mouse | RS | S | on_foot |
+| `sprint` | LeftShift (hold; toggle option) | L3 tap (toggle; option: hold A) | S | on_foot |
+| `walk_toggle` | CapsLock | L3 double-click | S | on_foot |
+| `jump_vault_climb` | Space | A | S | on_foot |
+| `crouch_slide_dive_under` | C | B | S | on_foot |
+| `dive_roll` | LeftAlt + direction | B double-tap + direction | S | on_foot |
+| `take_cover` | Q | RB tap | S | on_foot |
+| `palaver` | E (hold = Brim Dial, tap = ASK) | RB hold 0.25 s | S | on_foot |
+| `use_mount` | F | Y | S+H | on_foot |
+| `grapple_hogtie` | G (hold 0.4 s on a downed NPC = hogtie) | RB (melee lock-on) | S | melee |
+| `melee_punch_guard` | LMB / RMB (fists) | RT / LT (fists) | S | melee |
+| `bandana` | T | pocket wheel (LB hold, no weapon drawn) | S | on_foot |
+| `emote_wheel` | U hold | pocket wheel (LB hold, no weapon drawn) | S | on_foot |
+| `lantern` | L | pocket wheel (LB hold, no weapon drawn) | S | on_foot |
+| `binoculars` | B | pocket wheel (LB hold, no weapon drawn) | S | on_foot |
+| `camera_toggle` | V | R3 hold 0.5 s | S | on_foot |
+| `shoulder_swap` | Y | R3 tap | S | on_foot |
+| `quick_items` | 8 9 0 | pocket wheel (LB hold, no weapon drawn) | S | on_foot |
+| `fire` | LMB | RT | G | on_foot |
+| `aim` | RMB | LT | G | on_foot |
+| `reload` | R | X | G | on_foot |
+| `holster` | X (hold 1 s = hands up) | tap the drawn weapon's Draw Point again; hands up = hold B 1 s while holstered | G | on_foot |
+| `weapon_wheel` | Tab: tap = last weapon, hold = Draw Points glance | - | G | on_foot |
+| `weapon_slots` | Draw Points: 1/2 sidearms, 3/4 long guns, 5 throwables, 6 melee, 7 lasso; MouseWheel cycles (not aiming, on foot) | Draw Points: D-pad Right sidearms (hold 0.3 s dual), Up long guns (hold 0.3 s melee), Left throwables (hold 0.3 s lasso) | G | on_foot |
+| `focus_ability` | Z | L3+R3 | G | on_foot |
+| `alt_fire` | Mouse3 (middle) | LB (weapon drawn) | G | on_foot |
+| `alt_reload_ammo_type` | R hold 0.4 s | X hold 0.4 s | G | on_foot |
+| `quick_melee` | G tap (weapon drawn) | RB tap (weapon drawn, enemy within 2 m) | G | on_foot |
+| `steady_breath` | LeftShift (while aiming) | L3 (while aiming) | G | aiming |
+| `zero_up_down` | MouseWheel (while aiming) | D-pad Up / Down (while aiming) | G | aiming |
+| `manual_cock` | Mouse4 (optional mode) | LB (optional mode; alt-fire moves to RB while aiming) | G | on_foot |
+| `pocket_wheel` | - | LB hold 0.3 s (no weapon drawn) | S | on_foot |
+| `mounted_gait_wheel` | MouseWheel (not aiming) | LS magnitude | H | mounted |
+| `mounted_cruise` | C toggle (double-tap W also) | L3 (not aiming) | H | mounted |
+| `mounted_sidestep` | LeftAlt + A / D (halt or walk) | D-pad Left / Right (halt or walk, no weapon drawn) | H | mounted |
+| `mounted_calm_pat` | F hold = calm; G tap = pat | D-pad Down: hold = calm, tap = pat | H | mounted |
+| `mounted_cinematic_travel` | V hold 1 s (needs waypoint) | Y hold 1 s | H | mounted |
+| `mounted_dismount` | F tap | Y tap | H | mounted |
+| `horse_menu` | F hold 0.4 s on own horse | Y hold 0.4 s on own horse | H | on_foot |
+| `horse_whistle` | H (hold 0.5 s = follow me) | D-pad Down tap (hold 0.5 s = follow me) | H | on_foot |
+| `horse_panel` | K | pause menu tab | H | on_foot |
+| `pedigree_book` | N | pause menu tab | H | on_foot |
+| `map` | M (hold 0.4 s = pocket map) | View tap | S | any |
+| `journal` | J (hold = status glance) | View hold | S | any |
+| `satchel` | I | pause menu tab | S | any |
+| `pause` | Esc | Menu | S | any |
+| `reflex_stifle` | Space hold | A hold | S | modal_reflex |
+| `reflex_indulge` | F tap | Y tap | S | modal_reflex |
+| `fib_choice` | 1 / 2 / 3 | D-pad Left / Up / Right | S | modal_fib |
+| `struggle` | A / D alternate (or hold option) | LS left/right alternate | S | restrained |
+| `mounted_pace_steer` | W/S, A/D | LS | H | mounted |
+| `mounted_spur` | LeftShift tap = gait up, hold 0.3 s while galloping = push | A tap = gait up, hold 0.3 s = push | H | mounted |
+| `mounted_jump` | Space (also Hold On in the tell window) | RB tap (also Hold On in the tell window) | H | mounted |
+| `mounted_brake` | S (tap = gait down, hold = brake, hold at halt = reverse) | B hold (at halt = reverse) | H | mounted |
+| `train_throttle` | W / S | RT / LT | S | train_cab |
+| `train_brake` | Space hold | B hold | S | train_cab |
+| `train_reverser` | R | Y | S | train_cab |
+| `train_whistle` | H | D-pad Up | S | train_cab |
+| `train_shovel` | F hold | X hold | S | train_cab |
+| `train_junction` | Q | RB | S | train_cab |
 
-### 20.2 Gamepad (Xbox labels; PlayStation in brackets)
+**Browser-reserved, never bound:** Ctrl+W / Ctrl+T / Ctrl+N / Ctrl+Tab (cannot be blocked outside fullscreen keyboard lock), F5, F11, F12, Alt+F4, Ctrl+L. **Left Ctrl is unbound by default** because Ctrl+W while moving forward closes the tab (the horse doc's Ctrl gait-down was removed for this reason). Quicksave lives in the pause menu, not on F-keys. Alt: call `preventDefault` on keydown/keyup to stop the Firefox menu bar.
 
-| Action | Button | Owner | Context |
-|---|---|---|---|
-| Move / look | LS / RS | S | |
-| Sprint | L3 tap (toggle) — option: hold A | S | |
-| Camera shoulder swap / FP-TP toggle | R3 tap / R3 hold 0.5 s | S | |
-| Jump / vault / climb | A [Cross] | S | |
-| Crouch / slide / dive roll (double-tap + dir) | B [Circle] | S | dive may move to G |
-| Use / mount / dismount | Y [Triangle] | S + H | priority 20.4 |
-| Cover (tap) / Palaver Brim Dial (hold 0.25 s) | RB [R1] | S | |
-| Grapple / hogtie | RB [R1] | S | melee context only (cover disabled in brawl lock-on) |
-| Aim / fire | LT / RT [L2/R2] | G | |
-| Punch / guard (fists) | RT / LT | S | melee context |
-| Reload | X [Square] | G | |
-| Weapon wheel | LB hold [L1] | G | |
-| Focus ability | L3 + R3 | G | |
-| Binoculars (tap) / bandana (hold) | D-pad Up | S | |
-| Horse whistle (tap) | D-pad Down | H | |
-| Quick item cycle / use (hold) | D-pad Left / Right | S | |
-| Emote wheel | D-pad Left hold | S | |
-| Map (tap) / journal (hold) | View [Touchpad] | S | |
-| Pause | Menu [Options] | S | |
-| Reflex Stifle (hold) / Indulge | A / Y | S | modal |
-| Fib choices | D-pad Left / Up / Right | S | modal |
-| Struggle | LS left/right alternate | S | restrained |
-| Mounted | LS steer/pace, A urge, B brake, LB/L3 horse-agent use | H | mounted |
-| Train cab | RT/LT throttle, B brake, Y reverser, D-pad Up whistle, X shovel (hold), RB junction | S | in cab |
-| Menu tabs | LB / RB | S | menus |
+### 20.2 Other docs
+
+`design/gunplay.md` Appendix 1 and `design/horses.md` b.9 now quote this map; neither proposes bindings of its own.
 
 ### 20.3 Menus (both devices)
 
@@ -2092,6 +2114,8 @@ Priority for F / Y: (1) active modal prompt, (2) mount if a rideable horse is wi
 
 ### 20.5 Flagged likely conflicts
 
+All eight are settled; `controls.json` `conflicts[].resolution` records each, plus C9–C11 (the gunplay, horse and D-pad clashes found during reconciliation).
+
 | # | Conflict | Proposal |
 |---|---|---|
 | C1 | Gunplay may want a combat dodge on Alt / B double-tap | gunplay owns the dodge's combat properties; systems keeps movement spec; one input |
@@ -2111,8 +2135,8 @@ Priority for F / Y: (1) active modal prompt, (2) mount if a rideable horse is wi
 
 | Option | Effect |
 |---|---|
-| One-press Reflex / Auto-Stifle | 6.5.2 |
-| Relaxed timers | all prompt windows ×1.5 (Reflex, Fib, Hush, surrender) |
+| One-press Habit Check / Auto-Stifle | 6.5.2 |
+| Relaxed timers | all prompt windows ×1.5 (Habit Check, Fib, Hush, surrender) |
 | Hold instead of mash | Struggle, arm wrestling, shovel coal, uncouple |
 | Toggle instead of hold | sprint, aim, crouch, Brim Dial (opens on tap, closes on choose) |
 | Pocket map pinned | permanent minimap-style corner map |
@@ -2122,23 +2146,23 @@ Priority for F / Y: (1) active modal prompt, (2) mount if a rideable horse is wi
 | Reduce motion | no camera shake, no Drowsy blur, no input-lag simulation |
 | Auto-vault / auto-climb | |
 | Aim assist | gunplay agent's options; systems exposes the slider location |
-| Text-to-speech for menus and Reflex cards | via Web Speech API |
+| Text-to-speech for menus and Habit Check cards | via Web Speech API |
 | Game speed in minigames | 75% option for fishing, arm wrestling, Spittoon Shot |
 | Screen reader friendly menus | DOM-based HUD and menus with ARIA labels |
 | Text size | 100–200% for all HUD and menu text |
 | Sound visualiser | gunfire, spur jingles, agency whistles and barks shown as direction arcs |
 | Directional subtitles | speaker name plus an arrow for off-screen barks |
 | Effects sliders | separate camera shake, flash, smoke density (smoke opacity floor 40%) |
-| Prompt cues | Reflex, Struggle and minigame beats as visual, haptic or both |
-| One-handed preset | gamepad layout on one side; Reflex and Struggle become holds |
+| Prompt cues | Habit Check, Struggle and minigame beats as visual, haptic or both |
+| One-handed preset | gamepad layout on one side; Habit Check and Struggle become holds |
 
 ### 21.2 Difficulty
 
-Assists are individual toggles and sliders; presets only set defaults. No assist plays the game for you. Presets: **Greenhorn**, **Hand** (default), **Old Hand**, **Purist**.
+Assists are individual toggles and sliders; presets only set defaults. No assist plays the game for you. Presets: **Greenhorn**, **Hand** (default), **Old Hand**, **Purist** (ids `greenhorn`, `hand`, `old_hand`, `purist`). These are the only difficulty names in the game (DECISIONS D8): gunplay's and AI's tables use them; `data/ai/difficulty.json` keeps legacy ids and maps by `systems_preset_id`.
 
 | Slider | Greenhorn | Hand | Old Hand | Purist | Affects |
 |---|---|---|---|---|---|
-| Combat (NPC damage, aim assist, focus time scale) | gunplay | gunplay | gunplay | gunplay | gunplay agent's table |
+| Combat: NPC damage ×, Gilded Hour world scale, default aim-assist preset | 0.35, 0.30, Relaxed | 0.50, 0.40, Standard | 0.75, 0.55, Precision | 1.00, 0.70, Off | gunplay K.3; AI tokens and hit spacing in `data/ai/difficulty.json` |
 | Health regeneration | 20 HP/s after 4 s | 15 HP/s after 5 s | 10 HP/s after 6 s | none; tonics, food and sleep only | 2.1 |
 | Gossip (Cover) | 0.5 | 1.0 | 1.4 | 1.4 | slip rate; Hunch gains ×0.6 / 1.0 / 1.25 / 1.25 |
 | Pursuit (Agency) | 0.6 | 1.0 | 1.4 | 1.4 | encounter chance; Snare gain ×0.8 / 1.0 / 1.15 / 1.15 |
@@ -2159,7 +2183,7 @@ Keep the following deterministic or server-authoritative so multiplayer remains 
 | Pure, deterministic functions (no rendering imports, seeded RNG streams, integer money) | Deed pipeline consumers, Decency, Cover math, Law tiers/bounties, Agency Trail/Dossier/encounter rolls, economy prices, loot rolls, encounter selection, train timetables (`f(time)`), NPC schedule reconstruction, minigame shuffles and AI (poker deck order from `rng("minigame:poker", table, hand)`), capture-car generation, mission DSL evaluation |
 | Server-authoritative later | `world_time_gm`, cash/Fresh Notes/Kitty, bounties, inventory grants, shop stock and robbery cooldowns, train positions, persistent world flags, Town Talk ledgers, mission completion and rewards, save blobs |
 | Per-player (never shared) | Cover/Hunch, Legends, Polish, Agency Dossier (each player is their own runaway heir; design decision for later), Decency |
-| Client-only | camera, HUD, Reflex gauge animation (the *result* of a Reflex is sent as an input event), local time-slow in Brim Dial (must be disabled in multiplayer), Doze time skip (becomes a vote or is disabled) |
+| Client-only | camera, HUD, Habit Check gauge animation (the *result* of a Habit Check is sent as an input event), local time-slow in Brim Dial (must be disabled in multiplayer), Doze time skip (becomes a vote or is disabled) |
 | Systems that would break and need redesign | time skip (sleep, jail, capture travel), slow-motion (gunplay), pause. Flag them now; do not build them in ways that assume a single clock owner beyond the `Clock` service interface |
 
 All gameplay mutations go through command objects (`{cmd, args, tick}`) applied by a `SimHost`; in single-player the SimHost is local. This is the only architectural requirement imposed now.
@@ -2173,12 +2197,12 @@ The most important knobs, where they live, and what they do. JSON path is `file 
 | # | Tunable | Value | Unit | JSON | Section |
 |---|---|---|---|---|---|
 | 1 | Game minutes per real second | 0.5 | gm/s | (engine clock constant) | 1.1 |
-| 2 | Sim tick | 30 | Hz | (engine) | 1.2 |
+| 2 | Sim tick | 60 | Hz | (engine) | 1.2 |
 | 3 | Sight range day / night / lit | 45 / 15 / 30 | m | law → perception | 1.5 |
 | 4 | Awareness fill at 5 m / edge | 60 / 10 | pts/s | law → perception | 1.5 |
 | 5 | Recognition face time; distance day/night | 1.0; 12 / 6 | s; m | law → perception.recognition | 1.5 |
 | 6 | Bandana / full mask recognition multiplier | 3 / 6 | × | law → perception.recognition.cover_mult | 1.5 |
-| 7 | Health regen (Hand) | 15 after 5 | HP/s, s | player → health_regen_by_difficulty | 2.1 |
+| 7 | Health base / max; regen (Hand) | 150 / 180; 15 after 5 | HP; HP/s, s | player → pools, health_regen_by_difficulty | 2.1 |
 | 8 | Sprint cost / stamina regen / delay | 10 / 20 / 1.0 | ST/s, ST/s, s | player → stamina | 2.1 |
 | 9 | Walk / jog / run / sprint | 1.5 / 3.5 / 5.0 / 7.0 | m/s | player → locomotion.modes | 2.3.1 |
 | 10 | Input buffer | 0.2 | s | player → cancel_windows.buffer_s | 2.3.2 |
@@ -2197,8 +2221,8 @@ The most important knobs, where they live, and what they do. JSON path is `file 
 | 23 | Gossip diffusion | 0.03 × G × (0.5 + gossip) | /game h | cover → gossip | 6.2 |
 | 24 | Slip base rate | 1 per 25 | real min | cover → slip_director | 6.5.1 |
 | 25 | Slip cooldown / max per day | 8 / 4 | real min / per game day | cover → slip_director | 6.5.1 |
-| 26 | Target mean Hunch by chapter | 12, 22, 32, 40, 48, 55 | pts | cover → slip_director | 6.5.1 |
-| 27 | Reflex window / success time below line | 3.0 / 1.8 | s | cover → reflex | 6.5.2 |
+| 26 | Target mean Hunch by chapter | 30, 36, 42, 48, 55, 55, 55 | pts | cover → slip_director | 6.5.1 |
+| 27 | Habit Check window / success time below line | 3.0 / 1.8 | s | cover → reflex | 6.5.2 |
 | 28 | Fib window / fatigue base | 4.0 / 0.6^n | s | cover → fib | 6.5.3 |
 | 29 | Polish slip multiplier | 0.5 + Polish/50 | × | cover → slip_director | 6.6 |
 | 30 | Max confidants | 3 | | cover → squint | 6.9 |
@@ -2221,14 +2245,14 @@ The most important knobs, where they live, and what they do. JSON path is `file 
 | 47 | C.O.D. weapon fee | 10% of value | | agency → capture.losses | 10.6 |
 | 48 | Witnessed capture Hunch | +25 flat | pts | agency → capture.cover_costs | 10.7 |
 | 49 | Price region multipliers | 0.90–1.20 | × | economy → region_mult | 11.2 |
-| 50 | Money curve wallet targets | $70 / $320 / $620 / $920 / $1,320 / $1,720 | | economy → money_curve | 11.5 |
+| 50 | Money curve wallet targets | $70 / $290 / $550 / $800 / $1,100 / $1,300 / $1,720 | | economy → money_curve | 11.5 |
 | 51 | Gang split | 40 / 30 / 30 | % | economy → robbery.gang_split | 11.6 |
 | 52 | Camp upgrade total | ≈ $2,800 | | economy → camp.upgrades | 12.3 |
 | 53 | Dues | 10% of Known Take per week | | economy → camp.dues | 12.2 |
 | 54 | Encounter base chance road / wild / town | 0.22 / 0.12 / 0.15 | per check | encounters → rules | 13.1 |
 | 55 | Train cadence main line | 8–12 | real min | economy → trains | 14.1 |
 | 56 | Train ticket | $0.02/km (min $0.25) | | economy → trains | 14.2 |
-| 57 | Habit pool caps | HP 160 / ST 150 / NV 150 | | progression | 15.1 |
+| 57 | Habit pool caps | HP 180 / ST 150 / NV 150 | | progression | 15.1 |
 | 58 | Autosave interval | 10 | real min | save | 18.2 |
 | 59 | Prompt range / cone / sticky | 2.5 / 25 / 0.3 | m / ° / s | controls → prompt_rules | 20.4 |
 | 60 | Difficulty Gossip / Pursuit / Law / Economy | see 21.2 | × | (settings) | 21.2 |
@@ -2304,7 +2328,7 @@ Code layout: pure rules in `game/src/sim/` (no rendering imports), stepped by a 
 | 10 | Law: crimes, reporting race, tiers, spawn rules, bounties, hunters, jail | 6, 7, 9 | 2 | integration test: crime → report → escape across chunks → save/reload → bounty intact |
 | 11 | Economy: shops, price index, wallet, satchel, fences | 1, 9 | 2–3 | |
 | 12 | Trains: timetables, passenger ride, Doze | 1, world rail splines | 2 | train positions are `f(time)` and match after a reload |
-| 13 | **Cover**: Hunch, Gossip, Polish, Slip Director, Reflex, Fib, recognition, Legends, Squint | 6, 8, 11, story roster | 2–3 | a scripted gang-member test bench produces the target Hunch curve |
+| 13 | **Cover**: Hunch, Gossip, Polish, Slip Director, Habit Check, Fib, recognition, Legends, Squint | 6, 8, 11, story roster | 2–3 | a scripted gang-member test bench produces the target Hunch curve |
 | 14 | Family Purse (Wire Home, signet, Fresh Notes, washing, lawyers) | 11, 13 | 3 | |
 | 15 | **Agency**: Trail/Dossier, director, archetypes, Snare, traps | 6, 10, 12, 13 | 3 | encounters respect gaps and camp exclusion |
 | 16 | Capture loop (car generator, routes, complications, losses) | 12, 15 | 3 | 20 generated cars each have ≥ 3 viable routes (automated check) |
@@ -2318,16 +2342,16 @@ Code layout: pure rules in `game/src/sim/` (no rendering imports), stepped by a 
 
 ---
 
-## 26. Open questions (for the owner / coordinator)
+## 26. Open questions (resolved; see `docs/DECISIONS.md`)
 
-1. **Chapter count.** Economy curve, Slip Director targets and Dossier tier floors assume 6 chapters + epilogue. Story agent: confirm or give the count; tables scale proportionally.
-2. **Gang roster traits.** Story must give each member `perceptiveness, gossip, class_resentment, worldliness, can_confide, vice, fondness`. Can any member never be confided in (`can_confide: false`) for plot reasons?
-3. **True unmasking ending.** Does a blown Cover ever end the campaign (alternate ending) or is the Kangaroo Court always recoverable? Systems defaults to recoverable.
-4. **Lasso ownership** (conflict C4): the gunplay doc treats it as a weapon; horse agent may also want it. Systems only needs `lasso_attach(target)`.
-5. **Focus ability pool name.** Systems calls the pool **Nerve**; the gunplay doc also uses "Nerve". Confirm one name for pool and ability so the HUD label is right.
-6. **Melee ownership.** Systems specified melee at requirement level (2.4); the gunplay design also details fist-fighting numbers. Recommend gunplay owns melee feel/numbers and systems keeps only the crime/Cover/Decency hooks.
-7. **Day length** 48 real minutes per game day: world agent must agree (lighting, schedules).
-8. **H.T. property list.** World agent should tag which trains, depots and land offices are Harrowgate-owned (`owner: ht`), as Decency, Law and Agency all branch on it.
+1. **Chapter count:** seven chapters and an epilogue (BRIEF 10). All chapter tables remapped (D22–D24).
+2. **Gang roster traits:** still owed by story (DECISIONS, Gaps). Captain, Lettie and Virgil have `hard_questions_eligible: false` by story rule.
+3. **True unmasking:** the story's Chapter 5 reveal is scripted; the systemic Kangaroo Court stays recoverable (D25).
+4. **Lasso ownership:** gunplay (BRIEF 10); systems listens to `gunplay.lasso_attach`.
+5. **Pool and ability names:** pool Nerve, ability The Gilded Hour (BRIEF 10).
+6. **Melee ownership:** gunplay owns the numbers; systems keeps the hooks (D9).
+7. **Day length:** 48 real minutes (BRIEF 10).
+8. **H.T. property list:** world tags (DECISIONS, world heading).
 
 ---
 

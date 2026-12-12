@@ -1,6 +1,9 @@
 import type { KitArea } from '../../core';
 import { americanLoco, consolidationLoco, switcherLoco } from './locos';
 import { baggageMailCar, dayCoach, diningCar, expressCar, observationCar, parlourCar, sleepingCar } from './passenger';
+import { boxcar, caboose, flatCar, gondolaCar, hopperCar, payrollCar, reeferCar, stockCar, tankCar } from './freight';
+import { privatePlunkettCar } from './privatecar';
+import { electricStreetcar, handcar, horseStreetcar, velocipede } from './small';
 import { tenderCoal, tenderWood } from './tenders';
 
 export const entries: KitArea['entries'] = [
@@ -16,4 +19,20 @@ export const entries: KitArea['entries'] = [
   baggageMailCar,
   expressCar,
   observationCar,
+  privatePlunkettCar,
+  boxcar,
+  stockCar,
+  flatCar,
+  gondolaCar,
+  hopperCar,
+  tankCar,
+  reeferCar,
+  caboose,
+  payrollCar,
+  handcar,
+  velocipede,
+  horseStreetcar,
+  electricStreetcar,
 ];
+import { debugEntry } from './zz_debug';
+entries.push(debugEntry(entries));

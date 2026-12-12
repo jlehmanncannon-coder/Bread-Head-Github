@@ -88,9 +88,9 @@ export class Frame {
     pb.pop();
   }
 
-  collider(m: ModelBuilder, center: Vec3, size: Vec3, tag: string): void {
+  collider(m: ModelBuilder, center: Vec3, size: Vec3, tag: string, material?: string): void {
     if (size[0] < 1e-3 || size[1] < 1e-3 || size[2] < 1e-3) return;
-    m.collider(this.pt(center), this.size(size), tag);
+    m.collider(this.pt(center), this.size(size), tag, undefined, material);
   }
 
   /** A child frame offset in this frame's local space, with extra yaw. */

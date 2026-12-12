@@ -1,0 +1,101 @@
+/** Multi-event renders: sequences, stress tests and verification scenes. */
+import type { AudioEngine } from './engine/mixer';
+import type { RenderOptions } from './engine/offline';
+import { WEAPONS, shotInterval, fireKind } from './sounds/weaponProfile';
+
+export interface Scene {
+  name: string;
+  family: string;
+  seconds: number;
+  kind?: 'sound' | 'check';
+  opts?: RenderOptions;
+  setup: (engine: AudioEngine, start: number) => void;
+}
+
+export const SCENES: Record<string, Scene> = {};
+const add = (s: Scene) => (SCENES[s.name] = s);
+
+// Distance versions of a pistol and a rifle (close, 60 m, 250 m, 800 m).
+for (const wid of ['bellweather_arbiter', 'thackeray_m86_buffalo']) {
+  for (const d of [60, 250, 800]) {
+    add({
+      name: `weapon_fire_distance__${wid}__${d}m`,
+      family: 'firearms_distance',
+      seconds: d / 343 + 3.2,
+      setup: (e) => void e.play('weapon_fire', { weapon_id: wid }, { position: { x: 0, y: 1.6, z: -d }, seed: 7 }),
+    });
+  }
+}
+// Environments for one rifle.
+for (const env of ['open_plain', 'canyon', 'forest', 'street', 'interior', 'cave'] as const) {
+  add({
+    name: `weapon_fire_env__${env}`,
+    family: 'firearms_environment',
+    seconds: 3.8,
+    opts: { environment: env },
+    setup: (e) => void e.play('weapon_fire', { weapon_id: 'thackeray_m73_homesteader' }, { position: { x: 3, y: 1.6, z: -8 }, seed: 3 }),
+  });
+}
+// Slow motion at 0.3x (verification and listening).
+add({
+  name: 'slowmo_0p3__weapon_fire_arbiter',
+  family: 'slow_motion',
+  seconds: 4,
+  opts: { timeScale: 0.3 },
+  setup: (e) => void e.play('weapon_fire', { weapon_id: 'bellweather_arbiter' }, { seed: 1 }),
+});
+add({
+  name: 'slowmo_1p0__weapon_fire_arbiter',
+  family: 'slow_motion',
+  seconds: 4,
+  setup: (e) => void e.play('weapon_fire', { weapon_id: 'bellweather_arbiter' }, { seed: 1 }),
+});
+
+// Forty loud simultaneous voices: the mixer must never exceed full scale.
+add({
+  name: 'stress_forty_voices',
+  family: 'checks',
+  kind: 'check',
+  seconds: 3.5,
+  setup: (e) => {
+    for (let i = 0; i < 40; i++) {
+      const w = WEAPONS[i % WEAPONS.length];
+      const id = fireKind(w) === 'firearm' ? w.id : 'pomfrey_express_double';
+      e.play('weapon_fire', { weapon_id: id }, { position: { x: (i % 7) - 3, y: 1.6, z: -2 - (i % 5) }, seed: i + 1, priority: 50 + (i % 40) });
+    }
+  },
+});
+
+// "Fire six shots" sequences for a few weapons (the demo does this for every weapon).
+for (const wid of ['bellweather_arbiter', 'bellweather_quickstep', 'thackeray_m73_homesteader', 'thackeray_m93_slide_scattergun', 'nordvik_side_gate', 'ostrander_m93']) {
+  const w = WEAPONS.find((x) => x.id === wid)!;
+  const iv = shotInterval(w) + 0.25;
+  add({
+    name: `six_shots__${wid}`,
+    family: 'firearms_sequences',
+    seconds: iv * 6 + 2.5,
+    setup: (e, t0) => {
+      for (let i = 0; i < 6; i++) {
+        const t = t0 + i * iv;
+        e.play('weapon_fire', { weapon_id: wid }, { when: t });
+        const post = cycleEventFor(w.action_type);
+        if (post) e.play(post, {}, { when: t + 0.12 });
+      }
+    },
+  });
+}
+
+export function cycleEventFor(action: string): string | null {
+  switch (action) {
+    case 'lever':
+      return 'lever_throw';
+    case 'pump':
+      return 'pump_cycle';
+    case 'bolt':
+      return 'bolt_open';
+    case 'single_action_revolver':
+      return 'hammer_cock';
+    default:
+      return null;
+  }
+}

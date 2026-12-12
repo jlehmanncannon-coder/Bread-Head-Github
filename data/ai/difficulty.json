@@ -7,7 +7,7 @@
  "presets": [
   {
    "id": "relaxed",
-   "systems_preset_id": "greenhorn",
+   "systems_preset_id": "greenhorn", "display_name": "Greenhorn",
    "gunplay_mirror": {"fire_tokens": 2, "npc_damage_mult": 0.35, "m_diff": 0.7, "telegraph_s": 0.6, "gilded_hour_world_scale": 0.30},
    "tokens": {"fire": 2, "advance": 1, "flank": 1, "throw": 1, "melee_rush": 1, "capture_throw": 1, "offscreen_fire_max": 0},
    "throw_squad_cooldown_s": 14.0,
@@ -30,7 +30,7 @@
   },
   {
    "id": "standard",
-   "systems_preset_id": "hand",
+   "systems_preset_id": "hand", "display_name": "Hand",
    "gunplay_mirror": {"fire_tokens": 3, "npc_damage_mult": 0.5, "m_diff": 1.0, "telegraph_s": 0.6, "gilded_hour_world_scale": 0.40},
    "tokens": {"fire": 3, "advance": 1, "flank": 1, "throw": 1, "melee_rush": 1, "capture_throw": 2, "offscreen_fire_max": 1},
    "throw_squad_cooldown_s": 10.0,
@@ -53,7 +53,7 @@
   },
   {
    "id": "hard",
-   "systems_preset_id": "old_hand",
+   "systems_preset_id": "old_hand", "display_name": "Old Hand",
    "gunplay_mirror": {"fire_tokens": 4, "npc_damage_mult": 0.75, "m_diff": 1.2, "telegraph_s": 0.4, "gilded_hour_world_scale": 0.55},
    "tokens": {"fire": 4, "advance": 2, "flank": 1, "throw": 1, "melee_rush": 2, "capture_throw": 3, "offscreen_fire_max": 1},
    "throw_squad_cooldown_s": 8.0,
@@ -76,7 +76,7 @@
   },
   {
    "id": "legend",
-   "systems_preset_id": "purist",
+   "systems_preset_id": "purist", "display_name": "Purist",
    "gunplay_mirror": {"fire_tokens": 5, "npc_damage_mult": 1.0, "m_diff": 1.4, "telegraph_s": 0.35, "gilded_hour_world_scale": 0.70},
    "tokens": {"fire": 5, "advance": 2, "flank": 2, "throw": 2, "melee_rush": 2, "capture_throw": 3, "offscreen_fire_max": 2},
    "throw_squad_cooldown_s": 7.0,

@@ -9,8 +9,8 @@ export interface PoolChangedEvent {
 }
 
 export interface PlayerDiedEvent {
-  outcome: 'respawn' | 'mission_restart' | 'agency_capture';
-  respawn_at: 'doctor' | 'camp' | 'road' | 'checkpoint' | 'capture_car';
+  outcome: 'respawn' | 'mission_restart' | 'agency_capture' | 'winded';
+  respawn_at: 'doctor' | 'camp' | 'road' | 'checkpoint' | 'capture_car' | 'in_place';
   doctor_fee_c: number;
   legal_fee_c: number;
   time_skip_game_h: number;

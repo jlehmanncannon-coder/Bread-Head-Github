@@ -64,7 +64,8 @@
       "kbm": "Q",
       "pad": "RB tap",
       "owner": "S",
-      "context": "on_foot"
+      "context": "on_foot",
+      "note": "on-screen prompt reads 'Duck behind', never 'Cover' (BRIEF 10); rules code calls it shelter"
     },
     {
       "action": "palaver",
@@ -79,12 +80,12 @@
       "pad": "Y",
       "owner": "S+H",
       "context": "on_foot",
-      "note": "priority rule 20.4"
+      "note": "priority rule 20.4. Hold 0.4 s on a horse: your own horse opens the horse menu; anyone else's is steal_horse"
     },
     {
       "action": "grapple_hogtie",
-      "kbm": "G",
-      "pad": "RB",
+      "kbm": "G (hold 0.4 s on a downed NPC = hogtie)",
+      "pad": "RB (melee lock-on)",
       "owner": "S",
       "context": "melee"
     },
@@ -98,28 +99,28 @@
     {
       "action": "bandana",
       "kbm": "T",
-      "pad": "D-pad Up hold",
+      "pad": "pocket wheel (LB hold, no weapon drawn)",
       "owner": "S",
       "context": "on_foot"
     },
     {
       "action": "emote_wheel",
       "kbm": "U hold",
-      "pad": "D-pad Left hold",
+      "pad": "pocket wheel (LB hold, no weapon drawn)",
       "owner": "S",
       "context": "on_foot"
     },
     {
       "action": "lantern",
       "kbm": "L",
-      "pad": "-",
+      "pad": "pocket wheel (LB hold, no weapon drawn)",
       "owner": "S",
       "context": "on_foot"
     },
     {
       "action": "binoculars",
       "kbm": "B",
-      "pad": "D-pad Up tap",
+      "pad": "pocket wheel (LB hold, no weapon drawn)",
       "owner": "S",
       "context": "on_foot"
     },
@@ -132,17 +133,18 @@
     },
     {
       "action": "shoulder_swap",
-      "kbm": "-",
+      "kbm": "Y",
       "pad": "R3 tap",
       "owner": "S",
       "context": "on_foot"
     },
     {
       "action": "quick_items",
-      "kbm": "7 8 9",
-      "pad": "D-pad Left/Right tap cycle, Right hold use",
+      "kbm": "8 9 0",
+      "pad": "pocket wheel (LB hold, no weapon drawn)",
       "owner": "S",
-      "context": "on_foot"
+      "context": "on_foot",
+      "note": "moved off 7, which is the lasso Draw Point"
     },
     {
       "action": "fire",
@@ -168,36 +170,142 @@
     {
       "action": "holster",
       "kbm": "X (hold 1 s = hands up)",
-      "pad": "(gunplay choice; hold 1 s = hands up)",
+      "pad": "tap the drawn weapon's Draw Point again; hands up = hold B 1 s while holstered",
       "owner": "G",
       "context": "on_foot",
       "note": "systems owns the 1 s hold"
     },
     {
       "action": "weapon_wheel",
-      "kbm": "Tab hold",
-      "pad": "LB hold",
+      "kbm": "Tab: tap = last weapon, hold = Draw Points glance",
+      "pad": "-",
       "owner": "G",
-      "context": "on_foot"
+      "context": "on_foot",
+      "note": "no radial wheel (gunplay I.2); action id kept for compatibility"
     },
     {
       "action": "weapon_slots",
-      "kbm": "1-6, MouseWheel",
-      "pad": "-",
+      "kbm": "Draw Points: 1/2 sidearms, 3/4 long guns, 5 throwables, 6 melee, 7 lasso; MouseWheel cycles (not aiming, on foot)",
+      "pad": "Draw Points: D-pad Right sidearms (hold 0.3 s dual), Up long guns (hold 0.3 s melee), Left throwables (hold 0.3 s lasso)",
       "owner": "G",
-      "context": "on_foot"
+      "context": "on_foot",
+      "note": "gunplay.md I.2"
     },
     {
       "action": "focus_ability",
-      "kbm": "Z, Mouse3",
+      "kbm": "Z",
       "pad": "L3+R3",
       "owner": "G",
+      "context": "on_foot",
+      "note": "The Gilded Hour (toggle). Mouse3 is alt-fire"
+    },
+    {
+      "action": "alt_fire",
+      "kbm": "Mouse3 (middle)",
+      "pad": "LB (weapon drawn)",
+      "owner": "G",
+      "context": "on_foot",
+      "note": "fan, both barrels, cancel throw or bow; dual wield fires the left gun with RMB/LT instead (gunplay E.8)"
+    },
+    {
+      "action": "alt_reload_ammo_type",
+      "kbm": "R hold 0.4 s",
+      "pad": "X hold 0.4 s",
+      "owner": "G",
+      "context": "on_foot",
+      "note": "ammo type, cut-off, Grapeshot toggle"
+    },
+    {
+      "action": "quick_melee",
+      "kbm": "G tap (weapon drawn)",
+      "pad": "RB tap (weapon drawn, enemy within 2 m)",
+      "owner": "G",
+      "context": "on_foot",
+      "note": "weapon-butt strike; otherwise G/RB keep their systems meanings"
+    },
+    {
+      "action": "steady_breath",
+      "kbm": "LeftShift (while aiming)",
+      "pad": "L3 (while aiming)",
+      "owner": "G",
+      "context": "aiming"
+    },
+    {
+      "action": "zero_up_down",
+      "kbm": "MouseWheel (while aiming)",
+      "pad": "D-pad Up / Down (while aiming)",
+      "owner": "G",
+      "context": "aiming"
+    },
+    {
+      "action": "manual_cock",
+      "kbm": "Mouse4 (optional mode)",
+      "pad": "LB (optional mode; alt-fire moves to RB while aiming)",
+      "owner": "G",
+      "context": "on_foot",
+      "note": "off by default"
+    },
+    {
+      "action": "pocket_wheel",
+      "kbm": "-",
+      "pad": "LB hold 0.3 s (no weapon drawn)",
+      "owner": "S",
+      "context": "on_foot",
+      "note": "quick items, binoculars, bandana, emotes, lantern"
+    },
+    {
+      "action": "mounted_gait_wheel",
+      "kbm": "MouseWheel (not aiming)",
+      "pad": "LS magnitude",
+      "owner": "H",
+      "context": "mounted"
+    },
+    {
+      "action": "mounted_cruise",
+      "kbm": "C toggle (double-tap W also)",
+      "pad": "L3 (not aiming)",
+      "owner": "H",
+      "context": "mounted"
+    },
+    {
+      "action": "mounted_sidestep",
+      "kbm": "LeftAlt + A / D (halt or walk)",
+      "pad": "D-pad Left / Right (halt or walk, no weapon drawn)",
+      "owner": "H",
+      "context": "mounted"
+    },
+    {
+      "action": "mounted_calm_pat",
+      "kbm": "F hold = calm; G tap = pat",
+      "pad": "D-pad Down: hold = calm, tap = pat",
+      "owner": "H",
+      "context": "mounted"
+    },
+    {
+      "action": "mounted_cinematic_travel",
+      "kbm": "V hold 1 s (needs waypoint)",
+      "pad": "Y hold 1 s",
+      "owner": "H",
+      "context": "mounted"
+    },
+    {
+      "action": "mounted_dismount",
+      "kbm": "F tap",
+      "pad": "Y tap",
+      "owner": "H",
+      "context": "mounted"
+    },
+    {
+      "action": "horse_menu",
+      "kbm": "F hold 0.4 s on own horse",
+      "pad": "Y hold 0.4 s on own horse",
+      "owner": "H",
       "context": "on_foot"
     },
     {
       "action": "horse_whistle",
-      "kbm": "H",
-      "pad": "D-pad Down tap",
+      "kbm": "H (hold 0.5 s = follow me)",
+      "pad": "D-pad Down tap (hold 0.5 s = follow me)",
       "owner": "H",
       "context": "on_foot"
     },
@@ -281,22 +389,22 @@
     },
     {
       "action": "mounted_spur",
-      "kbm": "LeftShift",
-      "pad": "A",
+      "kbm": "LeftShift tap = gait up, hold 0.3 s while galloping = push",
+      "pad": "A tap = gait up, hold 0.3 s = push",
       "owner": "H",
       "context": "mounted"
     },
     {
       "action": "mounted_jump",
-      "kbm": "Space",
-      "pad": "(horse agent)",
+      "kbm": "Space (also Hold On in the tell window)",
+      "pad": "RB tap (also Hold On in the tell window)",
       "owner": "H",
       "context": "mounted"
     },
     {
       "action": "mounted_brake",
-      "kbm": "C",
-      "pad": "B",
+      "kbm": "S (tap = gait down, hold = brake, hold at halt = reverse)",
+      "pad": "B hold (at halt = reverse)",
       "owner": "H",
       "context": "mounted"
     },
@@ -397,7 +505,9 @@
     "Alt+F4"
   ],
   "unbound_by_default": [
-    "LeftCtrl"
+    "LeftCtrl",
+    "O",
+    "P"
   ],
   "prevent_default": [
     "Alt keydown/keyup (Firefox menu bar)",
@@ -445,42 +555,68 @@
     {
       "id": "C1",
       "what": "dive roll vs gunplay combat dodge",
-      "proposal": "one input; gunplay owns combat properties"
+      "proposal": "one input; gunplay owns combat properties",
+      "resolution": "settled: one input; gunplay owns combat properties"
     },
     {
       "id": "C2",
       "what": "focus ability binding",
-      "proposal": "Z + Mouse3 / L3+R3 reserved for gunplay"
+      "proposal": "Z + Mouse3 / L3+R3 reserved for gunplay",
+      "resolution": "settled: Z / L3+R3 = The Gilded Hour; Mouse3 = alt-fire (DECISIONS D16)"
     },
     {
       "id": "C3",
       "what": "steady aim wants Ctrl",
-      "proposal": "Shift while aiming; Ctrl unsafe in browsers"
+      "proposal": "Shift while aiming; Ctrl unsafe in browsers",
+      "resolution": "settled: Shift / L3 while aiming"
     },
     {
       "id": "C4",
       "what": "lasso owner",
-      "proposal": "gunplay doc already treats lasso as a weapon; systems consumes lasso_attach(target)"
+      "proposal": "gunplay doc already treats lasso as a weapon; systems consumes lasso_attach(target)",
+      "resolution": "settled: gunplay owns the lasso (BRIEF 10); event gunplay.lasso_attach"
     },
     {
       "id": "C5",
       "what": "mount vs use on F/Y",
-      "proposal": "priority list; horse agent may add hold-to-lead"
+      "proposal": "priority list; horse agent may add hold-to-lead",
+      "resolution": "settled: F/Y tap mounts; hold 0.4 s = horse menu (own) or steal (other)"
     },
     {
       "id": "C6",
       "what": "surrender shares holster hold",
-      "proposal": "gunplay keeps tap = holster; hold 1 s = hands up"
+      "proposal": "gunplay keeps tap = holster; hold 1 s = hands up",
+      "resolution": "settled: X tap holster, hold 1 s hands up; pad hands up = B hold 1 s while holstered"
     },
     {
       "id": "C7",
       "what": "weapon slots 1-3 vs Fib 1-3",
-      "proposal": "Fib is modal; weapon switch suspended 4 s"
+      "proposal": "Fib is modal; weapon switch suspended 4 s",
+      "resolution": "settled as proposed"
     },
     {
       "id": "C8",
       "what": "cover sub-controls",
-      "proposal": "gunplay owns peek/blind-fire inputs in cover state"
+      "proposal": "gunplay owns peek/blind-fire inputs in cover state",
+      "resolution": "settled as proposed"
+    },
+    {
+      "id": "C9",
+      "what": "gunplay proposed E for the Gilded Hour, Q last weapon, H holster, T ammo, V quick melee, Z shoulder swap, F alt-fire, A interact (pad), R3 Gilded Hour (pad), RB alt-fire (pad), Y last weapon (pad)",
+      "proposal": "-",
+      "resolution": "settled in this file: Z, Tab tap, X, R hold, G tap, Y, Mouse3, Y, L3+R3, LB, unbound (DECISIONS D16)"
+    },
+    {
+      "id": "C10",
+      "what": "horse doc proposed E mount, hold E horse menu, Q/E sidestep, Ctrl gait down, C cruise vs brake, pad X jump, pad LB calm, pad R3 pat, pad D-pad Up whistle",
+      "proposal": "-",
+      "resolution": "settled in this file: F mount, F hold menu, Alt+A/D sidestep, S tap gait down, C cruise / S hold brake, pad RB jump, pad D-pad Down calm/pat, pad D-pad Down whistle (DECISIONS D17)"
+    },
+    {
+      "id": "C11",
+      "what": "systems pad D-pad items (binoculars, bandana, quick items, emotes) vs gunplay Draw Points on the D-pad",
+      "proposal": "-",
+      "resolution": "Draw Points keep the D-pad; systems items move to the pocket wheel on LB hold with no weapon drawn; whistle keeps D-pad Down tap"
     }
   ],
   "options": {

@@ -12,7 +12,7 @@ import { jitter, wear, type WearOptions } from './wear';
  * Every hat is ONE mesh, so the game can knock it off as a single rigid body.
  */
 
-interface HatCtx {
+export interface HatCtx {
   pb: PartBuilder;
   o: WearOptions;
   rng: Rng;
@@ -32,7 +32,7 @@ interface Crown {
 }
 
 /** The standard crown base that clears the head and under-hat hair. */
-const CB = (w = 0.42, d = 0.395, c = 0.03): P2[] => rr(w, d, c);
+export const CB = (w = 0.42, d = 0.395, c = 0.03): P2[] => rr(w, d, c);
 
 function lerpP(a: P2[], b: P2[], t: number, shift: Vec3): P2[] {
   return a.map(([x, z], i) => [x + (b[i]![0] - x) * t + shift[0] * t, z + (b[i]![1] - z) * t + shift[2] * t] as P2);
@@ -44,7 +44,7 @@ function grow(pts: P2[], g: number): P2[] {
   return pts.map(([x, z]) => [x * (1 + g / hw), z * (1 + g / hd)] as P2);
 }
 
-function crownLoft(c: HatCtx, bottom: P2[], top: P2[], y0: number, y1: number, opts: { capTop?: boolean; shift?: Vec3; color?: number; topColor?: number } = {}): Crown {
+export function crownLoft(c: HatCtx, bottom: P2[], top: P2[], y0: number, y1: number, opts: { capTop?: boolean; shift?: Vec3; color?: number; topColor?: number } = {}): Crown {
   const s = opts.shift ?? [0, 0, 0];
   const shift: Vec3 = [s[0] + c.j(0.025), s[1] + c.j(0.015), s[2] + c.j(0.02)];
   loft(c.pb, bottom, top, y0, y1, opts.color ?? c.crown, { topShift: shift, capTop: opts.capTop, capBottom: false, topColor: opts.topColor });
@@ -58,12 +58,12 @@ function crownAt(cr: Crown, y: number): P2[] {
 }
 
 /** A ribbon band around a crown between heights ya and yb. */
-function band(c: HatCtx, cr: Crown, ya: number, yb: number, color = c.band, g = 0.006): void {
+export function band(c: HatCtx, cr: Crown, ya: number, yb: number, color = c.band, g = 0.006): void {
   loft(c.pb, grow(crownAt(cr, ya), g), grow(crownAt(cr, yb), g), ya, yb, color, { capTop: false, capBottom: false });
 }
 
 /** Front (-Z) surface z of a crown at height y. */
-function frontZ(cr: Crown, y: number): number {
+export function frontZ(cr: Crown, y: number): number {
   return Math.min(...crownAt(cr, y).map((p) => p[1]));
 }
 
@@ -86,7 +86,7 @@ interface BrimOpts {
   pinAngle?: number;
 }
 
-function brim(c: HatCtx, b: BrimOpts): void {
+export function brim(c: HatCtx, b: BrimOpts): void {
   const y = b.y ?? -0.04;
   const t = b.t ?? 0.02;
   const color = b.color ?? c.brim;
@@ -112,7 +112,7 @@ function brim(c: HatCtx, b: BrimOpts): void {
 }
 
 /** Bullet hole, cards in the band, battered patch. */
-function extras(c: HatCtx, cr: Crown, bandY: number): void {
+export function extras(c: HatCtx, cr: Crown, bandY: number): void {
   const { pb, o } = c;
   if (o.bulletHole) {
     const hy = cr.y0 + (cr.y1 - cr.y0) * 0.72;
@@ -139,7 +139,8 @@ function extras(c: HatCtx, cr: Crown, bandY: number): void {
   }
 }
 
-interface HatDef {
+export interface HatDef {
+  category?: string;
   id: string;
   name: string;
   mass: number;
@@ -154,11 +155,11 @@ interface HatDef {
   draw(c: HatCtx): void;
 }
 
-function hat(def: HatDef): KitEntry<WearOptions> {
+export function hat(def: HatDef): KitEntry<WearOptions> {
   return wear({
     id: def.id,
     name: def.name,
-    category: 'wardrobe/hat',
+    category: def.category ?? 'wardrobe/hat',
     tags: def.tags,
     attach: 'head_top',
     slot: 'hat',

@@ -10,7 +10,7 @@ import type { ColliderMeta } from '../physics/physicsWorld';
 /** Structural copy of the kit's model shape, so the engine does not depend on the kit package. */
 export interface PlaceableModel {
   root: THREE.Object3D;
-  colliders: { shape: 'box'; center: [number, number, number]; size: [number, number, number]; rotY?: number; tag?: string }[];
+  colliders: { shape: 'box'; center: [number, number, number]; size: [number, number, number]; rotY?: number; tag?: string; material?: string }[];
   anchors: Record<string, THREE.Object3D>;
   parts: Record<string, THREE.Object3D>;
   meta: Record<string, unknown>;
@@ -51,7 +51,7 @@ export function placeModel<M extends PlaceableModel>(game: Game, model: M, at: {
       const [cx, cy, cz] = c.center;
       const center = { x: pos.x + cx * cos + cz * sin, y: pos.y + cy, z: pos.z - cx * sin + cz * cos };
       colliders.push(game.physics.addStaticBox(center, { x: c.size[0], y: c.size[1], z: c.size[2] }, yaw + (c.rotY ?? 0), {
-        tag: c.tag ?? 'prop', material, ...opts.meta,
+        tag: c.tag ?? 'prop', material: c.material ?? material, ...opts.meta,
       }));
     }
   }

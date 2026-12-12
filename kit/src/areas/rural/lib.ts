@@ -30,11 +30,57 @@ export interface Mover {
   travel_m?: number;
 }
 
+export type Material = 'wood' | 'metal' | 'glass' | 'stone' | 'brick' | 'adobe' | 'cloth' | 'straw' | 'paper' | 'dirt';
+
+const MAT_OF: Partial<Record<keyof typeof PAL, Material>> = {
+  brickRed: 'brick', brickBrown: 'brick', brickYellow: 'brick',
+  stoneLight: 'stone', stoneGrey: 'stone', stoneDark: 'stone', slate: 'stone', chalk: 'stone', coal: 'stone',
+  adobe: 'adobe', plaster: 'adobe',
+  iron: 'metal', ironDark: 'metal', steel: 'metal', gunBlue: 'metal', brass: 'metal', copper: 'metal', tin: 'metal', rust: 'metal', gold: 'metal', nickel: 'metal', tinRoof: 'metal',
+  canvas: 'cloth', cloth: 'cloth', velvet: 'cloth', leather: 'cloth', leatherDark: 'cloth', rope: 'cloth',
+  hay: 'straw', thatch: 'straw',
+  glass: 'glass', glassLit: 'glass', glassDark: 'glass',
+};
+const PAL_RGB = Object.entries(PAL).map(([k, v]) => [k, (v >> 16) & 255, (v >> 8) & 255, v & 255] as [string, number, number, number]);
+const matCache = new Map<number, Material>();
+
+/** Material for a collider from its colour: nearest palette entry, then its family (default wood). */
+export function matOf(color: number): Material {
+  const hit = matCache.get(color);
+  if (hit) return hit;
+  const r = (color >> 16) & 255;
+  const g = (color >> 8) & 255;
+  const b = color & 255;
+  let best = 'woodWarm';
+  let bd = Infinity;
+  for (const [k, pr, pg, pb] of PAL_RGB) {
+    const dd = (pr - r) ** 2 + (pg - g) ** 2 + (pb - b) ** 2;
+    if (dd < bd) {
+      bd = dd;
+      best = k;
+    }
+  }
+  const m = MAT_OF[best as keyof typeof PAL] ?? 'wood';
+  matCache.set(color, m);
+  return m;
+}
+
+export interface DoorMeta {
+  anchor: string;
+  width_m: number;
+  leads: 'outside' | 'room' | 'roof' | 'stairs';
+}
+
 export class Bld {
   readonly m: ModelBuilder;
   readonly b = new PartBuilder();
   readonly rng: Rng;
   readonly movers: Record<string, Mover> = {};
+  /** Door widths by part name, recorded by door(). */
+  readonly doorWidths: Record<string, number> = {};
+  readonly doors: DoorMeta[] = [];
+  ladders = 0;
+  stairs = 0;
 
   constructor(
     readonly name: string,
@@ -45,14 +91,29 @@ export class Bld {
   }
 
   /** Static box, optionally with a matching collider. */
-  box(size: Vec3, center: Vec3, color: number, tag?: string, rot?: Vec3): this {
+  box(size: Vec3, center: Vec3, color: number, tag?: string, rot?: Vec3, material?: Material): this {
     this.b.box(size, center, color, rot ? { rot } : undefined);
-    if (tag) this.m.collider(center, size, tag);
+    if (tag) this.m.collider(center, size, tag, undefined, material ?? matOf(color));
     return this;
   }
 
-  col(center: Vec3, size: Vec3, tag: string, rotY?: number): this {
-    this.m.collider(center, size, tag, rotY);
+  /** Collider only. Without a material it falls back to meta.material. */
+  col(center: Vec3, size: Vec3, tag: string, rotY?: number, material?: Material): this {
+    this.m.collider(center, size, tag, rotY, material);
+    return this;
+  }
+
+  /** Describe a door anchor for the AI (meta.doors). */
+  doorMeta(anchor: string, width_m: number, leads: DoorMeta['leads'] = 'outside'): this {
+    this.doors.push({ anchor, width_m, leads });
+    return this;
+  }
+
+  /** Register a stair run: anchors stairs_N_bottom / stairs_N_top. */
+  stairRun(bottom: Vec3, top: Vec3): this {
+    this.stairs++;
+    this.anchor(`stairs_${this.stairs}_bottom`, bottom);
+    this.anchor(`stairs_${this.stairs}_top`, top);
     return this;
   }
 
@@ -83,6 +144,20 @@ export class Bld {
     // body first in the child list keeps things tidy
     this.m.root.children.unshift(this.m.root.children.pop()!);
     if (Object.keys(this.movers).length) meta.movers = this.movers;
+    meta.material ??= 'wood';
+    meta.storey_height_m ??= 3;
+    // doors: explicit ones first, then every door-ish anchor not yet described
+    const doors = [...this.doors];
+    const known = new Set(doors.map((d) => d.anchor));
+    const dw = this.doorWidths;
+    for (const a of Object.keys(this.m.anchors)) {
+      if (known.has(a) || !(a === 'door' || a.startsWith('door_') || a.endsWith('_door'))) continue;
+      const part = a.endsWith('_door') && !a.startsWith('loft') ? a.replace(/^(.*)_door$/, '$1_door').replace(/^stall_(\d+)_door$/, 'stall_door_$1') : a;
+      let width = dw[part] ?? 0;
+      if (!width && a === 'door') width = (dw.door_l ?? 0) + (dw.door_r ?? 0);
+      doors.push({ anchor: a, width_m: Math.round((width || 1.0) * 100) / 100, leads: a.startsWith('loft') ? 'roof' : 'outside' });
+    }
+    if (doors.length) meta.doors = doors;
     return this.m.finish(meta);
   }
 }
@@ -145,6 +220,8 @@ export interface ShellOpts {
   noCollide?: boolean;
   /** Extra log overhang at the corners. */
   logExt?: number;
+  /** Collider material (defaults from the wall colour). */
+  mat?: Material;
 }
 
 interface SideFrame {
@@ -202,7 +279,7 @@ export function shell(B: Bld, o: ShellOpts): void {
   const frame = o.frame ?? PAL.paintWhite;
   const openings = o.openings ?? [];
   const rng = B.rng.fork('shell');
-  const logH = 0.3;
+  const logH = siding === 'logflat' ? 0.4 : 0.3;
   const ext = o.logExt ?? 0.22;
   const sides: SideFrame[] = [
     { side: 'front', u0: -w / 2, u1: w / 2, f0: -w / 2, f1: w / 2 },
@@ -248,7 +325,7 @@ export function shell(B: Bld, o: ShellOpts): void {
     for (const [ua, ub, ya, yb] of rects) {
       if (!o.noCollide) {
         const { c, s } = sideBox(sf.side, w, d, ua, ub, y0 + ya, y0 + yb, -t, 0);
-        B.col(c, s, 'wall');
+        B.col(c, s, 'wall', undefined, o.mat ?? matOf(o.color));
       }
       if (siding === 'log') {
         const isFB = sf.side === 'front' || sf.side === 'back';
@@ -374,6 +451,10 @@ export function shell(B: Bld, o: ShellOpts): void {
       const a = op.at - op.w / 2;
       const bb = op.at + op.w / 2;
       if (kind === 'window') {
+        if (!o.noCollide) {
+          const wc = sideBox(sf.side, w, d, a, bb, y0 + sill, y0 + Math.min(H, sill + op.h), -t * 0.6, -t * 0.4);
+          B.col(wc.c, wc.s, 'window', undefined, 'glass');
+        }
         const g = sideBox(sf.side, w, d, a, bb, y0 + sill, y0 + sill + op.h, -t * 0.6, -t * 0.4);
         B.b.box(g.s, g.c, glass);
         sideQuad(B.b, sf.side, w, d, op.at - 0.03, op.at + 0.03, y0 + sill, y0 + sill + op.h, -t * 0.4 + 0.004, frame);
@@ -487,10 +568,11 @@ export function door(B: Bld, o: DoorOpts): string {
   const cy = dir[2] * outward[0] - dir[0] * outward[2];
   const openRad = (o.swing ?? 1.65) * Math.sign(cy || 1);
   const holder = B.part(name, pb, pivot, { kind: 'hinge', axis: 'y', open_rad: openRad });
+  B.doorWidths[name] = dw;
   holder.rotation.y = openRad * (o.open ?? 0);
   if (!o.noCollider) {
     const db = sideBox(side, o.w, o.d, o.at - dw / 2, o.at + dw / 2, o.y0, o.y0 + dh, -t, 0);
-    B.col(db.c, db.s, 'door');
+    B.col(db.c, db.s, 'door', undefined, matOf(o.color));
   }
   return name;
 }
@@ -553,8 +635,19 @@ export function gableRoof(B: Bld, o: RoofOpts): void {
     const cz = mz + (Math.sin(theta) * th) / 2;
     const cy = my + (Math.cos(theta) * th) / 2;
     const strips = o.holes ? Math.max(o.strips ?? 8, 3) : 1;
+    const gone = new Set<number>();
+    if (o.holes) {
+      const want = Math.max(1, Math.round((strips - 2) * o.holes));
+      while (gone.size < want) gone.add(rng.int(1, strips - 2));
+    }
     for (let i = 0; i < strips; i++) {
-      if (o.holes && i > 0 && i < strips - 1 && rng.chance(o.holes)) continue;
+      if (gone.has(i)) {
+        // exposed rafter where the boards are gone
+        const sw = len / strips;
+        const x = -len / 2 + sw * (i + 0.5);
+        pb.box([0.1, 0.12, L * 0.95], [x, my - Math.cos(theta) * 0.06, mz - Math.sin(theta) * 0.06], PAL.woodDark, { rot: [theta, 0, 0] });
+        continue;
+      }
       const sw = len / strips;
       const x = -len / 2 + sw * (i + 0.5);
       pb.box([sw - (o.holes ? 0.03 : 0), th, L], [x, cy, cz], shade(o.color, o.holes ? rng.range(-0.08, 0.06) : 0), { rot: [theta, 0, 0] });
@@ -575,7 +668,7 @@ export function gableRoof(B: Bld, o: RoofOpts): void {
   pb.box([len + 0.02, 0.12, 0.2], [0, o.y + rise + th * 0.9, 0], o.ridgeColor ?? shade(o.color, -0.25));
   if (zAxis) pb.pop();
   if (!o.noCollide) {
-    B.col([0, o.y + rise * 0.35, 0], [o.w, rise * 0.7, o.d], 'roof');
+    B.col([0, o.y + rise * 0.35, 0], [o.w, rise * 0.7, o.d], 'roof', undefined, matOf(o.color));
   }
 }
 
@@ -605,7 +698,7 @@ export function shedRoof(
     const sw = len / strips;
     pb.box([sw - (o.holes ? 0.03 : 0), th, L], [-len / 2 + sw * (i + 0.5), cy, cz], shade(o.color, o.holes ? rng.range(-0.1, 0.05) : 0), { rot: [theta, 0, 0] });
   }
-  if (!o.noCollide) B.col([0, (o.yLow + o.yHigh) / 2, 0], [o.w, Math.max(0.2, rise), o.d], 'roof');
+  if (!o.noCollide) B.col([0, (o.yLow + o.yHigh) / 2, 0], [o.w, Math.max(0.2, rise), o.d], 'roof', undefined, matOf(o.color));
 }
 
 /** Triangle infill for the walls under a shed roof (left and right sides). */
@@ -645,6 +738,7 @@ export function steps(B: Bld, x: number, z0: number, h: number, w: number, color
     const zc = z0 + dir * (tread * i + depth / 2);
     B.box([w, r, depth], [x, top - r / 2, zc], shade(color, i % 2 ? -0.06 : 0), 'stairs');
   }
+  B.stairRun([x, 0, z0 - dir * 0.3], [x, h, z0 + dir * (tread * n + 0.2)]);
 }
 
 /** Steps along X (climbing toward +X if dir 1). */
@@ -658,6 +752,7 @@ export function stepsX(B: Bld, x0: number, z: number, h: number, w: number, colo
     const xc = x0 + dir * (tread * i + depth / 2);
     B.box([depth, r, w], [xc, top - r / 2, z], shade(color, i % 2 ? -0.06 : 0), 'stairs');
   }
+  B.stairRun([x0 - dir * 0.3, 0, z], [x0 + dir * (tread * n + 0.2), h, z]);
 }
 
 /** Ladder in the XY plane at z, from y0 to y1. Visual plus a thin `stairs` collider. */
@@ -671,7 +766,10 @@ export function ladder(B: Bld, x: number, z: number, y0: number, y1: number, col
     if (alongZ) B.box([0.04, 0.04, 0.44], [x, y, z], color);
     else B.box([0.44, 0.04, 0.04], [x, y, z], color);
   }
-  B.col([x, y0 + h / 2, z], alongZ ? [0.1, h, 0.5] : [0.5, h, 0.1], 'stairs');
+  B.col([x, y0 + h / 2, z], alongZ ? [0.1, h, 0.5] : [0.5, h, 0.1], 'ladder', undefined, matOf(color));
+  B.ladders++;
+  B.anchor(`ladder_${B.ladders}_bottom`, [x, y0, z]);
+  B.anchor(`ladder_${B.ladders}_top`, [x, y1, z]);
 }
 
 /** Simple fence between two points (axis-aligned or not): posts plus two rails. */
@@ -693,8 +791,8 @@ export function fence(B: Bld, x0: number, z0: number, x1: number, z1: number, h:
     const ax = Math.abs(Math.sin(yaw)) > 0.999 || Math.abs(Math.cos(yaw)) > 0.999;
     if (ax) {
       const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
-      B.col([cx, h / 2, cz], alongX ? [b - a, h, 0.15] : [0.15, h, b - a], tag);
-    } else B.col([cx, h / 2, cz], [0.15, h, b - a], tag, yaw);
+      B.col([cx, h / 2, cz], alongX ? [b - a, h, 0.15] : [0.15, h, b - a], tag, undefined, 'wood');
+    } else B.col([cx, h / 2, cz], [0.15, h, b - a], tag, yaw, 'wood');
   }
 }
 
@@ -756,12 +854,14 @@ export function deck(B: Bld, cx: number, cz: number, w: number, d: number, topY:
 /** Porch with roof placed correctly (wrapper that offsets the roof to the porch's z). */
 export function frontPorch(
   B: Bld,
-  o: { w: number; z: number; depth: number; floorY: number; roofY: number; wallTopY?: number; color: number; post: number; roof: number; railColor?: number; stepsAt?: number; rail?: boolean; x?: number },
+  o: { w: number; z: number; depth: number; floorY: number; roofY: number; wallTopY?: number; color: number; post: number; roof: number; railColor?: number; stepsAt?: number; rail?: boolean; x?: number; raised?: boolean; noSteps?: boolean },
 ): void {
   const x = o.x ?? 0;
   const zc = o.z - o.depth / 2;
   if (o.floorY > 0.05) deck(B, x, zc, o.w, o.depth, o.floorY, o.color, Math.min(o.floorY, 0.2), false);
-  if (o.floorY > 0.25) B.box([o.w - 0.3, o.floorY - 0.2, o.depth - 0.3], [x, (o.floorY - 0.2) / 2, zc], shade(o.color, -0.45));
+  if (o.raised) {
+    for (const sx of [-1, 1]) B.post(x + sx * (o.w / 2 - 0.15), o.z - o.depth + 0.15, 0, o.floorY - 0.2, 0.18, shade(o.post, -0.2), 'prop');
+  } else if (o.floorY > 0.25) B.box([o.w - 0.3, o.floorY - 0.2, o.depth - 0.3], [x, (o.floorY - 0.2) / 2, zc], shade(o.color, -0.45));
   const n = Math.max(2, Math.round(o.w / 2.4) + 1);
   for (let i = 0; i < n; i++) {
     const px = x - o.w / 2 + 0.1 + ((o.w - 0.2) * i) / (n - 1);
@@ -772,10 +872,10 @@ export function frontPorch(
   B.b.push([x, 0, zc]);
   shedRoof(B, { w: o.w, d: o.depth, yLow: o.roofY, yHigh, color: o.roof, over: 0.18, noCollide: true });
   B.b.pop();
-  B.col([x, (o.roofY + yHigh) / 2 + 0.05, zc], [o.w, yHigh - o.roofY + 0.1, o.depth], 'roof');
+  B.col([x, (o.roofY + yHigh) / 2 + 0.05, zc], [o.w, yHigh - o.roofY + 0.1, o.depth], 'roof', undefined, matOf(o.roof));
   const sx = o.stepsAt ?? x;
   const nSteps = Math.max(1, Math.round(o.floorY / 0.2));
-  if (o.floorY > 0.1) steps(B, sx, o.z - o.depth - 0.28 * nSteps, o.floorY, 1.4, o.color);
+  if (o.floorY > 0.1 && !o.noSteps) steps(B, sx, o.z - o.depth - 0.28 * nSteps, o.floorY, 1.4, o.color);
   if (o.rail) {
     const rc = o.railColor ?? o.post;
     const zf = o.z - o.depth + 0.12;
@@ -784,7 +884,7 @@ export function frontPorch(
       if (b - a < 0.2) continue;
       B.box([b - a, 0.08, 0.1], [(a + b) / 2, o.floorY + 0.85, zf], rc);
       B.box([b - a, 0.06, 0.06], [(a + b) / 2, o.floorY + 0.2, zf], rc);
-      B.col([(a + b) / 2, o.floorY + 0.45, zf], [b - a, 0.9, 0.12], 'cover_low');
+      B.col([(a + b) / 2, o.floorY + 0.45, zf], [b - a, 0.9, 0.12], 'cover_low', undefined, 'wood');
       for (let u = a + 0.25; u < b - 0.05; u += 0.5) B.b.box([0.045, 0.62, 0.045], [u, o.floorY + 0.53, zf], rc);
     }
   }
@@ -818,7 +918,7 @@ export function bed(B: Bld, x: number, z: number, y: number, rotY = 0, blanket: 
 export function table(B: Bld, x: number, z: number, y: number, w = 1.2, d = 0.8, color: number = PAL.woodWarm): void {
   B.b.box([w, 0.06, d], [x, y + 0.75, z], color);
   for (const sx of [-1, 1]) B.b.box([0.08, 0.72, d * 0.7], [x + sx * (w / 2 - 0.12), y + 0.36, z], shade(color, -0.2));
-  B.col([x, y + 0.39, z], [w, 0.78, d], 'cover_low');
+  B.col([x, y + 0.39, z], [w, 0.78, d], 'flippable', undefined, 'wood');
 }
 
 export function stove(B: Bld, x: number, z: number, y: number, roofY: number, anchorName = 'chimney_smoke'): void {

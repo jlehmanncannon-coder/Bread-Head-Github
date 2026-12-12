@@ -133,29 +133,37 @@ export function buildImpulse(spec: EnvironmentSpec, sampleRate: number, seed = 1
     const rng = new Rng(seed * 7919 + ch * 104729 + n);
     const d = out[ch];
     // Diffuse tail: noise x exponential decay, through a one-pole lowpass whose cutoff falls with time.
+    // Normalised so the tail's total energy equals diffuse^2 (diffuse = reverberant/direct amplitude ratio).
     const pre = Math.floor(spec.predelay * sampleRate);
+    const tail = new Float32Array(n);
     let lp = 0;
+    let e = 0;
     for (let i = pre; i < n; i++) {
       const t = (i - pre) / sampleRate;
       const env = Math.exp((-6.9 * t) / spec.rt60);
-      // coefficient: near 1 = bright, falls with time by damping
       const bright = Math.max(0.03, 1 - spec.damping * Math.min(1, t / spec.rt60) - 0.2 * spec.damping);
       const w = rng.next() * 2 - 1;
       lp += bright * (w - lp);
       const fadeIn = Math.min(1, t / 0.01);
-      d[i] += lp * env * spec.diffuse * fadeIn;
+      tail[i] = lp * env * fadeIn;
+      e += tail[i] * tail[i];
     }
-    // Discrete echoes: short smeared bursts, lowpassed, slightly different per channel.
+    const k = spec.diffuse / Math.sqrt(e || 1);
+    for (let i = 0; i < n; i++) d[i] += tail[i] * k;
+    // Discrete echoes: a reflection is a delayed, lowpassed copy of the direct sound: a main tap
+    // (amplitude = gain at low frequencies) plus a few small scattered taps, through a one-pole lowpass.
     for (const [time, gain, lpHz] of spec.echoes) {
       const t = time * (1 + (ch ? 0.012 : -0.012) * rng.next());
       const start = Math.floor(t * sampleRate);
-      const len = Math.floor(0.006 * sampleRate + time * 0.01 * sampleRate);
+      const spread = Math.floor((0.002 + time * 0.004) * sampleRate);
+      const taps = new Float32Array(spread + 600);
+      taps[0] = 0.8;
+      for (let j = 0; j < 6; j++) taps[1 + Math.floor(rng.next() * spread)] += (rng.next() < 0.5 ? -1 : 1) * 0.25 * rng.next();
       const a = 1 - Math.exp((-2 * Math.PI * lpHz) / sampleRate);
       let y = 0;
-      for (let k = 0; k < len + 400 && start + k < n; k++) {
-        const x = k < len ? (rng.next() * 2 - 1) * Math.sin((Math.PI * k) / len) : 0;
-        y += a * (x - y);
-        d[start + k] += y * gain * 2.2;
+      for (let k2 = 0; k2 < taps.length && start + k2 < n; k2++) {
+        y += a * (taps[k2] - y);
+        d[start + k2] += y * gain;
       }
     }
     // Fade the last 5 % so the IR never ends on a step.

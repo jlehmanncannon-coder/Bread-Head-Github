@@ -1,0 +1,48 @@
+{
+ "seeds": 5000,
+ "viable_routes": {
+  "bribe_porter": "72.0%",
+  "emergency_brake": "33.7%",
+  "feign_illness": "60.0%",
+  "gift_carriage": "8.1%",
+  "mail_yourself": "20.9%",
+  "outdrink_escort": "23.3%",
+  "pose_as_staff": "13.5%",
+  "roof_run": "85.3%",
+  "uncouple": "35.8%",
+  "window_leap": "88.3%"
+ },
+ "complications": {
+  "brass_band": "21.8%",
+  "bridge": "22.3%",
+  "dinner_service": "23.3%",
+  "fitting": "22.3%",
+  "locked_trunk": "22.1%",
+  "mothers_letter": "22.3%",
+  "portrait_sitting": "21.5%",
+  "second_heir_impersonator": "22.0%",
+  "water_stop": "22.4%"
+ },
+ "modules": {
+  "agent_car": "100.0%",
+  "baggage": "100.0%",
+  "dining_saloon": "48.0%",
+  "flatcar_with_a_carriage": "14.8%",
+  "galley": "26.8%",
+  "mail_car": "32.0%",
+  "observation": "27.0%",
+  "private_parlour": "100.0%",
+  "sleeper": "26.5%"
+ },
+ "viable_count_hist": {
+  "3": 1396,
+  "4": 1473,
+  "5": 1181,
+  "6": 664,
+  "7": 217,
+  "8": 66,
+  "9": 3
+ },
+ "distinct_route_sets": 296,
+ "repaired": "12.6%"
+}

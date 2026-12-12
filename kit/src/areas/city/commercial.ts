@@ -208,7 +208,7 @@ export const gentlemensClub: KitEntry<{ lit: boolean }> = {
       for (let y = 0.6; y < gH - 0.3; y += 0.6) rect(b, 1.4, y, W / 2 - 0.45, y + 0.05, -0.013, shade(PAL.stoneLight, -0.25));
       // piano-nobile balcony with balusters
       slab(b, [W - 2, 0.25, 1.0], [0, gH + 0.12, -0.5], shade(PAL.stoneLight, 0.15), NO_BACK);
-      for (let x = -W / 2 + 1.3; x <= W / 2 - 1.29; x += 0.45) b.prism(0.09, 0.75, 4, [x, gH + 0.62, -0.88], shade(PAL.stoneLight, 0.15));
+      for (let x = -W / 2 + 1.3; x <= W / 2 - 1.29; x += 0.45) slab(b, [0.09 * 1.6, 0.75, 0.09 * 1.6], [x, gH + 0.62, -0.88], shade(PAL.stoneLight, 0.15), 1 | 2 | 16 | 32);
       slab(b, [W - 2, 0.12, 0.25], [0, gH + 1.05, -0.88], shade(PAL.stoneLight, 0.15));
       ctx.colMM([-W / 2 + 1, gH, -1.0], [W / 2 - 1, gH + 0.25, 0], 'floor');
       ctx.colMM([-W / 2 + 1, gH + 0.25, -1.0], [W / 2 - 1, gH + 1.1, -0.76], 'cover_low');

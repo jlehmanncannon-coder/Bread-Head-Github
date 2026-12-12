@@ -56,7 +56,7 @@ export const tenement: KitEntry<TenementOptions> = {
       });
       const poleZ = D / 2 + 6;
       slab(ctx.b, [0.2, gH + (N - 2) * sH + 1.5, 0.2], [0, (gH + (N - 2) * sH + 1.5) / 2, poleZ], PAL.woodWeathered);
-      ctx.colMM([-0.1, 0, poleZ - 0.1], [0.1, gH + (N - 2) * sH + 1.5, poleZ + 0.1], 'prop');
+      ctx.colMM([-0.1, 0, poleZ - 0.1], [0.1, gH + (N - 2) * sH + 1.5, poleZ + 0.1], 'prop', 'wood');
       for (let s = 1; s < N; s++) {
         const y = gH + (s - 1) * sH + 1.6;
         for (const x of [-W / 4, W / 4]) {
@@ -92,7 +92,7 @@ function areaRailing(ctx: Ctx, info: BlockInfo): void {
     slab(b, [c - a, 0.05, 0.05], [(a + c) / 2, 1.0, z], PAL.ironDark);
     slab(b, [c - a, 0.05, 0.05], [(a + c) / 2, 0.15, z], PAL.ironDark);
     for (let x = a + 0.15; x < c - 0.05; x += 0.3) slab(b, [0.03, 0.95, 0.03], [x, 0.58, z], PAL.ironDark, 16 | 32);
-    ctx.colMM([a, 0, z - 0.05], [c, 1.05, z + 0.05], 'cover_low');
+    ctx.colMM([a, 0, z - 0.05], [c, 1.05, z + 0.05], 'cover_low', 'metal');
   }
   for (const x of [gap0, gap1]) {
     slab(b, [0.1, 1.25, 0.1], [x, 0.62, z], PAL.ironDark);

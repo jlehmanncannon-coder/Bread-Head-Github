@@ -44,7 +44,8 @@ export interface NoiseLayer extends LayerBase {
 export interface ToneLayer extends LayerBase {
   type?: OscillatorType;
   wave?: PeriodicWave;
-  f: number;
+  /** Start frequency (Hz). Optional when fPoints is given. */
+  f?: number;
   /** Frequency glide: to fEnd over fTime (exponential unless fLin). */
   fEnd?: number;
   fTime?: number;
@@ -180,9 +181,9 @@ export class Synth {
     const v = this.params[key];
     return typeof v === 'number' && Number.isFinite(v) ? v : def;
   }
-  str<T extends string>(key: string, def: T): T {
+  str(key: string, def: string): string {
     const v = this.params[key];
-    return (typeof v === 'string' ? v : def) as T;
+    return typeof v === 'string' ? v : def;
   }
   bool(key: string, def: boolean): boolean {
     const v = this.params[key];
@@ -336,7 +337,7 @@ export class Synth {
         else fr.exponentialRampToValueAtTime(Math.max(1, this.F(f)), this.T(at + t));
       }
     } else {
-      fr.setValueAtTime(this.F(o.f), this.T(at));
+      fr.setValueAtTime(this.F(o.f ?? 440), this.T(at));
       if (o.fEnd !== undefined) {
         const tt = this.T(at + (o.fTime ?? 0.1));
         if (o.fLin) fr.linearRampToValueAtTime(this.F(o.fEnd), tt);
@@ -480,3 +481,12 @@ export const smoothstep = (a: number, b: number, x: number): number => {
 };
 export const dbToGain = (db: number): number => Math.pow(10, db / 20);
 export const midiToHz = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
+
+/** Wrap a body that builds layers on a Synth into a SoundFn. */
+export function oneShot(body: (s: Synth) => void): import('./types').SoundFn {
+  return (ctx, dest, p, rng) => {
+    const s = new Synth(ctx, dest, p, rng);
+    body(s);
+    return s.handle();
+  };
+}

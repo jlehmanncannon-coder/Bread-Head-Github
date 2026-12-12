@@ -1,4 +1,5 @@
-import { ModelBuilder, PAL, PartBuilder, drawText, shade } from '../../core';
+import { ModelBuilder, PAL, PartBuilder, shade } from '../../core';
+import { vText } from './text';
 import type { KitEntry, Vec3 } from '../../core';
 import {
   VPAL, archEnd, archShell, beam, bench, boxCol, brakeLever, extrudeX, face, face2, finishVehicle,
@@ -9,7 +10,7 @@ import { frontSeat, steps } from './wagons';
 /** Rear-facing bench: cushion top at y, back toward -Z. */
 function benchBack(pb: PartBuilder, c: Vec3, w: number, d: number, color: number, back: number, cushion: number): void {
   pb.box([w, 0.08, d], [c[0], c[1] - 0.04, c[2]], cushion);
-  pb.box([w, back, 0.06], [c[0], c[1] + back / 2, c[2] - d / 2 + 0.03], color);
+  if (back > 0) pb.box([w, back, 0.06], [c[0], c[1] + back / 2, c[2] - d / 2 + 0.03], color);
 }
 
 /**
@@ -63,7 +64,7 @@ const stagecoach: KitEntry<CoachOpts> = {
     const rF = 0.55, rR = 0.75, track = 1.62;
     const gear = runningGear(m, b, {
       wheelbase: 2.55, track, rF, rR, wood: shade(wheelC, -0.2), team, draught: 'pole', poleLen: 3.3, top: 0.92,
-      wheel: { rim: wheelC, spokes: 8, sides: 12, w: 0.09 }, bolsterW: 1.2,
+      wheel: { rim: wheelC, spokes: 8, sides: 10, w: 0.09 }, bolsterW: 1.2,
     });
     const hw = 0.64, yB = 0.98, yW = 1.24, yT = 2.25, zE = 1.02;
     const dark = shade(bodyC, -0.45);
@@ -82,9 +83,8 @@ const stagecoach: KitEntry<CoachOpts> = {
       for (const zc of [-0.68, 0.68]) {
         const z0 = zc - 0.22, z1 = zc + 0.22;
         face(b, [[s * (hw + 0.002), 1.68, z0], [s * (hw + 0.002), 1.68, z1], [s * (hw + 0.002), 2.08, z1], [s * (hw + 0.002), 2.08, z0]], [s, 0, 0], shade(PAL.velvet, -0.45));
-        b.box([0.07, 0.07, 0.48], [s * (hw + 0.01), 2.12, zc], PAL.leather); // rolled curtain
       }
-      for (const z of [-1.04, -0.35, 0.35, 1.04]) b.box([0.06, upH, 0.05], [s * hw, yW + upH / 2, z], dark);
+      for (const z of [-0.35, 0.35]) b.box([0.06, upH, 0.05], [s * hw, yW + upH / 2, z], dark);
       b.box([0.1, 0.05, 0.14], [s * (hw + 0.05), 0.92, 0.12], PAL.iron); // step iron
     }
     b.box([2 * hw - 0.1, 0.05, 2 * zE - 0.1], [0, yB + 0.1, 0], shade(PAL.woodDark, -0.2));
@@ -127,9 +127,7 @@ const stagecoach: KitEntry<CoachOpts> = {
     m.anchor('seat_driver', [0.3, seatY, zD]);
     m.anchor('seat_shotgun', [-0.3, seatY, zD]);
     beam(b, [0, 1.62, -1.56], [0, 1.28, -2.0], 1.25, shade(bodyC, -0.15), 0.04); // footboard
-    for (const s of [-1, 1]) beam(b, [s * 0.64, 1.75, -1.56], [s * 0.64, 1.45, -1.98], 0.04, dark, 0.25);
     b.box([0.42, 0.24, 0.28], [-0.3, 1.47, -1.7], PAL.woodPale); // express box
-    b.box([0.44, 0.04, 0.3], [-0.3, 1.6, -1.7], PAL.iron);
     m.anchor('strongbox', [-0.3, 1.47, -1.7]);
     brakeLever(m, [0.7, 1.6, -1.5], 0.85);
     for (const s of [-1, 1]) {
@@ -139,7 +137,6 @@ const stagecoach: KitEntry<CoachOpts> = {
     m.anchor('lantern', [-0.74, 2.0, -1.1]);
     m.anchor('lantern_r', [0.74, 2.0, -1.1]);
     // rear boot, leather apron as a part hinged at the top
-    b.box([1.24, 0.12, 0.6], [0, 1.08, 1.34], PAL.ironDark);
     b.box([1.2, 0.68, 0.5], [0, 1.48, 1.3], shade(PAL.leatherDark, 0.1));
     const flap = new PartBuilder();
     flap.box([1.26, 0.74, 0.04], [0, -0.37, 0.02], PAL.leather);
@@ -194,7 +191,7 @@ const prison: KitEntry<PrisonOpts> = {
     for (const s of [-1, 1]) {
       b.box([0.05, low, z1 - z0], [s * (hw - 0.025), y0 + 0.06 + low / 2, (z0 + z1) / 2], c);
       b.box([0.06, 0.08, z1 - z0], [s * (hw - 0.02), yTop - 0.06, (z0 + z1) / 2], trim);
-      const n = 9;
+      const n = 8;
       for (let i = 1; i < n; i++) {
         b.push([s * (hw - 0.025), y0 + 0.06 + low + (H - low) / 2, z0 + (i * (z1 - z0)) / n]);
         openBar(b, 0.03, (H - low) / 2, 0.03, PAL.ironDark);
@@ -296,15 +293,9 @@ const hearse: KitEntry<{ doorOpenRad: number }> = {
       for (let i = 0; i <= n; i++) {
         const z = z0 + 0.04 + (i * (L - 0.08)) / n;
         b.box([0.08, yC - yG, 0.08], [s * (hw - 0.03), (yG + yC) / 2, z], c);
-        b.box([0.1, 0.08, 0.1], [s * (hw - 0.03), yC - 0.08, z], trim);
       }
       const x = s * (hw - 0.03);
       face2(b, [[x, yG + 0.02, z0 + 0.08], [x, yG + 0.02, z1 - 0.08], [x, yC - 0.02, z1 - 0.08], [x, yC - 0.02, z0 + 0.08]], [s, 0, 0], PAL.glass, PAL.glassDark);
-      // curtains tied at the posts
-      for (let i = 0; i < n; i++) {
-        const z = z0 + 0.04 + ((i + 0.5) * (L - 0.08)) / n;
-        b.box([0.03, 0.12, (L - 0.08) / n - 0.1], [s * (hw - 0.07), yC - 0.12, z], PAL.velvet);
-      }
     }
     face2(b, [[-hw, yG, z0 + 0.02], [hw, yG, z0 + 0.02], [hw, yC, z0 + 0.02], [-hw, yC, z0 + 0.02]], [0, 0, -1], PAL.glassDark, PAL.glassDark);
     // the coffin within
@@ -501,13 +492,12 @@ const stateCarriage: KitEntry<{ doorOpenRad: number; team: 4 | 6 }> = {
     const track = 1.78, rF = 0.6, rR = 0.82;
     const gear = runningGear(m, b, {
       wheelbase: 2.9, track, rF, rR, wood: gd, metal: gd, team, draught: 'pole', poleLen: 3.4, top: 1.0,
-      wheel: { rim: c, tire: gd, spoke: g, hub: g, spokes: 8, sides: 12, w: 0.1 }, bolsterW: 1.3,
+      wheel: { rim: c, tire: gd, spoke: g, hub: g, spokes: 8, sides: 10, w: 0.1 }, bolsterW: 1.3,
     });
     const hw = 0.7, yB = 1.08, yW = 1.62, yT = 2.6, zE = 1.12;
     // the swelling gilded belly
     extrudeX(b, [[-0.72, yB], [0.72, yB], [1.12, 1.38], [1.2, yW], [-1.2, yW], [-1.12, 1.38]], -hw, hw, c);
     b.box([2 * hw + 0.05, 0.06, 2.46], [0, yW, 0], g);
-    b.box([2 * hw + 0.05, 0.05, 1.5], [0, yB + 0.02, 0], g);
     for (const s of [-1, 1] as const) sideText(b, 'HARROWGATE', s, hw, 1.3, 0, 0.17, g, 1.7);
     // upper body: glass all round, gilt posts and mouldings
     const upH = yT - yW;
@@ -520,13 +510,11 @@ const stateCarriage: KitEntry<{ doorOpenRad: number; team: 4 | 6 }> = {
       }
       b.box([0.05, 0.14, 0.72], [x, yT - 0.07, 0], c);
       for (const z of [-zE, -0.36, 0.36, zE]) b.box([0.08, upH, 0.08], [s * hw, yW + upH / 2, z], g);
-      // footman's grab straps on the back corners
-      b.box([0.04, 0.5, 0.04], [s * 0.45, 2.2, zE + 0.06], PAL.leatherDark);
     }
     face2(b, [[-0.5, 1.95, -zE - 0.032], [0.5, 1.95, -zE - 0.032], [0.5, 2.45, -zE - 0.032], [-0.5, 2.45, -zE - 0.032]], [0, 0, -1], PAL.glass, PAL.glassDark);
     b.box([2 * hw - 0.1, 0.05, 2 * zE - 0.1], [0, yB + 0.2, 0], PAL.velvet);
-    benchBack(b, [0, 1.7, -0.75], 2 * hw - 0.1, 0.45, PAL.velvet, 0.6, shade(PAL.velvet, 0.15));
-    bench(b, [0, 1.7, 0.75], 2 * hw - 0.1, 0.45, PAL.velvet, 0.6, shade(PAL.velvet, 0.15));
+    benchBack(b, [0, 1.7, -0.75], 2 * hw - 0.1, 0.45, PAL.velvet, 0.0, shade(PAL.velvet, 0.15));
+    bench(b, [0, 1.7, 0.75], 2 * hw - 0.1, 0.45, PAL.velvet, 0.0, shade(PAL.velvet, 0.15));
     m.anchor('seat_1', [-0.3, 1.7, -0.72], [0, Math.PI, 0]);
     m.anchor('seat_2', [0.3, 1.7, -0.72], [0, Math.PI, 0]);
     m.anchor('seat_3', [-0.3, 1.7, 0.72]);
@@ -536,13 +524,11 @@ const stateCarriage: KitEntry<{ doorOpenRad: number; team: 4 | 6 }> = {
     b.box([2 * hw + 0.06, 0.1, 2 * zE + 0.06], [0, yT + 0.13, 0], c);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const p: Vec3 = [sx * (hw + 0.04), yT + 0.18, sz * (zE + 0.04)];
-      b.prism(0.08, 0.18, 5, [p[0], p[1] + 0.09, p[2]], g, { radiusTop: 0.03 });
-      b.prism(0.05, 0.45, 5, [p[0], p[1] + 0.4, p[2]], PAL.paintWhite, { radiusTop: 0.15 });
-      b.prism(0.15, 0.22, 5, [p[0], p[1] + 0.73, p[2]], PAL.paintWhite, { radiusTop: 0 });
+      b.prism(0.05, 0.45, 4, [p[0], p[1] + 0.22, p[2]], PAL.paintWhite, { radiusTop: 0.15 });
+      b.prism(0.15, 0.22, 4, [p[0], p[1] + 0.55, p[2]], PAL.paintWhite, { radiusTop: 0 });
     }
     for (const s of [-1, 1]) {
       b.box([0.04, 0.04, 2 * zE], [s * (hw + 0.04), yT + 0.3, 0], g);
-      b.box([0.03, 0.12, 2 * zE - 0.1], [s * (hw + 0.04), yT + 0.24, 0], shade(c, -0.3));
     }
     b.box([0.5, 0.1, 0.5], [0, yT + 0.23, 0], PAL.velvet);
     b.prism(0.16, 0.26, 5, [0, yT + 0.41, 0], g, { radiusTop: 0.24 });
@@ -551,7 +537,6 @@ const stateCarriage: KitEntry<{ doorOpenRad: number; team: 4 | 6 }> = {
     // braces (gilt C-springs) front and back
     for (const s of [-1, 1]) for (const z of [-1.4, 1.4]) {
       beam(b, [s * 0.5, 1.0, z], [s * 0.5, 1.5, z + (z < 0 ? -0.12 : 0.12)], 0.08, g);
-      beam(b, [s * 0.5, 1.5, z + (z < 0 ? -0.12 : 0.12)], [s * 0.5, 1.45, z * 0.82], 0.06, PAL.leatherDark);
     }
     // the coachman's box with a fringed hammercloth bearing the family H
     const zS = -1.6, seatY = 2.45;
@@ -559,7 +544,7 @@ const stateCarriage: KitEntry<{ doorOpenRad: number; team: 4 | 6 }> = {
     b.box([1.34, 0.06, 0.74], [0, 2.32, zS], g);
     b.box([1.34, 0.08, 0.74], [0, 1.56, zS], g);
     b.box([0.4, 0.4, 0.02], [0, 1.95, zS - 0.36], g);
-    drawText(b, 'H', { height: 0.3, center: [0, 1.95, zS - 0.375], color: c });
+    vText(b, 'H', { height: 0.3, center: [0, 1.95, zS - 0.375], color: c });
     bench(b, [0, seatY, zS + 0.05], 1.2, 0.42, c, 0.2, PAL.velvet);
     m.anchor('seat_driver', [0.3, seatY, zS + 0.05]);
     m.anchor('seat_shotgun', [-0.3, seatY, zS + 0.05]);

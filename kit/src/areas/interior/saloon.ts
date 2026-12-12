@@ -55,7 +55,7 @@ const barCounter = def({
     }
     m.anchor('bartender', [0, 0, 0.75]);
     m.collider([0, 0.55, 0], [L + 0.1, 1.1, 0.7], 'cover_low');
-    return { material: 'wood', breakable: false, interact: 'drink', footprint_m: [L + 0.1, 0.7], height_m: 1.1, front: 'customers on -Z, bartender on +Z' };
+    return { material: 'wood', breakable: true, destructible_hits: 30, interact: 'drink', footprint_m: [L + 0.1, 0.7], height_m: 1.1, front: 'customers on -Z, bartender on +Z' };
   },
 });
 
@@ -101,7 +101,7 @@ const backBar = def({
     bx(b, [W + 0.24, 0.05, 0.42], [0, 2.49, 0.08], wood);
     m.anchor('stand', [0, 0, -0.6], [0, Math.PI, 0]);
     m.collider([0, 1.25, 0.03], [W + 0.2, 2.5, 0.55], 'cover_high');
-    return { material: 'wood', breakable: true, interact: 'loot', footprint_m: [W, 0.55], mount: 'wall', note: 'Mirror and bottles shatter; spawn glass debris on hit.' };
+    return { material: 'wood', breakable: true, destructible_hits: 12, interact: 'loot', footprint_m: [W, 0.55], mount: 'wall', note: 'Mirror and bottles shatter; spawn glass debris on hit.' };
   },
 });
 
@@ -159,7 +159,7 @@ const roundTable = def({
       const a = (i / 4) * Math.PI * 2 + Math.PI;
       m.anchor(`seat_${i + 1}`, [Math.sin(a) * (r + 0.32), 0.45, Math.cos(a) * (r + 0.32)], [0, a, 0]);
     }
-    m.collider([0, 0.375, 0], [r * 1.5, 0.75, r * 1.5], 'cover_low');
+    m.collider([0, 0.375, 0], [r * 1.5, 0.75, r * 1.5], 'flippable');
     return { ...tableMeta(r * 2, r * 2, 0.75), seats: 4, seat_anchor_note: 'Seat anchors mark where chairs go; no chairs included.' };
   },
 });
@@ -182,7 +182,7 @@ const squareTable = def({
       const a = (i / 4) * Math.PI * 2 + Math.PI;
       m.anchor(`seat_${i + 1}`, [Math.sin(a) * (s / 2 + 0.3), 0.45, Math.cos(a) * (s / 2 + 0.3)], [0, a, 0]);
     }
-    m.collider([0, 0.375, 0], [s, 0.75, s], 'cover_low');
+    m.collider([0, 0.375, 0], [s, 0.75, s], 'flippable');
     return { ...tableMeta(s, s, 0.75), seats: 4 };
   },
 });
@@ -262,7 +262,7 @@ const uprightPiano = def({
     m.anchor('stand', [0, 0, -0.75]);
     m.collider([0, 0.65, 0.03], [W, 1.3, 0.56], 'cover_low');
     m.collider([0, 0.25, -0.78], [0.8, 0.5, 0.34], 'prop');
-    return { material: 'wood', breakable: false, interact: 'play', footprint_m: [W, 1.0], parts_note: 'lid rotates -X to open; key_cover rotates -X to fold up' };
+    return { material: 'wood', breakable: true, destructible_hits: 20, interact: 'play', footprint_m: [W, 1.0], parts_note: 'lid rotates -X to open; key_cover rotates -X to fold up' };
   },
 });
 
@@ -294,7 +294,7 @@ const pokerTable = def({
       m.anchor(`seat_${i + 1}`, [Math.sin(a) * (R + 0.32), 0.45, Math.cos(a) * (R + 0.32)], [0, a, 0]);
     }
     m.anchor('pot', [0, 0.77, 0]);
-    m.collider([0, 0.39, 0], [R * 1.85, 0.78, R * 1.85], 'cover_low');
+    m.collider([0, 0.39, 0], [R * 1.85, 0.78, R * 1.85], 'flippable');
     return { ...tableMeta(R * 2, R * 2, 0.8), material: 'wood', interact: 'play', game: 'poker', seats: 6 };
   },
 });
@@ -327,7 +327,7 @@ const faroTable = def({
     for (let k = 0; k < 5; k++) bx(b, [0.016, 0.016, 0.016], [0.3 + rng.range(0, 0.2), 0.798, 0.26 + rng.int(0, 3) * 0.025], PAL.paintWhite, { skip: 'b' });
     m.anchor('dealer', [0, 0.45, D / 2 + 0.3]);
     for (let k = 0; k < 4; k++) m.anchor(`seat_${k + 1}`, [-0.45 + k * 0.3, 0.45, -D / 2 - 0.3], [0, Math.PI, 0]);
-    m.collider([0, 0.375, 0], [W, 0.75, D], 'cover_low');
+    m.collider([0, 0.375, 0], [W, 0.75, D], 'flippable');
     return { ...tableMeta(W, D, 0.76), interact: 'play', game: 'faro', seats: 4 };
   },
 });
@@ -359,7 +359,7 @@ const blackjackTable = def({
     for (const x of [-0.6, 0.6]) bx(b, [0.08, 0.66, 0.08], [x, 0.33, 0.1], shade(wood, -0.15), { skip: 't' });
     bx(b, [0.08, 0.66, 0.08], [0, 0.33, -0.45], shade(wood, -0.15), { skip: 't' });
     m.anchor('dealer', [0, 0, 0.65]);
-    m.collider([0, 0.39, -0.2], [1.9, 0.78, 0.9], 'cover_low');
+    m.collider([0, 0.39, -0.2], [1.9, 0.78, 0.9], 'flippable');
     return { ...tableMeta(1.9, 1.0, 0.8), interact: 'play', game: 'blackjack', seats: 5, dealer_stands: true };
   },
 });
@@ -423,7 +423,7 @@ const dominoesTable = def({
       const a = (i / 4) * Math.PI * 2 + Math.PI;
       m.anchor(`seat_${i + 1}`, [Math.sin(a) * (s / 2 + 0.3), 0.45, Math.cos(a) * (s / 2 + 0.3)], [0, a, 0]);
     }
-    m.collider([0, 0.375, 0], [s, 0.75, s], 'cover_low');
+    m.collider([0, 0.375, 0], [s, 0.75, s], 'flippable');
     return { ...tableMeta(s, s, 0.77), interact: 'play', game: 'dominoes', seats: 4 };
   },
 });
@@ -474,7 +474,7 @@ const stage = def({
     m.anchor('stand', [0, H, 0]);
     m.collider([0, H / 2, 0], [W, H, D], 'floor');
     m.collider([-W / 2 - 0.25, 0.2, -D / 2 + 0.45], [0.5, 0.4, 0.6], 'stairs');
-    m.collider([0, (top + H) / 2, D / 2 - 0.05], [W, top - H, 0.08], 'wall');
+    m.collider([0, (top + H) / 2, D / 2 - 0.05], [W, top - H, 0.08], 'wall', undefined, 'cloth');
     return {
       material: 'wood', breakable: false, interact: 'use', footprint_m: [W + 0.5, D], stage_height_m: H,
       parts_note: 'curtain_l / curtain_r gather toward the posts by scaling X (1 closed, ~0.3 open), pivot at the post.',

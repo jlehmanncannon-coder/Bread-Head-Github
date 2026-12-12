@@ -197,8 +197,8 @@
    ],
    "rarity": "very_rare",
    "price_usd": {
-    "min": 1200,
-    "max": 3500
+    "min": 1000,
+    "max": 2500
    },
    "polygenic_plus_allele_freq": {
     "speed": 0.64,
@@ -3157,8 +3157,8 @@
    ],
    "rarity": "very_rare",
    "price_usd": {
-    "min": 2500,
-    "max": 5000
+    "min": 1200,
+    "max": 2500
    },
    "polygenic_plus_allele_freq": {
     "speed": 0.72,

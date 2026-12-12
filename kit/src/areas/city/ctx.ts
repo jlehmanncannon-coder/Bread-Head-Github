@@ -9,6 +9,8 @@ interface Frame {
   yaw: number;
 }
 
+export type BulletMaterial = 'wood' | 'metal' | 'glass' | 'stone' | 'brick' | 'adobe' | 'cloth' | 'straw' | 'paper' | 'dirt';
+
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4 + 0;
 
 /**
@@ -22,6 +24,11 @@ export class Ctx {
   readonly rng: Rng;
   private frames: Frame[] = [{ x: 0, y: 0, z: 0, yaw: 0 }];
   private scopes: string[] = [];
+  /** Bullet/sound material given to colliders that do not name one (see BulletMaterial). */
+  mat: BulletMaterial = 'stone';
+  /** Door anchors registered with `door()`, published as meta.doors. */
+  readonly doors: { anchor: string; width_m: number; leads: 'outside' | 'room' | 'roof' | 'stairs' }[] = [];
+  private runs = { stairs: 0, ladder: 0 };
 
   constructor(name: string, seed: number) {
     this.m = new ModelBuilder(name);
@@ -68,7 +75,33 @@ export class Ctx {
     return s ? `${n}_${s}` : n;
   }
 
-  col(center: Vec3, size: Vec3, tag: string, rotY = 0): this {
+  /** Run `fn` with a different default collider material. */
+  withMat<T>(m: BulletMaterial, fn: () => T): T {
+    const old = this.mat;
+    this.mat = m;
+    try {
+      return fn();
+    } finally {
+      this.mat = old;
+    }
+  }
+
+  /** A door anchor (just outside, facing out) that is also listed in meta.doors. */
+  door(name: string, pos: Vec3, width: number, leads: 'outside' | 'room' | 'roof' | 'stairs', yaw = 0): THREE.Object3D {
+    const a = this.anchor(name, pos, yaw);
+    this.doors.push({ anchor: a.name.replace(/^anchor:/, ''), width_m: r4(width), leads });
+    return a;
+  }
+
+  /** Anchors at the foot and head of a stair or ladder run: stairs_1_bottom / stairs_1_top ... */
+  run(kind: 'stairs' | 'ladder', bottom: Vec3, top: Vec3, yaw = 0): string {
+    const n = ++this.runs[kind];
+    this.anchor(`${kind}_${n}_bottom`, bottom, yaw);
+    this.anchor(`${kind}_${n}_top`, top, yaw);
+    return `${kind}_${n}`;
+  }
+
+  col(center: Vec3, size: Vec3, tag: string, rotY = 0, material?: BulletMaterial): this {
     const c = this.tp(center);
     let yaw = this.f.yaw + rotY;
     let sz: Vec3 = [size[0], size[1], size[2]];
@@ -78,16 +111,19 @@ export class Ctx {
       if (Math.abs(qr) % 2 === 1) sz = [size[2], size[1], size[0]];
       yaw = 0;
     }
-    this.m.collider([r4(c[0]), r4(c[1]), r4(c[2])], [r4(sz[0]), r4(sz[1]), r4(sz[2])], tag, yaw ? r4(yaw) : undefined);
+    const mat = material ?? (tag === 'door' ? 'wood' : tag === 'window' ? 'glass' : this.mat);
+    this.m.collider([r4(c[0]), r4(c[1]), r4(c[2])], [r4(sz[0]), r4(sz[1]), r4(sz[2])], tag, yaw ? r4(yaw) : undefined, mat);
     return this;
   }
 
   /** Collider from min/max corners in the current frame. */
-  colMM(min: Vec3, max: Vec3, tag: string): this {
+  colMM(min: Vec3, max: Vec3, tag: string, material?: BulletMaterial): this {
     return this.col(
       [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2],
       [Math.abs(max[0] - min[0]), Math.abs(max[1] - min[1]), Math.abs(max[2] - min[2])],
       tag,
+      0,
+      material,
     );
   }
 
@@ -110,6 +146,8 @@ export class Ctx {
 
   finish(meta: Record<string, unknown>): KitModel {
     this.m.add(this.b.build('body'));
+    if (meta.doors === undefined) meta.doors = this.doors;
+    if (meta.material === undefined) meta.material = this.mat;
     return this.m.finish(meta);
   }
 }

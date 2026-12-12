@@ -215,9 +215,10 @@ and beaming, with a clipboard and a corsage.]**
   rooms and a window onto the porch roof (the intended clever route). Pratt follows the player loosely
   and comments; Pip is with the horses at Brandt's (across the street).
 - **Lasso struggle mechanic.** An agent's lasso that lands starts a struggle: mash `[STRUGGLE]` to
-  slip it (3 s window). Each lasso that lands and is broken adds one **Tangle** pip. **3 Tangle pips,
-  or any lasso that isn't broken, = Plunketted.** Tangle pips decay after 20 s without a new catch.
-  (Systems: this is the generic Tuttle-team capture model.)
+  slip it (3 s window). Each lasso that lands adds **Snare** (systems.md 9.5: Roper +40), and
+  struggling takes it down. **Snare at 100, or any lasso that isn't broken, = Plunketted.** Snare
+  drains when no lasso is on him and no agent is close. (Systems: this is the generic Tuttle-team
+  capture model; on screen the rope coils around the vitals.)
 - Agents never shoot, never punch. They can be shoved, outrun, dodged, blocked with doors. If the
   player shoots *at* an agent: they duck, the band stops, Mabel says "Oh, *don't*," and honor -5 (no
   damage is dealt; Plunkett agents in this mission cannot be hurt. Story justification: they wear

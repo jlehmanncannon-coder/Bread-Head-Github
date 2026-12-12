@@ -61,7 +61,7 @@ Units are SI. Angles are in degrees unless a field name says `_rad` or `_mrad`. 
 | 8 | Random, unlearnable recoil | Pitch kick is deterministic. Yaw is bounded random. The recovery fraction is fixed per weapon. |
 | 9 | First-person and third-person stats differ, so one view is "the real one" | Identical spread, sway, recoil (aim offset), ballistics and timings in both views. Only cosmetic camera shake differs. |
 | 10 | A weapon wheel that freezes the game and is slow to parse | Draw Points: one tap per body location, no pause (section I). |
-| 11 | Slow motion as an auto-win button | Poise drains faster the longer you stay in, costs Poise per shot, does not refill from plain kills, and never aims for you (section F). |
+| 11 | Slow motion as an auto-win button | Nerve drains faster the longer you stay in, costs Nerve per shot, does not refill from plain kills, and never aims for you (section F). |
 | 12 | Long reload or loot animations during combat | Ammo is collected by walking over it. Reloads are round-by-round and cancellable. Looting bodies is a separate, deliberate action. |
 | 13 | Black-powder smoke that tanks frame rate or hides the screen forever | Smoke is capped at 400 particles and recycled oldest-first. It drifts with the wind and clears in 4–7 s outdoors (8 s indoors). **Readability rule:** flash and shake never hide a target for more than 0.5 s. Smoke may, but only smoke the player (or a visible enemy shooter) made, so it is always a choice or a clue. |
 | 14 | Surprise damage from off-screen | Every enemy telegraphs before a hit-intent shot (K.4). The first shot from an enemy the player has not seen always misses visibly. An unexplained hit is logged as a bug in playtests (M.2). |
@@ -214,7 +214,7 @@ Flesh (characters and animals): each body hit consumes a fixed energy (head 400 
 - Outgoing velocity: reflect about the normal, then flatten toward the plane by `0.4 α`, add a random yaw of ±5°, and set speed `v × (0.5 + 0.3 × (1 − α/α_c'))`.
 - At most 1 ricochet per projectile (2 for `hardened`). Ricochet damage multiplier 0.5 (the deformed slug).
 - A ricochet plays a whine (J.2) and spawns a spark on stone or metal.
-- A "ricochet kill" is a comedy and style event (Poise +15, section F).
+- A "ricochet kill" is a comedy and style event (Nerve +15, section F).
 
 ### B.8 Pooling and performance
 
@@ -249,7 +249,7 @@ K = 2.25        (pellets additionally x 0.4 each)
 - Falloff with range is automatic through energy (worked tables in B.5).
 - `muzzle_torso_damage_ref` in weapons.json is this formula at the muzzle with zone 1.0 (a reference only; it is regenerated).
 
-Health (proposal; the systems agent owns final values):
+Health (NPC values are proposals for the AI owner, `design/ai.md`; the player value is settled):
 
 | Archetype | HP | Arbiter torso shots | Notes |
 |---|---|---|---|
@@ -257,9 +257,11 @@ Health (proposal; the systems agent owns final values):
 | common outlaw | 100 | 2 | Baseline |
 | Plunkett agent | 120 | 3 | Fights nonlethally (K.9) |
 | lawman | 130 | 3 | |
-| bounty hunter | 160 | 3–4 | Leather coat: torso `armour_mult` 0.9 |
+| bounty hunter (tracker / heavy) | 160 / 175 | 3–4 | Leather coat: torso `armour_mult` 0.9; hunter leader 400 |
+| outlaw brute / crank gunner | 140 / 120 | 3 / 3 | AI archetypes |
+| Plunkett Chaperone | 220 | 5 | Not downable; immune to Daze below 50 HP (systems 9.4) |
 | named boss | 400–600 | 8–12 | Armour plates are visible blocks that break off (each 80 HP, absorbs torso hits until gone) |
-| **player** | **150** | – | NPC damage to the player × difficulty scale (K.3). No single NPC body hit may deal more than 149 to the player, so there are no body one-shots |
+| **player** | **150** | – | Settled (BRIEF 10; `data/systems/player.json` `pools.health`, Hide habit raises the cap to 180). NPC damage to the player × difficulty scale (K.3). No single NPC body hit may deal more than 149 to the player, so there are no body one-shots |
 
 Shots to kill (torso, 100 HP outlaw, near range): .38 Long ×3, .45 Colt ×2, .44-40 rifle ×2, .45-70 ×1, buckshot within 10 m ×1, head shot ×1 for any firearm.
 
@@ -272,8 +274,8 @@ TTK is from the first hit to the kill with every shot landing, torso hits, insid
 | Player vs outlaw (100 HP) | 0.2–0.7 s | Arbiter 2 shots = 0.22 s; '73 2 shots = 0.32 s; Trapdoor 1 shot = 0 s |
 | Player vs Plunkett agent (120 HP) | 0.4–1.2 s | Arbiter 3 shots = 0.44 s; Swingside 4 shots = 0.54 s |
 | Player vs bounty hunter (160 HP, coat) | 0.6–1.6 s | '73 3 shots = 0.64 s; Quickstep 5 shots = 0.72 s |
-| NPC group vs player in the open, Standard | 6–9 s | 3 token shooters at 20 m (K.3 model) |
-| NPC group vs player peeking from cover, Standard | 15 s or more | Peeking cuts hit chance to ×0.35 |
+| NPC group vs player in the open, Hand | 6–9 s | 3 token shooters at 20 m (K.3 model) |
+| NPC group vs player peeking from shelter, Hand | 15 s or more | Peeking cuts hit chance to ×0.35 |
 
 Player TTK is deliberately fast: aim, recoil recovery and real projectiles are the limiters, and a revolver must feel strong against grunts. The fairness budget lives on the NPC side (K.3).
 
@@ -325,7 +327,7 @@ The player does not stagger from ordinary hits (pillar 1: no lost control). The 
 
 ### C.4 Horse hit zones
 
-The horse agent owns horse health and behaviour; gunplay supplies the zones. Proposed horse HP: 250.
+The horse agent owns horse health and behaviour; gunplay supplies the zones. Horse HP is the horse doc's formula (`design/horses.md` d.6: about 280 for a reference horse), not a fixed 250.
 
 | Zone | Multiplier | Effect |
 |---|---|---|
@@ -350,11 +352,11 @@ Pelt quality hook (for the systems agent): quality = 1.0 inside the band. Above 
 
 ### C.6 Comedy hooks (all deterministic, so they are readable and repeatable)
 
-- **Hats.** The hat is a separate collider. On a hit: the hat flies off with an impulse along the bullet plus 4 m/s up, spinning, and gets a bullet-hole decal. The NPC stops for 1.2 s ("My hat!"). Out of combat, or below 30% morale, the NPC has a 30% chance to chase the hat. In a standoff or duel, shooting the hat off counts as a humiliation win (nonlethal resolution hook for the story and systems agents). Poise +10.
-- **Weapons out of hands.** As in C.3. Fanning at a hand at 5 m is a viable but risky tactic. Poise +10.
-- **Ropes.** Hanging nooses, hitching ropes, chandelier ropes, bridge ropes, hoists, the Plunkett agents' lassos and the player's own lasso. Bullet test radius inflated to 0.05 m. One bullet hit or three pellet hits cuts a rope. A falling chandelier deals 80 damage and a 2 s stun in 1.5 m. A cut noose drops the victim (rescue). Poise +15.
-- **Belt buckle.** Trousers fall: 2.5 s stun with a shuffling waddle. Works on lawmen, bandits and agents. Poise +12.
-- **Bottles, lanterns, cigars.** A held bottle shatters (the NPC stares at the neck). A held lantern catches fire (fire spread is systems-owned). A cigar shot from the mouth gives a 1 s stun and Poise +8.
+- **Hats.** The hat is a separate collider. On a hit: the hat flies off with an impulse along the bullet plus 4 m/s up, spinning, and gets a bullet-hole decal. The NPC stops for 1.2 s ("My hat!"). Out of combat, or below 30% morale, the NPC has a 30% chance to chase the hat. In a standoff or duel, shooting the hat off counts as a humiliation win (nonlethal resolution hook for the story and systems agents). Nerve +10.
+- **Weapons out of hands.** As in C.3. Fanning at a hand at 5 m is a viable but risky tactic. Nerve +10.
+- **Ropes.** Hanging nooses, hitching ropes, chandelier ropes, bridge ropes, hoists, the Plunkett agents' lassos and the player's own lasso. Bullet test radius inflated to 0.05 m. One bullet hit or three pellet hits cuts a rope. A falling chandelier deals 80 damage and a 2 s stun in 1.5 m. A cut noose drops the victim (rescue). Nerve +15.
+- **Belt buckle.** Trousers fall: 2.5 s stun with a shuffling waddle. Works on lawmen, bandits and agents. Nerve +12.
+- **Bottles, lanterns, cigars.** A held bottle shatters (the NPC stares at the neck). A held lantern catches fire (fire spread is systems-owned). A cigar shot from the mouth gives a 1 s stun and Nerve +8.
 - **Self-inflicted.** Cooking a blasting stick too long blackens the hero's face (cosmetic for 60 s) and does 60% of blast damage.
 
 ---
@@ -505,7 +507,7 @@ Phases (each persists across swaps): `powder` 2.5 s → `bullet` 2.0 s → `ram`
 | Drawing/Full | release fire | arrow at `v = v_max × (0.35 + 0.65 f)` → Nocking `per_round_s` (0.45 / 0.50) | Release before `quick_release_threshold_s` gives f ≤ 0.45 |
 | Drawing/Full | alt-fire | let down (0.2 s) → Nocked | |
 
-- Longbow "club form": releasing within 0.15 s after reaching full draw gives spread ×0.5 and Poise +5 on a hit.
+- Longbow "club form": releasing within 0.15 s after reaching full draw gives spread ×0.5 and Nerve +5 on a hit.
 - Arrows are retrievable (`retrievable_chance` per arrow type) by walking over them.
 
 ### D.12 Thrown weapons (knife, hatchet, blasting stick, firebomb)
@@ -520,6 +522,8 @@ Phases (each persists across swaps): `powder` 2.5 s → `bullet` 2.0 s → `ram`
 - Hatchet doubles as a melee weapon when held (`melee_capable`).
 
 ### D.13 Melee (Skinning Knife, Silver-Topped Cane, Camp Skillet)
+
+Gunplay owns every melee number, fists included (BRIEF 10). Until a `fists` entry exists in `weapons.json`, the fist values in `data/systems/player.json` `melee` are gunplay-owned provisional values (guard blocks 70%, the same as the block below); systems keeps only the crime, Cover and Decency hooks (`design/systems.md` 2.4).
 
 Light and heavy attacks with windup, active and recover times from the data. Hit test: a swept box along the weapon arc during the active frames. Light attacks chain (3 maximum). Block: hold ADS (reduces melee damage taken ×0.3; no effect on bullets, except the skillet's `deflects_bullet_front`: a frontal bullet hit on the raised skillet is stopped, with a CLANG, which is the comedy). Cane heavy: 60% disarm chance, flicks hats. A quick-melee key works with any weapon: weapon-butt strike, 25 damage, 0.45 s total, cancels reloads.
 
@@ -645,7 +649,8 @@ Hip fire is a real tool at under 10 m: pistol hip spread 0.9° means a 16 cm rad
 | canter | 2.2 / 1.9 | 0.6 |
 | gallop | 2.8 / 2.3 | 1.0 |
 
-- Bob is applied at the stride frequency supplied by the horse agent (`gait_stride_hz`).
+- **Input contract (settled, DECISIONS D27):** the horse module emits every tick `gait`, `mount_sway` (0..1, already including yaw rate, Steady Deck and airborne), `stride_phase` (0..1), `stride_hz` and `suspension` (`design/horses.md` b.9). Gunplay derives its multipliers from `mount_sway`, not from the gait name: hip spread × (1 + 4.0 × mount_sway), ADS spread × (1 + 2.9 × mount_sway), bob amplitude 2.2 × mount_sway degrees. These reproduce the table above at canter and gallop; walk becomes 1.4 / 1.3 and trot, the bounciest gait, 3.2 / 2.6. The table is kept as the reference at those sway values.
+- Bob is applied at `stride_hz`; the stride apex is where `stride_phase` is 0.25 or 0.75 (vertical velocity near zero).
 - **Top of the stride:** a shot fired while the bob's vertical velocity is within 20% of zero gets spread ×0.6. The reticle gives a subtle pulse at each stride apex. This is a learnable rhythm skill, original to us.
 - Fire arcs relative to the horse's heading: one-handed ±170°, two-handed ±135°. Outside the arc the reticle shows the blocked glyph and the character twists to the limit.
 - Reloads allowed mounted unless `mounted.reload_allowed` is false (Hexbore). Weapons with `mounted.allowed: false` (Longbow, Battery Gun) cannot be drawn while mounted.
@@ -666,9 +671,9 @@ Hip fire is a real tool at under 10 m: pistol hip spread 0.9° means a 16 cm rad
 **Fiction.** Cornelius was raised never to hurry: "A Harrowgate is never late; the world is early." Under pressure, the trust-fund boy's breeding kicks in, the world slows and the colours go warm and golden. He keeps a heirloom pocket watch, and its tick replaces the heartbeat.
 
 **The twists:**
-1. **Poise refills from style and luxury, not killing.**
+1. **Nerve refills from style and luxury, not killing.** (Nerve is the systems pool the Hour spends: `design/systems.md` 2.1.)
 2. **The Tick:** the watch ticks in real time. A shot fired on the tick has zero bloom and zero kick, and consecutive on-tick hits build a **chain** with escalating trick rewards. The Hour helps you aim; it never aims for you.
-3. **"On the Account":** when Poise runs out, he can keep going by literally spending money.
+3. **"On the Account":** when Nerve runs out, he can keep going by charging the family account (the same On the Account as `design/systems.md` 7.2).
 
 Each tier is a little piece of privilege leaking out, which feeds the Cover system.
 
@@ -676,13 +681,13 @@ Each tier is a little piece of privilege leaking out, which feeds the Cover syst
 
 | Rule | Value |
 |---|---|
-| Activate / exit | Toggle key. Minimum 35 Poise to enter. Re-entry cooldown 1.5 s after exit |
-| World time scale | By difficulty: Relaxed 0.30, Standard 0.40, Hard 0.55, Legend 0.70 (player may override 0.30–0.70). Applies to all NPCs, projectiles, physics, smoke and animals |
-| Player weapon state machine and ADS | Real dt × `min(1, 1.8 × world_scale)` (0.72 at Standard). Relative to the world the player is about 1.8× faster, without being superhuman |
+| Activate / exit | Toggle key. Minimum 35 Nerve to enter. Re-entry cooldown 1.5 s after exit |
+| World time scale | By difficulty preset: Greenhorn 0.30, Hand 0.40, Old Hand 0.55, Purist 0.70 (player may override 0.30–0.70). Applies to all NPCs, projectiles, physics, smoke and animals |
+| Player weapon state machine and ADS | Real dt × `min(1, 1.8 × world_scale)` (0.72 on Hand). Relative to the world the player is about 1.8× faster, without being superhuman |
 | Player locomotion | Real dt × `min(1, 1.25 × world_scale)` |
 | Camera and aim input | Unscaled real time. Gamepad max turn rate ×0.8 |
-| Drain | `12 × (1 + 0.15 × t_active)` Poise per real second, plus 4 Poise per shot fired |
-| Max Poise | 100 (tiers raise it to 150) |
+| Drain | `12 × (1 + 0.15 × t_active)` Nerve per real second, plus 4 Nerve per shot fired |
+| Nerve cap | Systems owns the pool: base 100, raised to 150 only by the Cool Head habit (`design/systems.md` 2.1, 15.1). Tiers do not raise it |
 | Duration at full meter (no shots) | about 5.7 s real time |
 | Projectiles | Integrate in world time (B.1), so the player's bullets fly slowly and drop as usual. **All live projectiles, the player's and enemies', are drawn as golden streaks.** You can watch your round fall and correct the next shot: the ballistics are the feature |
 | No target marking | Every shot is aimed and fired by the player. No queues, no auto-fire, no bullet bending |
@@ -693,7 +698,7 @@ Each tier is a little piece of privilege leaking out, which feeds the Cover syst
 | Value | Number |
 |---|---|
 | Tick interval (real time) | 0.60 s at chain 0, tightening 0.04 s per chain step to 0.40 s at chain 5+ |
-| On-tick window | ±110 ms (±150 ms on Relaxed) around each tick |
+| On-tick window | ±110 ms (±150 ms on Greenhorn) around each tick |
 | On-tick shot | zero bloom and zero kick for that shot |
 | Chain | +1 per on-tick **hit**. A miss or an off-tick shot resets the chain to 0 but does not end the Hour |
 | Chain cap | 6 |
@@ -702,14 +707,19 @@ Each tier is a little piece of privilege leaking out, which feeds the Cover syst
 |---|---|
 | 1–2 | Zero bloom and kick on the tick (above) |
 | 3 | Comedy weak-point hits (hat, hand or weapon, belt buckle, rope) always trigger their full trick effect (C.6) and cost morale ×1.5 |
-| 4 | Poise rewards from F.2 are doubled for the rest of the activation |
+| 4 | Nerve rewards from F.2 are doubled for the rest of the activation |
 | 6 | **Grand Finale:** the next comedy weak-point hit stuns every enemy within 6 m for 1.2 s (cowed by the trick; morale −30). The chain then resets |
 
 The skill ceiling is matching the tick while tracking a moving target. The floor is simple: the tick is audible (the watch), visible as a thin ring pulse on the reticle, and felt as a 15 ms weak rumble. Each cue can be toggled separately (J.8).
 
-### F.2 Refilling Poise
+### F.2 Refilling Nerve
 
-| Source | Poise |
+Gunplay owns the amounts for combat-style events below; systems owns the pool, the passive trickle,
+the consumable and luxury refills, and a cap of +30 per 10 s on the sum of these events
+(`data/systems/player.json` `nerve`). Upgrade keys `poise_gain_mult` and `trick_shot_poise_mult` in
+`upgrades.json` are legacy names for Nerve multipliers (ids are never renamed).
+
+| Source | Nerve |
 |---|---|
 | Head shot | +6 |
 | Hat shot off | +10 |
@@ -719,29 +729,24 @@ The skill ceiling is matching the tick while tracking a moving target. The floor
 | Ricochet kill | +15 |
 | Nonlethal takedown (salt, wax, blunt, cane, skillet, lasso-hogtie) | +8 |
 | Plain kill | 0 |
-| Out-of-combat passive | +1/s up to 35 (always enough for one activation after a rest) |
-| Luxuries (systems agent owns items; hooks): fine meal | +40 |
-| Cigar | +20 |
-| Brandy | +25 |
-| Hot bath (towns, Last Resort spa) | to max |
-| Clean, pressed outfit | +15 and passive cap 50 while clean |
+| Passive, coffee, cigars, fine meal, brandy, hot bath, clean outfit | systems' table (`design/systems.md` 2.1): passive 0.4/s up to 40, which always covers the 35 needed to enter |
 
 ### F.3 Tiers (unlocked by story flags, proposals for the story agent)
 
 | Tier | Name | Effect | Proposed unlock |
 |---|---|---|---|
 | 1 | Composure | Core rules and the Tick | Chapter 1 |
-| 2 | Good Posture | During the Hour: sway ×0.3, transient recoil recovery ×2 speed, kick ×0.8 on off-tick shots; max Poise 115 | First hot bath (Last Resort) |
-| 3 | The Valet | The first reload in each activation is done instantly by an imagined childhood valet: a translucent gloved hand loads the gun in 0.2 s, then fades. Max 130 | A Cover beat in which a servant recognises him |
-| 4 | Discerning Eye | Each enemy shows one gilded **tell** (gun hand, hat brim, belt buckle or spur) that moves to another tell every 1.5 s. Hitting the current tell on the tick counts as chain +2. Poise rewards from tells ×1.5. Max 150 | Visit to Harrowgate Hall |
-| 5 | On the Account | At 0 Poise you may keep the Hour running by paying: $2/s, doubling every 2 s (cap $64/s). Coins visibly spill from his pocket. Each second adds `cover_risk 0.05` if a gang member within 30 m has line of sight (the systems agent applies it) | Late chapter: he finally opens the family account |
+| 2 | Good Posture | During the Hour: sway ×0.3, transient recoil recovery ×2 speed, kick ×0.8 on off-tick shots | First hot bath (Last Resort) |
+| 3 | The Valet | The first reload in each activation is done instantly by a remembered Mr. Pomfrey (story `chr_pomfrey`, Cash's valet when he was twelve): a translucent white glove loads the gun in 0.2 s, then fades | A Cover beat in which a servant recognises him |
+| 4 | Discerning Eye | Each enemy shows one gilded **tell** (gun hand, hat brim, belt buckle or spur) that moves to another tell every 1.5 s. Hitting the current tell on the tick counts as chain +2. Nerve rewards from tells ×1.5 | Visit to Harrowgate Hall |
+| 5 | On the Account | At 0 Nerve you may keep the Hour running by charging the family account (not the wallet): $2/s, doubling every 2 s (cap $64/s). Coins visibly spill from his pocket. It is an On the Account charge (`design/systems.md` 7.2): the total adds to `fortune_drawn`, 1 ledger mark per activation, Trail +20 + 1 per $10, and a Major `money` Cover deed on any gang member within 30 m with line of sight | Story flag `global.on_the_account` (story picks the beat; default: start of Chapter 6) |
 
 ### F.4 Keeping it fun, not an auto-win
 
 1. Drain accelerates with time and with each shot, so short bursts are the efficient use.
 2. Kills do not pay. Only trick shots and nonlethal style do, which pushes players toward the comedy.
 3. Ballistics stay real: long shots in the Hour still need lead and holdover. The Tick rewards timing, not lock-on.
-4. Enemies keep their accuracy. On Hard and Legend, the slowdown is mild (0.55 and 0.70), so the Hour becomes mostly a rhythm-and-precision tool.
+4. Enemies keep their accuracy. On Old Hand and Purist, the slowdown is mild (0.55 and 0.70), so the Hour becomes mostly a rhythm-and-precision tool.
 5. Disabled in duels, which have their own short slow phase (K.11).
 
 ### F.5 Presentation
@@ -749,12 +754,13 @@ The skill ceiling is matching the tick while tracking a moving target. The floor
 - Visual: warm golden grade (multiply by #FFE2A8 at 35%), vignette 0.25, floating dust motes. Golden projectile streaks, 0.6 m long, additive. Gilded tells (tier 4) are a 2-pixel gold outline on the block.
 - Audio: world sounds through lowpass 900 Hz and pitch × world_scale^0.5 (playbackRate). The pocket-watch tick (the rhythm cue) is a 3 ms noise click bandpassed at 4 kHz plus a 2.2 kHz sine ping decaying over 60 ms. A chain step adds a rising chime (sine at 880 Hz × 1.122^chain, 80 ms). On entry, a reverse cymbal swell (filtered noise, 0.4 s rise). On exit, a coin "ting" (two sine partials at 2.9 and 4.3 kHz, decaying over 0.5 s).
 
-### F.6 Why this design (merged with the project doc's "Nerve")
+### F.6 Why this design (merged with the project doc's slow-motion proposal)
 
-The project doc proposed **Nerve**: a mild slowdown with a heartbeat rhythm, on-beat shots with no bloom or kick, moving "tell" blocks and chain rewards. We kept **one** ability under our name, the Gilded Hour.
-- From Nerve we adopted the **rhythm, chain and moving-tell mechanics** (as the Tick and the tier-4 tells) and the **difficulty-scaled time scale**. Together they turn slow motion into a skill and remove the "slow-mo crutch" problem better than drain rules alone.
-- We kept from our design the **premise-specific twists**: style and luxury refill, the Valet and On the Account. Nerve's heartbeat and kill-based refill had no connection to the rich-kid premise. Its rhythm now runs on his heirloom watch.
-- We rejected Nerve's chain-4 reward (a shot that ricochets toward the nearest enemy) because it bends projectiles and breaks the honest-ballistics rule.
+The project doc proposed a mild slowdown with a heartbeat rhythm, on-beat shots with no bloom or kick, moving "tell" blocks and chain rewards. We kept **one** ability under our name, the Gilded Hour.
+- From it we adopted the **rhythm, chain and moving-tell mechanics** (as the Tick and the tier-4 tells) and the **difficulty-scaled time scale**. Together they turn slow motion into a skill and remove the "slow-mo crutch" problem better than drain rules alone.
+- We kept from our design the **premise-specific twists**: style and luxury refill, the Valet and On the Account. That doc's heartbeat and kill-based refill had no connection to the rich-kid premise. Its rhythm now runs on his heirloom watch (the christening pocket watch of `ch1_overdressed`; if he sells it he still hears it, out of habit).
+- Naming (BRIEF 10): the pool is **Nerve** (systems owns it); the ability is **The Gilded Hour**. This doc formerly called the pool "Nerve".
+- We rejected its chain-4 reward (a shot that ricochets toward the nearest enemy) because it bends projectiles and breaks the honest-ballistics rule.
 
 ---
 
@@ -822,8 +828,8 @@ One component per slot. The slots offered per weapon are in `upgrade_slots`; com
 | action | cycle, reload, hip spread, DA interval, fan interval, wear | Action Job, Light Trigger, Short-Stroke Lever, Fanning Spur, Ejectors, Set Trigger, Polished Bolt, Waxed String (bows) |
 | magazine | capacity, reload method | Full-Length Tube (+3), Loading Block, Spare Cylinder, Tube Box, Magazine Pouch |
 | finish | condition wear, glint (how far AI spot you in sun), intimidation, cover risk | Blued, Nickel, Case-Hardened, Browned, Gold Wash |
-| engraving | intimidation, resale, cover risk, Poise gain | Scroll, Frontier Scene, Gold Inlay, A Certain Family Crest, Nickname |
-| wrap | wet penalty, draw, Poise | Rawhide, Laced Leather, Silk Ribbon, Lucky Bandana |
+| engraving | intimidation, resale, cover risk, Nerve gain | Scroll, Frontier Scene, Gold Inlay, A Certain Family Crest, Nickname |
+| wrap | wet penalty, draw, Nerve | Rawhide, Laced Leather, Silk Ribbon, Lucky Bandana |
 
 `intimidation_add` feeds the systems agent's surrender and standoff chances. `cover_risk_add` feeds Cover: fancy guns are a tell. This is how cosmetics become decisions.
 
@@ -871,7 +877,7 @@ Within a slot, base costs step roughly 1 : 2.4 : 5.5 by tier, for example sights
 
 - Condition 0–100 per weapon instance.
 - Wear per shot: black powder 0.12, smokeless 0.03; × `ammo.wear_mult` × upgrade `condition_wear_mult`; fanning ×1.5.
-- Environment: drawn in rain −0.4/min; submersion −10 at once; sandstorm −1/min.
+- Environment: drawn in rain −0.4 per real minute; submersion −10 at once; sandstorm −1 per real minute.
 - Effects:
   - ≥ 70: none.
   - 70 → 30: ADS spread ×1.0 → 1.25 and cycle ×1.0 → 1.1 (linear), plus visible grime on the model.
@@ -900,7 +906,7 @@ Within a slot, base costs step roughly 1 : 2.4 : 5.5 by tier, for example sights
 | Loot | Tier-1 parts on defeated elites (10% drop) |
 | Legendary finds | Six unique parts (H.6a), from story, treasure and bosses |
 
-**Gunsmith reputation** (per gunsmith, five levels; proposals for the systems agent, who owns the economy). It is earned at 1 rep per $1 spent, 50–150 per commission, and 25 per faction trophy turned in.
+**Gunsmith reputation** (settled, DECISIONS D19: **one Territory-wide value**, not per gunsmith, so a player who travels is not penalised; gunplay owns the levels and what they gate; systems owns the money and records the spend). It is earned at 1 rep per $1 spent at any gunsmith, 50–150 per commission, and 25 per faction trophy turned in. In data, `unlock.min_gunsmith_rep` is the **level** (1–5), not the points. Weapon **mastery** (H.3) stays per weapon model and gates blueprints only; systems progression (Habits, Feats) never gates weapon parts.
 
 | Level | Rep (total) | Unlocks |
 |---|---|---|
@@ -908,7 +914,7 @@ Within a slot, base costs step roughly 1 : 2.4 : 5.5 by tier, for example sights
 | 2 Regular | 200 | Tier-2 parts, commissions, part trade-in at 50% |
 | 3 Friend | 600 | Tier-3 parts (with mastery 3 on that gun) |
 | 4 Partner | 1,400 | Special ammo recipes: smokeless, phosphorus |
-| 5 Family | 3,000 | One free commission per week |
+| 5 Family | 3,000 | One free commission per game week (7 game days) |
 
 Gating fields: `unlock.min_gunsmith_tier` (which towns stock it), `unlock.min_gunsmith_rep`, `unlock.min_mastery`, `unlock.story_flag`.
 
@@ -1011,11 +1017,13 @@ The weapons are where the body carries them. There is no radial wheel and no pau
 | Right hip / left hip sidearm | 1 / 2 | D-pad Right (tap toggles between the two). **Hold Right 0.3 s = draw both (dual wield)** |
 | Back long A / B | 3 / 4 | D-pad Up (tap toggles A/B) |
 | Throwables | 5 (tap again cycles the type) | D-pad Left (tap again cycles the type) |
-| Melee | 6 | D-pad Down tap |
+| Melee | 6 | D-pad Up hold 0.3 s |
 | Lasso | 7 | D-pad Left hold 0.3 s |
-| Last weapon | Q | Y / Triangle |
-| Holster | H | D-pad Down hold 0.3 s |
-| Ammo type cycle | T | hold reload 0.4 s, then fire or alt-fire to step through types |
+| Last weapon | Tab tap (Tab hold = glance) | unbound by default |
+| Holster | X (systems: hold 1 s = hands up) | tap the drawn weapon's Draw Point again |
+| Ammo type cycle | hold R 0.4 s, then fire or alt-fire to step | hold X 0.4 s, then fire or alt-fire to step |
+
+Bindings are mirrored from the master map, `data/systems/controls.json` (DECISIONS D16); D-pad Down belongs to the horse whistle (tap) and "follow me" (hold); the pocket wheel is LB hold with no weapon drawn.
 
 **Glance:** holding any Draw Point for 0.25 s or more shows a small silhouette of the hero with each item drawn at its body location and the ammo count underneath. The game is not paused; selection is still by tap. The HUD agent owns the visuals; this sets the behaviour.
 
@@ -1118,7 +1126,7 @@ Uses Gamepad API `vibrationActuator.playEffect('dual-rumble', …)` where availa
 - Sound visualiser: gunfire, spur jingles, fuses and barks shown as direction arcs.
 - Subtitles name the speaker and show the direction of off-screen barks.
 - Separate sliders for camera shake (0–100%), muzzle flash brightness (25–100%) and smoke density (opacity floor 40%, because smoke is a mechanic).
-- Gilded Hour tick cues as audio, visual, haptic or any combination; Relaxed widens the window to ±150 ms.
+- Gilded Hour tick cues as audio, visual, haptic or any combination; Greenhorn widens the window to ±150 ms.
 - One-handed gamepad preset: aim and fire on one trigger (half pull aims, full pull fires).
 - Remappable everything; separate invert-Y per device (G.3).
 
@@ -1146,12 +1154,14 @@ NPCs use the same projectiles, weapon data, state machines and timings. An outla
 
 **Tokens:** only token holders fire "intent to hit" shots at the player. Others reposition, reload, bark or fire suppression shots at cover (which may still hit if the player stands up into them). Tokens rotate every 3–5 s. A token holder fires a hit-intent shot about every 1.5 s (telegraph + weapon cycle + 0.3–0.9 s re-aim).
 
+Difficulty presets are systems' (`design/systems.md` 21.2; ids `greenhorn`, `hand`, `old_hand`, `purist`). Aim-assist presets (G.2) are a separate setting with their own names.
+
 | Difficulty | Tokens | NPC damage to player × | Default assist preset | Gilded Hour world scale |
 |---|---|---|---|---|
-| Relaxed | 2 | 0.35 | Relaxed | 0.30 |
-| Standard | 3 | 0.50 | Standard | 0.40 |
-| Hard | 4 | 0.75 | Precision | 0.55 |
-| Legend | 5 | 1.00 | Off | 0.70 |
+| Greenhorn | 2 | 0.35 | Relaxed | 0.30 |
+| Hand (default) | 3 | 0.50 | Standard | 0.40 |
+| Old Hand | 4 | 0.75 | Precision | 0.55 |
+| Purist | 5 | 1.00 | Off | 0.70 |
 
 **Hit chance** (rolled per hit-intent shot, so the player can see why they were hit):
 
@@ -1162,22 +1172,26 @@ m_move:       player standing 1.0, walking 0.75, running/sprinting/sliding 0.5, 
 m_cover:      player in full cover 0 (cannot be targeted), peeking or leaning 0.35, blind-firing 0.15
 m_visibility: clear 1.0, in smoke 0.4, night unlit 0.5
 m_flinch:     0.5 for 0.5 s after the NPC is hit, 0.8 for 0.3 s after a near miss
-m_diff:       Relaxed 0.7, Standard 1.0, Hard 1.2, Legend 1.4
+m_diff:       Greenhorn 0.7, Hand 1.0, Old Hand 1.2, Purist 1.4
 first shot:   the first shot from any enemy the player has not seen is always a miss
 ```
 
+**Contract with the AI (settled, DECISIONS D42):** this roll stays authoritative. The AI multiplies in its extra terms (`data/ai/accuracy.json` `ai_multipliers`) and enforces a minimum spacing between hits on the player (`data/ai/difficulty.json` `min_gap_between_player_hits_s`): a hit roll that lands inside the gap becomes a visible miss at roll time.
+
 **Shot placement:** the projectile is real either way. On a hit roll, aim at a random point on the player's exposed hit volumes with error 0.2°. On a miss roll, aim at a visible near miss: an impact point 0.5–2.0 m from the player on the ground or cover in view, so the player sees dirt kick up. Plunkett agents bias hit points to the legs (K.9).
 
-Check against C.1a: 3 token holders at 20 m with '73s against a standing player on Standard give 0.33 × 3 / 1.5 s ≈ 0.67 hits/s × 34 damage ≈ 23 damage/s, so 150 HP lasts about 6.5 s in the open and about 19 s peeking.
+Check against C.1a: 3 token holders at 20 m with '73s against a standing player on Hand give 0.33 × 3 / 1.5 s ≈ 0.67 hits/s × 34 damage ≈ 23 damage/s, so 150 HP lasts about 6.5 s in the open and about 19 s peeking.
 
 ### K.4 Telegraphs
 
-- Every hit-intent shot is preceded by a raise-and-hold of 0.6 s (Hard 0.4 s, Legend 0.35 s): the gun comes up, the muzzle points at the player and holds.
-- Marksmen beyond 60 m show a sight or scope glint for 1.0 s before firing. Scoped marksmen glint whenever they aim toward the player within 150 m.
+- Every hit-intent shot is preceded by a raise-and-hold of 0.6 s (Old Hand 0.4 s, Purist 0.35 s): the gun comes up, the muzzle points at the player and holds.
+- Marksmen beyond 60 m show a sight or scope glint for 1.0 s before firing. The rule is symmetric: the player's scopes and bright finishes glint to NPCs by the same `glint` values (AI perception reads them). Scoped marksmen glint whenever they aim toward the player within 150 m.
 - Muzzle flash and black-powder smoke always mark shooters.
 - Rushers bark before charging; flankers' spurs jingle within 15 m.
 
 ### K.5 Cover
+
+Naming (BRIEF 10): in AI and model metadata this stays `cover_low` / `cover_high` and "cover point"; rules code says `shelter`; the player's on-screen prompt is "Duck behind", never "Cover" (the Cover meter).
 
 Use world-tagged cover points (low or high, peek directions) and know the cover **material**. Prefer stone, brick or iron over wood (B.6). After 2 penetrating hits through their cover, or when their cover block is destroyed, relocate. Never reload in the open if cover is within 6 m. Peeking exposes the head and gun arm (about 30% of the hit volume); blind fire exposes the gun arm only (about 15%) with spread +8°. The player's cover rules are the same (owned by the movement agent; gunplay supplies the blind-fire spread +8° and the exposure fractions).
 
@@ -1197,7 +1211,7 @@ On being hit, an NPC's next shot is delayed 0.3 s and its hit chance takes `m_fl
 
 ### K.9 Plunkett agents
 
-They fight nonlethally: nets (Parcel Gun), lassos, rock salt, wax rounds and leg shots. They never shoot to kill the heir. Whether they hit gang members lethally is for the story agent to confirm.
+They fight nonlethally: nets (Parcel Gun), lassos, rock salt, wax rounds and leg shots. They never shoot to kill the heir. How they fight is the AI owner's (`design/ai.md`, BRIEF 10); the capture meter they fill is systems' Snare. Story confirms they never hurt gang members either (`story/bible.md` 5.4).
 
 ### K.10 Horses
 
@@ -1213,14 +1227,26 @@ Duels are short, fair tests of reaction and aim that can be lost honestly. The s
 
 | Duel value | Number |
 |---|---|
-| Lightning draw | Draw input within 150 ms of the signal: +25 Poise and a one-time Tick chain of 3 (F.1a) |
+| Lightning draw | Draw input within 150 ms of the signal: +25 Nerve and a one-time Tick chain of 3 (F.1a) |
 | Early draw (before the signal) | You can still win, but it is dishonourable (honour hook for the systems agent) and gives no Lightning bonus |
 | NPC draw time, signal to shot | Greenhorn 750 ms, Regular 600 ms, Gunslinger 480 ms, Legend 400 ms |
 | NPC first-shot hit chance | 60% / 70% / 80% / 90% |
 | Outcomes | Gun hand or weapon: disarm, honourable win. Head or torso: down. Hat: the opponent flees in shame (humiliation win) |
-| Relaxed difficulty | +60 ms to the Lightning window; Legend −30 ms |
+| Greenhorn difficulty | +60 ms to the Lightning window; Purist −30 ms |
 
 A typical player reacts in 220–280 ms. With the Arbiter that gives 520–580 ms, which beats a Regular and loses to a Gunslinger unless the player uses a Lightning draw or goes for a fast hand shot. Playtest target: 65–75% first-try win rate against a Regular (M.2).
+
+### K.12 Events gunplay emits (contract, INTERFACES.md 2)
+
+| Event | Payload | Listeners |
+|---|---|---|
+| `gunplay.shot_fired` | `{pos, weapon_id, weapon_category, noise_radius_m, impulse_Ns, shooter}` | AI hearing, horses (fear), systems (Deed pipeline) |
+| `gunplay.near_miss` | `{projectile_id, shooter, target, pos, closest_m}` (closest approach < 1.5 m to any character) | AI suppression, player suppression (E.3) |
+| `gunplay.hit` | `{target, zone, damage, nonlethal, shooter, weapon_id}` | AI, systems (Deeds, crimes), story triggers |
+| `gunplay.block_destroyed` | `{block_id, pos, by}` | AI cover invalidation |
+| `gunplay.lasso_attach` / `gunplay.lasso_release` | `{target, by}` | systems (cattle, hogtie, crimes), horses (dismount, taming) |
+| `gunplay.gilded_hour_start` / `_end` | `{tier, world_scale}` / `{duration_s, nerve_spent}` | AI time scale, systems Habits (Cool Head), audio |
+| `gunplay.trick` | `{kind, target}` (kind: hat, disarm, buckle, rope, ricochet, cigar) | systems Nerve, Feats; AI morale |
 
 ---
 
@@ -1264,10 +1290,10 @@ A typical player reacts in 220–280 ms. With the Arbiter that gives 520–580 m
 | `MOUNT_SPREAD`, `MOUNT_BOB_DEG` | table E.7 | E.7 |
 | `STRIDE_APEX_SPREAD_MULT` | 0.6 | E.7 |
 | `DUAL_HIP_SPREAD_MULT`, `DUAL_KICK_MULT` | 1.5, 1.2 | E.8 |
-| `GH_WORLD_SCALE` by difficulty | 0.30 / 0.40 / 0.55 / 0.70 | F.1 |
+| `GH_WORLD_SCALE` by difficulty (Greenhorn / Hand / Old Hand / Purist) | 0.30 / 0.40 / 0.55 / 0.70 | F.1 |
 | `GH_PLAYER_ACTION_K`, `GH_PLAYER_MOVE_K` | 1.8, 1.25 (× world scale, capped at 1) | F.1 |
 | `GH_TICK_S`, `GH_TICK_STEP_S`, `GH_TICK_MIN_S` | 0.60, 0.04, 0.40 | F.1a |
-| `GH_TICK_WINDOW_MS` | ±110 (Relaxed ±150) | F.1a |
+| `GH_TICK_WINDOW_MS` | ±110 (Greenhorn ±150) | F.1a |
 | `GH_CHAIN_CAP`, `GH_FINALE_RADIUS_M`, `GH_FINALE_STUN_S` | 6, 6, 1.2 | F.1a |
 | `GH_TELL_SHIFT_S` | 1.5 | F.3 |
 | `GH_DRAIN_BASE`, `GH_DRAIN_RAMP`, `GH_SHOT_COST`, `GH_MIN_ENTER`, `GH_COOLDOWN_S` | 12, 0.15, 4, 35, 1.5 | F.1 |
@@ -1421,7 +1447,7 @@ Gunfeel is tuned in the range every week, and metrics decide changes, not opinio
 | Time to first hit after an enemy becomes visible | 0.8–1.5 s |
 | Hit rate by range, Arbiter, ADS, standing human target, 10 / 25 / 50 m | 60% / 40% / 20% |
 | First-person versus third-person hit rate on the same drill | within 10% |
-| Deaths per Main Street encounter, Standard | 0.3–0.6 |
+| Deaths per Main Street encounter, Hand | 0.3–0.6 |
 | Duel win rate against a Regular, first try | 65–75% |
 | On-tick shots in the Gilded Hour, new players, session 1 | 40% or more |
 | Quit or retry within 10 s of a death | under 15% per encounter |
@@ -1437,22 +1463,25 @@ Heatmaps record death spots, shooting positions, cover used and blocks destroyed
 
 ---
 
-## Appendix 1: Controls (proposal)
+## Appendix 1: Controls (settled)
+
+The master control map is `data/systems/controls.json` (systems owns it; BRIEF 10). Gunplay's actions as settled there (DECISIONS D16):
 
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
 | Fire (right gun when dual) | LMB | RT |
-| Aim (ADS) / focus | RMB (hold; toggle option) | LT (hold; toggle option) |
-| Alt-fire (fan, both barrels, left gun when dual, cancel bow or throw) | MMB or F | RB |
-| Reload / alt-reload (hold 0.4 s: ammo type, cut-off, Grapeshot toggle) | R | X / Square |
-| Manual cock (optional mode) | MB4 (bindable) | LB (when the manual-cock option is on) |
-| Gilded Hour | E | R3 |
-| Steady breath (while aiming) | Shift | L3 |
-| Zero up / down (adjustable sights, while aiming) | Mouse wheel | D-pad Up / Down while aiming |
-| Quick melee | V | B / Circle tap while armed |
-| Draw Points | 1–7, Q last, H holster, T ammo | D-pad (I.2), Y last |
-| Shoulder swap (third person) | Z | L3 tap while not aiming |
-| Interact (never fire) | F (alt-fire moves to MMB if conflicting; see open questions) | A / Cross |
+| Aim (ADS) / focus | RMB (hold; toggle option) | LT |
+| Alt-fire (fan, both barrels, cancel bow or throw) | Mouse3 (middle) | LB (weapon drawn) |
+| Reload / alt-reload (hold 0.4 s: ammo type, cut-off, Grapeshot toggle) | R | X |
+| Manual cock (optional mode) | Mouse4 | LB (alt-fire then moves to RB while aiming) |
+| The Gilded Hour (toggle) | Z | L3 + R3 |
+| Steady breath (while aiming) | Left Shift | L3 |
+| Zero up / down (while aiming) | Mouse wheel | D-pad Up / Down |
+| Quick melee | G tap (weapon drawn) | RB tap (weapon drawn, enemy within 2 m) |
+| Draw Points (I.2) | 1–7; Tab tap = last weapon; Tab hold = glance; mouse wheel cycles when not aiming | D-pad Right / Up / Left (holds: dual, melee, lasso); tap the drawn point again to holster |
+| Holster (hold 1 s = hands up, systems) | X | tap the drawn Draw Point; hands up = hold B 1 s while holstered |
+| Shoulder swap (third person) | Y | R3 tap |
+| Interact (never fire) | F | Y |
 
 ## Appendix 2: Ballistics prototype (reference)
 
@@ -1464,15 +1493,15 @@ Marked `verified: false` in data: muzzle velocities for .577 BPE, .22 rimfire (b
 
 ## Appendix 4: Open questions for the owner or coordinator
 
-1. Health and regeneration belong to systems? Gunplay assumes player HP 150 and NPC damage scales by difficulty (C.1, K.3). The project doc proposed regeneration of 20 / 15 / 10 HP/s after 4 / 5 / 6 s (Relaxed / Standard / Hard) and tonics only on Legend; systems should confirm.
+1. **Resolved (D7, D8):** health and regeneration are systems'; player HP 150 and regeneration per preset are in `data/systems/player.json`. Original question: Gunplay assumes player HP 150 and NPC damage scales by difficulty (C.1, K.3). The project doc proposed regeneration of 20 / 15 / 10 HP/s after 4 / 5 / 6 s (Relaxed / Standard / Hard) and tonics only on Legend; systems should confirm.
 2. Duels: gunplay now supplies the quick-draw ruleset (K.11). Story and systems own when duels happen and the honour consequences.
-3. Gunsmith reputation and mastery (H.3, H.6) add progression gating that overlaps with the economy owner. Systems should confirm or simplify.
-4. Four difficulty levels (Relaxed, Standard, Hard, Legend) are assumed across systems. The coordinator should confirm the names.
-5. The Valet (Gilded Hour tier 3) introduces an imagined childhood servant. The story agent should name him and decide whether he appears elsewhere.
-6. "On the Account" spends money and creates Cover risk. The systems and economy agents must accept the money sink and the Cover hook.
-7. The interact key versus alt-fire on the keyboard (F). Proposal: alt-fire on MMB and F for interact. The owner should choose.
-8. Gore level: the doc assumes toy-style paint-chip hits with only a small dark-red puff. Confirm the tone.
-9. Shop and settlement IDs (`adequate`, `grand_terminus`, and so on) are assumed snake_case versions of the canon names. The world agent should confirm.
+3. **Resolved (D19):** one Territory-wide gunsmith reputation; mastery per weapon model. Original question: Gunsmith reputation and mastery (H.3, H.6) add progression gating that overlaps with the economy owner. Systems should confirm or simplify.
+4. **Resolved (D8):** four difficulty presets named Greenhorn, Hand (default), Old Hand, Purist (systems' names). Original names Relaxed, Standard, Hard, Legend map 1:1 in that order.
+5. **Resolved (D14):** the Valet is a remembered Mr. Pomfrey (`chr_pomfrey`), who was Cash's valet at twelve.
+6. **Resolved (D13):** On the Account is one mechanic, the Family Purse charge in `design/systems.md` 7.2; tier 5 uses it.
+7. **Resolved (D16):** alt-fire on Mouse3, interact on F.
+8. **Resolved (BRIEF 10):** bloodless toy violence: paint chips and a small puff, never gore.
+9. **Resolved (BRIEF 10):** settlement ids are `data/world/world.json`'s; every shop id used in `data/weapons/` resolves (`tools/check_consistency.py`).
 
 ## Appendix 5: Merged from the project doc ("Gunplay and horse mechanics design spec")
 

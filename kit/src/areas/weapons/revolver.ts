@@ -107,7 +107,9 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   const cy = gripPts.reduce((a, p) => a + p[0], 0) / gripPts.length;
   const panelPts: YZ[] = [];
   for (const [y, z] of gripPts) {
-    const q: YZ = [Math.min(botY - k(0.005), cy + (y - cy) * 0.88), cx + (z - cx) * 0.8];
+    const zz = cx + (z - cx) * 0.8;
+    const clip = botY - k(0.004) + Math.max(0, zz - k(0.012)) * 1.6;
+    const q: YZ = [Math.min(clip, cy + (y - cy) * 0.88), zz];
     const last = panelPts[panelPts.length - 1];
     if (!last || Math.abs(last[0] - q[0]) + Math.abs(last[1] - q[1]) > 1e-4) panelPts.push(q);
   }
@@ -141,7 +143,7 @@ export function buildRevolver(w: WeaponData, spec: RevolverSpec, options: Partia
   // front sight blade
   const fsTop = rb + k(0.0072);
   const fsZ = muzzleZ + k(0.009);
-  g.box(bpb, [k(0.003), fsTop - rb + 0.002, k(0.013)], [0, (fsTop + rb) / 2 - 0.001, fsZ], spec.frame === 'presentation' ? 'gold' : 'trim');
+  g.slab(bpb, [[rb - 0.001, fsZ + k(0.006)], [fsTop, fsZ + k(0.002)], [fsTop, fsZ - k(0.002)], [rb - 0.001, fsZ - k(0.004)]], k(0.0016), spec.frame === 'presentation' ? 'gold' : 'trim');
   if (spec.frame === 'presentation') g.box(bpb, [k(0.0042), k(0.0042), k(0.0042)], [0, fsTop - k(0.001), fsZ], PAL.paintWhite);
   if (breaktop) {
     // top strap and rib travel with the barrel, plus the barrel lug underneath

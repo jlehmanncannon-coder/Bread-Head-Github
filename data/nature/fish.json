@@ -1,0 +1,2750 @@
+{
+ "schema_version": 1,
+ "file": "fish.json",
+ "owner": "nature",
+ "doc": "design/nature.md",
+ "waters": [
+  {
+   "id": "pickaxe_creek_upper",
+   "type": "mountain_stream",
+   "regions": [
+    "hollerhorn_mountains"
+   ],
+   "world_ref": "rivers.pickaxe_creek",
+   "temp": "cold",
+   "current_mps": 1.2,
+   "depth_m": [
+    0.3,
+    1.5
+   ]
+  },
+  {
+   "id": "dawdle_river_upper",
+   "type": "mountain_stream",
+   "regions": [
+    "hollerhorn_mountains",
+    "buttermilk_valley"
+   ],
+   "world_ref": "rivers.dawdle_river (above 300 m)",
+   "temp": "cold",
+   "current_mps": 1.0,
+   "depth_m": [
+    0.5,
+    2.0
+   ]
+  },
+  {
+   "id": "dawdle_river_middle",
+   "type": "slow_river",
+   "regions": [
+    "buttermilk_valley",
+    "big_lonesome"
+   ],
+   "world_ref": "rivers.dawdle_river (Dawdle Bend, Middling Ford)",
+   "temp": "warm",
+   "current_mps": 0.6,
+   "depth_m": [
+    0.5,
+    4.0
+   ]
+  },
+  {
+   "id": "dawdle_river_lower",
+   "type": "slow_river",
+   "regions": [
+    "the_gilded_delta"
+   ],
+   "world_ref": "rivers.dawdle_river (below Grand Terminus) and west_pass",
+   "temp": "warm",
+   "current_mps": 0.4,
+   "depth_m": [
+    2.0,
+    8.0
+   ]
+  },
+  {
+   "id": "shavings_river",
+   "type": "river",
+   "regions": [
+    "the_whisperpines",
+    "buttermilk_valley"
+   ],
+   "world_ref": "rivers.shavings_river",
+   "temp": "cold",
+   "current_mps": 1.1,
+   "depth_m": [
+    0.5,
+    3.0
+   ]
+  },
+  {
+   "id": "holler_creek",
+   "type": "creek",
+   "regions": [
+    "hickory_hollows"
+   ],
+   "world_ref": "rivers.holler_creek",
+   "temp": "cool",
+   "current_mps": 0.6,
+   "depth_m": [
+    0.3,
+    3.5
+   ]
+  },
+  {
+   "id": "thistledown_creek",
+   "type": "creek",
+   "regions": [
+    "big_lonesome"
+   ],
+   "world_ref": "rivers.thistledown_creek",
+   "temp": "warm",
+   "current_mps": 0.4,
+   "depth_m": [
+    0.3,
+    2.0
+   ]
+  },
+  {
+   "id": "sulk_river_pool",
+   "type": "canyon_pool",
+   "regions": [
+    "the_scorch"
+   ],
+   "world_ref": "rivers.sulk_river (Sulk River Pool)",
+   "temp": "cool",
+   "current_mps": 0.2,
+   "depth_m": [
+    0.5,
+    4.0
+   ],
+   "note": "the only permanent fish water in the Scorch"
+  },
+  {
+   "id": "bayou_lethargic",
+   "type": "bayou_channel",
+   "regions": [
+    "mudcat_bayou"
+   ],
+   "world_ref": "rivers.bayou_lethargic",
+   "temp": "warm",
+   "current_mps": 0.1,
+   "depth_m": [
+    1.0,
+    3.0
+   ]
+  },
+  {
+   "id": "cypress_maze_channels",
+   "type": "bayou_channel",
+   "regions": [
+    "mudcat_bayou"
+   ],
+   "world_ref": "regions.cypress_maze",
+   "temp": "warm",
+   "current_mps": 0.05,
+   "depth_m": [
+    0.5,
+    2.0
+   ]
+  },
+  {
+   "id": "lake_hush",
+   "type": "glacial_lake",
+   "regions": [
+    "the_whisperpines"
+   ],
+   "world_ref": "lakes.lake_hush",
+   "temp": "cold",
+   "current_mps": 0,
+   "depth_m": [
+    1,
+    18
+   ]
+  },
+  {
+   "id": "chilblain_tarn",
+   "type": "alpine_tarn",
+   "regions": [
+    "hollerhorn_mountains"
+   ],
+   "world_ref": "lakes.chilblain_tarn",
+   "temp": "cold",
+   "current_mps": 0,
+   "depth_m": [
+    1,
+    22
+   ],
+   "freezes": true
+  },
+  {
+   "id": "churn_lake",
+   "type": "oxbow_lake",
+   "regions": [
+    "buttermilk_valley"
+   ],
+   "world_ref": "lakes.churn_lake",
+   "temp": "warm",
+   "current_mps": 0,
+   "depth_m": [
+    0.5,
+    9
+   ]
+  },
+  {
+   "id": "lake_murk",
+   "type": "swamp_lake",
+   "regions": [
+    "mudcat_bayou"
+   ],
+   "world_ref": "lakes.lake_murk",
+   "temp": "warm",
+   "current_mps": 0,
+   "depth_m": [
+    0.5,
+    4
+   ]
+  },
+  {
+   "id": "delta_salt_marsh",
+   "type": "salt_marsh",
+   "regions": [
+    "the_gilded_delta",
+    "mudcat_bayou"
+   ],
+   "world_ref": "regions.delta_marshes, regions.saltmarsh_fringe",
+   "temp": "warm",
+   "current_mps": 0.3,
+   "depth_m": [
+    0.2,
+    2.0
+   ],
+   "salinity": "brackish"
+  },
+  {
+   "id": "terminus_bay",
+   "type": "bay",
+   "regions": [
+    "the_gilded_delta"
+   ],
+   "world_ref": "coast.bay_name (Terminus Bay)",
+   "temp": "warm",
+   "current_mps": 0.2,
+   "depth_m": [
+    2,
+    15
+   ],
+   "salinity": "salt"
+  },
+  {
+   "id": "gulf_shore",
+   "type": "surf",
+   "regions": [
+    "the_gilded_delta",
+    "hickory_hollows",
+    "mudcat_bayou"
+   ],
+   "world_ref": "coast (Gulf of Ennui: Hickory Bluffs, Pinkie Point, saltmarsh fringe)",
+   "temp": "warm",
+   "current_mps": 0.4,
+   "depth_m": [
+    0.5,
+    6
+   ],
+   "salinity": "salt"
+  },
+  {
+   "id": "stock_ponds",
+   "type": "stock_pond",
+   "regions": [
+    "big_lonesome",
+    "buttermilk_valley",
+    "hickory_hollows",
+    "the_scorch"
+   ],
+   "world_ref": "PROPOSED: ranch and homestead ponds (world agent to place)",
+   "temp": "warm",
+   "current_mps": 0,
+   "depth_m": [
+    0.5,
+    2.5
+   ]
+  }
+ ],
+ "fish": [
+  {
+   "id": "cutthroat_trout",
+   "name": "Cutthroat Trout",
+   "weight_kg": [
+    0.3,
+    2.5
+   ],
+   "length_cm": [
+    25,
+    55
+   ],
+   "waters": [
+    "pickaxe_creek_upper",
+    "dawdle_river_upper",
+    "shavings_river",
+    "lake_hush",
+    "chilblain_tarn"
+   ],
+   "regions": [
+    "hollerhorn_mountains",
+    "the_whisperpines"
+   ],
+   "preferred_bait": [
+    "dry_fly",
+    "wet_fly",
+    "worm",
+    "grasshopper"
+   ],
+   "habit": "holds behind rocks in current; rises to flies",
+   "active_time": "dawn_dusk",
+   "season_mult": [
+    1.2,
+    1.0,
+    1.1,
+    0.5
+   ],
+   "base_price_c_per_kg": 25,
+   "water_temp": "cold",
+   "fight": {
+    "strength": 0.5,
+    "stamina_s": 20,
+    "jump_chance": 0.4,
+    "run_chance": 0.5,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.16,
+     0.22
+    ],
+    "head_frac": 0.28,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#6a7a52",
+     "side": "#c9b48a",
+     "belly": "#efe3c8",
+     "accent": "#d8432e",
+     "spots": "#2a2420"
+    },
+    "fins": "standard",
+    "features": [
+     "red_throat_slash",
+     "spots"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "rainbow_trout",
+   "name": "Rainbow Trout",
+   "weight_kg": [
+    0.3,
+    3.0
+   ],
+   "length_cm": [
+    25,
+    60
+   ],
+   "waters": [
+    "dawdle_river_upper",
+    "shavings_river",
+    "pickaxe_creek_upper",
+    "lake_hush"
+   ],
+   "regions": [
+    "hollerhorn_mountains",
+    "the_whisperpines",
+    "buttermilk_valley"
+   ],
+   "preferred_bait": [
+    "wet_fly",
+    "dry_fly",
+    "worm",
+    "spinner",
+    "cricket"
+   ],
+   "habit": "fast water; leaps when hooked",
+   "active_time": "dawn_dusk",
+   "season_mult": [
+    1.2,
+    1.0,
+    1.1,
+    0.6
+   ],
+   "base_price_c_per_kg": 25,
+   "water_temp": "cold",
+   "fight": {
+    "strength": 0.6,
+    "stamina_s": 22,
+    "jump_chance": 0.7,
+    "run_chance": 0.5,
+    "sulk_chance": 0.05,
+    "dash_chance": 0.3
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.16,
+     0.22
+    ],
+    "head_frac": 0.27,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#5d7a6a",
+     "side": "#d7d3c6",
+     "belly": "#f2efe6",
+     "accent": "#d97a8a",
+     "spots": "#2a2420"
+    },
+    "fins": "standard",
+    "features": [
+     "pink_lateral_band",
+     "spots"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "lake_trout",
+   "name": "Lake Trout",
+   "weight_kg": [
+    2.0,
+    15.0
+   ],
+   "length_cm": [
+    50,
+    100
+   ],
+   "waters": [
+    "chilblain_tarn",
+    "lake_hush"
+   ],
+   "regions": [
+    "hollerhorn_mountains",
+    "the_whisperpines"
+   ],
+   "preferred_bait": [
+    "spoon",
+    "minnow",
+    "cut_bait"
+   ],
+   "habit": "deep and cold; comes shallow in autumn",
+   "active_time": "day",
+   "season_mult": [
+    1.0,
+    0.6,
+    1.3,
+    1.2
+   ],
+   "base_price_c_per_kg": 20,
+   "water_temp": "cold",
+   "fight": {
+    "strength": 0.8,
+    "stamina_s": 35,
+    "jump_chance": 0.05,
+    "run_chance": 0.3,
+    "sulk_chance": 0.5,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.15,
+     0.18
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#4e5a52",
+     "side": "#8f998f",
+     "belly": "#e9e6dc",
+     "accent": "#d9d4c4",
+     "spots": "#e6e1d2"
+    },
+    "fins": "standard",
+    "features": [
+     "pale_spots",
+     "forked_tail"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "arctic_grayling",
+   "name": "Arctic Grayling",
+   "weight_kg": [
+    0.3,
+    1.2
+   ],
+   "length_cm": [
+    25,
+    45
+   ],
+   "waters": [
+    "chilblain_tarn",
+    "pickaxe_creek_upper"
+   ],
+   "regions": [
+    "hollerhorn_mountains"
+   ],
+   "preferred_bait": [
+    "dry_fly",
+    "wet_fly"
+   ],
+   "habit": "sail-like dorsal fin; rises to dry flies in the afternoon",
+   "active_time": "day",
+   "season_mult": [
+    1.1,
+    1.0,
+    1.0,
+    0.4
+   ],
+   "base_price_c_per_kg": 30,
+   "water_temp": "cold",
+   "fight": {
+    "strength": 0.4,
+    "stamina_s": 15,
+    "jump_chance": 0.3,
+    "run_chance": 0.4,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.15,
+     0.2
+    ],
+    "head_frac": 0.25,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#5a5f6e",
+     "side": "#9aa0ad",
+     "belly": "#e6e3dc",
+     "accent": "#7a5ea0",
+     "spots": "#2a2a30"
+    },
+    "fins": "sail_dorsal",
+    "features": [
+     "sail_dorsal"
+    ]
+   },
+   "note": "Native in the Montana high country (the Territory's north edge)."
+  },
+  {
+   "id": "gila_trout",
+   "name": "Gila Trout",
+   "weight_kg": [
+    0.2,
+    1.0
+   ],
+   "length_cm": [
+    20,
+    40
+   ],
+   "waters": [
+    "sulk_river_pool"
+   ],
+   "regions": [
+    "the_scorch"
+   ],
+   "preferred_bait": [
+    "dry_fly",
+    "grasshopper",
+    "cricket"
+   ],
+   "habit": "a desert trout in one canyon pool; spooks at shadows",
+   "active_time": "dawn_dusk",
+   "season_mult": [
+    1.2,
+    0.8,
+    1.1,
+    0.7
+   ],
+   "base_price_c_per_kg": 40,
+   "water_temp": "cool",
+   "fight": {
+    "strength": 0.4,
+    "stamina_s": 14,
+    "jump_chance": 0.4,
+    "run_chance": 0.4,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.15,
+     0.2
+    ],
+    "head_frac": 0.27,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#7a6a3a",
+     "side": "#c9a95a",
+     "belly": "#efe0b8",
+     "accent": "#d9a03a",
+     "spots": "#2a2420"
+    },
+    "fins": "standard",
+    "features": [
+     "gold_flanks",
+     "fine_spots"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "roundtail_chub",
+   "name": "Roundtail Chub",
+   "weight_kg": [
+    0.3,
+    1.5
+   ],
+   "length_cm": [
+    25,
+    45
+   ],
+   "waters": [
+    "sulk_river_pool"
+   ],
+   "regions": [
+    "the_scorch"
+   ],
+   "preferred_bait": [
+    "worm",
+    "grasshopper",
+    "wet_fly"
+   ],
+   "habit": "schools in the pool tail",
+   "active_time": "day",
+   "season_mult": [
+    1.0,
+    1.0,
+    1.0,
+    0.8
+   ],
+   "base_price_c_per_kg": 8,
+   "water_temp": "cool",
+   "fight": {
+    "strength": 0.4,
+    "stamina_s": 12,
+    "jump_chance": 0.1,
+    "run_chance": 0.4,
+    "sulk_chance": 0.2,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.14,
+     0.18
+    ],
+    "head_frac": 0.26,
+    "tail_fin_frac": 0.22,
+    "colours": {
+     "back": "#5e6a5a",
+     "side": "#a8ad9a",
+     "belly": "#ece9dc",
+     "accent": "#a8ad9a"
+    },
+    "fins": "standard",
+    "features": [
+     "deep_fork"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "sonora_sucker",
+   "name": "Sonora Sucker",
+   "weight_kg": [
+    0.3,
+    1.5
+   ],
+   "length_cm": [
+    25,
+    50
+   ],
+   "waters": [
+    "sulk_river_pool"
+   ],
+   "regions": [
+    "the_scorch"
+   ],
+   "preferred_bait": [
+    "dough_ball",
+    "worm"
+   ],
+   "habit": "bottom feeder; ignores everything clever",
+   "active_time": "any",
+   "season_mult": [
+    1.0,
+    1.0,
+    1.0,
+    0.8
+   ],
+   "base_price_c_per_kg": 4,
+   "water_temp": "cool",
+   "fight": {
+    "strength": 0.3,
+    "stamina_s": 10,
+    "jump_chance": 0.0,
+    "run_chance": 0.2,
+    "sulk_chance": 0.6,
+    "dash_chance": 0.0
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.13,
+     0.16
+    ],
+    "head_frac": 0.24,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#6a5a44",
+     "side": "#b8a27a",
+     "belly": "#efe6cf",
+     "accent": "#b8a27a"
+    },
+    "fins": "standard",
+    "features": [
+     "down_mouth"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "desert_pupfish",
+   "name": "Desert Pupfish",
+   "weight_kg": [
+    0.005,
+    0.02
+   ],
+   "length_cm": [
+    3,
+    6
+   ],
+   "waters": [
+    "sulk_river_pool"
+   ],
+   "regions": [
+    "the_scorch"
+   ],
+   "preferred_bait": [
+    "worm"
+   ],
+   "habit": "tiny, shiny, territorial; males turn blue",
+   "active_time": "day",
+   "season_mult": [
+    1.2,
+    1.3,
+    1.0,
+    0.6
+   ],
+   "base_price_c_per_kg": 100,
+   "water_temp": "cool",
+   "fight": {
+    "strength": 0.05,
+    "stamina_s": 2,
+    "jump_chance": 0.0,
+    "run_chance": 0.1,
+    "sulk_chance": 0.0,
+    "dash_chance": 0.0
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.2,
+     0.28
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#4a6aa8",
+     "side": "#7a9ad8",
+     "belly": "#d9e1ef",
+     "accent": "#2a2a30"
+    },
+    "fins": "standard",
+    "features": []
+   },
+   "note": "Smallest catch in the game: sells for 1 cent, or keep it in a jar (keepsake)."
+  },
+  {
+   "id": "smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "weight_kg": [
+    0.4,
+    3.0
+   ],
+   "length_cm": [
+    25,
+    55
+   ],
+   "waters": [
+    "holler_creek",
+    "dawdle_river_middle",
+    "thistledown_creek"
+   ],
+   "regions": [
+    "hickory_hollows",
+    "buttermilk_valley",
+    "big_lonesome"
+   ],
+   "preferred_bait": [
+    "crawfish",
+    "minnow",
+    "spinner",
+    "plug"
+   ],
+   "habit": "rocky runs; leaps and head-shakes",
+   "active_time": "day",
+   "season_mult": [
+    1.1,
+    1.2,
+    1.0,
+    0.5
+   ],
+   "base_price_c_per_kg": 15,
+   "water_temp": "cool",
+   "fight": {
+    "strength": 0.7,
+    "stamina_s": 22,
+    "jump_chance": 0.5,
+    "run_chance": 0.5,
+    "sulk_chance": 0.2,
+    "dash_chance": 0.3
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.18,
+     0.24
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#6a5a30",
+     "side": "#a8904a",
+     "belly": "#ece3c0",
+     "accent": "#4a3a20"
+    },
+    "fins": "standard",
+    "features": [
+     "vertical_bars",
+     "red_eye"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "largemouth_bass",
+   "name": "Largemouth Bass",
+   "weight_kg": [
+    0.5,
+    5.0
+   ],
+   "length_cm": [
+    30,
+    65
+   ],
+   "waters": [
+    "churn_lake",
+    "lake_murk",
+    "bayou_lethargic",
+    "cypress_maze_channels",
+    "stock_ponds"
+   ],
+   "regions": [
+    "buttermilk_valley",
+    "mudcat_bayou",
+    "hickory_hollows",
+    "big_lonesome"
+   ],
+   "preferred_bait": [
+    "frog",
+    "minnow",
+    "plug",
+    "spinner",
+    "worm"
+   ],
+   "habit": "ambushes from weed beds and cypress knees",
+   "active_time": "dawn_dusk",
+   "season_mult": [
+    1.2,
+    1.1,
+    1.0,
+    0.5
+   ],
+   "base_price_c_per_kg": 15,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.7,
+    "stamina_s": 22,
+    "jump_chance": 0.4,
+    "run_chance": 0.5,
+    "sulk_chance": 0.3,
+    "dash_chance": 0.3
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.2,
+     0.26
+    ],
+    "head_frac": 0.33,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#3e5a30",
+     "side": "#8aa060",
+     "belly": "#ece8c8",
+     "accent": "#2a3a20"
+    },
+    "fins": "standard",
+    "features": [
+     "lateral_stripe",
+     "big_mouth"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "yellow_perch",
+   "name": "Yellow Perch",
+   "weight_kg": [
+    0.1,
+    0.6
+   ],
+   "length_cm": [
+    15,
+    30
+   ],
+   "waters": [
+    "churn_lake",
+    "lake_hush"
+   ],
+   "regions": [
+    "buttermilk_valley",
+    "the_whisperpines"
+   ],
+   "preferred_bait": [
+    "worm",
+    "minnow",
+    "cricket"
+   ],
+   "habit": "schools near the bottom; bites all day",
+   "active_time": "day",
+   "season_mult": [
+    1.2,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "base_price_c_per_kg": 10,
+   "water_temp": "cool",
+   "fight": {
+    "strength": 0.25,
+    "stamina_s": 8,
+    "jump_chance": 0.0,
+    "run_chance": 0.3,
+    "sulk_chance": 0.3,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.2,
+     0.25
+    ],
+    "head_frac": 0.28,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#5a6a2a",
+     "side": "#d9b83a",
+     "belly": "#efe8c8",
+     "accent": "#d96a2a"
+    },
+    "fins": "standard",
+    "features": [
+     "dark_bars",
+     "orange_fins"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "northern_pike",
+   "name": "Northern Pike",
+   "weight_kg": [
+    1.0,
+    10.0
+   ],
+   "length_cm": [
+    45,
+    110
+   ],
+   "waters": [
+    "churn_lake",
+    "lake_hush"
+   ],
+   "regions": [
+    "buttermilk_valley",
+    "the_whisperpines"
+   ],
+   "preferred_bait": [
+    "spoon",
+    "minnow",
+    "frog",
+    "plug"
+   ],
+   "habit": "lies in weeds like a log; explosive strike",
+   "active_time": "day",
+   "season_mult": [
+    1.2,
+    0.8,
+    1.3,
+    1.0
+   ],
+   "base_price_c_per_kg": 12,
+   "water_temp": "cool",
+   "fight": {
+    "strength": 0.9,
+    "stamina_s": 25,
+    "jump_chance": 0.2,
+    "run_chance": 0.7,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.4
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.12,
+     0.14
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.16,
+    "colours": {
+     "back": "#3a4a2a",
+     "side": "#6a8040",
+     "belly": "#ece6c8",
+     "accent": "#e6e0b0"
+    },
+    "fins": "standard",
+    "features": [
+     "duck_bill_snout",
+     "pale_bean_spots",
+     "teeth"
+    ]
+   },
+   "note": "Bites through gut leaders 30% of the time unless a wire leader is fitted."
+  },
+  {
+   "id": "bluegill",
+   "name": "Bluegill",
+   "weight_kg": [
+    0.1,
+    0.5
+   ],
+   "length_cm": [
+    12,
+    25
+   ],
+   "waters": [
+    "churn_lake",
+    "stock_ponds",
+    "lake_murk",
+    "holler_creek",
+    "thistledown_creek"
+   ],
+   "regions": [
+    "buttermilk_valley",
+    "big_lonesome",
+    "mudcat_bayou",
+    "hickory_hollows",
+    "the_scorch"
+   ],
+   "preferred_bait": [
+    "worm",
+    "cricket",
+    "dough_ball",
+    "wet_fly"
+   ],
+   "habit": "everywhere; the first fish every child catches",
+   "active_time": "day",
+   "season_mult": [
+    1.2,
+    1.2,
+    1.0,
+    0.6
+   ],
+   "base_price_c_per_kg": 8,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.3,
+    "stamina_s": 8,
+    "jump_chance": 0.0,
+    "run_chance": 0.4,
+    "sulk_chance": 0.2,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.32,
+     0.4
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.16,
+    "colours": {
+     "back": "#3a4a5a",
+     "side": "#7a8a6a",
+     "belly": "#e9a04a",
+     "accent": "#1e2a3a"
+    },
+    "fins": "standard",
+    "features": [
+     "ear_flap",
+     "round_body"
+    ]
+   },
+   "note": "In the Scorch only in ranch stock ponds."
+  },
+  {
+   "id": "channel_catfish",
+   "name": "Channel Catfish",
+   "weight_kg": [
+    0.5,
+    7.0
+   ],
+   "length_cm": [
+    30,
+    75
+   ],
+   "waters": [
+    "dawdle_river_middle",
+    "thistledown_creek",
+    "holler_creek",
+    "bayou_lethargic",
+    "stock_ponds",
+    "churn_lake"
+   ],
+   "regions": [
+    "buttermilk_valley",
+    "big_lonesome",
+    "hickory_hollows",
+    "mudcat_bayou"
+   ],
+   "preferred_bait": [
+    "stink_bait",
+    "cut_bait",
+    "worm",
+    "chicken_liver"
+   ],
+   "habit": "night feeder; bites on still bait on the bottom",
+   "active_time": "night",
+   "season_mult": [
+    1.0,
+    1.2,
+    1.0,
+    0.6
+   ],
+   "base_price_c_per_kg": 12,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.7,
+    "stamina_s": 25,
+    "jump_chance": 0.0,
+    "run_chance": 0.4,
+    "sulk_chance": 0.5,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.15,
+     0.16
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#4e5a62",
+     "side": "#9aa4a8",
+     "belly": "#efece4",
+     "accent": "#2a2a2e"
+    },
+    "fins": "standard",
+    "features": [
+     "barbels",
+     "forked_tail",
+     "small_spots"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "blue_catfish",
+   "name": "Blue Catfish",
+   "weight_kg": [
+    2.0,
+    40.0
+   ],
+   "length_cm": [
+    50,
+    130
+   ],
+   "waters": [
+    "dawdle_river_middle",
+    "dawdle_river_lower",
+    "bayou_lethargic"
+   ],
+   "regions": [
+    "buttermilk_valley",
+    "big_lonesome",
+    "the_gilded_delta",
+    "mudcat_bayou"
+   ],
+   "preferred_bait": [
+    "cut_bait",
+    "stink_bait",
+    "chicken_liver"
+   ],
+   "habit": "big rivers, deep holes",
+   "active_time": "night",
+   "season_mult": [
+    1.0,
+    1.1,
+    1.0,
+    0.8
+   ],
+   "base_price_c_per_kg": 10,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 1.0,
+    "stamina_s": 45,
+    "jump_chance": 0.0,
+    "run_chance": 0.4,
+    "sulk_chance": 0.6,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.15,
+     0.16
+    ],
+    "head_frac": 0.32,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#4a5a7a",
+     "side": "#8a9ab8",
+     "belly": "#efeef0",
+     "accent": "#2a2a2e"
+    },
+    "fins": "standard",
+    "features": [
+     "barbels",
+     "forked_tail"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "flathead_catfish",
+   "name": "Flathead Catfish",
+   "weight_kg": [
+    1.0,
+    30.0
+   ],
+   "length_cm": [
+    40,
+    120
+   ],
+   "waters": [
+    "holler_creek",
+    "dawdle_river_middle",
+    "thistledown_creek"
+   ],
+   "regions": [
+    "hickory_hollows",
+    "buttermilk_valley",
+    "big_lonesome"
+   ],
+   "preferred_bait": [
+    "minnow",
+    "crawfish",
+    "live_bait"
+   ],
+   "habit": "takes only live bait; lives under one log for years",
+   "active_time": "night",
+   "season_mult": [
+    1.0,
+    1.2,
+    1.0,
+    0.6
+   ],
+   "base_price_c_per_kg": 12,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 1.0,
+    "stamina_s": 40,
+    "jump_chance": 0.0,
+    "run_chance": 0.3,
+    "sulk_chance": 0.7,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.18,
+     0.14
+    ],
+    "head_frac": 0.34,
+    "tail_fin_frac": 0.16,
+    "colours": {
+     "back": "#6a5a2a",
+     "side": "#a89050",
+     "belly": "#e9e0b8",
+     "accent": "#3a3020"
+    },
+    "fins": "standard",
+    "features": [
+     "barbels",
+     "flat_head",
+     "mottled"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "common_carp",
+   "name": "Common Carp",
+   "weight_kg": [
+    1.0,
+    12.0
+   ],
+   "length_cm": [
+    40,
+    90
+   ],
+   "waters": [
+    "churn_lake",
+    "dawdle_river_middle",
+    "stock_ponds"
+   ],
+   "regions": [
+    "buttermilk_valley",
+    "big_lonesome"
+   ],
+   "preferred_bait": [
+    "dough_ball",
+    "corn",
+    "worm"
+   ],
+   "habit": "introduced and stocked in the 1880s; suspicious of everything",
+   "active_time": "any",
+   "season_mult": [
+    1.0,
+    1.0,
+    1.0,
+    0.8
+   ],
+   "base_price_c_per_kg": 3,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.8,
+    "stamina_s": 30,
+    "jump_chance": 0.05,
+    "run_chance": 0.4,
+    "sulk_chance": 0.5,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.2,
+     0.26
+    ],
+    "head_frac": 0.28,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#6a5a30",
+     "side": "#c9a24a",
+     "belly": "#efe0b0",
+     "accent": "#8a5a2a"
+    },
+    "fins": "standard",
+    "features": [
+     "big_scales",
+     "barbels_small"
+    ]
+   },
+   "note": "Low price: 'Nobody in Grand Terminus admits to eating carp.'"
+  },
+  {
+   "id": "alligator_gar",
+   "name": "Alligator Gar",
+   "weight_kg": [
+    5.0,
+    60.0
+   ],
+   "length_cm": [
+    100,
+    220
+   ],
+   "waters": [
+    "lake_murk",
+    "bayou_lethargic",
+    "dawdle_river_lower"
+   ],
+   "regions": [
+    "mudcat_bayou",
+    "the_gilded_delta"
+   ],
+   "preferred_bait": [
+    "cut_bait",
+    "live_bait"
+   ],
+   "habit": "rolls at the surface to gulp air; armoured scales",
+   "active_time": "any",
+   "season_mult": [
+    1.0,
+    1.2,
+    1.0,
+    0.7
+   ],
+   "base_price_c_per_kg": 6,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 1.1,
+    "stamina_s": 50,
+    "jump_chance": 0.3,
+    "run_chance": 0.5,
+    "sulk_chance": 0.3,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.1,
+     0.11
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.14,
+    "colours": {
+     "back": "#4a5236",
+     "side": "#8a9068",
+     "belly": "#e6e2c8",
+     "accent": "#2a2a20"
+    },
+    "fins": "standard",
+    "features": [
+     "long_snout",
+     "teeth",
+     "armour_scales"
+    ]
+   },
+   "note": "Its scales were used as arrowheads (true). Crafting: gar-scale broadheads."
+  },
+  {
+   "id": "bowfin",
+   "name": "Bowfin",
+   "weight_kg": [
+    1.0,
+    4.0
+   ],
+   "length_cm": [
+    45,
+    80
+   ],
+   "waters": [
+    "lake_murk",
+    "cypress_maze_channels",
+    "bayou_lethargic"
+   ],
+   "regions": [
+    "mudcat_bayou"
+   ],
+   "preferred_bait": [
+    "minnow",
+    "cut_bait",
+    "frog"
+   ],
+   "habit": "gulps air; survives in mud; never gives up",
+   "active_time": "dawn_dusk",
+   "season_mult": [
+    1.0,
+    1.2,
+    1.0,
+    0.7
+   ],
+   "base_price_c_per_kg": 4,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.9,
+    "stamina_s": 30,
+    "jump_chance": 0.2,
+    "run_chance": 0.5,
+    "sulk_chance": 0.3,
+    "dash_chance": 0.3
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.15,
+     0.17
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.16,
+    "colours": {
+     "back": "#4a5a32",
+     "side": "#7a8a50",
+     "belly": "#d9d4a8",
+     "accent": "#2a3a20"
+    },
+    "fins": "long_dorsal",
+    "features": [
+     "tail_eyespot"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "paddlefish",
+   "name": "Paddlefish",
+   "weight_kg": [
+    5.0,
+    30.0
+   ],
+   "length_cm": [
+    100,
+    180
+   ],
+   "waters": [
+    "dawdle_river_middle"
+   ],
+   "regions": [
+    "big_lonesome",
+    "buttermilk_valley"
+   ],
+   "preferred_bait": [
+    "snag_rig_hooks"
+   ],
+   "habit": "filter feeder: never takes bait; caught only by snagging in spring runs",
+   "active_time": "day",
+   "season_mult": [
+    1.6,
+    0.6,
+    0.8,
+    0.4
+   ],
+   "base_price_c_per_kg": 10,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 1.0,
+    "stamina_s": 40,
+    "jump_chance": 0.1,
+    "run_chance": 0.5,
+    "sulk_chance": 0.5,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.12,
+     0.14
+    ],
+    "head_frac": 0.25,
+    "tail_fin_frac": 0.16,
+    "colours": {
+     "back": "#4a5662",
+     "side": "#8a96a2",
+     "belly": "#e9eaec",
+     "accent": "#2a2a2e"
+    },
+    "fins": "standard",
+    "features": [
+     "paddle_snout"
+    ]
+   },
+   "note": "Roe sold as 'Territory caviar' in Grand Terminus (Cover: Cash can tell it from Russian)."
+  },
+  {
+   "id": "red_drum",
+   "name": "Red Drum",
+   "weight_kg": [
+    1.0,
+    20.0
+   ],
+   "length_cm": [
+    40,
+    110
+   ],
+   "waters": [
+    "delta_salt_marsh",
+    "terminus_bay",
+    "gulf_shore"
+   ],
+   "regions": [
+    "the_gilded_delta",
+    "mudcat_bayou",
+    "hickory_hollows"
+   ],
+   "preferred_bait": [
+    "shrimp",
+    "crab",
+    "cut_bait",
+    "spoon"
+   ],
+   "habit": "tails up in the shallows; one black spot by the tail",
+   "active_time": "dawn_dusk",
+   "season_mult": [
+    1.1,
+    1.0,
+    1.2,
+    0.8
+   ],
+   "base_price_c_per_kg": 15,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.9,
+    "stamina_s": 35,
+    "jump_chance": 0.05,
+    "run_chance": 0.6,
+    "sulk_chance": 0.3,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.18,
+     0.2
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#a8603a",
+     "side": "#c98a5a",
+     "belly": "#efe3d0",
+     "accent": "#1e1a18"
+    },
+    "fins": "standard",
+    "features": [
+     "tail_spot"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "spotted_seatrout",
+   "name": "Speckled Trout",
+   "weight_kg": [
+    0.5,
+    3.5
+   ],
+   "length_cm": [
+    30,
+    65
+   ],
+   "waters": [
+    "delta_salt_marsh",
+    "terminus_bay"
+   ],
+   "regions": [
+    "the_gilded_delta",
+    "mudcat_bayou"
+   ],
+   "preferred_bait": [
+    "shrimp",
+    "minnow",
+    "spoon"
+   ],
+   "habit": "grass flats at night under lights",
+   "active_time": "night",
+   "season_mult": [
+    1.1,
+    1.0,
+    1.2,
+    0.8
+   ],
+   "base_price_c_per_kg": 18,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.5,
+    "stamina_s": 18,
+    "jump_chance": 0.2,
+    "run_chance": 0.5,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.3
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.15,
+     0.18
+    ],
+    "head_frac": 0.3,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#6a7a8a",
+     "side": "#b8c0c9",
+     "belly": "#efeef0",
+     "accent": "#2a2a2e"
+    },
+    "fins": "standard",
+    "features": [
+     "black_spots",
+     "two_canines"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "sheepshead",
+   "name": "Sheepshead",
+   "weight_kg": [
+    1.0,
+    4.0
+   ],
+   "length_cm": [
+    30,
+    60
+   ],
+   "waters": [
+    "terminus_bay",
+    "gulf_shore",
+    "delta_salt_marsh"
+   ],
+   "regions": [
+    "the_gilded_delta",
+    "hickory_hollows",
+    "mudcat_bayou"
+   ],
+   "preferred_bait": [
+    "crab",
+    "shrimp"
+   ],
+   "habit": "around pilings and oyster beds; has human-like teeth",
+   "active_time": "day",
+   "season_mult": [
+    1.2,
+    0.9,
+    1.1,
+    1.0
+   ],
+   "base_price_c_per_kg": 12,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.6,
+    "stamina_s": 20,
+    "jump_chance": 0.0,
+    "run_chance": 0.4,
+    "sulk_chance": 0.4,
+    "dash_chance": 0.1
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.3,
+     0.36
+    ],
+    "head_frac": 0.28,
+    "tail_fin_frac": 0.16,
+    "colours": {
+     "back": "#9a9a96",
+     "side": "#d9d8d2",
+     "belly": "#efefec",
+     "accent": "#1e1e20"
+    },
+    "fins": "standard",
+    "features": [
+     "convict_bars",
+     "human_teeth"
+    ]
+   },
+   "note": "Landed sheepshead grin at you. Horses refuse to look at them."
+  },
+  {
+   "id": "black_sea_bass",
+   "name": "Black Sea Bass",
+   "weight_kg": [
+    0.5,
+    3.0
+   ],
+   "length_cm": [
+    25,
+    55
+   ],
+   "waters": [
+    "gulf_shore"
+   ],
+   "regions": [
+    "hickory_hollows",
+    "the_gilded_delta"
+   ],
+   "preferred_bait": [
+    "cut_bait",
+    "shrimp",
+    "crab"
+   ],
+   "habit": "rocky bottoms under the bluffs",
+   "active_time": "day",
+   "season_mult": [
+    1.0,
+    1.0,
+    1.1,
+    0.9
+   ],
+   "base_price_c_per_kg": 15,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 0.6,
+    "stamina_s": 18,
+    "jump_chance": 0.0,
+    "run_chance": 0.4,
+    "sulk_chance": 0.4,
+    "dash_chance": 0.2
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.2,
+     0.26
+    ],
+    "head_frac": 0.32,
+    "tail_fin_frac": 0.18,
+    "colours": {
+     "back": "#2a2c30",
+     "side": "#4a4e56",
+     "belly": "#9aa0a8",
+     "accent": "#5a7aa8"
+    },
+    "fins": "standard",
+    "features": [
+     "blue_sheen"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "id": "tarpon",
+   "name": "Tarpon",
+   "weight_kg": [
+    15.0,
+    80.0
+   ],
+   "length_cm": [
+    120,
+    220
+   ],
+   "waters": [
+    "gulf_shore",
+    "terminus_bay"
+   ],
+   "regions": [
+    "the_gilded_delta",
+    "mudcat_bayou"
+   ],
+   "preferred_bait": [
+    "minnow",
+    "shrimp",
+    "spoon"
+   ],
+   "habit": "silver king of the passes; leaps 3 m when hooked",
+   "active_time": "dawn_dusk",
+   "season_mult": [
+    0.8,
+    1.6,
+    1.0,
+    0.2
+   ],
+   "base_price_c_per_kg": 3,
+   "water_temp": "warm",
+   "fight": {
+    "strength": 1.2,
+    "stamina_s": 60,
+    "jump_chance": 0.9,
+    "run_chance": 0.6,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.3
+   },
+   "model": {
+    "plan": "fish",
+    "body_w_h_frac": [
+     0.18,
+     0.22
+    ],
+    "head_frac": 0.28,
+    "tail_fin_frac": 0.2,
+    "colours": {
+     "back": "#4a6a7a",
+     "side": "#d9dee2",
+     "belly": "#f2f3f4",
+     "accent": "#9aa8b0"
+    },
+    "fins": "standard",
+    "features": [
+     "big_scales",
+     "upturned_mouth"
+    ]
+   },
+   "note": "Sport fish of 1890s tourists; sells for little, photographs for a lot (Polish +2 with a studio photograph in Grand Terminus)."
+  }
+ ],
+ "shellfish": [
+  {
+   "id": "crawfish",
+   "name": "Crawfish",
+   "waters": [
+    "cypress_maze_channels",
+    "bayou_lethargic",
+    "holler_creek",
+    "stock_ponds",
+    "lake_murk"
+   ],
+   "regions": [
+    "mudcat_bayou",
+    "hickory_hollows",
+    "big_lonesome",
+    "buttermilk_valley"
+   ],
+   "method": "trap_or_hand",
+   "price_c": 2,
+   "uses": [
+    "bait",
+    "cook"
+   ],
+   "cooked_fed": 15,
+   "note": "Crawfish Flats POI: 3x catch."
+  },
+  {
+   "id": "blue_crab",
+   "name": "Blue Crab",
+   "waters": [
+    "delta_salt_marsh",
+    "terminus_bay"
+   ],
+   "regions": [
+    "the_gilded_delta",
+    "mudcat_bayou"
+   ],
+   "method": "trap_or_handline",
+   "price_c": 4,
+   "uses": [
+    "bait",
+    "cook"
+   ],
+   "cooked_fed": 20,
+   "note": "World table lists blue crab at 50 per km2; here a trap catch and bait, not an AI animal."
+  },
+  {
+   "id": "oyster",
+   "name": "Oyster",
+   "waters": [
+    "delta_salt_marsh",
+    "terminus_bay"
+   ],
+   "regions": [
+    "the_gilded_delta"
+   ],
+   "method": "gather_at_low_tide",
+   "price_c": 1,
+   "uses": [
+    "cook",
+    "sell"
+   ],
+   "cooked_fed": 10,
+   "pearl_chance": 0.01,
+   "note": "Pearl yields plants.json oyster_pearl."
+  }
+ ],
+ "legendary_fish": [
+  {
+   "id": "old_glacier",
+   "name": "Old Glacier",
+   "base_species": "lake_trout",
+   "water": "chilblain_tarn",
+   "poi": "chilblain_tarn",
+   "region": "hollerhorn_mountains",
+   "weight_kg": 28,
+   "length_cm": 130,
+   "legend": "Bites only when the tarn is frozen. Has been frozen into the ice cave wall twice and waved both times.",
+   "rule": "Catchable only through the ice (winter, tarn frozen): cut a hole (hatchet, 6 s). Line strength x0.8 (cold line).",
+   "fight": {
+    "strength": 1.3,
+    "stamina_s": 90,
+    "jump_chance": 0.0,
+    "run_chance": 0.5,
+    "sulk_chance": 0.6,
+    "dash_chance": 0.1
+   },
+   "reward": {
+    "trophy_price_c": 2500,
+    "extra": "mounted on the camp wall: gang members tell lies about it"
+   }
+  },
+  {
+   "id": "the_hushed_one",
+   "name": "The Hushed One",
+   "base_species": "cutthroat_trout",
+   "water": "shavings_river",
+   "poi": "shavings_rapids_pool",
+   "region": "the_whisperpines",
+   "weight_kg": 6,
+   "length_cm": 75,
+   "legend": "Trout bite best when nobody speaks. This one bites only when nobody has spoken for a very long time.",
+   "rule": "Bites only after 5 real minutes in which the player has not spoken (Palaver), whistled, fired or galloped within 200 m. Any noise resets the timer.",
+   "fight": {
+    "strength": 0.9,
+    "stamina_s": 45,
+    "jump_chance": 0.6,
+    "run_chance": 0.5,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.3
+   },
+   "reward": {
+    "trophy_price_c": 2000,
+    "extra": "Splinter's library (silent reading room) displays it; a quiet-hooves horseshoe pad (horse noise radius x0.7)"
+   }
+  },
+  {
+   "id": "the_magistrate",
+   "name": "The Magistrate",
+   "base_species": "blue_catfish",
+   "water": "dawdle_river_middle",
+   "poi": "dawdle_bend",
+   "region": "buttermilk_valley",
+   "weight_kg": 52,
+   "length_cm": 150,
+   "legend": "Wears a wig of river weed and rules on every bait. Overrules most.",
+   "rule": "Rejects the first three different baits offered (each visible as a nudge and a slow head-shake). Accepts the fourth distinct bait type if it is one of its preferred baits; otherwise the session ends ('Case dismissed').",
+   "fight": {
+    "strength": 1.4,
+    "stamina_s": 120,
+    "jump_chance": 0.0,
+    "run_chance": 0.4,
+    "sulk_chance": 0.7,
+    "dash_chance": 0.1
+   },
+   "reward": {
+    "trophy_price_c": 3000,
+    "extra": "a weed wig (cosmetic hat) and a gavel-shaped bone"
+   }
+  },
+  {
+   "id": "old_reverend",
+   "name": "The Old Reverend",
+   "base_species": "flathead_catfish",
+   "water": "holler_creek",
+   "poi": "catfish_pool",
+   "region": "hickory_hollows",
+   "weight_kg": 38,
+   "length_cm": 125,
+   "legend": "Only rises on Sunday morning while the church bell at Second Thoughts rings. Never misses a service.",
+   "rule": "Bites only on Sundays between 09:00 and 11:00 game time, live bait only.",
+   "fight": {
+    "strength": 1.3,
+    "stamina_s": 100,
+    "jump_chance": 0.0,
+    "run_chance": 0.3,
+    "sulk_chance": 0.8,
+    "dash_chance": 0.1
+   },
+   "reward": {
+    "trophy_price_c": 2500,
+    "extra": "the preacher asks to borrow it for a sermon on patience (Decency +1)"
+   }
+  },
+  {
+   "id": "the_last_trout",
+   "name": "The Last Trout",
+   "base_species": "gila_trout",
+   "water": "sulk_river_pool",
+   "poi": "sulk_river_pool",
+   "region": "the_scorch",
+   "weight_kg": 2.5,
+   "length_cm": 55,
+   "legend": "The only fish in the Scorch, and insufferable about it. Turns its nose up at every fly but one.",
+   "rule": "Takes only a hand-tied fly made from a roadrunner feather (craft at camp: feathers from a roadrunner + thread). Spooks if anyone else is within 30 m ('no audience').",
+   "fight": {
+    "strength": 0.8,
+    "stamina_s": 40,
+    "jump_chance": 0.7,
+    "run_chance": 0.5,
+    "sulk_chance": 0.1,
+    "dash_chance": 0.4
+   },
+   "reward": {
+    "trophy_price_c": 2000,
+    "extra": "the fly-tying vice (craft any fly; fly prices halved)"
+   }
+  },
+  {
+   "id": "the_murk_monarch",
+   "name": "The Murk Monarch",
+   "base_species": "alligator_gar",
+   "water": "lake_murk",
+   "poi": "lake_murk_deep",
+   "region": "mudcat_bayou",
+   "weight_kg": 120,
+   "length_cm": 260,
+   "legend": "Wears a crown of water hyacinth. Gators make way for it. So do the gator's lawyers.",
+   "rule": "Requires a heavy rig (steel rod or trotline) and a whole fish over 2 kg as bait; appears only at night with no moon.",
+   "fight": {
+    "strength": 1.6,
+    "stamina_s": 150,
+    "jump_chance": 0.4,
+    "run_chance": 0.6,
+    "sulk_chance": 0.3,
+    "dash_chance": 0.3
+   },
+   "reward": {
+    "trophy_price_c": 3500,
+    "extra": "gar-scale broadheads (craft): bleed x1.25"
+   }
+  },
+  {
+   "id": "the_pearl_king",
+   "name": "The Pearl King",
+   "base_species": "red_drum",
+   "water": "delta_salt_marsh",
+   "poi": "oyster_beds",
+   "region": "the_gilded_delta",
+   "weight_kg": 30,
+   "length_cm": 130,
+   "legend": "A red drum with a pearl the size of a cherry stuck in its gill plate. The Exposition has offered a prize. Nobody has collected.",
+   "rule": "Tails in the oyster beds at low tide (tide from weather.json day cycle: low tide 2 game h either side of 06:00 and 18:00). Crab bait only.",
+   "fight": {
+    "strength": 1.3,
+    "stamina_s": 90,
+    "jump_chance": 0.1,
+    "run_chance": 0.7,
+    "sulk_chance": 0.2,
+    "dash_chance": 0.2
+   },
+   "reward": {
+    "trophy_price_c": 3000,
+    "extra": "the Pearl ($60 at a Grand Terminus jeweller; signet-credit bait for systems)"
+   }
+  },
+  {
+   "id": "the_surveyor",
+   "name": "The Surveyor",
+   "base_species": "paddlefish",
+   "water": "dawdle_river_middle",
+   "poi": "middling_ford",
+   "region": "big_lonesome",
+   "weight_kg": 45,
+   "length_cm": 200,
+   "legend": "Has been measuring the Dawdle with its nose since before the railroad. Its figures disagree with the H.T.'s.",
+   "rule": "Snag rig only, spring only, at Middling Ford when a train crosses the Dawdle bridge (it surfaces to object).",
+   "fight": {
+    "strength": 1.4,
+    "stamina_s": 110,
+    "jump_chance": 0.2,
+    "run_chance": 0.6,
+    "sulk_chance": 0.4,
+    "dash_chance": 0.1
+   },
+   "reward": {
+    "trophy_price_c": 2500,
+    "extra": "a surveyor's chain (keepsake); the roe: 'Territory caviar' $20"
+   },
+   "note": "PROPOSED: the world table has no legendary fish for Big Lonesome."
+  }
+ ],
+ "tackle": {
+  "rods": [
+   {
+    "id": "cane_pole",
+    "name": "Cane Pole",
+    "price_c": 25,
+    "line_strength": 0.6,
+    "cast_max_m": 6,
+    "flex_tau_s": 0.35,
+    "reel": false,
+    "sensitivity": 0.6,
+    "note": "No reel: line length fixed at 6 m; landing a fish means walking backward. Snaps the pole (not the line) at max tension: comic crack."
+   },
+   {
+    "id": "handline",
+    "name": "Handline",
+    "price_c": 10,
+    "line_strength": 0.5,
+    "cast_max_m": 10,
+    "flex_tau_s": 0.1,
+    "reel": false,
+    "sensitivity": 0.9,
+    "note": "Hand-over-hand retrieve; no flex: tension spikes hard."
+   },
+   {
+    "id": "jointed_bamboo_fly_rod",
+    "name": "Split-Bamboo Fly Rod",
+    "price_c": 800,
+    "line_strength": 0.7,
+    "cast_max_m": 20,
+    "flex_tau_s": 0.45,
+    "reel": true,
+    "sensitivity": 1.0,
+    "methods": [
+     "fly"
+    ],
+    "note": "Fly line cast (false-cast rhythm, section h.5). Cover: a fine rod is an upper-class item."
+   },
+   {
+    "id": "casting_rod",
+    "name": "Telescoping Steel Casting Rod",
+    "price_c": 500,
+    "line_strength": 1.0,
+    "cast_max_m": 25,
+    "flex_tau_s": 0.25,
+    "reel": true,
+    "sensitivity": 0.8,
+    "methods": [
+     "bait",
+     "lure"
+    ],
+    "note": "Steel rods were new in the late 1880s."
+   },
+   {
+    "id": "heavy_rod",
+    "name": "Heavy Ash Rod and Multiplier",
+    "price_c": 900,
+    "line_strength": 1.5,
+    "cast_max_m": 18,
+    "flex_tau_s": 0.3,
+    "reel": true,
+    "sensitivity": 0.6,
+    "methods": [
+     "bait",
+     "lure"
+    ],
+    "note": "For catfish, gar and tarpon."
+   },
+   {
+    "id": "trotline",
+    "name": "Trotline",
+    "price_c": 60,
+    "line_strength": 1.3,
+    "cast_max_m": 0,
+    "flex_tau_s": 0.05,
+    "reel": false,
+    "sensitivity": 0.0,
+    "methods": [
+     "passive"
+    ],
+    "note": "Set across a channel with 10 hooks; check after 2+ game hours (section h.7)."
+   },
+   {
+    "id": "jug_line",
+    "name": "Jug Line",
+    "price_c": 15,
+    "line_strength": 0.9,
+    "cast_max_m": 0,
+    "flex_tau_s": 0.05,
+    "reel": false,
+    "sensitivity": 0.0,
+    "methods": [
+     "passive"
+    ],
+    "note": "A jug floats off when a fish takes it; chase it in a boat or on foot in shallows."
+   },
+   {
+    "id": "snag_rig",
+    "name": "Snag Rig",
+    "price_c": 120,
+    "line_strength": 1.3,
+    "cast_max_m": 22,
+    "flex_tau_s": 0.3,
+    "reel": true,
+    "sensitivity": 0.4,
+    "methods": [
+     "snag"
+    ],
+    "note": "Paddlefish only."
+   }
+  ],
+  "lines": [
+   {
+    "id": "horsehair_line",
+    "price_c": 5,
+    "strength_mult": 0.8
+   },
+   {
+    "id": "silk_line",
+    "price_c": 50,
+    "strength_mult": 1.0
+   },
+   {
+    "id": "wire_leader",
+    "price_c": 20,
+    "strength_mult": 1.0,
+    "note": "pike and gar cannot bite through"
+   }
+  ],
+  "floats": [
+   {
+    "id": "cork_float",
+    "price_c": 3,
+    "note": "shows nibble and take"
+   },
+   {
+    "id": "quill_float",
+    "price_c": 5,
+    "note": "more sensitive: nibbles visible at 15 m"
+   }
+  ],
+  "landing": [
+   {
+    "id": "landing_net",
+    "price_c": 75,
+    "note": "land fish over 2 kg without a tail-grab"
+   }
+  ],
+  "baits": [
+   {
+    "id": "worm",
+    "name": "Worms",
+    "price_c": 1,
+    "source": "dig at camp or any damp ground (3 s)",
+    "method": "bait"
+   },
+   {
+    "id": "cricket",
+    "name": "Crickets",
+    "price_c": 1,
+    "source": "forage in grass at night",
+    "method": "bait"
+   },
+   {
+    "id": "grasshopper",
+    "name": "Grasshoppers",
+    "price_c": 1,
+    "source": "forage in prairie by day",
+    "method": "bait"
+   },
+   {
+    "id": "minnow",
+    "name": "Minnows",
+    "price_c": 2,
+    "source": "minnow trap or general store",
+    "method": "bait"
+   },
+   {
+    "id": "crawfish",
+    "name": "Crawfish",
+    "price_c": 2,
+    "source": "trap or hand (shellfish)",
+    "method": "bait"
+   },
+   {
+    "id": "cut_bait",
+    "name": "Cut Bait",
+    "price_c": 1,
+    "source": "any fish cut at the bank",
+    "method": "bait"
+   },
+   {
+    "id": "stink_bait",
+    "name": "Stink Bait",
+    "price_c": 3,
+    "source": "craft: meat_stringy + cheese, 1 game day in a jar",
+    "method": "bait"
+   },
+   {
+    "id": "dough_ball",
+    "name": "Dough Ball",
+    "price_c": 1,
+    "source": "general store or camp flour",
+    "method": "bait"
+   },
+   {
+    "id": "corn",
+    "name": "Corn",
+    "price_c": 1,
+    "source": "general store",
+    "method": "bait"
+   },
+   {
+    "id": "chicken_liver",
+    "name": "Chicken Liver",
+    "price_c": 2,
+    "source": "butcher",
+    "method": "bait"
+   },
+   {
+    "id": "frog",
+    "name": "Frog",
+    "price_c": 2,
+    "source": "catch bullfrogs",
+    "method": "bait"
+   },
+   {
+    "id": "shrimp",
+    "name": "Shrimp",
+    "price_c": 2,
+    "source": "Grand Terminus fish market",
+    "method": "bait"
+   },
+   {
+    "id": "crab",
+    "name": "Crab",
+    "price_c": 4,
+    "source": "crab trap",
+    "method": "bait"
+   },
+   {
+    "id": "live_bait",
+    "name": "Live Bait (sunfish)",
+    "price_c": 2,
+    "source": "a caught bluegill or perch under 0.3 kg",
+    "method": "bait"
+   },
+   {
+    "id": "dry_fly",
+    "name": "Dry Fly",
+    "price_c": 10,
+    "source": "tackle shop or tie at camp (feathers)",
+    "method": "fly"
+   },
+   {
+    "id": "wet_fly",
+    "name": "Wet Fly",
+    "price_c": 10,
+    "source": "tackle shop or tie",
+    "method": "fly"
+   },
+   {
+    "id": "streamer",
+    "name": "Streamer",
+    "price_c": 12,
+    "source": "tie",
+    "method": "fly"
+   },
+   {
+    "id": "spoon",
+    "name": "Spoon",
+    "price_c": 15,
+    "source": "tackle shop",
+    "method": "lure"
+   },
+   {
+    "id": "spinner",
+    "name": "Spinner",
+    "price_c": 15,
+    "source": "tackle shop",
+    "method": "lure"
+   },
+   {
+    "id": "plug",
+    "name": "Wooden Plug",
+    "price_c": 25,
+    "source": "Grand Terminus tackle shop (rare; the newest thing)",
+    "method": "lure"
+   },
+   {
+    "id": "snag_rig_hooks",
+    "name": "Snag Hooks",
+    "price_c": 10,
+    "source": "tackle shop",
+    "method": "snag"
+   }
+  ]
+ },
+ "interaction": {
+  "name": "Give and Take",
+  "cast": {
+   "charge_s": 1.2,
+   "pendulum": true,
+   "max_m": 25,
+   "accuracy_scatter_m": 1.5,
+   "splash_spook_radius_m": 3,
+   "overhead_or_sidearm": "auto by obstacles above"
+  },
+  "fly_cast": {
+   "false_cast_beats": [
+    0.0,
+    0.9,
+    1.8
+   ],
+   "beat_window_s": 0.25,
+   "distance_per_good_beat_m": 6,
+   "max_m": 20,
+   "note": "tap Fire on each beat of the line's flick (audio swish); a missed beat drops the fly short"
+  },
+  "wait": {
+   "bite_rate_formula": "lambda_per_min = sum over fish at spot: density x bait_match x time_mult x weather_mult x season_mult x (1 - pressure_spot)",
+   "target_mean_wait_s": [
+    20,
+    90
+   ],
+   "twitch_move_m": 0.3,
+   "nibbles_before_take": [
+    0,
+    3
+   ],
+   "nibble_s": 0.2,
+   "early_strike_spook_chance": 0.5
+  },
+  "strike": {
+   "window_s": 0.6,
+   "mouse": "RMB click or a quick mouse flick upward (> 300 px/s)",
+   "gamepad": "RB or right stick flicked up",
+   "lure_window_s": 0.5
+  },
+  "fight": {
+   "state": [
+    "T (line tension 0..1.2, 1.0 = line strength)",
+    "F (fish stamina 0..1)",
+    "P (fish pull 0..1.4 from its behaviour)",
+    "theta_f (fish heading left/right, -90..90 deg)",
+    "rod (-1..1 left/right)",
+    "reel (0..1)",
+    "bow (bool)",
+    "D (line out, m)"
+   ],
+   "tension": "T += (T_target - T) x (1 - exp(-dt / rod.flex_tau_s)); T_target = 0.55 x reel + P x fish.strength / (rod.line_strength x line.strength_mult) x 0.7 + 0.15 x side - 0.6 x bow",
+   "side": "side = -rod x sign(theta_f): + when the rod is held opposite the fish's run (steering), - when following it",
+   "stamina": "F -= dt / fish.stamina_s x (0.4 + T) x (1 + max(0, side))",
+   "distance": "D -= dt x reel_speed_mps x reel x (1 - 0.8 x P); if T > 0.95 the reel drag slips: D += dt x 1.5 x P",
+   "behaviours": {
+    "run": {
+     "P": 1.0,
+     "duration_s": [
+      2,
+      5
+     ],
+     "heading_change": true
+    },
+    "sulk": {
+     "P": 0.5,
+     "duration_s": [
+      3,
+      8
+     ],
+     "heading": "down"
+    },
+    "jump": {
+     "P": 0.3,
+     "telegraph_s": 0.5,
+     "airtime_s": [
+      0.6,
+      1.0
+     ],
+     "rule": "bow held during airtime: F -= 0.08; not bowing: T += 0.5 spike and 40% hook thrown"
+    },
+    "dash": {
+     "P": -0.3,
+     "duration_s": [
+      1,
+      2
+     ],
+     "rule": "fish swims at the player: T falls; reel hard or go slack"
+    },
+    "rest": {
+     "P": 0.2,
+     "duration_s": [
+      2,
+      4
+     ],
+     "rule": "reel window"
+    }
+   },
+   "snap": "T >= 1.0 accumulates a snap timer; snaps at 1.2 s (systems activities.json snap_at_max_s); timer drains at 2x below 1.0",
+   "slack": "T < 0.12 for 2.0 s: hook thrown",
+   "snag": "fish within 3 m of a snag marker and T < 0.3 for 1.5 s: snagged; free it by walking 6 m along the bank (angle change > 40 deg) within 10 s, else line lost",
+   "land": "D < 2 m and F < 0.25: Land prompt (lift under 2 kg, net or tail-grab above); if F >= 0.25 at D < 2 m the fish bolts (run)",
+   "reel_speed_mps": {
+    "no_reel": 0.6,
+    "reel": 1.4,
+    "multiplier": 1.8
+   }
+  },
+  "inputs": {
+   "mouse": {
+    "reel": "hold LMB (0.15 s ramp to full)",
+    "rod": "mouse X (rod angle, clamped)",
+    "bow": "hold RMB during a jump",
+    "land": "E"
+   },
+   "gamepad": {
+    "reel": "RT (analogue)",
+    "rod": "left stick X",
+    "bow": "hold LT",
+    "land": "A"
+   },
+   "keyboard_alt": {
+    "rod": "A / D",
+    "reel": "Space"
+   },
+   "feedback": {
+    "rumble": "low motor = T, high motor pulses on fish behaviour changes",
+    "hud": "a bent-rod silhouette at screen edge whose bend shows T; turns red above 0.9; no numbers",
+    "audio": "line hum pitch rises with T (sine 200 -> 900 Hz)"
+   }
+  },
+  "assists": {
+   "auto_bow": true,
+   "slow_fish_x0_75": true,
+   "snap_time_x1_5": true
+  },
+  "fail_states": [
+   "line snap (lose hook and bait or lure; a legendary keeps your lure in its lip as a visible trophy)",
+   "hook thrown (slack or unbowed jump)",
+   "snag (line lost if not freed)",
+   "spook (noise within 10 m, splash within 3 m, shadow on clear water)",
+   "cane pole snaps (cane pole only: 25 cents)"
+  ],
+  "eating_and_selling": {
+   "price": "weight_kg x base_price_c_per_kg x quality_mult (1.0; 1.3 if landed without a net slip and under 50% fight time); butcher and fish market 100%, general store 70%",
+   "cook": "cooked fish Fed = 10 + 10 x weight_kg capped at 50",
+   "gut_slip": "first gutting is a systems squeamish slip opportunity"
+  }
+ },
+ "spots": [
+  {
+   "poi": "lake_hush_north_shore",
+   "region": "the_whisperpines",
+   "water": "lake_hush",
+   "featured": [
+    "lake_trout",
+    "cutthroat_trout",
+    "northern_pike"
+   ]
+  },
+  {
+   "poi": "shavings_rapids_pool",
+   "region": "the_whisperpines",
+   "water": "shavings_river",
+   "featured": [
+    "cutthroat_trout",
+    "rainbow_trout"
+   ]
+  },
+  {
+   "poi": "chilblain_tarn",
+   "region": "hollerhorn_mountains",
+   "water": "chilblain_tarn",
+   "featured": [
+    "lake_trout",
+    "arctic_grayling"
+   ]
+  },
+  {
+   "poi": "churn_lake_jetty",
+   "region": "buttermilk_valley",
+   "water": "churn_lake",
+   "featured": [
+    "yellow_perch",
+    "northern_pike",
+    "largemouth_bass"
+   ]
+  },
+  {
+   "poi": "dawdle_bend",
+   "region": "buttermilk_valley",
+   "water": "dawdle_river_middle",
+   "featured": [
+    "channel_catfish",
+    "blue_catfish",
+    "common_carp"
+   ]
+  },
+  {
+   "poi": "thistledown_creek_hole",
+   "region": "big_lonesome",
+   "water": "thistledown_creek",
+   "featured": [
+    "channel_catfish",
+    "flathead_catfish"
+   ]
+  },
+  {
+   "poi": "middling_ford",
+   "region": "big_lonesome",
+   "water": "dawdle_river_middle",
+   "featured": [
+    "smallmouth_bass",
+    "paddlefish",
+    "channel_catfish"
+   ]
+  },
+  {
+   "poi": "catfish_pool",
+   "region": "hickory_hollows",
+   "water": "holler_creek",
+   "featured": [
+    "flathead_catfish",
+    "channel_catfish",
+    "smallmouth_bass"
+   ]
+  },
+  {
+   "poi": "bluff_cove",
+   "region": "hickory_hollows",
+   "water": "gulf_shore",
+   "featured": [
+    "black_sea_bass",
+    "sheepshead",
+    "red_drum"
+   ]
+  },
+  {
+   "poi": "oyster_beds",
+   "region": "the_gilded_delta",
+   "water": "delta_salt_marsh",
+   "featured": [
+    "red_drum",
+    "sheepshead",
+    "spotted_seatrout"
+   ]
+  },
+  {
+   "poi": "lake_murk_deep",
+   "region": "mudcat_bayou",
+   "water": "lake_murk",
+   "featured": [
+    "alligator_gar",
+    "bowfin",
+    "largemouth_bass"
+   ]
+  },
+  {
+   "poi": "crawfish_flats",
+   "region": "mudcat_bayou",
+   "water": "cypress_maze_channels",
+   "featured": [
+    "bowfin",
+    "bluegill"
+   ]
+  },
+  {
+   "poi": "catfish_throne",
+   "region": "mudcat_bayou",
+   "water": "bayou_lethargic",
+   "featured": [
+    "blue_catfish",
+    "channel_catfish"
+   ]
+  },
+  {
+   "poi": "sulk_river_pool",
+   "region": "the_scorch",
+   "water": "sulk_river_pool",
+   "featured": [
+    "gila_trout",
+    "roundtail_chub",
+    "sonora_sucker",
+    "desert_pupfish"
+   ]
+  }
+ ]
+}

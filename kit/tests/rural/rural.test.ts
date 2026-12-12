@@ -83,12 +83,24 @@ describe('rural area', () => {
             expect(typeof m.meta.type).toBe('string');
             expect(typeof m.meta.region_style).toBe('string');
             expect(typeof m.meta.enterable).toBe('boolean');
+            expect(typeof m.meta.material).toBe('string');
+            expect(typeof m.meta.storey_height_m).toBe('number');
+            for (const dm of (m.meta.doors ?? []) as { anchor: string; width_m: number; leads: string }[]) {
+              expect(m.anchors[dm.anchor], `door meta anchor ${dm.anchor}`).toBeDefined();
+              expect(dm.width_m).toBeGreaterThan(0.4);
+              expect(['outside', 'room', 'roof', 'stairs']).toContain(dm.leads);
+            }
+            const names = Object.keys(m.anchors);
+            for (const n of names.filter((a) => /^(stairs|ladder)_\d+_bottom$/.test(a))) expect(names).toContain(n.replace('_bottom', '_top'));
+            if (m.colliders.some((c) => c.tag === 'ladder')) expect(names.some((a) => /^ladder_\d+_bottom$/.test(a))).toBe(true);
           }
           const b = bounds(m).expandByScalar(0.06);
           expect(m.colliders.length).toBeGreaterThan(0);
           for (const c of m.colliders) {
             expect(c.tag, 'collider tag').toBeTruthy();
-            expect(['wall', 'floor', 'roof', 'door', 'stairs', 'cover_low', 'cover_high', 'prop']).toContain(c.tag);
+            expect(['wall', 'floor', 'roof', 'door', 'stairs', 'cover_low', 'cover_high', 'prop', 'window', 'ladder', 'flippable']).toContain(c.tag);
+            if (c.tag === 'window') expect(c.material).toBe('glass');
+            if (['wall', 'door', 'roof', 'cover_low', 'cover_high'].includes(c.tag!) && !c.material) expect(m.meta.material, 'material fallback').toBeTruthy();
             const cb = aabb(c);
             expect(b.containsBox(cb), `${e.id} collider ${c.tag} at ${c.center.join(',')} size ${c.size.join(',')}`).toBe(true);
           }
@@ -100,6 +112,7 @@ describe('rural area', () => {
         if (!m.meta.enterable) return;
         const a = m.anchors.door;
         expect(a, 'door anchor').toBeDefined();
+        expect(((m.meta.doors ?? []) as { anchor: string }[]).some((dm) => dm.anchor === 'door'), 'meta.doors lists door').toBe(true);
         expect(m.anchors.interior, 'interior anchor').toBeDefined();
         const p = a!.position;
         // Probe a 0.6 m wide, 1.6 m tall slab walking 2 m from the door anchor into the building (+Z).

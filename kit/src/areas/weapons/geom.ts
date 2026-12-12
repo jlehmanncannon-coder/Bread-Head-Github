@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { ColorInput, PartBuilder, Vec3 } from '../../core';
 
 /**
@@ -250,4 +251,26 @@ export function discZ(pb: PartBuilder, x: number, y: number, z: number, r: numbe
     pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r, z]);
   }
   face(pb, pts, color, [0, 0, dir]);
+}
+
+const _z = new THREE.Vector3(0, 0, 1);
+
+/** A box from 3D point a to 3D point b (square section w x h), for legs, ropes and braces. */
+export function seg3(pb: PartBuilder, a: Vec3, b: Vec3, w: number, h: number, color: ColorInput, faceColors?: (ColorInput | undefined)[]): void {
+  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const len = d.length();
+  if (len < EPS) return;
+  const q = new THREE.Quaternion().setFromUnitVectors(_z, d.normalize());
+  const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
+  pb.box([w, h, len + Math.min(w, h) * 0.4], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], color, { rot: [e.x, e.y, e.z], ...(faceColors ? { faceColors } : {}) });
+}
+
+/** A closed ring of n seg3 boxes in the plane spanned by u and v around centre c. Rope loops, coils. */
+export function ring(pb: PartBuilder, c: Vec3, u: Vec3, v: Vec3, r: number, n: number, t: number, color: ColorInput, wobble?: (i: number) => number): void {
+  const P = (i: number): Vec3 => {
+    const a = (i / n) * Math.PI * 2;
+    const rr = r * (wobble ? wobble(i % n) : 1);
+    return [c[0] + (u[0] * Math.cos(a) + v[0] * Math.sin(a)) * rr, c[1] + (u[1] * Math.cos(a) + v[1] * Math.sin(a)) * rr, c[2] + (u[2] * Math.cos(a) + v[2] * Math.sin(a)) * rr];
+  };
+  for (let i = 0; i < n; i++) seg3(pb, P(i), P(i + 1), t, t, color);
 }

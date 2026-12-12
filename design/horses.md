@@ -305,23 +305,27 @@ y_accel = (k (y_target − y) − c ẏ) / m        // integrated for the visual
 
 **Decision: the gait ladder, plus hold-to-push and cruise.** You choose a gait, not a throttle. This kills button-mashing (F1) and still gives analogue control on gamepad. The default steering is **camera-relative heading**: point the stick or keys where you want to go and the horse turns toward it at its gait's turn rate. **Rein mode** (A/D yaw the horse directly, like classic tank steering) is a settings option for players who want it. Camera-relative wins as the default because it lets the player look and steer with one stick and frees the mouse for aiming. Under camera-relative mode, pushing the stick more than 135° away from the horse's heading at walk or faster means "slow down". At halt it means "turn around on the spot".
 
+Bindings are settled in the master map, `data/systems/controls.json` (systems owns it; DECISIONS D17). The horse actions as settled:
+
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
 | Steer | WASD direction (camera-relative) or A/D (rein mode) | Left stick direction |
 | Ride / hold the selected gait | hold W (or any move key) | Stick magnitude picks the gait: under 0.25 halt, 0.25 to 0.55 walk, 0.55 to 0.85 trot (amble if enabled), over 0.85 canter |
-| Gait up / down | Mouse wheel, or tap Shift (up) / tap Ctrl (down) | Tap A (south): canter → gallop; stays in gallop while stick > 0.85 |
+| Gait up / down | tap Shift (up) / tap S (down); mouse wheel when not aiming | Tap A: canter → gallop; stays in gallop while stick > 0.85 |
 | Push (extended gallop) | hold Shift ≥ 0.3 s while galloping | hold A ≥ 0.3 s while galloping |
-| Cruise (hold gait hands-free) | C toggles; double-tap W also engages | L3 click toggles |
-| Brake / stop / reverse | S: tap = gait down, hold = brake, hold at halt = reverse | B (east): hold = brake, hold at halt = reverse |
-| Sidestep | Q / E at halt or walk (coordinate with gunplay, who may want lean keys) | D-pad left/right at halt or walk |
-| Jump | Space | X (west) |
-| Hold On (stay seated on rear) | Space in the tell window | X in the tell window |
-| Calm (pat the neck; stronger "Easy Now" at bond 2) | hold F | hold LB |
+| Cruise (hold gait hands-free) | C toggles; double-tap W also engages | L3 click toggles (when not aiming; L3 while aiming is steady breath) |
+| Brake / stop / reverse | S: tap = gait down, hold = brake, hold at halt = reverse | B: hold = brake, hold at halt = reverse |
+| Sidestep | Left Alt + A / D at halt or walk | D-pad Left / Right at halt or walk, no weapon drawn |
+| Jump | Space | RB tap |
+| Hold On (stay seated on rear) | Space in the tell window | RB in the tell window |
+| Calm (pat the neck; stronger "Easy Now" at bond 2) | hold F | D-pad Down hold |
+| Pat (bond +1) | tap G while riding at walk or halt | D-pad Down tap |
 | Cinematic travel | hold V 1 s (needs a waypoint) | hold Y 1 s |
-| Whistle / call | H (hold 0.5 s: "follow me" when on foot) | D-pad up (hold: follow) |
-| Horse menu (lead, hitch, saddlebags, brush, feed) | hold E near horse (on foot) | hold Y near horse |
-| Mount / dismount | E (tap) | Y (tap) |
-| Pat (bond +1) | tap G while riding at walk or halt | R3 click |
+| Whistle / call | H (hold 0.5 s: "follow me" when on foot) | D-pad Down tap (hold 0.5 s: follow me), on foot |
+| Horse menu (lead, hitch, saddlebags, brush, feed) | hold F 0.4 s at your own horse (on foot) | hold Y 0.4 s at your own horse |
+| Mount / dismount | F (tap) | Y (tap) |
+
+Why the changes from this doc's first proposal: E is Palaver and Q is Duck behind on foot; Ctrl is unsafe in a browser (Ctrl+W closes the tab); X is reload and LB is alt-fire for gunplay; R3 is shoulder swap.
 
 **Cruise** keeps the selected gait with no input held. Steering stays live. Any brake input, a spook, a stamina cap or a collision cancels cruise. Cruise turns into **road follow** when its conditions hold.
 
@@ -335,7 +339,7 @@ traffic: offset 2.5 m to pass wagons on the left; slow to match if the oncoming 
 ```
 **Cinematic travel** needs a waypoint and needs the horse within 30 m of the road network. The horse path-finds along the road graph at the selected gait. It manages stamina itself: gallop down to 30%, canter back to 80%. The camera switches to a slow drifting wide shot. It cancels instantly on any movement input, fear above 30, or entering wanted or combat state. It does not skip time. Fast travel is the systems agent's call.
 
-**Gait inputs for the gunplay accuracy model** (gunplay owns the model; these are the numbers we emit every tick as `mount_sway` 0..1 plus `airborne`):
+**Gait inputs for the gunplay accuracy model** (gunplay owns the model and has accepted `mount_sway` as its input, `design/gunplay.md` E.7; these are the numbers we emit every tick as `mount_sway` 0..1 plus `airborne`):
 
 | Gait | sway | Notes |
 |---|---|---|
@@ -350,7 +354,7 @@ traffic: offset 2.5 m to pass wagons on the left; slow to match if the oncoming 
 | airborne (jump) | 1.00 | |
 | add | +0.004 per °/s of current yaw rate; × 0.8 with bond-4 Steady Deck | |
 
-We also emit `stride_phase` (0..1) and `suspension` (bool), so gunplay can reward shots timed to the smooth mid-stride of canter or gallop if they want to.
+We also emit `gait` (id), `stride_phase` (0..1), `stride_hz` (from the gait footfall cycle, §c.3) and `suspension` (bool). Gunplay maps sway to spread as hip × (1 + 4.0 × sway), ADS × (1 + 2.9 × sway) and times its stride-apex bonus from `stride_phase` (DECISIONS D27).
 
 **Aiming while riding**: while the player aims, the camera no longer steers the horse. In camera-relative mode the horse holds its current heading, and in road follow it keeps following the road. Only the move keys or stick steer it. This makes riding and shooting at the same time comfortable.
 
@@ -583,10 +587,10 @@ An unridden horse whose fear passes 40 runs 60 to 120 m away from the source, th
 
 ### d.8 Death and revival policy
 
-**Decision: owned horses are downed, not killed.** When HP hits 0 the horse lies down and breathes heavily, with a single spotlight beat. The player has **120 s** to use a **Get-Up Tonic** (restores 40% HP; the price hook goes to systems). If time runs out or the player goes more than 200 m away, the horse is **carted**: a stable wagon collects it off-screen to the nearest vet. It can be fetched again after **3 real minutes**, or immediately if the player pays the **vet bill** (5% of market value, minimum $5, maximum $60). It returns at 50% HP and 0.3 energy. No bond is lost; being shot is not the horse's fault.
+**Decision: owned horses are downed, not killed.** When HP hits 0 the horse lies down and breathes heavily, with a single spotlight beat. The player has **120 s** to use a **Get-Up Tonic** (restores 40% HP; the price hook goes to systems). If time runs out or the player goes more than 200 m away, the horse is **carted**: a stable wagon collects it off-screen to the nearest vet. It can be fetched again after **3 real minutes**, or immediately if the player pays the **vet bill** (5% of market value, minimum $5, maximum $60; price index row `vet_bill_carted`). It returns at 50% HP and 0.3 energy. No bond is lost; being shot is not the horse's fault.
 
 - Unowned horses (NPC mounts, wild horses) die normally. They topple stiff-legged like a toy, with no gore, in keeping with the tone.
-- **Hardcore Horses** (opt-in setting, off by default): owned horses that are not revived die. The pedigree book keeps them with a memorial line, and their foals with you start with +100 bond XP. Optional equine insurance (systems hook: premium about 3% of value per game week, payout 75% of value) is available only in this mode, and never pays out for a horse its owner shot.
+- **Hardcore Horses** (opt-in setting, off by default): owned horses that are not revived die. The pedigree book keeps them with a memorial line, and their foals with you start with +100 bond XP. Optional equine insurance (systems prices it: premium 3% of value per game week of 7 game days, payout 75% of value) is available only in this mode, and never pays out for a horse its owner shot.
 - **Why**: the owner wants players to sink weekends into bloodlines. A genome that took 12 hours to breed must not vanish to a stray bullet. The penalty still bites: the horse is gone mid-mission, the player is on foot, and getting it back costs either money or a few minutes. The comedy tone also favours "dramatically faints, sulks at the stable" over tragedy. And it is what lets us make combat dangerous for horses without players avoiding combat on horseback.
 - Old age: horses never die of age. At day 100 they retire to the ranch pasture. Retired horses can still be visited and brushed, and stallions still breed at ×0.6 fertility.
 
@@ -601,7 +605,7 @@ An unridden horse whose fear passes 40 runs 60 to 120 m away from the source, th
 - **Far simulation**: a herd outside the loaded area is a single point with a target. It moves along baked migration splines (water, graze, bed-down) by time of day and weather. Individuals are generated from their seeds only when the herd streams in. This costs almost nothing, and the herd is where the player expects it to be.
 - **Respawn**: a herd that has lost members to taming or death regains one member per respawn period (below), drawn with `respawn_generation` + 1.
 
-**Wild herd placement.** The world agent owns exact geography. Roam centres are suggested in world coordinates (X east, Z south, metres) consistent with the brief's compass.
+**Wild herd placement.** The world agent owns exact geography: each herd anchors on a `wild_horse_range` POI in `world.json` (10 ranges; DECISIONS D34). The coordinates below were suggestions; the POI wins.
 
 | herd_id | Region | Suggested roam centre (X, Z) | Breed pool | Size | Respawn (game days) |
 |---|---|---|---|---|---|
@@ -615,6 +619,10 @@ An unridden horse whose fear passes 40 runs 60 to 120 m away from the source, th
 | herd_hollows_strays | hickory_hollows | (11800, 5200) | morgan 50%, mustang 50% (escaped farm stock) | 3 to 5 | 4 |
 | herd_scorch_burros | the_scorch | (1500, 8000) | donkey | 3 to 5 | 2 |
 | legendary herds | see §h.11 | | | 1 to 3 | 7 (each legend respawns only after it is tamed elsewhere or dies) |
+| herd_buttermilk_carriage | buttermilk_valley | POI `runaway_carriage_horse_range` | standardbred 50%, american_saddlebred 30%, morgan 20% (escaped carriage stock) | 4 to 7 | 3 |
+| herd_delta_isle_ponies | the_gilded_delta | POI `barrier_isle_ponies` | florida_cracker 70%, shetland_pony 30% | 5 to 8 | 3 |
+
+**Herd → world POI (DECISIONS D34):** herd_lonesome_main → `lonesome_mustang_range`; herd_lonesome_bachelors → `thumb_meadows_range` (world tags quarter horses there: the bachelors' pool becomes mustang 60%, quarter_horse 40%); herd_scorch_duns → `sulky_flats_mustang_range`; herd_scorch_painted → `bluster_bench_range`; herd_hollerhorn_spotted → `high_meadow_range`; herd_whisperpines_north → `pine_shadow_range`; herd_bayou_crackers → `marsh_pony_range`; herd_hollows_strays → `ridge_runner_range`; herd_scorch_burros has no range POI (it roams the Scorch road verges; world to add one if wanted). The world's range tags `breed:draft`, `breed:mountain_pony`, `breed:hackney`, `breed:hill_pony`, `breed:marsh_pony`, `breed:marsh_tacky` are not breed ids; this table's pools win (noted for the world designer).
 
 ---
 
@@ -665,21 +673,21 @@ Every horse has a seeded **favourite treat** (apple, carrot, sugar cube, pepperm
 | hooves 0 to 100 | −10 per 5 km on stone/ballast unshod, −3 shod | **Hoof pick** (4 × 1.5 s): a stone pops out with a "ping" | below 30: "stone bruise" −5% speed, visible limp hint first | horse sets the hoof down and stamps |
 | energy 0 to 1 | §b.5 | rest: hitch, picket or stable | shorter stamina arc | rolls in the dust when unsaddled at camp (cleanliness −20, joy) |
 
-Rules: (1) no care is ever mandatory and total neglect penalty is capped at −10%. (2) Fully cared-for horses get **Glossy** for 1 game day: a coat specular boost, +5% bond gain and +3 show presentation. (3) A **stable hand** ($1/game day/horse, systems hook) does all care for horses you are not riding. (4) Care is reachable from one radial menu at the horse's side. No item fetch quests.
+Rules: (1) no care is ever mandatory and total neglect penalty is capped at −10%. (2) Fully cared-for horses get **Glossy** for 1 game day: a coat specular boost, +5% bond gain and +3 show presentation. (3) A **stable hand** ($0.25 per game day per horse, price index `stable_boarding_day`) does all care for horses you are not riding. (4) Care is reachable from one radial menu at the horse's side. No item fetch quests.
 
-**Feed and remedies** (prices are hooks for systems):
+**Feed and remedies** (prices rescaled to the systems price index, DECISIONS D33: a horse's feed costs about what a man's does, and a horse remedy about a player tonic):
 
 | Item | $ | Hunger | Stamina | HP | Other |
 |---|---|---|---|---|---|
-| hay | 1 | +40 | +10 | 0 | bulk feed at stables and camp |
-| oats | 2 | +30 | +30 | 0 | standard ride snack |
+| hay | 0.10 | +40 | +10 | 0 | bulk feed at stables and camp |
+| oats | 0.15 | +30 | +30 | 0 | standard ride snack |
 | apple / carrot (forage) | 0 | +15 | +15 | +10 | picked in Buttermilk Valley orchards and gardens |
-| sugar cube / peppermint | 3 | +5 | +50 | 0 | treat; can be the favourite |
-| Get-Up Tonic | 15 | 0 | +20 | revive to 40% | only during the downed window |
-| horse tonic | 6 | 0 | full | 0 | no stamina drain for 30 s |
-| liniment | 8 | 0 | 0 | +100 | cures lameness after 1 game hour of rest |
-| bandage | 2 | 0 | 0 | 0 | stops bleeding |
-| snakebite poultice | 5 | 0 | 0 | 0 | cures snakebite |
+| sugar cube / peppermint | 0.05 | +5 | +50 | 0 | treat; can be the favourite |
+| Get-Up Tonic | 3.00 | 0 | +20 | revive to 40% | only during the downed window |
+| horse tonic | 1.00 | 0 | full | 0 | no stamina drain for 30 s |
+| liniment | 1.50 | 0 | 0 | +100 | cures lameness after 1 game hour of rest |
+| bandage | 0.25 | 0 | 0 | 0 | stops bleeding |
+| snakebite poultice | 0.75 | 0 | 0 | 0 | cures snakebite |
 
 **Injuries** are short, readable status effects, shown as a hoof icon (HUD hook). None is permanent, and all can be fixed in the field.
 
@@ -689,7 +697,7 @@ Rules: (1) no care is ever mandatory and total neglect penalty is capped at −1
 | lameness | forced drop over 3 m, or a fall | max gait canter | liniment + 1 game hour rest | instant |
 | snakebite | rattlesnake strike | stamina regen −50% for 10 game min | poultice | instant |
 | bramble cuts | riding through thorn scrub | regen −5% for 5 game min, visible scratches | brush | instant |
-| thrown shoe | shoe wear reaches 0 (tack.json `wear_life_km`) | barefoot grip row and speed | spare shoe + farrier kit ($12) | farrier: shoe price + $2, 10 s |
+| thrown shoe | shoe wear reaches 0 (tack.json `wear_life_km`) | barefoot grip row and speed | spare shoe + farrier kit ($2) | farrier: shoe price + $0.50, 10 s |
 
 Vet heal: full HP and all injuries cleared for $5 + 1% of the horse's value.
 
@@ -738,6 +746,9 @@ Foal groundwork (§h.11) gives the first +3 in calmness and courage.
 | fertility | clamp(0.7 + 0.004 × constitution − age_penalty, 0.3, 1.1) | 0.9 |
 | temperament label | §d.3 | |
 | condition (0..1) | mean(hunger, cleanliness, hooves) / 100 × 0.5 + energy × 0.5 | |
+| `shine` (0..1) | (0.35 + 0.65 × [finish == metallic]) × cleanliness / 100, ×1.1 while Glossy (cap 1) | 0.24 for a clean matte horse; Biscuit clean = 1.0 |
+
+**Shine (Cover hook, DECISIONS D31).** The story's "a clean Biscuit is a tiny Cover slip" reads `shine`: arriving in camp on a horse with `shine` ≥ 0.6 in view of a gang member is a Minor `taste`-category Cover deed (story size −2). Mud, dust and rolling lower cleanliness and so shine; brushing raises it. Emitted with the horse state for systems.
 
 Condition effect: gallop × (0.925 + 0.075 c), S_max via energy, bond gain × (0.9 + 0.1 c).
 
@@ -754,12 +765,12 @@ Mixed-breed horses use the mean price_mid of their recorded ancestors' breeds (�
 
 ## g. Breeds
 
-There are 22 horse breeds plus mule, hinny and donkey in `breeds.json`. Stat ranges below are the 5th to 95th percentile genetic score for a purebred (before training, condition and tack), computed from each breed's polygenic plus-allele frequencies. Ranges are wide on purpose: the best individual of a "slow" breed can beat a poor individual of a "fast" one, and finding those individuals is the breeder's job. Coat allele frequencies are designer estimates informed by known breed colour profiles **(unverified as exact frequencies)**. Region ids are snake_case of the brief's region names; the world agent may rename them.
+There are 22 horse breeds plus mule, hinny and donkey in `breeds.json`. Stat ranges below are the 5th to 95th percentile genetic score for a purebred (before training, condition and tack), computed from each breed's polygenic plus-allele frequencies. Ranges are wide on purpose: the best individual of a "slow" breed can beat a poor individual of a "fast" one, and finding those individuals is the breeder's job. Coat allele frequencies are designer estimates informed by known breed colour profiles **(unverified as exact frequencies)**. The Regions column is shorthand; `breeds.json` uses the canonical ids of `data/world/world.json` (`the_whisperpines`, `the_gilded_delta`, `the_scorch`, ...). Prices were capped at $2,500 to fit the systems price index (DECISIONS D33).
 
 | id | Name | Height m (typ, range) | Speed | Accel | Stamina | Agility | Strength | Courage | Calm | Temperament | Signature coat genetics (allele freq) | Regions | Rarity | Price $ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | thoroughbred | Thoroughbred | 1.63 (1.52-1.73) | 56-100 | 44-96 | 35-89 | 26-84 | 10-60 | 16-74 | 4-56 | hot | bay/brown/chestnut, G 0.04, rare W | gilded delta, buttermilk valley | rare | 550-2500 |
-| arabian | Arabian | 1.47 (1.42-1.55) | 39-89 | 31-85 | 62-100 | 42-98 | 10-60 | 26-84 | 8-62 | spirited | G 0.28, SB1 0.03 | gilded delta, buttermilk valley | very rare | 1200-3500 |
+| arabian | Arabian | 1.47 (1.42-1.55) | 39-89 | 31-85 | 62-100 | 42-98 | 10-60 | 26-84 | 8-62 | spirited | G 0.28, SB1 0.03 | gilded delta, buttermilk valley | very rare | 1000-2500 |
 | quarter_horse | Quarter Running Horse | 1.52 (1.42-1.63) | 45-95 | 62-100 | 18-72 | 51-100 | 29-81 | 31-89 | 38-92 | steady | Cr 0.08, D 0.05, G 0.06, MSTN C 0.8 | big lonesome, scorch | common | 120-400 |
 | appaloosa | Appaloosa | 1.50 (1.42-1.60) | 30-82 | 33-87 | 39-93 | 31-89 | 24-76 | 31-89 | 33-87 | steady | LP 0.45, PATN1 0.35, Rn 0.05 | whisperpines, hollerhorn | uncommon | 110-320 |
 | paint_horse | Paint Horse | 1.52 (1.42-1.63) | 41-91 | 53-100 | 23-77 | 44-100 | 29-81 | 31-89 | 35-89 | steady | TO 0.35, O 0.08, SW1 0.05 | big lonesome, scorch | common | 110-380 |
@@ -776,7 +787,7 @@ There are 22 horse breeds plus mule, hinny and donkey in `breeds.json`. Stat ran
 | suffolk_punch | Suffolk Punch | 1.68 (1.60-1.75) | 5-55 | 5-59 | 50-100 | 2-58 | 69-100 | 38-94 | 57-100 | calm | e fixed 1.0 (always chestnut) | buttermilk valley | rare | 250-450 |
 | andalusian | Andalusian | 1.57 (1.50-1.65) | 29-81 | 35-89 | 33-87 | 59-100 | 34-86 | 44-100 | 33-87 | bold | G 0.50, prl 0.025 | gilded delta, scorch | rare | 900-2500 |
 | friesian | Friesian | 1.60 (1.52-1.70) | 24-76 | 23-77 | 23-77 | 31-89 | 45-95 | 27-85 | 46-98 | gentle | black (a 0.95), hidden e 0.08 | gilded delta | rare | 1000-2200 |
-| akhal_teke | Akhal-Teke | 1.53 (1.47-1.60) | 47-97 | 33-87 | 67-100 | 38-94 | 10-60 | 21-79 | 4-56 | hot | Cr 0.18, sheen 0.75 | scorch | very rare | 2500-5000 |
+| akhal_teke | Akhal-Teke | 1.53 (1.47-1.60) | 47-97 | 33-87 | 67-100 | 38-94 | 10-60 | 21-79 | 4-56 | hot | Cr 0.18, sheen 0.75 | scorch | very rare | 1200-2500 |
 | florida_cracker | Florida Cracker | 1.40 (1.32-1.47) | 29-81 | 44-96 | 44-96 | 49-100 | 19-71 | 33-91 | 39-93 | willing | G 0.20, D 0.08, DMRT1 A 0.8 | mudcat bayou, gilded delta | uncommon | 90-200 |
 | shetland_pony | Shetland Pony | 1.00 (0.86-1.07) | 0-38 | 18-72 | 39-93 | 31-89 | 29-81 | 26-84 | 13-67 | cheeky | Z 0.25, TO 0.20, W 0.01 | buttermilk valley, hollerhorn | common | 40-120 |
 | canadian_horse | Canadian Horse | 1.52 (1.42-1.62) | 24-76 | 28-82 | 50-100 | 31-89 | 45-95 | 42-98 | 50-100 | willing | black/brown, ironfoot 0.06 | hollerhorn, whisperpines | uncommon | 130-300 |
@@ -958,9 +969,9 @@ Players see only phenotypes. Genotype knowledge comes from four sources and is s
 
 | Facility | Capacity | Can breed | Notes |
 |---|---|---|---|
-| stable roster (shared by every stable in the Territory) | 5 slots, buyable up to 15 (slot prices: systems) | yes, at any anchor-town stable, "breeding stall" $3/game day | a horse is never "at the wrong stable": every stable can hand over any roster horse in 2 s |
+| stable roster (shared by every stable in the Territory) | 5 slots, buyable up to 15 (slot prices: systems, still owed: DECISIONS Gaps); roster stabling itself is free | yes, at any anchor-town stable, "breeding stall" $3/game day | a horse is never "at the wrong stable": every stable can hand over any roster horse in 2 s |
 | camp picket line | 2 of the roster horses on display | no | |
-| owned ranch paddock | 6 → 12 → 24 (two upgrades), separate from roster slots | yes | ranch property owned by systems/story; also a training ring and show-prep stall |
+| owned ranch paddock | 6 → 12 → 24 (two upgrades), separate from roster slots | yes | **Ownership settled (DECISIONS D32):** the player may buy one of the world's seven `ownable_ranch` POIs (`world.json`); systems owns the deed price, upgrade prices and upkeep; this doc owns capacity and what happens there. Capacity is 6/12/24 whichever ranch is bought (the POI `paddocks:N` tag is layout only) |
 | global owned cap | 15 roster + 24 paddock = 39 (retired horses count 0.5) | | save size and UI sanity |
 
 **Choosing sire and dam**: open the pedigree book at a stable that holds the mare. Pick a stallion from your own, from the stud listings (2 to 4 NPC stallions per anchor-town stable, refreshed every 4 game days, with papers and partial tests), or from another player's listing in a future online mode. The predictor table appears and you confirm. Covering takes one night. Conception draw: `p = 0.85 × fert_mare × fert_stallion × max(0.2, 1 − 1.2 F)`. Hinny crosses use × 0.5.
@@ -1134,7 +1145,19 @@ The horse is tamed at Will 0. At Balance 0, Cash is thrown comically, the horse 
 - **Stables**: every anchor town stocks 4 to 8 horses from the regional breed mix, seeded per vendor per 2 game days. Papered breeders (Grand Terminus, Humble Pie) stock rare breeds with papers.
 - **Stealing** NPC horses: a hook to systems for law and honor. A stolen horse has `flags: ["stolen"]` until the papers are forged or it is sold to a fence (systems).
 - **Rewards**: story missions (story agent) can grant horses via `grant_horse(template_id)`. Templates are seeded genomes defined in the story data.
-- **Starter horse**: a seeded, papered Morgan mare with steady temperament from Cash's past. Narrative is owned by the story agent.
+- **Starter horse: Biscuit** (story `horse_biscuit`; DECISIONS D31). Not a Morgan: the story makes her an Akhal-Teke mare Cash rode away from Harrowgate Hall in 1887 (two years old then, so about 8 in 1893: day 21 on the §h.4 age scale). Template `horse_biscuit` for `grant_horse` (fixed genes; the rest drawn from the `akhal_teke` founder frequencies with key `template|horse_biscuit`):
+
+| Field | Value |
+|---|---|
+| breed / sex / papered | `akhal_teke` / mare / yes (registered name *Harrowgate's Imperial Consequence*; the papers are a Cover item in his saddlebag) |
+| fixed coat genes | **e/e** (chestnut base; agouti drawn but invisible), **Cr/n** → colour `cream_chestnut` (Palomino); **sheen/sheen** → finish `metallic`; G n/n; no spotting; face `star`, legs `none` |
+| display | "Palomino, metallic" (coats.json display rules) |
+| fixed polygenic floor | speed G ≥ 15, stamina G ≥ 16 (she is the fastest horse in the gang, ch1_the_mail_must_go) |
+| temperament | courage 55, calmness 35 (hot, bites strangers, adores Cash) |
+| starting bond | level 3 (Saddle Pals) with Cash; she ignores the first whistle in ch1_overdressed by script |
+| favourite treat | sugar cube |
+
+`shine` makes her the game's most visible Cover hazard on four legs.
 
 ### i.3 Ownership limits
 
@@ -1239,7 +1262,7 @@ If the horse is carted or stabled, its stored items travel with it. Nothing is e
 | fear thresholds startle / rear-bolt / throw / riderless flee | 50 / 80 / 100 / 40 | d.4 |
 | fear decay / calm / Easy Now (per s) | −10 / −30 / −60 | d.4 |
 | gun-broke gain / cap | 0.004 per shot / 0.8 | d.4 |
-| downed revive window / vet fee | 120 s / 15% value, $5 to $60 | d.8 |
+| downed revive window / vet fee | 120 s / 5% value, $5 to $60 | d.8 |
 | bond XP thresholds | 0/100/300/700/1400/2500 | e.1 |
 | bond daily XP cap / absence decay | 250 per game day / none | e.2 |
 | neglect penalty cap | 10% | e.3 |

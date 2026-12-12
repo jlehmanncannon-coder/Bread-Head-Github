@@ -87,8 +87,8 @@
     },
     {
       "id": "rifle_cartridges_20",
-      "price_c": 75,
-      "note": null
+      "price_c": 100,
+      "note": "band 50-150 for common calibres (.44-40, .45-70, .50-70, .56-50); long-range, match and special calibres up to x4"
     },
     {
       "id": "revolver_common",
@@ -109,17 +109,17 @@
       "id": "firearm_fine",
       "price_c": [
         6000,
-        25000
+        40000
       ],
-      "note": "signet bait"
+      "note": "signet bait (On the Account); top: Express Double Rifle 400 USD"
     },
     {
       "id": "gun_upgrade_part",
       "price_c": [
-        300,
-        4000
+        100,
+        10000
       ],
-      "note": null
+      "note": "cost_usd_base x class_cost_factor; tier-3 cosmetics and 8x scope at the top"
     },
     {
       "id": "horse_common",
@@ -134,7 +134,60 @@
     {
       "id": "horse_prize",
       "price_c": 90000,
-      "note": null
+      "note": "top of common breeds; rare breeds see horse_rare_breed"
+    },
+    {
+      "id": "horse_rare_breed",
+      "price_c": [
+        90000,
+        250000
+      ],
+      "note": "rare and very rare breeds (breeds.json price_usd max 2,500); On the Account bait"
+    },
+    {
+      "id": "breeding_stall_day",
+      "price_c": 300,
+      "note": "horses.md h.11"
+    },
+    {
+      "id": "vet_bill_carted",
+      "price_c": [
+        500,
+        6000
+      ],
+      "note": "5% of horse value, min 5 max 60 USD (horses.md d.8)"
+    },
+    {
+      "id": "vet_heal",
+      "price_c": [
+        500,
+        3000
+      ],
+      "note": "5 USD + 1% of horse value (horses.md e.3)"
+    },
+    {
+      "id": "horse_feed",
+      "price_c": [
+        5,
+        20
+      ],
+      "note": "hay 10c, oats 15c, treats 5c (horses.md e.3)"
+    },
+    {
+      "id": "horse_remedy",
+      "price_c": [
+        25,
+        300
+      ],
+      "note": "bandage 25c to Get-Up Tonic 3 USD (horses.md e.3)"
+    },
+    {
+      "id": "horse_doctor_test",
+      "price_c": [
+        300,
+        4000
+      ],
+      "note": "horses.md h.9 services"
     },
     {
       "id": "saddle",
@@ -144,7 +197,7 @@
     {
       "id": "stable_boarding_day",
       "price_c": 25,
-      "note": null
+      "note": "stable hand care per horse per game day (horses.md e.3); roster stabling itself is free"
     },
     {
       "id": "stud_fee",
@@ -263,8 +316,8 @@
     "the_scorch": 1.15,
     "hollerhorn_mountains": 1.1,
     "mudcat_bayou": 0.9,
-    "gilded_delta": 1.2,
-    "whisperpines": 1.0,
+    "the_gilded_delta": 1.2,
+    "the_whisperpines": 1.0,
     "big_lonesome": 1.0,
     "buttermilk_valley": 1.0,
     "hickory_hollows": 1.0
@@ -495,6 +548,10 @@
       "ch5_6": [
         15000,
         25000
+      ],
+      "ch7": [
+        15000,
+        25000
       ]
     },
     "hunting": {
@@ -507,6 +564,10 @@
         7000
       ],
       "ch5_6": [
+        6000,
+        9000
+      ],
+      "ch7": [
         6000,
         9000
       ]
@@ -567,7 +628,8 @@
   "mission_income_share": {
     "ch1_2": 0.45,
     "ch3_4": 0.4,
-    "ch5_6": 0.35
+    "ch5_6": 0.35,
+    "ch7": 0.35
   },
   "sinks_lifetime_c": {
     "weapons_upgrades": 350000,
@@ -597,50 +659,60 @@
       "chapter": 2,
       "hours": [
         5,
-        12
+        11
       ],
-      "earned_c": 100000,
-      "spent_c": 75000,
-      "wallet_end_c": 32000
+      "earned_c": 90000,
+      "spent_c": 68000,
+      "wallet_end_c": 29000
     },
     {
       "chapter": 3,
       "hours": [
-        12,
-        20
+        11,
+        18
       ],
-      "earned_c": 200000,
-      "spent_c": 170000,
-      "wallet_end_c": 62000
+      "earned_c": 180000,
+      "spent_c": 154000,
+      "wallet_end_c": 55000
     },
     {
       "chapter": 4,
       "hours": [
-        20,
-        28
+        18,
+        24
       ],
-      "earned_c": 290000,
-      "spent_c": 260000,
-      "wallet_end_c": 92000
+      "earned_c": 220000,
+      "spent_c": 195000,
+      "wallet_end_c": 80000
     },
     {
       "chapter": 5,
       "hours": [
-        28,
-        36
+        24,
+        30
       ],
-      "earned_c": 340000,
-      "spent_c": 300000,
-      "wallet_end_c": 132000
+      "earned_c": 270000,
+      "spent_c": 240000,
+      "wallet_end_c": 110000
     },
     {
       "chapter": 6,
       "hours": [
+        30,
+        36
+      ],
+      "earned_c": 200000,
+      "spent_c": 180000,
+      "wallet_end_c": 130000
+    },
+    {
+      "chapter": 7,
+      "hours": [
         36,
         44
       ],
-      "earned_c": 300000,
-      "spent_c": 260000,
+      "earned_c": 270000,
+      "spent_c": 228000,
       "wallet_end_c": 172000
     }
   ],
@@ -1011,5 +1083,6 @@
       "topple_over_limit": 1.3
     },
     "plunkett_special_kmh": 70
-  }
+  },
+  "money_curve_note": "Seven chapters (DECISIONS.md D23). Totals unchanged from the six-chapter curve (earned 12,520 USD, spent 10,800 USD, final wallet 1,720 USD); hours follow mission counts; Ch6 (exile, no gang jobs or Kitty) dips."
 }

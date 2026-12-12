@@ -1,0 +1,331 @@
+{
+ "summary": {
+  "rendered": 48,
+  "audio_seconds": 139.6,
+  "render_seconds": 7.2,
+  "overall_realtime_factor": 19.4,
+  "stress_forty_voices": {
+   "render_ms": 530,
+   "realtime_factor": 6.6
+  }
+ },
+ "passed": 62,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "determinism_same_seed_same_output",
+   "pass": true,
+   "detail": {
+    "job": "weapon_fire__bellweather_arbiter",
+    "max_abs_diff": 0.000009657815098762512
+   }
+  },
+  {
+   "name": "variation_different_seed_differs",
+   "pass": true,
+   "detail": {
+    "job": "weapon_fire__bellweather_arbiter"
+   }
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -1.33
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -1.33
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_arbiter_shopkeeper",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -1.43
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -1.43
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_arbiter",
+   "pass": true,
+   "detail": -198.6
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -1.73
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -1.73
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": 1.274
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_quickstep",
+   "pass": true,
+   "detail": -198.3
+  },
+  {
+   "name": "non_silent:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -2.52
+  },
+  {
+   "name": "unclipped:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -2.52
+  },
+  {
+   "name": "sane_duration:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": 1.294
+  },
+  {
+   "name": "no_dc:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -0.000003
+  },
+  {
+   "name": "clean_end:weapon_fire__bellweather_swingside",
+   "pass": true,
+   "detail": -197.5
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -4.11
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -4.11
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": 1.264
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_pocket_persuader",
+   "pass": true,
+   "detail": -195.9
+  },
+  {
+   "name": "non_silent:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -0.88
+  },
+  {
+   "name": "unclipped:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -0.88
+  },
+  {
+   "name": "sane_duration:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -0.000006
+  },
+  {
+   "name": "clean_end:weapon_fire__thackeray_m86_buffalo",
+   "pass": true,
+   "detail": -199.1
+  },
+  {
+   "name": "non_silent:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "unclipped:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "sane_duration:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": 1.472
+  },
+  {
+   "name": "no_dc:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": 0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire__nordvik_side_gate",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -0.71
+  },
+  {
+   "name": "unclipped:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -0.71
+  },
+  {
+   "name": "sane_duration:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": 1.494
+  },
+  {
+   "name": "no_dc:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -0.00001
+  },
+  {
+   "name": "clean_end:weapon_fire__pomfrey_express_double",
+   "pass": true,
+   "detail": -199.3
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -4.71
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -4.71
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": 1.334
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -0.000002
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_sparrow_22",
+   "pass": true,
+   "detail": -195.3
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -1.26
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": 1.454
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -0.000012
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_coach_gun",
+   "pass": true,
+   "detail": -198.7
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -1.24
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -1.24
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": 1.464
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -0.000007
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_farmhand_goose_gun",
+   "pass": true,
+   "detail": -198.8
+  },
+  {
+   "name": "non_silent:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": -3.09
+  },
+  {
+   "name": "unclipped:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": -3.09
+  },
+  {
+   "name": "sane_duration:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": 2.524
+  },
+  {
+   "name": "no_dc:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "clean_end:weapon_fire__kettleby_signal_pistol",
+   "pass": true,
+   "detail": -196.9
+  }
+ ]
+}

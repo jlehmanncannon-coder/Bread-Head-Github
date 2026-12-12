@@ -24,7 +24,7 @@ Biscuit is hitched beside him. Hob speaks to the horses before he speaks to Cash
 > **HOB:** She's sulking *at you*. Three days. Horses count. Brush her. She'll tell you if you're wrong.
 
 ### 1. Brush Biscuit
-- Prompt: `[BRUSH]`. Horse cleanliness falls; **Shine** rises (bible: a clean Biscuit is a tiny Cover
+- Prompt: `[BRUSH]`. Dirt falls (horse cleanliness rises); **Shine** rises (bible: a clean Biscuit is a tiny Cover
   risk at camp). This is the deliberate tension: care for the horse vs. keep her looking cheap.
 - Hob's lines while brushing:
   - "With the grain. With the grain. She's telling you. That's her telling you."
@@ -103,7 +103,7 @@ options:
   anybody) are being driven north-east by four **Tallgrass Boys** on ponies. The player hears them
   before seeing them: big, jingling, brand-new silver spurs.
 - **Mounted gunplay tutorial.** Prompts: `[AIM]` from the saddle, `Shooting from a galloping horse is
-  less accurate. Slow down to steady your aim, or use FOCUS.` Targets: the riders. Hits knock riders
+  less accurate. Slow down to steady your aim, or use the Gilded Hour.` Targets: the riders. Hits knock riders
   off their ponies ("knocked flat"; they sit in the grass, dazed, and wave sheepishly). **Do not let
   the player shoot the horses**: hits on horses are blocked in this mission (shots go wide, Hob yells
   "NOT THE HORSES!").

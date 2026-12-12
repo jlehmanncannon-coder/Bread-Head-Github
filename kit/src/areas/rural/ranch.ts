@@ -343,7 +343,7 @@ const bigBarn: KitEntry<SizeOpts & { wallH: number }> = {
     B.anchor('loft', [0, loftY + 0.075, D / 4]);
     B.anchor('loft_door', [0, ly, -D / 2 + 0.4]);
     B.anchor('weathervane', [0, cy + 2.2, 0]);
-    return B.finish({ footprint_m: [W + 1.2, D + 1.2], storeys: 2, type: 'barn_big', region_style: 'buttermilk_valley', enterable: true });
+    return B.finish({ footprint_m: [W + 1.2, D + 1.2], storeys: 2, type: 'barn_big', region_style: 'buttermilk_valley', enterable: true, storey_height_m: H });
   },
 };
 

@@ -80,12 +80,12 @@ function farmBase(id: string, rng: Rng, opts: Partial<WagonOpts>, d: { bedLen: n
 }
 
 /** Canvas top on bows. */
-function canvasTop(b: PartBuilder, halfW: number, rise: number, z0: number, z1: number, y0: number, color: number, bows: number, bowColor: number, flare = 0.3): void {
+function canvasTop(b: PartBuilder, halfW: number, rise: number, z0: number, z1: number, y0: number, color: number, bows: number, bowColor: number, flare = 0.3, flareBack = flare): void {
   const n = 6;
   archShell(b, halfW, rise, z0, z1, y0, n, color);
-  // flared bonnets: short tilted shells at each end
-  archShell(b, halfW * 0.96, rise * 0.96, z0 - flare, z0, y0 + 0.08, n, shade(color, -0.04));
-  archShell(b, halfW * 0.96, rise * 0.96, z1, z1 + flare, y0 + 0.08, n, shade(color, -0.04));
+  // flared bonnets: short shells at each end
+  if (flare > 0) archShell(b, halfW * 0.96, rise * 0.96, z0 - flare, z0, y0 + 0.08, n, shade(color, -0.04));
+  if (flareBack > 0) archShell(b, halfW * 0.96, rise * 0.96, z1, z1 + flareBack, y0 + 0.08, n, shade(color, -0.04));
   // bows as thin proud strips
   for (let i = 0; i < bows; i++) {
     const z = z0 + ((i + 0.5) * (z1 - z0)) / bows;
@@ -152,7 +152,7 @@ const chuck: KitEntry<ChuckOpts> = {
     const b = w.body;
     const top = w.y0 + 0.06 + w.sideH;
     const cv = rng.pick<number>([VPAL.canvasWhite, PAL.canvas]);
-    canvasTop(b, 0.62, 1.05, -w.bedLen / 2 + 0.55, w.bedLen / 2 - 0.8, top, cv, 3, shade(cv, -0.15), 0.18);
+    canvasTop(b, 0.62, 1.05, -w.bedLen / 2 + 0.55, w.bedLen / 2 - 0.8, top, cv, 3, shade(cv, -0.15), 0.18, 0);
     // the chuck box: a tall cupboard on the tail, with pigeonholes behind the lid
     const zb = w.bedLen / 2 + 0.05;
     const boxH = 1.05, boxD = 0.62;
@@ -160,7 +160,7 @@ const chuck: KitEntry<ChuckOpts> = {
     b.box([w.bedW + 0.14, 0.06, boxD + 0.06], [0, w.y0 + boxH + 0.08, zb - boxD / 2], PAL.woodDark);
     const fc = shade(PAL.woodHoney, -0.35);
     b.box([w.bedW - 0.06, boxH - 0.12, 0.02], [0, w.y0 + boxH / 2 + 0.06, zb + 0.005], fc);
-    for (const x of [-0.25, 0.25]) b.box([0.03, boxH - 0.12, 0.05], [x, w.y0 + boxH / 2 + 0.06, zb - 0.01], PAL.woodHoney);
+    b.box([0.03, boxH - 0.12, 0.05], [0, w.y0 + boxH / 2 + 0.06, zb - 0.01], PAL.woodHoney);
     for (const y of [0.4, 0.75]) b.box([w.bedW - 0.06, 0.03, 0.05], [0, w.y0 + y, zb - 0.01], PAL.woodHoney);
     b.box([0.14, 0.16, 0.1], [-0.38, w.y0 + 0.88, zb - 0.02], PAL.tin);
     b.box([0.12, 0.2, 0.1], [0.12, w.y0 + 0.52, zb - 0.02], PAL.paintRed);
@@ -169,7 +169,6 @@ const chuck: KitEntry<ChuckOpts> = {
     const lid = new PartBuilder();
     lid.box([w.bedW + 0.06, boxH - 0.08, 0.04], [0, (boxH - 0.08) / 2, 0.02], shade(PAL.woodHoney, 0.08));
     lid.box([w.bedW + 0.08, 0.05, 0.06], [0, boxH - 0.1, 0.03], PAL.woodDark);
-    lid.box([0.04, 0.82, 0.04], [0, 0.45, 0.06], PAL.woodDark, { rot: [0, 0, 0] });
     const lidP = m_part(w.m, 'chuck_lid', lid, [0, w.y0 + 0.2, zb]);
     lidP.rotation.x = options.lidOpenRad ?? 0;
     w.m.anchor('cook', [0, 0, zb + 1.3], [0, Math.PI, 0]);
@@ -198,10 +197,10 @@ const supply: KitEntry<WagonOpts> = {
     const b = w.body;
     const top = w.y0 + 0.06 + w.sideH;
     const cv = VPAL.tarp;
-    canvasTop(b, 0.62, 1.1, -w.bedLen / 2 + 0.55, w.bedLen / 2 - 0.35, top, cv, 3, shade(cv, -0.2), 0.12);
+    canvasTop(b, 0.62, 1.1, -w.bedLen / 2 + 0.55, w.bedLen / 2 - 0.35, top, cv, 3, shade(cv, -0.2), 0.16, 0);
     // patches on the canvas
     const r = rng.fork('patch');
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       const s = r.chance(0.5) ? -1 : 1;
       const z = r.range(-0.7, 1.0), y = top + r.range(0.3, 0.8);
       b.box([0.02, 0.28, 0.32], [s * 0.675, y, z], r.pick([PAL.canvas, PAL.paintRed, PAL.cloth, PAL.paintBlue]));
@@ -217,7 +216,6 @@ const supply: KitEntry<WagonOpts> = {
     // pots and a lantern on the side, a shovel
     b.box([0.04, 0.03, 1.1], [-w.bedW / 2 - 0.04, top - 0.12, -0.3], PAL.woodPale);
     b.box([0.04, 0.2, 0.15], [-w.bedW / 2 - 0.04, top - 0.12, 0.3], PAL.iron);
-    b.prism(0.12, 0.14, 8, [w.bedW / 2 + 0.12, top - 0.2, 0.6], PAL.ironDark);
     w.m.anchor('loot', [0.3, w.seatY + 0.3, w.zSeat + 0.42]);
     boxCol(w.m, [-0.64, top, -w.bedLen / 2 + 0.4], [0.64, top + 1.12, w.bedLen / 2 - 0.2], 'cover_high');
     w.m.add(b.build('body'));

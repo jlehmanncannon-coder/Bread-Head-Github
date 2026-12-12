@@ -33,6 +33,11 @@ export interface DeathContext {
   /** Distance to camp (outside the wanted region when wanted), metres. */
   camp_m?: number | null;
   cash_c: number;
+  /** D49 Winded: in a gang mission with a companion within this many metres (null = none). */
+  companion_m?: number | null;
+  in_gang_mission?: boolean;
+  /** Winded already used since the last checkpoint. */
+  winded_used?: boolean;
 }
 
 export type { Difficulty };

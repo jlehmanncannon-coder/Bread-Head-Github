@@ -1,0 +1,983 @@
+{
+ "schema_version": 1,
+ "file": "legendary.json",
+ "owner": "nature",
+ "doc": "design/nature.md",
+ "rules": {
+  "one_per_save": true,
+  "max_hunt_visits_before_relocate": 2,
+  "relocate_note": "after 2 failed visits the legend moves to its alternate spot within 1 km and the town tale updates",
+  "reveal": "the town teller's tale marks the POI on the map; Trail Sense rank 3 adds a sign trail from 1 km",
+  "stars": "legendary pelts and trophies are always 3-star; kill quality only affects the bonus line in the newspaper",
+  "pelt_price_c": 4000
+ },
+ "legendaries": [
+  {
+   "id": "the_abominable_goat",
+   "name": "The Abominable Goat",
+   "region": "hollerhorn_mountains",
+   "base_species": "mountain_goat",
+   "poi": "the_abominable_goat",
+   "legend": "Took the 4:15 off the rails in '91. The 4:15 had it coming.",
+   "told_by": "the switchman at Pickaxe station",
+   "stats": {
+    "scale": 1.6,
+    "hp": 360,
+    "speed_mult": 1.2,
+    "awareness_mult": 1.3,
+    "damage_mult": 2.0
+   },
+   "unique_behaviours": [
+    "Hears a train whistle up to 3 km away and goes to meet it.",
+    "Stands on ledges no hoof could hold (snaps to authored 'impossible ledge' anchors).",
+    "Headbutt: knockback 6 m and 30 damage; never pushes the player off a drop over 4 m without a 0.8 s ledge-grab prompt (fairness)."
+   ],
+   "encounter": [
+    {
+     "phase": "summons",
+     "goal": "Get him to come down",
+     "trigger": "blow a train whistle (signal pistol or a borrowed engine whistle) at the trestle, or wait for the 16:15 to pass",
+     "fail": "none"
+    },
+    {
+     "phase": "ledge_duel",
+     "goal": "Fight on the trestle approach and scree",
+     "trigger": "he arrives; marmots whistle when you move fast (alerts him)",
+     "fail": "knocked flat: he goes back up; retry from summons"
+    },
+    {
+     "phase": "the_train",
+     "goal": "He charges the next train; finish him before impact or he wins again",
+     "trigger": "a scheduled train enters the 600 m trestle segment",
+     "fail": "the train stops dented; he climbs away; legend +1 dent"
+    }
+   ],
+   "telegraphs": "lowers his head and paws twice (1.0 s) before every charge; a whistle-shaped snort before he leaps",
+   "weak_points": "vitals open only during the 1.0 s charge wind-up (vitals x2.0); head is armoured (x0.3) - he is famous for it",
+   "rewards": {
+    "trophy": "abominable_horns",
+    "trophy_price_c": 2500,
+    "outfit_piece": "Abominable fleece coat (cold weather: cancels the wrong-outfit penalty below 5 C)",
+    "extra": "keepsake 'Locomotive Dent' (a piece of cowcatcher)",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "lasso him on the trestle and walk him to the goatherd's hut (the goats run the place; they accept him as foreman): Decency +3, the goatherd's thanks",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "medium_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    7000.0,
+    750.0
+   ]
+  },
+  {
+   "id": "foreman_grumbles",
+   "name": "Foreman Grumbles",
+   "region": "hollerhorn_mountains",
+   "base_species": "wolverine",
+   "poi": "the_bottomless_shaft",
+   "legend": "He's worked the Bottomless Shaft three years and never once been paid. The union is thinking of making him an honorary.",
+   "told_by": "a miner at the Pickaxe company store",
+   "stats": {
+    "scale": 1.5,
+    "hp": 240,
+    "speed_mult": 1.1,
+    "awareness_mult": 1.2,
+    "damage_mult": 1.6
+   },
+   "unique_behaviours": [
+    "Steals the first unattended consumable or ammo box within 30 m and carries it into the shaft.",
+    "Uses ore carts: rides them downhill at 8 m/s.",
+    "Will not leave the mine in daylight; at night patrols the spoil heaps."
+   ],
+   "encounter": [
+    {
+     "phase": "theft",
+     "goal": "Notice something missing",
+     "trigger": "he steals from your satchel while you are crouched or busy (not combat) within 30 m of the shaft",
+     "fail": "none"
+    },
+    {
+     "phase": "the_shaft",
+     "goal": "Chase him through 300 m of tunnels (authored mine segment)",
+     "trigger": "follow the trail of dropped items (Keeper's Eye shows them)",
+     "fail": "he escapes into a vent; returns next night"
+    },
+    {
+     "phase": "the_lunch_room",
+     "goal": "Corner him in the old lunch room",
+     "trigger": "he defends his hoard: attacks every 2 s, retreats under tables",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "chitters faster before each lunge (0.7 s); lantern light on his eyes",
+   "weak_points": "shooting the hanging lantern blinds him for 4 s (vitals and head both exposed); otherwise small and fast",
+   "rewards": {
+    "trophy": "foremans_lunch_pail",
+    "trophy_price_c": 1500,
+    "outfit_piece": "Wolverine-fur gloves (no cold penalty; reload in snow at full speed)",
+    "extra": "his hoard: all stolen items back plus $6 in old scrip and a miner's lucky spoon",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "leave a lunch pail with a pie at the shaft for 3 nights: he stops stealing in the region forever and leaves you a gold nugget ($8)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "comedy_beats": [
+    "Miners tip their hats to him.",
+    "His hoard contains a pay envelope addressed to 'Foreman'."
+   ],
+   "hit_zone_profile": "medium_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    8932.3,
+    1517.7
+   ]
+  },
+  {
+   "id": "the_gentleman_bear",
+   "name": "The Gentleman Bear",
+   "region": "the_whisperpines",
+   "base_species": "grizzly_bear",
+   "poi": "the_gentleman_bear",
+   "legend": "Six hundred kilos of manners. Only goes for the rude. My cousin didn't tip his hat. My cousin is now very polite.",
+   "told_by": "the barber at Splinter",
+   "stats": {
+    "scale": 1.35,
+    "hp": 900,
+    "speed_mult": 1.0,
+    "awareness_mult": 1.0,
+    "damage_mult": 1.2
+   },
+   "unique_behaviours": [
+    "Within 30 m, checks etiquette: the player must Tip Hat (emote) within 3 s of first eye contact. Polite: he nods and passes. Rude (no tip, weapon drawn first, running, shouting): offended state.",
+    "Will not attack a hatless man (cannot tip what you do not have): he waits, deadpan, for you to fetch your hat.",
+    "Formal challenge: leave a calling card on the Stump of Grievances at his POI; he appears at the next dawn 30 m away, upwind, for a duel."
+   ],
+   "encounter": [
+    {
+     "phase": "introduction",
+     "goal": "Meet him and either pass politely or give offence",
+     "trigger": "enter his 200 m territory",
+     "fail": "none"
+    },
+    {
+     "phase": "the_duel",
+     "goal": "Ten paces: he walks away 10 steps, turns, rears",
+     "trigger": "calling card left; dawn",
+     "fail": "fleeing the duel: Decency -2, he will not accept another card for 3 game days"
+    },
+    {
+     "phase": "the_brawl",
+     "goal": "Survive and finish him",
+     "trigger": "after the rear",
+     "fail": "knocked flat: he leaves your hat on your chest, straightened"
+    }
+   ],
+   "telegraphs": "rears and adjusts his moss cravat (1.5 s) before a swipe; jaw-pop twice before a charge",
+   "weak_points": "rearing exposes vitals at the chest (x2.0); head x1.2; hitting the moss cravat makes him stop to fix it (2 s)",
+   "rewards": {
+    "trophy": "gentlemans_cravat",
+    "trophy_price_c": 3000,
+    "outfit_piece": "Gentleman's greatcoat (Palaver +5 with upper class; Cover: Polish +2 while worn)",
+    "extra": "the Gentleman's Card (keepsake)",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "duel him with fists only and fall 3 times without fleeing, or simply never be rude: on your third polite meeting he leaves a salmon and his card at your camp (Decency +2)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "comedy_beats": [
+    "Cash's calling cards are engraved 'C. P. Harrowgate IV': using one is a Minor Cover slip if a gang member is within 20 m.",
+    "Hat flies off from a near miss: he waits."
+   ],
+   "hit_zone_profile": "large_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    1000.0,
+    3300.0
+   ]
+  },
+  {
+   "id": "hatrack",
+   "name": "Old Hatrack",
+   "region": "the_whisperpines",
+   "base_species": "elk",
+   "poi": "elk_parlour",
+   "legend": "Old Hatrack's wearing my brother's Sunday hat. Brother's fine. Hat's gone.",
+   "told_by": "the general store clerk at Splinter",
+   "stats": {
+    "scale": 1.3,
+    "hp": 500,
+    "speed_mult": 1.1,
+    "awareness_mult": 1.5,
+    "damage_mult": 1.3
+   },
+   "unique_behaviours": [
+    "Antlers carry 11 hats of hunters who missed. Every near miss within 2 m of the player's head knocks the player's hat onto the antlers (+1 hat, his damage +5% per hat).",
+    "Bugles at dawn and dusk; answers an elk call within 600 m by approaching to 120 m.",
+    "Charges riders to snag their hats; ignores hatless riders."
+   ],
+   "encounter": [
+    {
+     "phase": "bugle",
+     "goal": "Call him in",
+     "trigger": "use an elk call at dawn or dusk in the Elk Parlour",
+     "fail": "spooked: he leaves for 1 game day"
+    },
+    {
+     "phase": "the_hat_dance",
+     "goal": "Fight in the glade while he tries to collect your hat",
+     "trigger": "he closes to 60 m",
+     "fail": "your hat joins the rack; he leaves; he is now harder"
+    },
+    {
+     "phase": "recovery",
+     "goal": "Collect the hats",
+     "trigger": "he falls; the hats scatter in a ring",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "bugle and head shake (1.2 s) before each charge; antler tines catch light",
+   "weak_points": "vitals x2.0 during the head shake; head x1.2; each hat on the antlers absorbs one head hit",
+   "rewards": {
+    "trophy": "hatrack_antlers",
+    "trophy_price_c": 3000,
+    "outfit_piece": "None: the trophy is a camp hat rack (camp decoration, Spirits +3)",
+    "extra": "every hat on the rack: return each to its owner in Splinter for $1 to $5 and a story",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": null,
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "comedy_beats": [
+    "One of the hats is a Plunkett agent's bowler, with a business card in the band."
+   ],
+   "hit_zone_profile": "large_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    1000.0,
+    4350.0
+   ]
+  },
+  {
+   "id": "duchess_of_churn_lake",
+   "name": "The Duchess of Churn Lake",
+   "region": "buttermilk_valley",
+   "base_species": "mute_swan",
+   "poi": "duchess_of_churn_lake",
+   "legend": "Has broken two arms and a parasol. The parasol was the Reverend's.",
+   "told_by": "the postmistress at Churnwood",
+   "stats": {
+    "scale": 1.5,
+    "hp": 60,
+    "speed_mult": 1.2,
+    "awareness_mult": 1.2,
+    "damage_mult": 4.0
+   },
+   "unique_behaviours": [
+    "Steals bait from anyone fishing at Churn Lake (she takes the bait off the hook during the wait phase).",
+    "Patrols 25 m around her nest island; land pursuit at 6 m/s.",
+    "Wing buffet: knockdown 1.5 s and 12 damage; hiss telegraph 1.0 s.",
+    "Property of the Churnwood Ladies' Improvement Society: killing her is a crime (vandalism of property, sev 1) and Decency -3."
+   ],
+   "encounter": [
+    {
+     "phase": "bait_thief",
+     "goal": "Lose three baits",
+     "trigger": "fish at Churn Lake Jetty",
+     "fail": "none"
+    },
+    {
+     "phase": "the_jetty",
+     "goal": "Survive her on the jetty; get the lasso on her",
+     "trigger": "she lands on the jetty after the third theft",
+     "fail": "knocked into the lake: Grime +10, she honks once"
+    },
+    {
+     "phase": "delivery",
+     "goal": "Deliver her to the Society, or not",
+     "trigger": "lassoed",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "hiss and wings raised (1.0 s) before a buffet; head low and forward before a charge",
+   "weak_points": "none when lassoed; any hit at all ends it badly (HP 60, a lasso ends it well), which is the point: the hunt is a capture",
+   "rewards": {
+    "trophy": "duchess_quill",
+    "trophy_price_c": 1200,
+    "outfit_piece": "Swan-down vest (Rested +1 game h)",
+    "extra": "the Society's reward: $25 and a cake",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "the intended resolution: lasso and deliver (Decency +3, Society reward $25)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "comedy_beats": [
+    "The Society's chairwoman recognises 'such a well-bred young man' (Hunch +3 if gang present)."
+   ],
+   "hit_zone_profile": "small_any",
+   "is_new_poi": false,
+   "pos": [
+    7872.9,
+    4968.5
+   ]
+  },
+  {
+   "id": "pemberton",
+   "name": "Pemberton",
+   "region": "buttermilk_valley",
+   "base_species": "whitetail_deer",
+   "poi": "pheasant_preserve_private",
+   "legend": "The Harrowgate stag. Silver collar, family crest. Comes to one whistle only, and the boy who whistled it ran off years ago.",
+   "told_by": "a Harrowgate under-gamekeeper drinking in Humble Pie",
+   "stats": {
+    "scale": 1.3,
+    "hp": 120,
+    "speed_mult": 1.2,
+    "awareness_mult": 2.0,
+    "damage_mult": 1.0
+   },
+   "unique_behaviours": [
+    "Awareness fill x2 and flees at 150 m from anyone, except Cash whistling the estate tune (a specific 4-note whistle input): then he trots to Cash and nuzzles him.",
+    "If a gang member sees the nuzzle within 30 m: Hunch +8 (Cover).",
+    "Gamekeepers patrol the preserve (trespass)."
+   ],
+   "encounter": [
+    {
+     "phase": "the_preserve",
+     "goal": "Get into the preserve unseen",
+     "trigger": "trespass zone, 2 gamekeepers on schedules",
+     "fail": "caught: escorted out, $2 fine"
+    },
+    {
+     "phase": "the_whistle",
+     "goal": "Whistle the tune where he can hear",
+     "trigger": "within 300 m",
+     "fail": "wrong whistle: he bolts"
+    },
+    {
+     "phase": "the_choice",
+     "goal": "Shoot him, lead him home, or let him go",
+     "trigger": "he arrives and lowers his head to be scratched",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "none: he is never dangerous",
+   "weak_points": "any; he stands still. The narration notes it: 'He trusted you. That is, unfortunately, how it works.'",
+   "rewards": {
+    "trophy": "pemberton_collar",
+    "trophy_price_c": 4000,
+    "outfit_piece": "Stag-leather riding gloves (horse handling: bond gain +5%)",
+    "extra": "if shot: Decency -6",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "lead him (walk; he follows) to the Harrowgate Hall gamekeeper: $40 and a Cover-risky family thank-you note; or let him go: he appears at your camp once per game week and eats the camp chicken's feed",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "comedy_beats": [
+    "The collar's engraving reads 'Pemberton. If found, return to Master Cornelius.'"
+   ],
+   "hit_zone_profile": "medium_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    9000.0,
+    3500.0
+   ]
+  },
+  {
+   "id": "big_brenda",
+   "name": "Big Brenda",
+   "region": "big_lonesome",
+   "base_species": "bison",
+   "poi": "big_brenda",
+   "legend": "Derailed two cattle trains and one marriage. The marriage was in the dining car.",
+   "told_by": "the stationmaster at Adequate",
+   "stats": {
+    "scale": 1.45,
+    "hp": 900,
+    "speed_mult": 1.15,
+    "awareness_mult": 1.0,
+    "damage_mult": 1.6
+   },
+   "unique_behaviours": [
+    "Leads a herd of 30 to 40; the herd moves with her and stampedes when she does.",
+    "Every 3 game days at noon she leads the herd across the main line at Thumb Meadows as a train is due.",
+    "Charges horses specifically (horse fear +35 at 25 m, horse doc).",
+    "Her forelock absorbs the first two head hits (hairdo armour)."
+   ],
+   "encounter": [
+    {
+     "phase": "the_crossing",
+     "goal": "Find the herd on the line",
+     "trigger": "check the schedule at Adequate station; be there at noon",
+     "fail": "the train stops; you are now in a herd"
+    },
+    {
+     "phase": "the_cut",
+     "goal": "Split her from the herd by riding into the herd's flank (herding rules, section j.1)",
+     "trigger": "within 60 m of the herd",
+     "fail": "the herd stampedes (j.3); she leads it 600 m"
+    },
+    {
+     "phase": "the_chase",
+     "goal": "Run her down",
+     "trigger": "she is isolated (no herd member within 40 m for 5 s)",
+     "fail": "she rejoins the herd"
+    }
+   ],
+   "telegraphs": "lowers her head and snorts dust (1.5 s) before a charge; tail goes straight up before a stampede",
+   "weak_points": "vitals x2.0 from the side only; head x1.2 after the forelock is gone",
+   "rewards": {
+    "trophy": "brendas_horns",
+    "trophy_price_c": 3000,
+    "outfit_piece": "Buffalo-robe coat (cold weather; NPCs in Big Lonesome remark on it)",
+    "extra": "keepsake 'The Wedding Ring' found in her mane: return it to the divorcee in Tolerable for a Palaver scene",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": null,
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "comedy_beats": [
+    "The H.T. has a standing bounty on her; turning in the horns to an H.T. agent pays double and is a Cover risk."
+   ],
+   "hit_zone_profile": "large_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    8400.0,
+    7800.0
+   ]
+  },
+  {
+   "id": "mister_whistlestop",
+   "name": "Mister Whistlestop",
+   "region": "big_lonesome",
+   "base_species": "pronghorn",
+   "poi": "pronghorn_flats",
+   "legend": "He was racing the Express before the Express was a twinkle in the railroad's eye. Engineers wave. He doesn't.",
+   "told_by": "an H.T. fireman at Fair-to-Middling",
+   "stats": {
+    "scale": 1.15,
+    "hp": 150,
+    "speed_mult": 1.25,
+    "awareness_mult": 1.5,
+    "damage_mult": 1.0
+   },
+   "unique_behaviours": [
+    "Top speed 28 m/s; no horse catches him (gallop 13 to 15 m/s).",
+    "Races every train on the main line within 2 km and runs alongside at 30 m for 1.5 km.",
+    "Curious like all pronghorn: a cloth waved from cover (flag emote) draws him to 40 m."
+   ],
+   "encounter": [
+    {
+     "phase": "spotting",
+     "goal": "See him race a train",
+     "trigger": "be near the main line when a train passes Pronghorn Flats",
+     "fail": "none"
+    },
+    {
+     "phase": "the_flag",
+     "goal": "Lure him: wave a bandana from cover",
+     "trigger": "prone or crouched in tall grass within 300 m",
+     "fail": "standing up or moving: he flags and leaves"
+    },
+    {
+     "phase": "alternative_the_train",
+     "goal": "Or shoot from the train while he races it",
+     "trigger": "be aboard (passenger, roof or robbery)",
+     "fail": "missing 3 shots: he pulls ahead and leaves"
+    }
+   ],
+   "telegraphs": "rump patch flares white (0.5 s) before he bolts",
+   "weak_points": "small target at speed; vitals x2.0; he slows to 6 m/s for 2 s after each train passes (he is winded and smug)",
+   "rewards": {
+    "trophy": "whistlestop_horns",
+    "trophy_price_c": 2000,
+    "outfit_piece": "Racing gloves (rider sprint stamina drain -10%)",
+    "extra": "pennant 'Undefeated'",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "touch him: get within 3 m during the flag lure and press interact. He is so offended he never races again; engineers write to the paper (Trail +5, Decency +1)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "medium_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    5700.0,
+    5650.0
+   ]
+  },
+  {
+   "id": "big_hamhock",
+   "name": "Big Hamhock",
+   "region": "hickory_hollows",
+   "base_species": "feral_hog",
+   "poi": "big_hamhock",
+   "legend": "Size of a stove. Smells worse. You'll smell him before you see him, and he'll smell you first.",
+   "told_by": "the moonshiner who runs the night shift at the Still",
+   "stats": {
+    "scale": 2.0,
+    "hp": 400,
+    "speed_mult": 1.1,
+    "awareness_mult": 1.0,
+    "damage_mult": 2.0
+   },
+   "unique_behaviours": [
+    "Smell range x3; cannot be approached unless the player's Grime >= 60 (dirt is camouflage; systems Grime) or he is upwind.",
+    "Charges in straight lines at 13 m/s with 45 deg/s turn rate.",
+    "Hits a tree or rock while charging: stuck for 2 s."
+   ],
+   "encounter": [
+    {
+     "phase": "the_wallow",
+     "goal": "Get filthy",
+     "trigger": "roll in his wallow (Grime +30) or arrive grimy",
+     "fail": "detected: he charges from 80 m"
+    },
+    {
+     "phase": "the_matador",
+     "goal": "Make him hit trees",
+     "trigger": "he charges",
+     "fail": "knocked flat: he eats your lunch"
+    },
+    {
+     "phase": "the_finish",
+     "goal": "Finish him while stuck",
+     "trigger": "stuck state",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "grunts three times and paws (1.2 s) before a charge",
+   "weak_points": "stuck state exposes vitals (x2.0); head x3.0 but tusks block head shots from the front",
+   "rewards": {
+    "trophy": "hamhock_tusks",
+    "trophy_price_c": 2500,
+    "outfit_piece": "Boar-hide boots (no slowdown in mud)",
+    "extra": "a ham of legendary proportions: camp party, Spirits +15",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": null,
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "medium_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    10600.0,
+    6100.0
+   ]
+  },
+  {
+   "id": "deacon_slopjar",
+   "name": "Deacon Slopjar",
+   "region": "hickory_hollows",
+   "base_species": "black_bear",
+   "poi": "the_still",
+   "legend": "Saved four times at the revival. Never sticks. Comes down the hollow for the mash every Saturday.",
+   "told_by": "the preacher at Second Thoughts",
+   "stats": {
+    "scale": 1.4,
+    "hp": 600,
+    "speed_mult": 0.9,
+    "awareness_mult": 0.7,
+    "damage_mult": 1.4
+   },
+   "unique_behaviours": [
+    "Raids the Still on Saturday nights and drinks the mash.",
+    "Drunk phase: random-walk movement (path changes every 0.8 s), swipes at whatever is nearest, including trees.",
+    "Sober phase: after any explosion near him (the still blows up if shot: blast 4.5 m, fire), he is sober, fast and furious."
+   ],
+   "encounter": [
+    {
+     "phase": "the_raid",
+     "goal": "Catch him at the still",
+     "trigger": "Saturday 21:00 to 03:00",
+     "fail": "none"
+    },
+    {
+     "phase": "drunk",
+     "goal": "Hit vitals while he staggers",
+     "trigger": "he is drunk",
+     "fail": "shooting the still: phase sober"
+    },
+    {
+     "phase": "sober",
+     "goal": "Survive the sober Deacon",
+     "trigger": "explosion or 90 s elapsed",
+     "fail": "knocked flat: he goes back to the mash"
+    }
+   ],
+   "telegraphs": "hiccup (a comic 0.6 s stop) before every drunk swipe; jaw-pop and ground slap before sober charges",
+   "weak_points": "drunk: vitals x2.0 but erratic; sober: rears to swipe (vitals exposed 0.8 s)",
+   "rewards": {
+    "trophy": "deacons_jug",
+    "trophy_price_c": 2000,
+    "outfit_piece": "Bear-pelt hat (cold weather)",
+    "extra": "the moonshiners' gratitude: shine at half price in Hickory Hollows",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "leave a jug of shine at the revival tent on a Sunday: he attends, falls asleep in the front row, and the preacher claims a fifth salvation (Decency +2)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "large_quadruped",
+   "is_new_poi": false,
+   "pos": [
+    13000.0,
+    5000.0
+   ]
+  },
+  {
+   "id": "old_lady_snapjaw",
+   "name": "Old Lady Snapjaw",
+   "region": "mudcat_bayou",
+   "base_species": "american_alligator",
+   "poi": "old_lady_snapjaw",
+   "legend": "Seven metres. Ate two boats and the instructions for a third.",
+   "told_by": "the trapper who lives on a raft",
+   "stats": {
+    "scale": 2.0,
+    "hp": 900,
+    "speed_mult": 1.0,
+    "awareness_mult": 1.0,
+    "damage_mult": 1.6
+   },
+   "unique_behaviours": [
+    "Uses large_armoured_reptile profile.",
+    "Capsizes boats within 10 m (the player swims; she gets one free lunge).",
+    "Takes whole carcasses left at the waterline within 200 m (the hunting loop is the bait)."
+   ],
+   "encounter": [
+    {
+     "phase": "the_bait",
+     "goal": "Leave a whole carcass at Gator Wallow",
+     "trigger": "a medium or large carcass at the water's edge",
+     "fail": "nothing happens for 1 game hour: she is elsewhere"
+    },
+    {
+     "phase": "the_eyes",
+     "goal": "Find her: only eyes and nostrils show",
+     "trigger": "she approaches the bait",
+     "fail": "spooked by noise: she sinks for 60 s"
+    },
+    {
+     "phase": "the_roll",
+     "goal": "Survive the death roll and strike when the jaws open",
+     "trigger": "she lunges",
+     "fail": "pinned and rolled: knocked flat if HP 0"
+    }
+   ],
+   "telegraphs": "eyes sink (0.8 s) before a lunge; hiss and jaw gape on land (1.0 s)",
+   "weak_points": "mouth counts as vitals while open (x2.0); back armour x0.7 from above",
+   "rewards": {
+    "trophy": "snapjaw_teeth",
+    "trophy_price_c": 3500,
+    "outfit_piece": "Gator-hide boots and belt (no swamp slowdown on foot)",
+    "extra": "a page of the 'instructions for a third boat': the trapper builds you a punt",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": null,
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "large_armoured_reptile",
+   "is_new_poi": false,
+   "pos": [
+    6400.0,
+    10700.0
+   ]
+  },
+  {
+   "id": "mossback",
+   "name": "Mossback",
+   "region": "mudcat_bayou",
+   "base_species": "alligator_snapping_turtle",
+   "poi": "drowned_ferry_landing",
+   "legend": "The river didn't move away from the landing in '72. The landing was on Mossback. Folks camped on him in '78. Woke up in the Gulf.",
+   "told_by": "the ferryman's widow at Crawdad Landing",
+   "stats": {
+    "scale": 3.0,
+    "hp": 400,
+    "speed_mult": 1.0,
+    "awareness_mult": 1.0,
+    "damage_mult": 2.0
+   },
+   "unique_behaviours": [
+    "Is an island: a 2.4 m shell with a small tree, moss and a heron on it. Drifts 0.1 m/s along the bayou.",
+    "Bites with 60 damage, reach 1.2 m; shell x0.2.",
+    "Takes a whole fish on a trotline; then the fishing tension interaction applies with a 'line_strength' of the trotline (section h.6)."
+   ],
+   "encounter": [
+    {
+     "phase": "the_wandering_island",
+     "goal": "Notice the island moved",
+     "trigger": "Keeper's Eye shows a wake behind an island",
+     "fail": "none"
+    },
+    {
+     "phase": "the_line",
+     "goal": "Hook him on a trotline baited with a fish over 5 kg",
+     "trigger": "line set within 30 m of him",
+     "fail": "line snaps: he keeps the fish and the hook (his shell shows your hooks)"
+    },
+    {
+     "phase": "the_landing",
+     "goal": "Fight him on the bank",
+     "trigger": "landed",
+     "fail": "he walks back into the water at 0.6 m/s"
+    }
+   ],
+   "telegraphs": "tongue lure wiggles (bright red) 1 s before a bite; the tree on his back shakes",
+   "weak_points": "head only, when extended (x3.0)",
+   "rewards": {
+    "trophy": "mossback_shell",
+    "trophy_price_c": 3000,
+    "outfit_piece": "None: the shell becomes a camp washtub (bath at camp, Grime to 0)",
+    "extra": "turtle soup: Fed +100 for the whole camp (Spirits +8)",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "let him go after landing him: he walks back into the bayou and the tree on his back drops a muscadine vine (forage spot at camp)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "shelled",
+   "is_new_poi": false,
+   "pos": [
+    5600.0,
+    10300.0
+   ]
+  },
+  {
+   "id": "lord_gulliver",
+   "name": "Lord Gulliver",
+   "region": "the_gilded_delta",
+   "base_species": "brown_pelican",
+   "poi": "lord_gulliver",
+   "legend": "Swallowed a sheriff's badge, a pocket watch and a small dog. The dog was returned. Under protest.",
+   "told_by": "a fishmonger at Pier Pressure",
+   "stats": {
+    "scale": 1.6,
+    "hp": 60,
+    "speed_mult": 1.1,
+    "awareness_mult": 1.0,
+    "damage_mult": 1.0
+   },
+   "unique_behaviours": [
+    "Dives at the player when fish are on the stringer and swallows one random small satchel item (never weapons, story items or the heirloom watch).",
+    "Flies a circuit of masts and piers; lands on a mast for 20 s.",
+    "Thrown fish: he catches it and burps up one swallowed item."
+   ],
+   "encounter": [
+    {
+     "phase": "the_theft",
+     "goal": "Get robbed",
+     "trigger": "fishing or carrying fish on the waterfront",
+     "fail": "none"
+    },
+    {
+     "phase": "the_chase",
+     "goal": "Follow him along the waterfront circuit",
+     "trigger": "he flies to the masts",
+     "fail": "loses you: returns to Lord Gulliver POI"
+    },
+    {
+     "phase": "the_recovery",
+     "goal": "Make him give it all back",
+     "trigger": "a blunt arrow, a thrown fish or a cane to the pouch",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "pouch wobble (0.6 s) before a dive",
+   "weak_points": "pouch: any hit to the pouch makes him burp everything (no kill needed)",
+   "rewards": {
+    "trophy": "gulliver_pouch_leather",
+    "trophy_price_c": 1500,
+    "outfit_piece": "Pouch-leather satchel (+2 Valuables slots)",
+    "extra": "the sheriff's badge: return to the Pier Pressure sheriff for $15; a pocket watch (not yours)",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "the burp resolution is non-lethal and complete",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "small_any",
+   "is_new_poi": false,
+   "pos": [
+    12432.3,
+    10367.7
+   ]
+  },
+  {
+   "id": "alderman_whiskers",
+   "name": "Alderman Whiskers",
+   "region": "the_gilded_delta",
+   "base_species": "brown_rat",
+   "poi": "the_great_roundhouse",
+   "legend": "The Third Ward put a rat on the ballot as a joke. He won. He has attended more council meetings than the mayor.",
+   "told_by": "a newsboy outside Convention Hall",
+   "stats": {
+    "scale": 6.0,
+    "hp": 40,
+    "speed_mult": 1.4,
+    "awareness_mult": 1.2,
+    "damage_mult": 1.0
+   },
+   "unique_behaviours": [
+    "Lives in the H.T. roundhouse at Harrowgate Yards (Cover: the player's own family's yard).",
+    "Summons his constituency: 20 to 40 rats swarm the player (1 damage per bite, slows to 70%).",
+    "Hides behind ballot boxes and crates; cats make him flee (bring a cat: the camp cat bonus).",
+    "Killing him triggers a by-election headline (systems newspaper hook)."
+   ],
+   "encounter": [
+    {
+     "phase": "the_ward",
+     "goal": "Enter the roundhouse at night",
+     "trigger": "21:00 to 04:00",
+     "fail": "yard bulls (law) if seen"
+    },
+    {
+     "phase": "the_constituency",
+     "goal": "Survive the rat swarm",
+     "trigger": "he squeaks",
+     "fail": "knocked flat: wake up outside with Grime +40"
+    },
+    {
+     "phase": "the_floor",
+     "goal": "Catch him in the turntable pit",
+     "trigger": "swarm dispersed (fire, lantern oil, or a cat)",
+     "fail": "he escapes down a drain; back next night"
+    }
+   ],
+   "telegraphs": "squeak-whistle (0.5 s) before a swarm call; tail thump",
+   "weak_points": "any hit; he is small (HP 15) and fast; the challenge is reaching him",
+   "rewards": {
+    "trophy": "aldermans_sash",
+    "trophy_price_c": 1500,
+    "outfit_piece": "The Alderman's sash (city Palaver +5)",
+    "extra": "rat density in Grand Terminus x0.5 for 7 game days",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "trap him alive in a box trap baited with cheese and deliver him to City Hall: he is sworn in again (Trail -5: everyone's watching the rat)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "small_any",
+   "is_new_poi": false,
+   "pos": [
+    11150,
+    8640
+   ]
+  },
+  {
+   "id": "sir_rattlesworth",
+   "name": "Sir Rattlesworth",
+   "region": "the_scorch",
+   "base_species": "western_diamondback",
+   "poi": "sir_rattlesworth",
+   "legend": "As thick as a fence post. Rattles in Morse. Mostly rude words.",
+   "told_by": "the telegraph operator at Last Resort",
+   "stats": {
+    "scale": 3.0,
+    "hp": 80,
+    "speed_mult": 1.3,
+    "awareness_mult": 1.0,
+    "damage_mult": 3.0
+   },
+   "unique_behaviours": [
+    "Rattles real Morse (audio): idle insults ('GO AWAY'), and 'STRIKE' before each strike: the warning is the rhythm.",
+    "Lunge reach 3 m; venom: snakebite status x2 duration.",
+    "Den in a rock pile; emerges at dusk to bask on the trail."
+   ],
+   "encounter": [
+    {
+     "phase": "the_den",
+     "goal": "Find the den: listen for Morse",
+     "trigger": "dusk at his POI",
+     "fail": "none"
+    },
+    {
+     "phase": "the_conversation",
+     "goal": "Read his rhythm and dodge three strikes",
+     "trigger": "within 8 m",
+     "fail": "bitten: snakebite; he retreats into the den"
+    },
+    {
+     "phase": "the_finish",
+     "goal": "Strike back in the 1.0 s after each lunge (he is fully extended)",
+     "trigger": "after a dodged strike",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "Morse 'STRIKE' (1.6 s) before every lunge; a different word means he is not about to strike",
+   "weak_points": "fully extended after a lunge: head x3.0 for 1.0 s",
+   "rewards": {
+    "trophy": "rattlesworth_rattle",
+    "trophy_price_c": 2500,
+    "outfit_piece": "Rattlesnake hatband (rattles on draw; intimidation)",
+    "extra": "keepsake that rattles Morse at camp; a gang member who knows Morse translates (comedy)",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "tap 'PEACE' on the telegraph key at Telegraph to Nowhere and he leaves the trail forever (the key replies 'FINE')",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "small_any",
+   "is_new_poi": false,
+   "pos": [
+    1800.0,
+    8800.0
+   ]
+  },
+  {
+   "id": "mortimer_the_undertaker",
+   "name": "Mortimer the Undertaker",
+   "region": "the_scorch",
+   "base_species": "turkey_vulture",
+   "poi": "boot_hill_of_last_resort",
+   "legend": "If Mortimer lands on your hitching post, settle your accounts. He's measured everyone in Last Resort twice.",
+   "told_by": "the undertaker at Last Resort (no relation)",
+   "stats": {
+    "scale": 1.6,
+    "hp": 40,
+    "speed_mult": 1.0,
+    "awareness_mult": 1.5,
+    "damage_mult": 0.0
+   },
+   "unique_behaviours": [
+    "Appears only when the player is in the Scorch below 50% HP: circles at 40 m and tilts his head as if measuring.",
+    "Never attacks.",
+    "Lands only on someone lying still: the 'Lie Still' emote for 10 s near Boot Hill."
+   ],
+   "encounter": [
+    {
+     "phase": "the_omen",
+     "goal": "Notice you are being measured",
+     "trigger": "HP < 50% in the Scorch",
+     "fail": "none"
+    },
+    {
+     "phase": "the_wake",
+     "goal": "Play dead at Boot Hill",
+     "trigger": "Lie Still for 10 s within 50 m of the graves",
+     "fail": "moving early: he leaves for 1 game day"
+    },
+    {
+     "phase": "the_fitting",
+     "goal": "Grab or shoot him as he measures you",
+     "trigger": "he lands within 2 m and tilts his head",
+     "fail": "none"
+    }
+   ],
+   "telegraphs": "none: he is harmless",
+   "weak_points": "any (HP 40)",
+   "rewards": {
+    "trophy": "mortimers_ledger",
+    "trophy_price_c": 2000,
+    "outfit_piece": "Undertaker's plume (hat decoration; Nerve +5 when below 25% HP)",
+    "extra": "Mortimer's Ledger: everyone he has measured, including three gang members (camp comedy)",
+    "pelt_price_c": 4000
+   },
+   "nonlethal_resolution": "grab him (interact) instead of shooting: he becomes a camp visitor who measures each gang member once (camp event)",
+   "respawn": "never (one per save)",
+   "max_visits_before_relocate": 2,
+   "hit_zone_profile": "small_any",
+   "is_new_poi": false,
+   "pos": [
+    3300.0,
+    10000.0
+   ]
+  }
+ ]
+}

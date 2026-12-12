@@ -67,12 +67,27 @@ export function def<O extends object>(spec: Spec<O>): KitEntry<O> {
         const b = new PartBuilder();
         const meta = spec.build({ o, rng, m, b, seed });
         if (b.triangleCount > 0) m.add(b.build('body'));
+        coverMeta(m, meta);
         return m.finish({ ...meta, budget, ...(spec.over ? { over_budget: spec.over } : {}) });
       } finally {
         skipFloor = saved;
       }
     },
   };
+}
+
+/** Hits (of an average revolver round) before a breakable cover piece of this material is wrecked. */
+export const DESTRUCTIBLE_HITS: Record<Material, number> = { wood: 8, metal: 40, glass: 1, cloth: 3, stone: 60, paper: 1, food: 2 };
+const COVER_TAGS = ['cover_low', 'cover_high', 'flippable'];
+
+/** Cover pieces get cover_height_m (top of their tallest cover collider) and, if breakable, destructible_hits. */
+function coverMeta(m: ModelBuilder, meta: Meta): void {
+  const cover = m.colliders.filter((c) => COVER_TAGS.includes(c.tag ?? ''));
+  if (!cover.length) return;
+  if (meta.cover_height_m === undefined) {
+    meta.cover_height_m = Math.round(Math.max(...cover.map((c) => c.center[1] + c.size[1] / 2)) * 100) / 100;
+  }
+  if (meta.breakable && meta.destructible_hits === undefined) meta.destructible_hits = DESTRUCTIBLE_HITS[meta.material];
 }
 
 // ---------------------------------------------------------------- colour
@@ -180,6 +195,7 @@ export function place(m: ModelBuilder, model: KitModel, pos: Vec3, rotY = 0, kee
         size: c.size,
         tag: c.tag,
         rotY: (c.rotY ?? 0) + rotY || undefined,
+        material: c.material ?? (model.meta.material as string | undefined),
       };
       m.colliders.push(col);
     }

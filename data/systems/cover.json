@@ -10,7 +10,9 @@
     "worldliness": 0.5,
     "can_confide": false,
     "vice": "none",
-    "fondness": 30
+    "fondness": 30,
+    "start_hunch": 30,
+    "hard_questions_eligible": true
   },
   "member_trait_ranges": {
     "perceptiveness": [
@@ -260,21 +262,25 @@
       1.0,
       1.1,
       1.2,
+      1.2,
       1.2
     ],
     "target_mean_hunch_by_chapter": [
-      12,
-      22,
-      32,
-      40,
+      30,
+      36,
+      42,
       48,
+      55,
+      55,
       55
     ],
     "bias_band": 15,
     "bias_high": 1.3,
     "bias_low": 0.6,
     "no_repeat_window": 12,
-    "director_cannot_cross_from_below": 90
+    "director_cannot_cross_from_below": 90,
+    "suspended_while_flag": "global.cover_retired",
+    "chapter_note": "Seven chapters. Ch1 starts at mean Hunch 30 = Cover 70 (story/bible.md 6.1). Cover is retired at the end of Ch5 (story reveal); Ch6-7 values are held and unused while global.cover_retired is set. DECISIONS.md D22."
   },
   "reflex": {
     "window_s": 3.0,
@@ -927,7 +933,14 @@
     "bluster_hunch": 75,
     "bluster_floor_add": 10,
     "hostile_knower_gossip_mult": 3,
-    "hostile_knower_spread_per_day": 10
+    "hostile_knower_spread_per_day": 10,
+    "display_name": "Hard Questions",
+    "triggers": [
+      "member_hunch_100",
+      "cover_below_20_highest_eligible_member"
+    ],
+    "deny_fail_result": "in_the_know_if_can_confide_else_hostile_knower",
+    "scripted_confidants_count_toward_cap": false
   },
   "unmasking": {
     "mission_id": "mission_kangaroo_court",
@@ -984,7 +997,17 @@
       "ledger_marks_for_accountant": 3,
       "ledger_window_game_days": 7,
       "gang_radius_m": 30,
-      "freeze_days_after_accountant": 7
+      "freeze_days_after_accountant": 7,
+      "display_name": "On the Account",
+      "gilded_hour": {
+        "note": "Gilded Hour tier 5 (gunplay F.3) charges the family account per second once Nerve is 0; same rules as an On the Account purchase",
+        "start_c_per_s": 200,
+        "doubling_s": 2,
+        "cap_c_per_s": 6400,
+        "ledger_marks_per_activation": 1,
+        "money_deed_if_gang_los_within_m": 30,
+        "unlock_flag": "global.on_the_account"
+      }
     },
     "fresh_notes": {
       "trail_per_10000c_spent": 5,
@@ -1022,5 +1045,16 @@
     "confidants",
     "captures_count",
     "fortune_drawn_c"
-  ]
+  ],
+  "confidant_display_name": "In the Know",
+  "trust": {
+    "min": 0,
+    "max": 100,
+    "active_while_flag": "global.cover_retired",
+    "start_base": 20,
+    "start_per_in_the_know": 5,
+    "start_bonus_if_avg_cover_ch1_5_above_60": 10,
+    "start_penalty_if_avg_cover_ch1_5_below_40": -10,
+    "source": "story/bible.md 6.1; Effect kind 'trust'"
+  }
 }

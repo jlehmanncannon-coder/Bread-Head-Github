@@ -8557,11 +8557,7 @@
    "attack": null,
    "prey": [],
    "drops": [],
-   "carcass": {
-    "whole_carcass_price_c": 0,
-    "carry": "satchel_brace",
-    "mass_kg": 0.03
-   },
+   "carcass": null,
    "player_actions": [
     "hunt"
    ],
@@ -10352,19 +10348,8 @@
     "pin": false
    },
    "prey": [],
-   "drops": [
-    {
-     "item": "animal_bone",
-     "qty": 1,
-     "sex": "any",
-     "quality_graded": false
-    }
-   ],
-   "carcass": {
-    "whole_carcass_price_c": 2,
-    "carry": "shoulder",
-    "mass_kg": 25
-   },
+   "drops": [],
+   "carcass": null,
    "player_actions": [
     "pet",
     "command",
@@ -10512,11 +10497,7 @@
     "brown_rat"
    ],
    "drops": [],
-   "carcass": {
-    "whole_carcass_price_c": 0,
-    "carry": "satchel_brace",
-    "mass_kg": 4
-   },
+   "carcass": null,
    "player_actions": [
     "pet",
     "feed",
@@ -10654,19 +10635,8 @@
    },
    "attack": null,
    "prey": [],
-   "drops": [
-    {
-     "item": "animal_bone",
-     "qty": 2,
-     "sex": "any",
-     "quality_graded": false
-    }
-   ],
-   "carcass": {
-    "whole_carcass_price_c": 5,
-    "carry": "drag_or_wagon",
-    "mass_kg": 400
-   },
+   "drops": [],
+   "carcass": null,
    "player_actions": [
     "herd",
     "buy",

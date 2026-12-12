@@ -59,3 +59,8 @@ export const AWNING_PAIRS: [number, number][] = [
   [PAL.paintMustard, PAL.paintWhite],
   [PAL.paintPlum, PAL.paintCream],
 ];
+
+/** Bullet / sound material for a facade material. */
+export function bulletMat(m: Material): 'brick' | 'stone' | 'metal' {
+  return m === 'stone' ? 'stone' : m === 'cast_iron' ? 'metal' : 'brick';
+}

@@ -63,10 +63,20 @@ export class Game {
    * stay in real time, so aiming never feels slowed.
    */
   timeScale = 1;
+  /**
+   * While true the fixed-step simulation (and the game clock) does not advance; rendering, camera placement and
+   * streaming continue. Set by the HUD's pause menu. Independent of `timeScale`, so slow motion can stay as it was.
+   */
+  paused = false;
   /** Objects that features publish for each other (see src/game/features.ts). */
   readonly api: FeatureApis = {};
   /** Names of installed features, in install order. */
   readonly features: string[] = [];
+  /**
+   * Extra render passes run after the main scene each frame, in order (for example a first-person
+   * viewmodel drawn over a cleared depth buffer so it never clips into walls). Additive hook.
+   */
+  readonly afterRender: ((renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => void)[] = [];
   private lastFrame = 0;
   private running = false;
   private perf = { frameMs: 16, simMs: 0, renderMs: 0, updateMs: 0, steps: 0, drawCalls: 0, triangles: 0, frames: 0 };
@@ -241,7 +251,7 @@ export class Game {
     if (!this.consoleOpen) this.cameraRig.applyLook(this.actions);
 
     const tSim = performance.now();
-    const steps = this.stepper.advance(dt * this.timeScale, (h) => {
+    const steps = this.stepper.advance(this.paused ? 0 : dt * this.timeScale, (h) => {
       this.world.fixedUpdate(this, h);
       this.clock.advance(h);
     });
@@ -272,6 +282,7 @@ export class Game {
 
     const tRender = performance.now();
     this.renderer.render(this.scene, rig.camera);
+    for (const pass of this.afterRender) pass(this.renderer, rig.camera);
     const renderMs = performance.now() - tRender;
 
     const p = this.perf, k = 0.1;

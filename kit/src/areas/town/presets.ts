@@ -1,9 +1,12 @@
+import { PAL } from '../../core';
 import type { KitEntry, KitModel } from '../../core';
 import { TownBuilding, resolveOptions } from './building';
 import type { Layout, TownOptions } from './building';
 import { awning, chimney, falseFront, hangingSign, porch, signBoard, wallLamp } from './features';
 import type { FalseFrontShape } from './features';
 import { ceilingLamp } from './interior';
+import { boxF } from './prim';
+import { SIGN_STYLES } from './colors';
 import { flatRoof, gableRoof, hipRoof, shedRoof } from './roofs';
 import type { Opening, OpeningKind } from './walls';
 
@@ -29,7 +32,10 @@ export interface StorefrontCfg {
   sideN?: number;
   sideKind?: 'window' | 'barred' | 'arched';
   backN?: number;
+  /** Shutters on the front windows. */
   shutters?: boolean;
+  /** Shutters on the side windows too (costs triangles). */
+  sideShutters?: boolean;
   sign?: 'false_front' | 'hanging' | 'wall' | 'plaque' | 'porch_top' | 'none';
   chimney?: 'brick' | 'stone' | 'pipe';
   chimneySide?: -1 | 1;
@@ -54,6 +60,8 @@ export interface FrontInfo {
   /** Top of the porch beam (for porch-top signs); 0 without a porch roof. */
   beamTop: number;
 }
+
+const DOOR_PLAQUE_Y = 2.55;
 
 export const DEFAULT_LAYOUT: Layout = { porch: 2.4, street: 0.8, plinth: 0.3, storeyH: 3.2 };
 
@@ -112,7 +120,7 @@ export function storefront(b: TownBuilding, cfg: StorefrontCfg): FrontInfo {
     const out: Opening[] = [];
     for (let k = 0; k < o.storeys; k++) {
       const kind = cfg.sideKind ?? 'window';
-      const extra: Partial<Opening> = { kind, shutters: cfg.shutters && kind === 'window' };
+      const extra: Partial<Opening> = { kind, shutters: cfg.sideShutters && kind === 'window' };
       if (kind === 'arched') Object.assign(extra, { w: 0.9, h: 1.9 });
       out.push(...b.windowRow(s, k, sideN, extra, [], 1.0));
     }
@@ -143,7 +151,9 @@ export function storefront(b: TownBuilding, cfg: StorefrontCfg): FrontInfo {
   const ff = !!cfg.falseFront;
   const roofD = ff ? D - b.t : D;
   const roofCz = ff ? b.zc + b.t / 2 : b.zc;
-  if (cfg.roof === 'gable_z') {
+  if (o.cutaway) {
+    // no roof: dollhouse view
+  } else if (cfg.roof === 'gable_z') {
     gableRoof(b, { ridge: 'z', pitch, ovFront: ff ? 0 : 0.35, d: roofD, cz: roofCz, barge: !ff, atticWindow: !ff });
     info.roofTopAt = (x) => b.Ht + rise * (1 - Math.min(1, Math.abs(x) / (W / 2)));
   } else if (cfg.roof === 'gable_x') {
@@ -165,6 +175,12 @@ export function storefront(b: TownBuilding, cfg: StorefrontCfg): FrontInfo {
     info.beamTop = cfg.porch === 'balcony' ? 0 : Math.min(b.Ht, b.y(1)) - 0.2 - Math.min(0.5, b.P * 0.18);
   } else if (b.P > 0.1) {
     porch(b, { roof: 'none' });
+  } else if (b.FL > 0.12) {
+    // no boardwalk: a stone step at the door
+    const s: [number, number, number] = [dw + 0.8, b.FL, 0.45];
+    const c: [number, number, number] = [doorX, b.FL / 2, b.zF - 0.225];
+    boxF(b.pb, s, c, PAL.stoneGrey, 'XxYz');
+    b.m.collider(c, s, 'stairs', undefined, 'stone');
   }
   // ---- sign
   const sign = cfg.sign ?? (ff ? 'false_front' : 'hanging');
@@ -179,19 +195,24 @@ export function storefront(b: TownBuilding, cfg: StorefrontCfg): FrontInfo {
       info.signY = b.Ht - 0.55;
       signBoard(b, { text, sub: b.signSub, y: info.signY, w: W * 0.7, h: 0.75 });
     } else if (sign === 'porch_top' && info.beamTop > 0) {
-      const h = 0.75;
-      info.signY = info.beamTop + 0.12 + h / 2;
-      signBoard(b, { text, sub: b.signSub, y: info.signY, z: b.zPorch + 0.02, w: Math.min(W * 0.7, 6), h });
+      const h = 0.9;
+      info.signY = info.beamTop + 0.38 + h / 2;
+      // must stand out against the porch roof behind it
+      const style = Math.abs((b.col.sign.board >> 16) - (b.col.roof >> 16)) < 40 ? SIGN_STYLES[0]! : b.col.sign;
+      signBoard(b, { text, sub: b.signSub, y: info.signY, z: b.zPorch + 0.12, w: Math.min(W * 0.75, 6.5), h, style: style.board === b.col.roof ? SIGN_STYLES[2]! : style });
+      for (const sx of [-0.35, 0.35]) boxF(b.pb, [0.1, 0.7, 0.1], [sx * Math.min(W * 0.75, 6.5), info.beamTop + 0.35, b.zPorch + 0.2], b.col.trim, 'XxZz');
     } else if (sign === 'plaque') {
-      info.signY = b.FL + 1.55;
-      signBoard(b, { text, sub: b.signSub, x: doorX - dw / 2 - 0.75, y: info.signY, w: 0.95, h: 0.42 });
+      // small name board over the door
+      info.signY = b.FL + DOOR_PLAQUE_Y;
+      signBoard(b, { text, sub: b.signSub, x: doorX, y: info.signY, w: Math.min(1.5, dw + 0.5), h: 0.34 });
     } else if (sign === 'hanging') {
       info.signY = b.FL + 2.55;
       hangingSign(b, { x: doorX + (doorX > 0 ? -1 : 1) * (dw / 2 + 0.8), y: info.signY, text, w: 1.3, h: 0.62 });
     }
   }
   // ---- awnings and lamps
-  if (cfg.awnings) {
+  // awnings only where no porch roof would hide them
+  if (cfg.awnings && (cfg.porch === 'none' || b.P < 0.1)) {
     for (const op of front) if (op.kind === 'shop') awning(b, { x: op.x, w: op.w + 0.3, y: op.y + op.h + 0.35 });
   }
   if (cfg.lamps ?? true) wallLamp(b, doorX + dw / 2 + 0.35, b.FL + 2.0);
@@ -234,6 +255,7 @@ export function townEntry(def: {
     variants: [
       { id: 'interior', name: 'With interior', options: { interior: true } },
       { id: 'night', name: 'Night, lit', options: { lit: true } },
+      { id: 'cutaway', name: 'Interior, roof off', options: { interior: true, cutaway: true } },
       ...(def.variants ?? []),
     ],
     build(options: Partial<TownOptions> = {}, seed = 1): KitModel {

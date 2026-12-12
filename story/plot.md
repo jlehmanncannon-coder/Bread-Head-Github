@@ -32,7 +32,7 @@ Total main missions: 67.
 | Looting | `ch1_overdressed`, `ch1_wages_of_sin` | Pawns his own cufflinks; loots the payroll coach. |
 | Camp | `ch1_where_have_you_been` | Return to Coyote Elbow. |
 | Cover | `ch1_where_have_you_been` | Explaining the evening dress. |
-| Shooting, FOCUS | `ch1_bottles_and_manners` | Lettie's bottle contest. |
+| Shooting, the Gilded Hour | `ch1_bottles_and_manners` | Lettie's bottle contest. |
 | Horse care and bonding | `ch1_horse_sense` | Hob's lesson, then a rustler chase. |
 | Gun upgrades | `ch1_fine_craftsmanship` | Adequate gunsmith repairs his engraved revolver. |
 | Systemic agency capture | `ch1_cordially_invited` | Wren and the Lasso Brigade. |
@@ -108,9 +108,9 @@ first real job that shows him the gang's next target is his own home.
 #### `ch1_bottles_and_manners`: Bottles and Bad Manners
 - **Giver:** Lettie. **Start:** Coyote Elbow camp, ride to Dry Wash.
 - **Summary:** Lettie needs to know he can still shoot. A bottle contest teaches aiming, firing,
-  reloading and cover. Then six bottles at once, and FOCUS: time slows and Cash hears his fencing master.
+  reloading and ducking behind things. Then six bottles at once, and the Gilded Hour: time slows and Cash hears his fencing master.
   Lettie, beaten, asks where a man learns to shoot like that. The answer is a Cover prompt.
-- **Showcases:** gunplay tutorial, FOCUS tutorial, social.
+- **Showcases:** gunplay tutorial, Gilded Hour tutorial, social.
 - **Cover / honor:** "Touché" slip -5 unless the player picks the rough line.
 - **Best joke:** Fontcourt's voice: "Posture, young master. The elbow is a gentleman."
 
@@ -419,7 +419,7 @@ counting.
   piano; he turns it face to the wall mid-fight), to the express safe in the strongroom car. The
   Courtesy is coupled at the back; Mabel's brigade emerges. The rear cars are uncoupled on the trestle
   and roll back into the fog.
-- **Showcases:** train heist, close-quarters gunfight, traversal outside a moving train, FOCUS.
+- **Showcases:** train heist, close-quarters gunfight, traversal outside a moving train, the Gilded Hour.
 - **Set piece:** fighting along the roof as the train crosses the trestle in fog; uncoupling the
   Courtesy at speed.
 - **Cover / honor:** the portrait (disaster -20 if a gang member reaches the parlour first; scripted so

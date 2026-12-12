@@ -10,7 +10,7 @@
     "decay_mult_other_region": 2,
     "decay_mult_home_turf": 0.5,
     "home_turf_regions": [
-      "gilded_delta",
+      "the_gilded_delta",
       "buttermilk_valley"
     ],
     "camp_decay_mult": 2
@@ -57,13 +57,18 @@
       ],
       "5": [
         3,
-        5
+        4
       ],
       "6": [
         3,
         5
+      ],
+      "7": [
+        4,
+        5
       ]
-    }
+    },
+    "chapter_floor_cap_note": "Seven chapters (story/plot.md). Ch5 caps at 4 (the reveal chapter is about the gang, not the agency); Ch6 opens Tier 5; Ch7 (Grand Terminus, agency home turf) floors at 4. DECISIONS.md D24."
   },
   "heat_sources": {
     "wire_home": {
@@ -623,5 +628,165 @@
     "voluntary_capture_soft_car": {
       "window_unlocked": true
     }
-  }
+  },
+  "tools": [
+    {
+      "id": "engraved_invitation",
+      "name": "Engraved Invitation",
+      "archetypes": [
+        "courier"
+      ],
+      "snare": 0,
+      "effect": "ACCEPT = voluntary capture (soft car)",
+      "physical": "none"
+    },
+    {
+      "id": "throw_net",
+      "name": "Weighted Throw-Net",
+      "archetypes": [
+        "netman",
+        "retrieval_team"
+      ],
+      "snare": 60,
+      "restrain_s": 2.5,
+      "range_m": 8,
+      "windup_s": 0.6,
+      "physical": "gunplay gap: thrown-weapon entry (net radius 1.6 m)"
+    },
+    {
+      "id": "parcel_gun",
+      "name": "Plunkett Parcel Gun",
+      "archetypes": [
+        "netman",
+        "retrieval_team"
+      ],
+      "snare": 60,
+      "restrain_s": 2.5,
+      "physical": "weapons.json plunkett_parcel_gun + ammo net_charge_net (entangle_s applies to NPC targets only)"
+    },
+    {
+      "id": "lasso",
+      "name": "Lasso",
+      "archetypes": [
+        "roper",
+        "retrieval_team"
+      ],
+      "snare": 40,
+      "range_m": 14,
+      "physical": "weapons.json big_lonesome_lariat handling (gunplay owns the lasso)"
+    },
+    {
+      "id": "bolas",
+      "name": "Bolas",
+      "archetypes": [
+        "bolas_man",
+        "retrieval_team"
+      ],
+      "snare": 35,
+      "trip_s": 1.5,
+      "range_m": 25,
+      "physical": "gunplay gap: thrown projectile entry with nonlethal flag"
+    },
+    {
+      "id": "catch_pole",
+      "name": "Catch-Pole",
+      "archetypes": [
+        "chaperone"
+      ],
+      "snare": 30,
+      "snare_per_s_held": 10,
+      "reach_m": 2.4,
+      "windup_s": 0.5,
+      "physical": "gunplay gap: melee entry"
+    },
+    {
+      "id": "chaperone_grapple",
+      "name": "Chaperone's Embrace",
+      "archetypes": [
+        "chaperone"
+      ],
+      "snare_per_s": 20,
+      "physical": "ai melee"
+    },
+    {
+      "id": "steamer_trunk_shield",
+      "name": "Steamer-Trunk Shield",
+      "archetypes": [
+        "retrieval_team"
+      ],
+      "snare": 0,
+      "effect": "carried cover_high, steel_plate front face",
+      "physical": "kit model + gunplay penetration material"
+    },
+    {
+      "id": "tape_measure",
+      "name": "Tape Measure and Scissors",
+      "archetypes": [
+        "valet"
+      ],
+      "snare": 15,
+      "polish": 5,
+      "physical": "none"
+    },
+    {
+      "id": "chloroform_kerchief",
+      "name": "Chloroform Kerchief",
+      "archetypes": [
+        "valet"
+      ],
+      "drowsy_s": 4,
+      "physical": "none"
+    },
+    {
+      "id": "sleeping_draught",
+      "name": "Sleeping Draught (in a drink)",
+      "archetypes": [
+        "apothecary"
+      ],
+      "drowsy_s": 10,
+      "snare_per_s_while_drowsy": 8,
+      "physical": "none"
+    },
+    {
+      "id": "sleeping_draught_phial",
+      "name": "Sleeping-Draught Phial",
+      "archetypes": [
+        "apothecary"
+      ],
+      "cloud_radius_m": 2,
+      "cloud_s": 4,
+      "snare_per_s_inside": 8,
+      "physical": "gunplay gap: frangible thrown item"
+    },
+    {
+      "id": "field_camera",
+      "name": "Field Camera",
+      "archetypes": [
+        "photographer"
+      ],
+      "snare": 0,
+      "effect": "3 s exposure; Trail +25",
+      "physical": "none"
+    },
+    {
+      "id": "bloodhound_pair",
+      "name": "Bloodhounds",
+      "archetypes": [
+        "bloodhound_handler"
+      ],
+      "snare": 25,
+      "physical": "nature owns the dogs"
+    },
+    {
+      "id": "ledger",
+      "name": "Ledger and Whistle",
+      "archetypes": [
+        "accountant"
+      ],
+      "snare": 0,
+      "effect": "freezes On the Account in region 7 game days",
+      "physical": "none"
+    }
+  ],
+  "tools_note": "Each agency tool exists once here (DECISIONS D45). Snare and restraint values are systems'; how agents use them is AI's (data/ai/archetypes.json); projectile and handling numbers are gunplay's."
 }
